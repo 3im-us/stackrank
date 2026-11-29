@@ -494,6 +494,8 @@
     for (const b of [$("dA"), $("dB")]) { b.classList.remove("sure"); b.textContent = "Already did this"; b.disabled = false; }
     for (const b of [$("pA"), $("pB"), $("rA"), $("rB")]) { b.parentNode.querySelectorAll(".pinbox").forEach((x) => x.remove()); b.hidden = false; b.disabled = false; }
     $("pA").textContent = $("pB").textContent = "Pin to date"; $("rA").textContent = $("rB").textContent = "Rename";
+    // Events from his other calendars (the next 3 days) aren't tasks: no done, pin or rename on them.
+    [["A", 0], ["B", 1]].forEach(([k, n]) => { const ev = !!m.get(pending[n]).ev; for (const b of [$("d" + k), $("p" + k), $("r" + k)]) b.hidden = ev; });
     show("rank");
   }
 
@@ -593,7 +595,7 @@
       di.onchange = () => { if (di.value === (it.due || "")) delete dues[id]; else dues[id] = di.value; save(); renderResult(); };
       due.appendChild(di);
       if (cur) { const x = document.createElement("button"); x.type = "button"; x.textContent = "×"; x.setAttribute("aria-label", "Clear due date"); x.onclick = (e) => { e.preventDefault(); if (it.due) dues[id] = ""; else delete dues[id]; save(); renderResult(); }; due.appendChild(x); }
-      ctl.append(sel, due, pn, rn, dn); t.appendChild(ctl);
+      if (it.ev) ctl.append(sel); else ctl.append(sel, due, pn, rn, dn); t.appendChild(ctl);
       const mv = document.createElement("div"); mv.className = "mv";
       for (const d of [-1, 1]) { const b = document.createElement("button"); b.textContent = d < 0 ? "↑" : "↓"; b.setAttribute("aria-label", d < 0 ? "Move up" : "Move down");
         const j = vis[k + d]; b.disabled = j === undefined; // swaps with the next row he can see
@@ -647,7 +649,7 @@
     const n = live().length;
     $("count").textContent = pad(n) + " tasks";
     const soon = S.scope === "Next 3 days";
-    $("headline").textContent = all ? "Everything on your plate. What goes first?" : soon ? "Your next three work days. What goes first?" : "Every " + S.scope + " task. What goes first?";
+    $("headline").textContent = all ? "Everything on your plate. What goes first?" : soon ? "Everything on your next three days, every calendar. What goes first?" : "Every " + S.scope + " task. What goes first?";
     $("lede").textContent = "Two tasks at a time. Tap the one that should come first. Sol starts from the RUBRIC's order, so the more you agree with it, the fewer picks it takes.";
     $("start").firstElementChild.textContent = picks.length ? "Pick up where you left off" : "Start";
     $("est").textContent = picks.length ? picks.length + " picks in" : n - 1 + " to " + worst(n) + " picks";
