@@ -646,7 +646,8 @@
     mins = saved.mins || {}; dues = saved.dues || {}; done = new Set(S.done || []);
     const n = live().length;
     $("count").textContent = pad(n) + " tasks";
-    $("headline").textContent = all ? "Everything on your plate. What goes first?" : "Every " + S.scope + " task. What goes first?";
+    const soon = S.scope === "Next 3 days";
+    $("headline").textContent = all ? "Everything on your plate. What goes first?" : soon ? "Your next three work days. What goes first?" : "Every " + S.scope + " task. What goes first?";
     $("lede").textContent = "Two tasks at a time. Tap the one that should come first. Sol starts from the RUBRIC's order, so the more you agree with it, the fewer picks it takes.";
     $("start").firstElementChild.textContent = picks.length ? "Pick up where you left off" : "Start";
     $("est").textContent = picks.length ? picks.length + " picks in" : n - 1 + " to " + worst(n) + " picks";
@@ -657,7 +658,7 @@
   async function home() {
     $("scope").innerHTML = "&nbsp;"; $("homeerr").textContent = "";
     let H;
-    if (demo) H = { total: 29, scopes: [{ name: "Clay", count: 13 }, { name: "3iM", count: 6 }, { name: "Casted Rings", count: 4 }, { name: "Trail Utility", count: 3 }, { name: "Adaygo", count: 2 }, { name: "Varaluz", count: 1 }], map: { at: new Date(Date.now() - 9 * 864e5).toISOString(), top: ["Casted Rings", "Clay", "Bureau"] } };
+    if (demo) H = { total: 29, next3: 11, scopes: [{ name: "Clay", count: 13 }, { name: "3iM", count: 6 }, { name: "Casted Rings", count: 4 }, { name: "Trail Utility", count: 3 }, { name: "Adaygo", count: 2 }, { name: "Varaluz", count: 1 }], map: { at: new Date(Date.now() - 9 * 864e5).toISOString(), top: ["Casted Rings", "Clay", "Bureau"] } };
     else {
       let r; try { r = await fetch(API + "?k=" + encodeURIComponent(key)); } catch { return fail("Can't reach Sol.", "Check your connection and reload"); }
       H = await r.json().catch(() => null);
@@ -666,7 +667,7 @@
     $("hcount").textContent = pad(H.total) + " open tasks";
     try { if (navigator.setAppBadge) { if (H.unranked) navigator.setAppBadge(H.unranked); else navigator.clearAppBadge(); } } catch {}
     const box = $("scopes"); box.innerHTML = "";
-    for (const sc of [{ name: "all", label: "Everything", count: H.total }, ...H.scopes.map((x) => ({ ...x, label: x.name }))]) {
+    for (const sc of [{ name: "all", label: "Everything", count: H.total }, ...(H.next3 != null ? [{ name: "Next 3 days", label: "Next 3 days", count: H.next3 }] : []), ...H.scopes.map((x) => ({ ...x, label: x.name }))]) {
       const b = document.createElement("button"); b.className = "scope"; b.disabled = sc.count < 3;
       const a = document.createElement("span"); a.textContent = sc.label;
       const going = (H.resume || []).find((x) => String(x.scope).toLowerCase() === sc.name.toLowerCase());
