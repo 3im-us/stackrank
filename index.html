@@ -2803,7 +2803,7 @@
     { title: "Other Income", items: [{ label: "Rent In", value: "$300" }] },
     { title: "Family Total", items: [{ label: "Gross Earnings", value: "$15,200" }, { label: "Net Earnings", value: "$9,904" }, { label: "Savings After Typical Spend", value: "$2,404" }, { label: "401(k) Future Savings After Goals", value: "$1,520" }] }] };
   const PJ_ACC = ["#819FD6", "#F39AB8", "#FF8246", "#DCEB4B"];
-  const pjTitle = (t) => String(t).replace(/\s*(monthly\s*)?totals?$/i, "").trim() || t;
+  const pjTitle = (t) => String(t).replace(/\s*(monthly\s*)?totals?$/i, "").replace(/^other income$/i, "Other").trim() || t;
   $("pjback").onclick = () => { history.replaceState(null, "", location.pathname + location.search); home(); };
   async function projOpen() {
     $("scope").textContent = "Projections"; history.replaceState(null, "", "#projections");
@@ -2824,18 +2824,21 @@
     for (const sec of P.sections) for (const it of sec.items) if (it.n == null) it.n = parseMoney(it.value);
     const box = $("pjmain"); box.innerHTML = "";
     const top = el("div", "pdtop"), seg = el("div", "seg");
-    for (const [y, l] of [[false, "Monthly"], [true, "Yearly"]]) { const b = el("button", PJ_YEAR === y ? "on" : "", l); b.onclick = () => { PJ_YEAR = y; renderProj(PJ_LAST); }; seg.append(b); }
+    for (const [y, l] of [[false, "Monthly"], [true, "Annually"]]) { const b = el("button", PJ_YEAR === y ? "on" : "", l); b.onclick = () => { PJ_YEAR = y; renderProj(PJ_LAST); }; seg.append(b); }
     top.append(el("h1", "", "Projections"), seg); box.append(top);
     if (!P.sections.length) { box.append(el("div", "empty lede", "The Totals tab came back empty.")); return; }
     // The family total leads: the art from the brand board, blurred, in its colors (light or dark with the device).
     const fi = P.sections.findIndex((x) => /family/i.test(x.title)), hs = fi >= 0 ? P.sections[fi] : P.sections[P.sections.length - 1];
-    const lead = hs.items.find((x) => /^net/i.test(x.label)) || hs.items[0];
+    // Monthly leads with net earnings; annually with gross, net under it (Zach, Dec 1).
+    const net = hs.items.find((x) => /^net/i.test(x.label)), gross = hs.items.find((x) => /^gross/i.test(x.label));
+    const lead = (PJ_YEAR ? gross || net : net || gross) || hs.items[0], sub = PJ_YEAR ? net : null;
     const hero = el("section", "pjhero2"); hero.append(el("div", "pjart"), el("div", "pjwash"));
     const hk = el("div", "mono pjk"); hk.append(el("span", "", pjTitle(hs.title) + " · " + (PJ_YEAR ? "a year" : "a month")));
     const hn = el("div", "pjn"); hn.append(el("b", "", pjVal(lead)), el("span", "", lead.label.toLowerCase()));
-    const yr = el("div", "mono pjyr"); if (lead.n != null) yr.textContent = PJ_YEAR ? money(lead.n, false) + " a month" : "About " + money(lead.n * 12, false) + " a year";
+    const yr = el("div", "mono pjyr");
+    if (sub) yr.textContent = sub.label + " " + pjVal(sub); else if (lead.n != null) yr.textContent = "About " + money(lead.n * 12, false) + " a year";
     const hg = el("div", "pjkeys");
-    for (const it of hs.items) if (it !== lead) { const c = el("div"); c.append(el("span", "mono", it.label), el("b", "", pjVal(it))); hg.append(c); }
+    for (const it of hs.items) if (it !== lead && it !== sub) { const c = el("div"); c.append(el("span", "mono", it.label), el("b", "", pjVal(it))); hg.append(c); }
     hero.append(hk, hn, yr, hg); box.append(hero);
     // Everyone else, stacked: each shows its bottom line; open one for the numbers behind it.
     const list = el("section", "pjlist");
