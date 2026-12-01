@@ -406,6 +406,7 @@
   }
   /* PAY DAY, second pass: one card on screen at a time, lots of air, one orange thing (the button to press). */
   [hidden] { display: none !important; }
+  body:has(#load.on) header, body:has(#load.on) footer { display: none; }
   :root { --green: #1C8A4E; }
   .pdgrid { display: grid; gap: 14px; align-items: start; }
   .pdmain { display: grid; gap: 14px; min-width: 0; }
@@ -762,11 +763,13 @@
     .hbar { box-shadow: 0 1px 0 rgba(255,255,255,.04), 0 18px 40px -24px rgba(0,0,0,.8); }
     .dobox path, .ck2 path, .bigck path { stroke: #FFFFFF; } .ck2.on rect { fill: var(--orange); stroke: var(--orange); } .bigck.on rect { fill: var(--orange); stroke: var(--orange); }
     .loadov { background: #0A0A09; } .loader { background: #0A0A09; }
+    /* The mind map is a light canvas with its own colors (Areas, lines, the grid); it stays light at night. */
+    body.wide { --ink-rgb: 29,29,27; --shadow-rgb: 29,29,27; --ink:#1D1D1B; --white:#FFFFFF; --fog:#E1DFE0; --green: #1C8A4E; background: var(--fog); color: var(--ink); color-scheme: light; }
     img, .cchip { filter: none; }
   }
 </style>
 </head>
-<body class="fin">
+<body>
 <div class="wrap">
   <header>
     <div class="word">3iM</div>
@@ -1253,7 +1256,7 @@
   const SPREAD = .5, BALL = 150;
   // Groups say what kind of thing a bucket is (3iM, another business, music, family, fun...). Each has a color from the
   // 3iM palette and can point at one of his calendars, which is how Sol knows where that group's things go.
-  const DARK = matchMedia("(prefers-color-scheme: dark)").matches;
+  const DARK = false; // the mind map stays a light canvas in dark mode too
   const COLORS = { orange: ["#E74B25", "#1D1D1B"], pink: ["#FFC8DA", "#1D1D1B"], ink: DARK ? ["#EDEBE8", "#1D1D1B"] : ["#1D1D1B", "#FFFFFF"], white: DARK ? ["#232321", "#EDEBE8"] : ["#FFFFFF", "#1D1D1B"], peach: ["#F5B5A3", "#1D1D1B"], stone: ["#B9B5B7", "#1D1D1B"] };
   const groupFor = (name) => G.find((x) => x.id === groupOf[name]) || null;
   // Filter (Zach, Nov 19): hide a group to look at the rest. Only a view, kept on this device; hidden cards keep
@@ -2273,7 +2276,7 @@
     return b;
   }
   function ckBtn(on, go, label) { const b = el("button", "ck2" + (on ? " on" : "")); b.innerHTML = I_CK; b.setAttribute("aria-label", label || "Mark done"); if (go) b.onclick = go; else b.tabIndex = -1; return b; }
-  function chip(issuer) { const k = ISSUERS[issuer] ? issuer : "other"; const c = el("span", "cchip " + k, CHIP[k]); c.title = ISSUERS[k]; return c; }
+  function cardChip(issuer) { const k = ISSUERS[issuer] ? issuer : "other"; const c = el("span", "cchip " + k, CHIP[k]); c.title = ISSUERS[k]; return c; }
   function cardName(c) { const nm = el("div", "nm2"), t = el("span", "", c.name || "Card"); nm.append(t); if (c.owner) t.append(el("span", "own", c.owner)); return nm; }
 
   // ----- The payday itself -----
@@ -2468,7 +2471,7 @@
         const r = el("div", "prow2 drag"), nm = cardName(c), lb = last && (last.cards || []).find((x) => x.id === c.id); r.dataset.id = c.id;
         if (lb) nm.append(el("small", "", "Last " + money(lb.balance)));
         const hd = el("span", "hd"); hd.innerHTML = I_GRIP; hd.setAttribute("aria-label", "Drag to reorder");
-        r.append(hd, chip(c.issuer), nm, moneyInput(PI.cards && PI.cards[c.id], (v) => { PI.cards = { ...(PI.cards || {}), [c.id]: v }; pdChanged(); }));
+        r.append(hd, cardChip(c.issuer), nm, moneyInput(PI.cards && PI.cards[c.id], (v) => { PI.cards = { ...(PI.cards || {}), [c.id]: v }; pdChanged(); }));
         rows.append(r);
       }
       sortable(rows, (ids) => { PI.cardOrder = ids; pdPersist(); });
@@ -2524,7 +2527,7 @@
           if (now) { let n = 0; const fin = () => { if (++n < 2) return; r.classList.add("on"); const pill = paidPill(p.rest); nm.lastChild.replaceWith(pill); }; runDown(amt, p.balance, p.rest, fin); runDown(amtM, p.balance, p.rest, fin); }
           else { r.classList.remove("on"); amt.textContent = amtM.textContent = money(p.pay); nm.lastChild.replaceWith(el("small", "", p.rest > 0 ? money(p.rest) + " stays on it" : "Pays it off")); }
         }, "Mark paid");
-        r.classList.toggle("on", on); r.append(chip(c.issuer), nm, amt, copyBtn(() => p.pay), ck); rows.append(r);
+        r.classList.toggle("on", on); r.append(cardChip(c.issuer), nm, amt, copyBtn(() => p.pay), ck); rows.append(r);
       }
       body.append(rows);
     }
