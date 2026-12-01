@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
-  :root { color-scheme: light dark; --ink-rgb: 29,29,27; --shadow-rgb: 29,29,27; --ink:#1D1D1B; --white:#FFFFFF; --fog:#E1DFE0; --orange:#E74B25; --pink:#FFC8DA;
+  :root { --lime:#DCEB4B; --tang:#FF8246; --blue:#819FD6; color-scheme: light dark; --ink-rgb: 29,29,27; --shadow-rgb: 29,29,27; --ink:#1D1D1B; --white:#FFFFFF; --fog:#E1DFE0; --orange:#E74B25; --pink:#FFC8DA;
     --serif:"Instrument Serif", "Times New Roman", serif; --sans:"Inter Tight", "Helvetica Neue", Arial, sans-serif; --mono:"Space Mono", ui-monospace, Menlo, monospace; }
   * { box-sizing: border-box; margin: 0; }
   html, body { height: 100%; }
@@ -316,7 +316,7 @@
   .fhead h1 { font-size: clamp(40px, 7vw, 64px); }
   .fhead .sub { display: flex; gap: 6px 16px; flex-wrap: wrap; } .fhead .sub span { opacity: .55; } .fhead .sub .hot { color: var(--orange); opacity: 1; }
   .fhead .lede { opacity: .7; }
-  .line { height: 3px; background: rgba(var(--ink-rgb),.1); border-radius: 3px; overflow: hidden; } .line u { display: block; height: 100%; width: 0; background: var(--orange); text-decoration: none; transition: width .4s cubic-bezier(.2,.85,.2,1); }
+  .line { height: 3px; background: rgba(var(--ink-rgb),.1); border-radius: 3px; overflow: hidden; } .line u { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--orange), var(--tang)); text-decoration: none; transition: width .4s cubic-bezier(.2,.85,.2,1); }
   .card2 { background: var(--white); border-radius: 26px; padding: 22px 20px; display: grid; gap: 14px; }
   .pill { display: inline-flex; align-items: center; justify-content: center; gap: 10px; border-radius: 999px; padding: 15px 22px; font-weight: 500; font-size: 16px; letter-spacing: -.01em; background: var(--white); }
   .pill.hot { background: var(--orange); } .pill.ink { background: var(--ink); color: var(--white); } .pill[disabled] { opacity: .4; }
@@ -335,6 +335,7 @@
   .hmark { font-family: var(--serif); font-style: italic; font-size: 34px; line-height: 1; letter-spacing: -.02em; padding-top: 18px; }
   .hbar { display: flex; align-items: center; gap: 14px; background: var(--white); border-radius: 999px; padding: 8px 8px 8px 22px; box-shadow: 0 1px 0 rgba(var(--shadow-rgb),.06), 0 18px 40px -24px rgba(var(--shadow-rgb),.35); cursor: text; }
   .hbar .sol { width: 14px; height: 14px; background: var(--orange); transform: rotate(45deg); border-radius: 3px; flex: none; animation: hbreathe 3.6s ease-in-out infinite; }
+  .hbar .sol { animation: hbreathe 3.6s ease-in-out infinite, solc 12s ease-in-out infinite; } @keyframes solc { 0%, 100% { background: #E74B25; } 25% { background: #FF8246; } 50% { background: #F39AB8; } 75% { background: #819FD6; } }
   @keyframes hbreathe { 50% { transform: rotate(45deg) scale(.72); opacity: .7; } }
   .hbar input { flex: 1; min-width: 0; font: inherit; font-size: 19px; letter-spacing: -.01em; border: 0; outline: 0; background: transparent; color: var(--ink); padding: 12px 0; }
   .hbar input::placeholder { color: rgba(var(--ink-rgb),.38); }
@@ -354,10 +355,10 @@
   .htile .hst { order: 3; font-family: var(--mono); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; display: inline-flex; align-items: center; gap: 6px; }
   .htile .hst::before { content: ""; width: 6px; height: 6px; background: currentColor; transform: rotate(45deg); border-radius: 1px; }
   /* The marks drift slowly through ink, orange and pink, each tile a little out of step with the others. */
-  .htile:not(.soon) .hg svg { animation: hcol 14s ease-in-out infinite; }
+  .htile:not(.soon) .hg svg { animation: hcol 18s ease-in-out infinite; }
   .htile:nth-child(2) .hg svg { animation-delay: -3s; } .htile:nth-child(3) .hg svg { animation-delay: -7s; } .htile:nth-child(5) .hg svg { animation-delay: -10s; }
   .htile:nth-child(6) .hg svg { animation-delay: -5s; animation-duration: 16s; } .htile:nth-child(2) .hg svg { animation-duration: 12s; } .htile:nth-child(3) .hg svg { animation-duration: 15s; }
-  @keyframes hcol { 0%, 22%, 100% { color: var(--ink); } 40% { color: #E74B25; } 62% { color: #F39AB8; } 80% { color: var(--ink); } }
+  @keyframes hcol { 0%, 16%, 100% { color: var(--ink); } 30% { color: #E74B25; } 44% { color: #F39AB8; } 58% { color: #6F8FCB; } 72% { color: #FF8246; } 86% { color: var(--ink); } }
   .htile.hot .hg svg { animation-name: hcolhot; } @keyframes hcolhot { 0%, 30%, 100% { color: #1D1D1B; } 55% { color: #FFFFFF; } 75% { color: #FFC8DA; } }
   .htile.hot { background: var(--orange); }
   .htile.soon { background: transparent; box-shadow: inset 0 0 0 1.5px rgba(var(--shadow-rgb),.14); cursor: default; } .htile.soon b, .htile.soon .hg { opacity: .35; }
@@ -485,7 +486,7 @@
   .motes i { position: absolute; bottom: -12px; transform: rotate(45deg); background: currentColor; opacity: 0; animation: mote ease-out forwards; }
   @keyframes mote { 12% { opacity: .55; } to { transform: translateY(-560px) rotate(45deg); opacity: 0; } }
   .toast { position: fixed; left: 50%; bottom: max(26px, env(safe-area-inset-bottom)); transform: translate(-50%, 16px); background: var(--ink); color: var(--white); border-radius: 999px; padding: 13px 20px; font-size: 15px; letter-spacing: -.01em; opacity: 0; transition: opacity .6s, transform .6s cubic-bezier(.2,.85,.2,1); z-index: 60; display: flex; gap: 10px; align-items: center; white-space: nowrap; }
-  .toast.on { opacity: 1; transform: translate(-50%, 0); } .toast i { width: 7px; height: 7px; transform: rotate(45deg); background: #6FD39A; }
+  .toast.on { opacity: 1; transform: translate(-50%, 0); } .toast i { width: 7px; height: 7px; transform: rotate(45deg); background: var(--lime); }
   /* Back arrow and the jump list: small, top left of the step card. */
   .fnav2 { display: flex; align-items: center; gap: 4px; margin-left: -8px; }
   .bk { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: rgba(var(--ink-rgb),.55); transition: background .15s; } .bk svg { width: 20px; height: 20px; }
@@ -535,7 +536,7 @@
   .bigck circle { fill: transparent; stroke: rgba(var(--ink-rgb),.25); stroke-width: 1.2; transition: fill .4s .1s, stroke .4s .1s; } .bigck path { fill: none; stroke: var(--white); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 16; stroke-dashoffset: 16; transition: stroke-dashoffset .5s .45s ease-out; }
   .bigck.on circle { fill: var(--ink); stroke: var(--ink); } .bigck.on path { stroke-dashoffset: 0; }
   .toast button { color: #6FD39A; font-size: 10.5px; padding: 4px 0 4px 8px; margin-left: 4px; border-left: 1px solid rgba(255,255,255,.2); }
-  .practice { display: flex; justify-content: space-between; align-items: center; gap: 10px; border: 1.5px dashed rgba(var(--ink-rgb),.3); border-radius: 999px; padding: 9px 9px 9px 16px; }
+  .practice { display: flex; justify-content: space-between; align-items: center; gap: 10px; border: 1.5px dashed var(--blue); border-radius: 999px; padding: 9px 9px 9px 16px; }
   .practice .mono { font-size: 10px; opacity: .7; } .practice button { background: var(--ink); color: var(--white); border-radius: 999px; padding: 8px 12px; opacity: 1; }
   /* The loader (Zach: an all black screen, just the white logo, true to its shape, with the animation inside it).
      The mark never moves or changes shape: its three eyes change color together, and the pupils look around. */
@@ -543,14 +544,14 @@
   .loader h1 { font-size: clamp(28px, 5vw, 40px); } .loader .mono { opacity: .6; } .loader h1:empty, .loader .mono:empty { display: none; }
   .logo3 { width: 92px; height: auto; display: block; animation: lpop .9s cubic-bezier(.2,1.35,.35,1) both; }
   @keyframes lpop { from { transform: scale(.45); opacity: 0; filter: blur(6px); } 60% { opacity: 1; filter: blur(0); } }
-  .logo3 .card { animation: lcard 1.6s linear infinite; }
-  .logo3 .eyes { fill: #1D1D1B; animation: lcolor 1.6s linear infinite; }
-  .logo3 .pp { fill: #FFFFFF; animation: lcard 1.6s linear infinite; }
+  .logo3 .card { animation: lcard 2.4s linear infinite; }
+  .logo3 .eyes { fill: #1D1D1B; animation: lcolor 2.4s linear infinite; }
+  .logo3 .pp { fill: #FFFFFF; animation: lcard 2.4s linear infinite; }
   .logo3 .p { transform-box: fill-box; transform-origin: center; animation: llook 6s ease-in-out infinite; }
   .logo3 .p2 { animation-delay: .25s; } .logo3 .p3 { animation-delay: .5s; }
-  /* Five looks, each legible: white and ink, pink and orange, orange and ink, peach and ink, white and orange. */
-  @keyframes lcard { 0%, 16%, 100% { fill: #FFFFFF; } 20%, 36% { fill: #FFC8DA; } 40%, 56% { fill: #E74B25; } 60%, 76% { fill: #F5B5A3; } 80%, 96% { fill: #FFFFFF; } }
-  @keyframes lcolor { 0%, 16%, 100% { fill: #1D1D1B; } 20%, 36% { fill: #E74B25; } 40%, 56% { fill: #1D1D1B; } 60%, 76% { fill: #1D1D1B; } 80%, 96% { fill: #E74B25; } }
+  /* Eight looks, each legible, through the whole brand: white, pink, blue, red, lime, tangerine, peach, white. */
+  @keyframes lcard { 0%, 10.5%, 100% { fill: #FFFFFF; } 12.5%, 23.0% { fill: #FFC8DA; } 25.0%, 35.5% { fill: #819FD6; } 37.5%, 48.0% { fill: #E74B25; } 50.0%, 60.5% { fill: #DCEB4B; } 62.5%, 73.0% { fill: #FF8246; } 75.0%, 85.5% { fill: #F5B5A3; } 87.5%, 98.0% { fill: #FFFFFF; } }
+  @keyframes lcolor { 0%, 10.5%, 100% { fill: #1D1D1B; } 12.5%, 23.0% { fill: #E74B25; } 25.0%, 35.5% { fill: #1D1D1B; } 37.5%, 48.0% { fill: #1D1D1B; } 50.0%, 60.5% { fill: #1D1D1B; } 62.5%, 73.0% { fill: #1D1D1B; } 75.0%, 85.5% { fill: #1D1D1B; } 87.5%, 98.0% { fill: #E74B25; } }
   @keyframes llook { 0%, 12%, 100% { transform: translate(0, 0); } 24%, 36% { transform: translate(-11px, 0); } 50%, 62% { transform: translate(11px, 0); } 76%, 86% { transform: translate(0, -3px); } }
   .loadov { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; background: #1D1D1B; opacity: 0; transition: opacity .3s; }
   .loadov.on { opacity: 1; }
@@ -588,7 +589,7 @@
   .drbtn i { font-style: normal; font-size: 10px; opacity: .5; }
   .inhead .drp { left: auto; right: 0; }
   .ihero { position: relative; overflow: hidden; background: var(--ink); color: var(--white); border-radius: 30px; padding: 26px 24px 22px; display: grid; gap: 14px; animation: rise .55s cubic-bezier(.2,.85,.2,1) both; }
-  .iglow { position: absolute; inset: -30% -10% auto auto; width: 70%; height: 160%; background: radial-gradient(closest-side, rgba(231,75,37,.35), transparent), radial-gradient(closest-side at 30% 70%, rgba(255,200,218,.22), transparent); filter: blur(10px); animation: iglow 9s ease-in-out infinite; pointer-events: none; }
+  .iglow { position: absolute; inset: -30% -10% auto auto; width: 75%; height: 170%; background: radial-gradient(closest-side, rgba(231,75,37,.34), transparent), radial-gradient(closest-side at 25% 75%, rgba(129,159,214,.34), transparent), radial-gradient(closest-side at 70% 20%, rgba(220,235,75,.16), transparent); filter: blur(12px); animation: iglow 9s ease-in-out infinite; pointer-events: none; }
   @keyframes iglow { 50% { transform: translate(-8%, 6%) scale(1.08); } }
   .ik { display: flex; align-items: center; gap: 9px; opacity: .65; position: relative; } .ik i { width: 8px; height: 8px; background: var(--orange); transform: rotate(45deg); border-radius: 1.5px; animation: hbreathe 3.6s ease-in-out infinite; }
   .ihn { display: flex; align-items: baseline; gap: 12px; position: relative; } .ihn b { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: clamp(64px, 12vw, 112px); line-height: .9; letter-spacing: -.03em; color: #8FE0B0; } .ihn span { opacity: .6; font-size: 18px; }
@@ -725,6 +726,7 @@
     .pink, .vs, .row select.set, .row .due.set, .maprow, .htile.hot, .orange, .finrow.go, .otile.win, .pill.hot, .cchip.apple { color: #1D1D1B; }
     .htile.hot .hg svg { animation-name: hcolhotd; } @keyframes hcolhotd { 0%, 30%, 100% { color: #1D1D1B; } 55% { color: #FFFFFF; } 75% { color: #FFC8DA; } }
     .htile.hot b, .htile.hot .hst { color: #1D1D1B; }
+    .htile:not(.soon):not(.hot) .hg svg { animation-name: hcold; } @keyframes hcold { 0%, 14%, 100% { color: var(--ink); } 28% { color: #E74B25; } 42% { color: #F39AB8; } 56% { color: #819FD6; } 70% { color: #DCEB4B; } 84% { color: #FF8246; } }
     .ihero, .moment.red { background: #0A0A09; color: #EDEBE8; }
     .moment.green, .moment.even { background: #1A1A19; }
     .toast { background: #EDEBE8; color: #1D1D1B; } .toast button { color: var(--green); border-left-color: rgba(0,0,0,.15); }
@@ -2671,7 +2673,8 @@
   function motes(box) {
     if (calm) return;
     const c = el("div", "motes");
-    for (let i = 0; i < 30; i++) { const p = el("i"), sz = 5 + Math.random() * 8; p.style.cssText = `left:${4 + Math.random() * 92}%;width:${sz}px;height:${sz}px;animation-duration:${2.8 + Math.random() * 2.4}s;animation-delay:${.2 + Math.random() * 1.2}s`; c.append(p); }
+    const MC = ["#1C8A4E", "#DCEB4B", "#819FD6", "#FFC8DA", "#FF8246"];
+    for (let i = 0; i < 30; i++) { const p = el("i"), sz = 5 + Math.random() * 8; p.style.cssText = `color:${MC[i % MC.length]};left:${4 + Math.random() * 92}%;width:${sz}px;height:${sz}px;animation-duration:${2.8 + Math.random() * 2.4}s;animation-delay:${.2 + Math.random() * 1.2}s`; c.append(p); }
     box.append(c);
   }
   // Green: hell yes, the savings counting up, diamonds rising. Red: the screen goes dark and the debt counts up in
@@ -2981,8 +2984,8 @@
       { label: "Saved", v: saved, pv: crng ? sum(prev, (r) => r.savings) : null, up: true, vals: cur.map((r) => Number(r.savings) || 0), c: "var(--green)" },
       { label: "Paid to the cards", v: paid, pv: crng ? sum(prev, (r) => r.card_pay) : null, up: true, vals: cur.map((r) => Number(r.card_pay) || 0), c: "currentColor" },
       { label: "Still on the cards", v: stillOn || 0, pv: crng && prev.length ? last(prev, (r) => r.short) : null, up: false, vals: cur.map((r) => Number(r.short) || 0), c: "#E74B25", sub: "After the last payday" },
-      { label: "Take-home", v: sum(cur, takeOf), pv: crng ? sum(prev, takeOf) : null, up: true, vals: cur.map(takeOf), c: "currentColor", sub: "Yours, plus household pay after its tax" },
-      { label: "Set aside for taxes", v: sum(cur, taxOf), pv: crng ? sum(prev, taxOf) : null, up: true, vals: cur.map(taxOf), c: "currentColor", sub: q.label + " estimate: " + money(q.sum * FED_SHARE, false) + " federal, " + money(q.sum * (1 - FED_SHARE), false) + " state" },
+      { label: "Take-home", v: sum(cur, takeOf), pv: crng ? sum(prev, takeOf) : null, up: true, vals: cur.map(takeOf), c: "#819FD6", sub: "Yours, plus household pay after its tax" },
+      { label: "Set aside for taxes", v: sum(cur, taxOf), pv: crng ? sum(prev, taxOf) : null, up: true, vals: cur.map(taxOf), c: "#FF8246", sub: q.label + " estimate: " + money(q.sum * FED_SHARE, false) + " federal, " + money(q.sum * (1 - FED_SHARE), false) + " state" },
       { label: "3iM net", v: sum(cur, (r) => r.net), pv: crng ? sum(prev, (r) => r.net) : null, up: true, vals: cur.map((r) => Number(r.net) || 0), c: "currentColor" }];
     const kp = el("div", "ikpis");
     K.forEach((k, i) => {
