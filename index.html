@@ -330,6 +330,21 @@
   .dnext { display: flex; align-items: center; gap: 8px; opacity: .5; padding-top: 14px; margin-top: 8px; border-top: 1px solid rgba(var(--ink-rgb),.08); }
   .dnext svg { width: 15px; height: 15px; }
   .dgrid { margin-top: 4px; }
+  /* Projections. */
+  #proj.on { display: grid; gap: 12px; align-content: start; }
+  .pjhero .ihn b { color: var(--lime); }
+  .pjhg { position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px 22px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.12); }
+  .pjhg div { display: grid; gap: 6px; } .pjhg .mono { font-size: 9.5px; opacity: .55; line-height: 1.4; } .pjhg b { font-weight: 500; font-size: 26px; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .pjgrid { display: grid; gap: 10px; }
+  .pjcard { background: var(--white); border-radius: 26px; padding: 20px 20px 18px; display: grid; gap: 16px; align-content: start; animation: rise .55s cubic-bezier(.2,.85,.2,1) both; }
+  .pjh { display: flex; align-items: center; gap: 10px; font-weight: 500; font-size: 19px; letter-spacing: -.02em; } .pjh i { width: 9px; height: 9px; transform: rotate(45deg); border-radius: 1.5px; flex: none; }
+  .pjcells { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 14px 18px; }
+  .pjc { display: grid; gap: 5px; } .pjc .mono, .pjbl .mono { font-size: 9.5px; opacity: .5; line-height: 1.4; } .pjc b { font-weight: 500; font-size: 22px; letter-spacing: -.025em; font-variant-numeric: tabular-nums; }
+  .pjbl { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-top: 14px; border-top: 1px solid rgba(var(--ink-rgb),.08); }
+  .pjcard.one .pjbl { border-top: 0; padding-top: 0; }
+  .pjbl b { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: clamp(40px, 6vw, 52px); line-height: .95; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .pjfoot { opacity: .45; font-size: 9.5px; text-align: center; padding: 10px 0 30px; } .pjfoot a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+  @media (min-width: 820px) { .pjgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pjcard.one { align-content: space-between; } }
   /* Home: the app grid. */
   #home.on { display: flex; flex-direction: column; gap: 34px; padding-bottom: 130px; }
   .hmark { font-family: var(--serif); font-style: italic; font-size: 34px; line-height: 1; letter-spacing: -.02em; padding-top: 18px; }
@@ -762,6 +777,8 @@
       <div class="hgrid" id="hgrid"></div>
       <p class="mono err" id="homeerr"></p>
     </section>
+    <!-- Projections (Zach, Dec 1): the Totals tab of the 3iM Clients sheet, read live every time it opens. -->
+    <section class="screen" id="proj"><div class="fnav"><button class="home" id="pjback" aria-label="Back to 3iM">3iM</button></div><div id="pjmain" style="display:grid;gap:12px"></div></section>
     <section class="screen" id="ranks">
       <div class="fnav"><button class="home" id="rkback" aria-label="Back to 3iM">3iM</button></div>
       <div class="pdtop"><h1>Rank tasks</h1><span class="mono" id="hcount"></span></div>
@@ -865,7 +882,7 @@
   const qs = new URLSearchParams(location.search), demo = qs.has("demo");
   let token = qs.get("t");
   const $ = (id) => document.getElementById(id);
-  const show = (id) => { document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("on", s.id === id)); document.body.classList.toggle("wide", id === "map"); document.body.classList.toggle("fin", /^(payday|paydone|insights|paysettings|home|ranks|load)$/.test(id)); if (id !== "map" && document.body.classList.contains("full")) $("zfull").click(); window.scrollTo(0, 0); };
+  const show = (id) => { document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("on", s.id === id)); document.body.classList.toggle("wide", id === "map"); document.body.classList.toggle("fin", /^(payday|paydone|insights|paysettings|home|ranks|load|proj)$/.test(id)); if (id !== "map" && document.body.classList.contains("full")) $("zfull").click(); window.scrollTo(0, 0); };
   const pad = (n) => String(n).padStart(2, "0");
   const store = { get: (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 
@@ -1151,7 +1168,7 @@
       null,
       { name: "Pay Day", k: "pay day payday money paycheck transfer cards", mark: HM.pay, hot: f.ready && f.status !== "finished", st: f.status === "open" ? "In progress" : f.ready && f.status !== "finished" ? "Ready" : "", go: () => finOpen("payday") },
       { name: "Insights", k: "insights money history compare net cards saved", mark: HM.ins, go: () => finOpen("insights") },
-      { name: "Projections", k: "projections forecast future", mark: HM.proj, soon: true },
+      { name: "Projections", k: "projections forecast future totals monthly family earnings", mark: HM.proj, go: projOpen },
       { name: "Savings", k: "savings goals save", mark: HM.save, soon: true }];
     const g = $("hgrid"); g.innerHTML = "";
     for (const t of T) {
@@ -2764,6 +2781,58 @@
     finTabs("payday"); history.replaceState(null, "", "#practice"); renderPayday(); show("payday");
   }
 
+
+  // ----- Projections: the sheet's Totals tab, live. The sheet is the source of truth; nothing here keeps a copy. -----
+  const PJ_DEMO = { at: new Date().toISOString(), sheet: null, sections: [
+    { title: "Your Monthly Totals", items: [{ label: "Retainer Total", value: "$5,000" }, { label: "Commission Total", value: "$3,200" }, { label: "Partner Cut", value: "$900" }, { label: "Total Revenue", value: "$9,100" }, { label: "Gross Profit", value: "$7,900" }, { label: "Net Profit", value: "$5,372" }] },
+    { title: "Household Monthly Totals", items: [{ label: "W2 Total", value: "$4,800" }, { label: "W2 Profit", value: "$3,552" }, { label: "3iM Total", value: "$1,000" }, { label: "3iM Profit", value: "$680" }, { label: "Net Profit", value: "$4,232" }] },
+    { title: "Other Income", items: [{ label: "Rent In", value: "$300" }] },
+    { title: "Family Total", items: [{ label: "Gross Earnings", value: "$15,200" }, { label: "Net Earnings", value: "$9,904" }, { label: "Savings After Typical Spend", value: "$2,404" }, { label: "401(k) Future Savings After Goals", value: "$1,520" }] }] };
+  const PJ_ACC = ["#819FD6", "#F39AB8", "#FF8246", "#DCEB4B"];
+  const pjTitle = (t) => String(t).replace(/\s*(monthly\s*)?totals?$/i, "").trim() || t;
+  $("pjback").onclick = () => { history.replaceState(null, "", location.pathname + location.search); home(); };
+  async function projOpen() {
+    $("scope").textContent = "Projections"; history.replaceState(null, "", "#projections");
+    let P;
+    if (demo) P = PJ_DEMO;
+    else {
+      let r; try { r = await withLoader(fetch(API + "?proj=1&k=" + encodeURIComponent(key))); } catch { return fail("Can't reach Sol.", "Check your connection and reload"); }
+      P = await r.json().catch(() => null);
+      if (!r.ok || !P || !P.sections) { toast((P && P.error) || "Couldn't read the sheet."); return; }
+    }
+    renderProj(P); show("proj");
+  }
+  function renderProj(P) {
+    const box = $("pjmain"); box.innerHTML = "";
+    const top = el("div", "pdtop"); top.append(el("h1", "", "Projections"), el("span", "mono", "Each month")); box.append(top);
+    if (!P.sections.length) { box.append(el("div", "empty lede", "The Totals tab came back empty.")); return; }
+    // The family total leads, like the short version on Insights; every other section is a card of its numbers.
+    const fi = P.sections.findIndex((x) => /family/i.test(x.title)), hs = fi >= 0 ? P.sections[fi] : P.sections[P.sections.length - 1];
+    const lead = hs.items.find((x) => /^net/i.test(x.label)) || hs.items[0];
+    const hero = el("section", "ihero pjhero"), glow = el("div", "iglow"); hero.append(glow);
+    const hk = el("div", "mono ik"); hk.append(el("i"), el("span", "", pjTitle(hs.title))); hero.append(hk);
+    const hn = el("div", "ihn"); hn.append(el("b", "", lead.value), el("span", "", lead.label.toLowerCase())); hero.append(hn);
+    const hg = el("div", "pjhg");
+    for (const it of hs.items) if (it !== lead) { const c = el("div"); c.append(el("span", "mono", it.label), el("b", "", it.value)); hg.append(c); }
+    hero.append(hg); box.append(hero);
+    const grid = el("div", "pjgrid");
+    P.sections.forEach((sec, si) => {
+      if (sec === hs) return;
+      const card = el("section", "pjcard" + (sec.items.length === 1 ? " one" : "")); card.style.animationDelay = (0.05 * si) + "s";
+      const h = el("div", "pjh"), d = el("i"); d.style.background = PJ_ACC[si % PJ_ACC.length]; h.append(d, el("span", "", pjTitle(sec.title))); card.append(h);
+      // The last number in a section is its bottom line; it gets the room.
+      const last = sec.items[sec.items.length - 1], cells = el("div", "pjcells");
+      for (const it of sec.items) { if (it === last && sec.items.length > 1) continue; const c = el("div", "pjc"); c.append(el("span", "mono", it.label), el("b", "", it.value)); cells.append(c); }
+      const bl = el("div", "pjbl"); bl.append(el("span", "mono", last.label), el("b", "", last.value));
+      if (sec.items.length > 1) card.append(cells);
+      card.append(bl); grid.append(card);
+    });
+    box.append(grid);
+    const foot = el("div", "mono pjfoot"); foot.append("Live from the 3iM Clients sheet · " + new Date(P.at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }));
+    if (P.sheet) { const a = el("a", "", "Open it"); a.href = P.sheet; a.target = "_blank"; a.rel = "noopener"; foot.append("  ·  ", a); }
+    box.append(foot);
+  }
+
   // ----- Settings: cards, cash costs, contractors, the numbers, the tax rate -----
   function cfgSave() {
     const sv = $("cfgsaved"); if (pdPractice) { if (sv) sv.textContent = "Practice round: not saved"; return; } if (sv) sv.textContent = "Saving";
@@ -3053,9 +3122,9 @@
 
   async function boot() {
     const fin = /^#(payday|insights|paysettings)$/.test(location.hash) ? location.hash.slice(1) : null;
-    if (demo) { const d = qs.get("demo"); return d === "home" ? home() : d === "map" ? openMap() : d === "practice" ? practiceStart() : /^(payday|insights|paysettings)$/.test(d) ? finOpen(d) : loadSession(); }
+    if (demo) { const d = qs.get("demo"); return d === "home" ? home() : d === "map" ? openMap() : d === "practice" ? practiceStart() : d === "projections" ? projOpen() : /^(payday|insights|paysettings)$/.test(d) ? finOpen(d) : loadSession(); }
     if (token) return loadSession();
-    if (key) return location.hash === "#map" ? openMap() : location.hash === "#practice" ? practiceStart() : fin ? finOpen(fin) : home();
+    if (key) return location.hash === "#map" ? openMap() : location.hash === "#practice" ? practiceStart() : location.hash === "#projections" ? projOpen() : fin ? finOpen(fin) : home();
     fail("No link.", "Ask Sol for a stack rank, or for your app link");
   }
 
