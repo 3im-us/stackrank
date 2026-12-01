@@ -319,107 +319,152 @@
   .card2 { background: var(--white); border-radius: 26px; padding: 22px 20px; display: grid; gap: 14px; }
   .pill { display: inline-flex; align-items: center; justify-content: center; gap: 10px; border-radius: 999px; padding: 15px 22px; font-weight: 500; font-size: 16px; letter-spacing: -.01em; background: var(--white); }
   .pill.hot { background: var(--orange); } .pill.ink { background: var(--ink); color: var(--white); } .pill[disabled] { opacity: .4; }
-  .pdgrid { display: grid; gap: 12px; align-items: start; }
-  .pdmain { display: grid; gap: 10px; min-width: 0; }
-  .stage { background: var(--white); border-radius: 26px; padding: 18px 20px 10px; display: flex; flex-direction: column; transition: opacity .25s; }
-  .stage > h2 { display: flex; align-items: center; gap: 12px; font-weight: 500; font-size: 21px; letter-spacing: -.02em; padding: 2px 0 12px; }
-  .stage > h2 .num { width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid rgba(29,29,27,.22); display: grid; place-items: center; font-family: var(--mono); font-size: 11px; font-weight: 400; flex: none; transition: background .25s, border-color .25s; }
-  .stage.now > h2 .num { background: var(--orange); border-color: var(--orange); }
-  .stage.done > h2 .num { background: var(--ink); border-color: var(--ink); font-size: 0; }
-  .stage.done > h2 .num::after { content: ""; width: 10px; height: 6px; border-left: 2px solid var(--white); border-bottom: 2px solid var(--white); transform: rotate(-45deg) translate(1px, -1px); }
-  .stage > h2 .st { margin-left: auto; font-family: var(--mono); font-size: 10.5px; letter-spacing: .05em; text-transform: uppercase; font-weight: 400; opacity: .55; text-align: right; }
-  /* Only the stage he's on is open. Finished ones fold to one line he can tap to look again; later ones wait, faint. */
-  .stage.fold > :not(h2) { display: none; } .stage.fold > h2 { padding-bottom: 8px; }
-  .stage.done > h2 { cursor: pointer; }
-  .stage.done { min-height: 0; flex: none; gap: 0; justify-content: flex-start; } /* not the stack rank's .done */
-  .stage.locked { opacity: .4; } .stage.locked .step, .stage.locked .addstep { pointer-events: none; }
-  .stage .lock { display: none; }
-  .steps { display: flex; flex-direction: column; }
-  .step { display: grid; grid-template-columns: 36px 1fr auto; gap: 4px 8px; align-items: start; padding: 14px 0; border-top: 1px solid rgba(29,29,27,.08); }
-  .step .ck { width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid rgba(29,29,27,.3); display: grid; place-items: center; transition: background .15s, border-color .15s, box-shadow .2s; margin-top: 1px; }
-  .step .ck::after { content: ""; width: 10px; height: 6px; border-left: 2px solid var(--white); border-bottom: 2px solid var(--white); transform: rotate(-45deg) translate(1px, -1px); opacity: 0; }
-  .step.next .ck { border-color: var(--orange); box-shadow: 0 0 0 5px rgba(231,75,37,.14); }
-  .step.on .ck { background: var(--ink); border-color: var(--ink); box-shadow: none; } .step.on .ck::after { opacity: 1; }
-  .step.wait .ck { border-style: dashed; }
-  .step.skip .ck { border-color: rgba(29,29,27,.15); } .step.skip .ck::after { opacity: 1; border-color: rgba(29,29,27,.3); }
-  .step.shake { animation: shake .3s; } @keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
-  .step .tx { font-size: 17px; line-height: 1.45; letter-spacing: -.01em; overflow-wrap: anywhere; transition: opacity .2s; }
-  .step.on .tx, .step.skip .tx { opacity: .45; }
-  .step .sk { display: block; margin-top: 3px; }
-  .step .qn { width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid rgba(29,29,27,.2); font-family: var(--mono); font-size: 11px; }
-  .step .qn.on { background: var(--ink); color: var(--white); border-color: var(--ink); }
-  .step .note { grid-column: 2 / -1; font-family: var(--mono); font-size: 12px; line-height: 1.6; background: var(--fog); border-radius: 14px; padding: 11px 13px; white-space: pre-wrap; }
-  .step .body { grid-column: 2 / -1; padding-top: 6px; min-width: 0; }
-  .step .need { grid-column: 2 / -1; color: var(--orange); }
-  .tok { display: inline; background: var(--fog); padding: 2px 7px; border-radius: 7px; font-weight: 600; font-variant-numeric: tabular-nums; cursor: copy; white-space: nowrap; transition: background .15s; -webkit-box-decoration-break: clone; }
-  .step.next .tx .tok { background: var(--orange); }
-  .tok.copied { background: var(--ink) !important; color: var(--white); } .tok.copied::after { content: " copied"; font-family: var(--mono); font-size: 10px; font-weight: 400; text-transform: uppercase; letter-spacing: .06em; }
-  .step.on .tok, .step.skip .tok { background: transparent; }
-  .mrow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(120px, 170px); gap: 10px; align-items: center; padding: 4px 0; }
-  .mrow .nm { font-size: 16px; letter-spacing: -.01em; line-height: 1.2; overflow-wrap: anywhere; }
-  .mrow .nm small { display: block; font-family: var(--mono); font-size: 10px; letter-spacing: .05em; text-transform: uppercase; opacity: .45; margin-top: 3px; }
-  .mrow .nm .tagm { margin-left: 6px; }
-  .tagm { font-family: var(--mono); font-size: 9.5px; letter-spacing: .06em; text-transform: uppercase; border: 1px solid currentColor; border-radius: 999px; padding: 1px 7px; opacity: .6; white-space: nowrap; vertical-align: middle; }
+  /* PAY DAY, second pass: one card on screen at a time, lots of air, one orange thing (the button to press). */
+  body.fin { --green: #1C8A4E; }
+  .pdgrid { display: grid; gap: 14px; align-items: start; }
+  .pdmain { display: grid; gap: 14px; min-width: 0; }
+  .pdtop { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 18px 2px 0; }
+  .pdtop h1 { font-size: clamp(40px, 7vw, 60px); }
+  .pdtop .mono { opacity: .5; }
+  .trail { display: grid; gap: 0; }
+  .trail .tg { display: flex; justify-content: space-between; padding: 4px 2px 6px; opacity: .5; font-size: 10.5px; }
+  .trow { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 4px; border-top: 1px solid rgba(29,29,27,.07); text-align: left; width: 100%; font-size: 15px; letter-spacing: -.01em; }
+  .trow > span { opacity: .6; } .trow b { font-weight: 500; font-variant-numeric: tabular-nums; opacity: .75; }
+  .trow .ck2 { width: 20px; height: 20px; }
+  .focus { background: var(--white); border-radius: 30px; padding: 24px 22px 20px; display: grid; gap: 22px; animation: rise .55s cubic-bezier(.2,.85,.2,1) both; }
+  .focus.leave { animation: leave .22s ease-in forwards; }
+  @keyframes rise { from { opacity: 0; transform: translateY(16px); } }
+  @keyframes leave { to { opacity: 0; transform: translateY(-10px); } }
+  .focus.shake { animation: shake .3s; } @keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+  .focus .fk { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 28px; }
+  .focus .fk > .mono { opacity: .45; }
+  .focus h2 { font-weight: 500; font-size: clamp(30px, 4.6vw, 40px); letter-spacing: -.035em; line-height: 1.05; }
+  .focus .lede { opacity: .65; }
+  .qn { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid rgba(29,29,27,.18); font-family: var(--mono); font-size: 11px; transition: background .2s, color .2s; }
+  .qn.on { background: var(--ink); color: var(--white); border-color: var(--ink); }
+  .note { font-family: var(--mono); font-size: 12px; line-height: 1.65; background: var(--fog); border-radius: 16px; padding: 12px 14px; white-space: pre-wrap; animation: rise .3s ease both; }
+  .note .tok { font-weight: 700; }
+  .route { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: clamp(19px, 2.6vw, 23px); letter-spacing: -.02em; line-height: 1.2; }
+  .route i { font-style: normal; opacity: .35; }
+  .xamt { display: flex; align-items: center; gap: 10px; }
+  .xamt b { font-weight: 500; font-size: clamp(48px, 9vw, 72px); letter-spacing: -.045em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .big-in { display: grid; gap: 10px; }
+  .big-in .money { border-radius: 20px; }
+  .big-in .money span { font-size: 22px; padding-left: 18px; }
+  .big-in .money input { font-size: clamp(32px, 6vw, 44px); padding: 16px 18px 16px 6px; letter-spacing: -.03em; text-align: left; }
+  .last { opacity: .4; padding-left: 2px; }
+  .rows { display: grid; }
+  .prow2 { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid rgba(29,29,27,.07); flex-wrap: wrap; }
+  .prow2:first-child { border-top: 0; }
+  .prow2 .money { width: 150px; flex: none; } .prow2.pay .money { width: 128px; }
+  .nm2 { flex: 1; min-width: 0; font-size: 17px; letter-spacing: -.015em; line-height: 1.2; }
+  .nm2 small { display: block; font-family: var(--mono); font-size: 10px; letter-spacing: .05em; text-transform: uppercase; opacity: .42; margin-top: 4px; }
+  .own { font-family: var(--mono); font-size: 9.5px; letter-spacing: .06em; text-transform: uppercase; background: var(--fog); border-radius: 999px; padding: 3px 8px; margin-left: 8px; vertical-align: 2px; white-space: nowrap; }
+  .prow2.on .nm2, .prow2.on .amt2, .prow2.on .money { opacity: .38; }
+  .prow2.zero .ck2, .prow2.zero .cp { visibility: hidden; }
+  .amt2.m { display: none; }
+  .amt2 { font-weight: 500; font-size: 18px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .prow2 .tl { flex-basis: 100%; padding-left: 0; }
+  .tl summary { cursor: pointer; opacity: .5; font-size: 10px; list-style: none; padding: 2px 0; } .tl summary::-webkit-details-marker { display: none; } .tl summary::after { content: " +"; } .tl[open] summary::after { content: " −"; }
+  .tl > div { display: flex; justify-content: space-between; gap: 12px; font-family: var(--mono); font-size: 11px; opacity: .65; padding: 5px 0 0; }
+  .nm2 input.oneoff { font: inherit; border: 0; background: var(--fog); border-radius: 10px; padding: 9px 10px; width: 100%; color: var(--ink); outline: 0; }
+  .nm2 .hh { display: inline-flex; gap: 6px; align-items: center; font-size: 10px; margin: 8px 12px 0 0; opacity: .6; } .nm2 .hh input { accent-color: var(--ink); }
+  .nm2 .rm { font-size: 10px; opacity: .45; text-decoration: underline; text-underline-offset: 3px; }
+  /* A card's chip: its issuer's color, like the card in his wallet. */
+  .cchip { width: 38px; height: 25px; border-radius: 5px; display: grid; place-items: center; flex: none; color: #fff; font-family: var(--sans); font-weight: 700; font-size: 6.5px; letter-spacing: .03em; line-height: 1.05; text-align: center; white-space: pre-line;
+    background-image: linear-gradient(135deg, rgba(255,255,255,.28), rgba(255,255,255,0) 60%); box-shadow: inset 0 0 0 1px rgba(0,0,0,.06); }
+  .cchip.amex { background-color: #016FD0; } .cchip.chase { background-color: #117ACA; } .cchip.citi { background-color: #003B70; font-size: 10px; font-weight: 600; letter-spacing: 0; }
+  .cchip.capitalone { background-color: #0E3A5C; font-size: 5.5px; } .cchip.barclays { background-color: #00AEEF; font-size: 5.5px; } .cchip.discover { background-color: #F27019; font-size: 5.5px; }
+  .cchip.apple { background-color: #F2F2F4; color: var(--ink); font-size: 8px; font-weight: 600; letter-spacing: 0; box-shadow: inset 0 0 0 1px rgba(29,29,27,.14); } .cchip.other { background-color: #9A9893; }
+  /* The quiet copy button: an outline icon that turns into a check for a moment. */
+  .cp { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; color: rgba(29,29,27,.42); flex: none; transition: background .15s, color .15s; }
+  .cp svg { width: 18px; height: 18px; } .cp:hover { background: var(--fog); color: var(--ink); } .cp.ok { color: var(--ink); } .cp.ok svg { animation: popin .3s cubic-bezier(.2,.85,.2,1.4); }
+  .xamt .cp { width: 44px; height: 44px; } .xamt .cp svg { width: 22px; height: 22px; }
+  @keyframes popin { from { transform: scale(.5); opacity: 0; } }
+  /* The check: a thin ring, like the home screen's line marks; done fills it and draws the tick. */
+  .ck2 { width: 30px; height: 30px; flex: none; display: grid; }
+  .ck2 svg { width: 100%; height: 100%; overflow: visible; }
+  .ck2 circle { fill: transparent; stroke: rgba(29,29,27,.28); stroke-width: 1.4; transition: fill .3s, stroke .3s; }
+  .ck2 path { fill: none; stroke: var(--white); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 16; stroke-dashoffset: 16; transition: stroke-dashoffset .35s .08s ease-out; }
+  .ck2.on circle { fill: var(--ink); stroke: var(--ink); } .ck2.on path { stroke-dashoffset: 0; }
+  .ck2:not(.on):hover circle { stroke: var(--ink); }
+  .fact { display: flex; justify-content: space-between; align-items: baseline; padding: 14px 0 0; border-top: 1.5px solid rgba(29,29,27,.12); }
+  .fact .mono { opacity: .5; } .fact b { font-weight: 500; font-size: 20px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  /* The one button. Faint until it can be pressed; then orange, breathing slowly. */
+  .go { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; border-radius: 999px; padding: 19px 24px; background: var(--fog); font-weight: 500; font-size: 17px; letter-spacing: -.01em; transition: background .35s, color .35s; }
+  .go .mono { opacity: .55; font-size: 10.5px; }
+  .go.ready { background: var(--orange); animation: breathe 3.4s ease-in-out infinite; }
+  .go:not(.ready) { color: rgba(29,29,27,.5); }
+  @keyframes breathe { 50% { box-shadow: 0 0 0 9px rgba(231,75,37,.11); } }
+  .linkb { font-family: var(--mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; opacity: .55; text-decoration: underline; text-underline-offset: 3px; padding: 4px 0; justify-self: start; }
+  .hintl { font-family: var(--mono); font-size: 10.5px; letter-spacing: .04em; text-transform: uppercase; opacity: .55; padding: 6px 0 2px; line-height: 1.55; }
   .money { display: flex; align-items: center; background: var(--fog); border-radius: 14px; min-width: 0; transition: box-shadow .15s; }
   .money span { padding-left: 12px; font-family: var(--mono); font-size: 13px; opacity: .45; }
   .money input { font: inherit; font-size: 16px; width: 100%; min-width: 0; border: 0; background: transparent; padding: 12px 12px 12px 4px; color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; outline: 0; border-radius: 0; }
-  .money:focus-within { box-shadow: 0 0 0 2px var(--orange); }
-  .money.small input { padding: 9px 10px 9px 2px; font-size: 15px; }
-  .hintl { font-family: var(--mono); font-size: 10.5px; letter-spacing: .04em; text-transform: uppercase; opacity: .55; padding: 6px 0 2px; line-height: 1.55; }
-  .linkb { font-family: var(--mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; opacity: .6; text-decoration: underline; text-underline-offset: 3px; padding: 8px 0 2px; }
-  .plan { display: grid; gap: 4px; margin-top: 4px; }
-  .prow { display: grid; grid-template-columns: 30px 1fr auto; gap: 8px; align-items: center; background: var(--fog); border-radius: 14px; padding: 10px 12px; }
-  .prow .ck { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid rgba(29,29,27,.35); display: grid; place-items: center; }
-  .prow .ck::after { content: ""; width: 8px; height: 5px; border-left: 2px solid var(--white); border-bottom: 2px solid var(--white); transform: rotate(-45deg) translate(1px, -1px); opacity: 0; }
-  .prow.on .ck { background: var(--ink); border-color: var(--ink); } .prow.on .ck::after { opacity: 1; } .prow.on .pn { opacity: .45; }
-  .prow .pn { font-size: 15px; line-height: 1.25; } .prow .pn small { display: block; font-family: var(--mono); font-size: 10px; letter-spacing: .05em; text-transform: uppercase; opacity: .5; margin-top: 2px; }
-  .prow .tok { background: var(--white); }
-  .addstep { margin: 8px 0 6px; border: 1.5px dashed rgba(29,29,27,.25); border-radius: 14px; padding: 12px; font-family: var(--mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; }
-  .pdlinks { display: flex; justify-content: center; gap: 22px; padding: 6px 0 2px; }
-  .pdlinks button { font-family: var(--mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; opacity: .5; text-decoration: underline; text-underline-offset: 3px; padding: 6px 0; }
+  .money:focus-within { box-shadow: 0 0 0 2px var(--ink); }
+  .money.small input { padding: 10px 10px 10px 2px; }
+  .pdlinks { display: flex; justify-content: center; gap: 22px; padding: 4px 0 2px; }
+  .pdlinks button { font-family: var(--mono); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; opacity: .35; padding: 6px 0; }
   .pdlinks button.on { opacity: 1; color: var(--orange); }
-  .pdfin { width: 100%; justify-content: space-between; padding: 18px 24px; }
-  .pdfin span:last-child { font-family: var(--mono); font-size: 10.5px; letter-spacing: .05em; text-transform: uppercase; opacity: .6; }
-  /* Edit mode. */
+  /* Green or red. */
+  .verdict, .finale { background: var(--white); border-radius: 30px; padding: 22px; display: grid; gap: 12px; position: relative; overflow: hidden; animation: rise .6s cubic-bezier(.2,.85,.2,1) both; }
+  .vk { display: flex; align-items: center; gap: 9px; font-size: 10.5px; }
+  .vk i { width: 8px; height: 8px; transform: rotate(45deg); background: currentColor; }
+  .green .vk, .green .vn { color: var(--green); } .red .vk, .red .vn { color: var(--orange); }
+  .vw { display: grid; gap: 8px; position: relative; }
+  .vn { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: clamp(58px, 11vw, 104px); line-height: .92; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .vt { font-size: 18px; letter-spacing: -.015em; line-height: 1.35; max-width: 32ch; }
+  .more { justify-self: start; font-size: 10px; opacity: .45; text-decoration: underline; text-underline-offset: 3px; padding: 2px 0; position: relative; }
+  .moreb { display: grid; gap: 0; position: relative; }
+  .moreb > div { display: flex; justify-content: space-between; gap: 14px; padding: 10px 0; border-top: 1px solid rgba(29,29,27,.07); font-size: 15px; letter-spacing: -.01em; }
+  .moreb span { opacity: .55; } .moreb b { font-weight: 500; text-align: right; font-variant-numeric: tabular-nums; }
+  .finale { padding: 30px 26px 24px; min-height: min(62vh, 520px); align-content: space-between; }
+  .finale .vn { font-size: clamp(76px, 16vw, 168px); }
+  .finale .vt { font-size: 20px; }
+  .finale .glow { position: absolute; inset: -40%; pointer-events: none; background: radial-gradient(circle at 50% 62%, rgba(28,138,78,.16), transparent 52%); animation: glow 5s ease-in-out infinite; }
+  .finale.red .glow { background: radial-gradient(circle at 50% 62%, rgba(231,75,37,.11), transparent 52%); }
+  @keyframes glow { 50% { transform: scale(1.1); opacity: .65; } }
+  .motes { position: absolute; inset: 0; pointer-events: none; color: var(--green); }
+  .finale.red .motes { display: none; }
+  .motes i { position: absolute; bottom: -12px; transform: rotate(45deg); background: currentColor; opacity: 0; animation: mote ease-out forwards; }
+  @keyframes mote { 12% { opacity: .55; } to { transform: translateY(-560px) rotate(45deg); opacity: 0; } }
+  .toast { position: fixed; left: 50%; bottom: max(26px, env(safe-area-inset-bottom)); transform: translate(-50%, 16px); background: var(--ink); color: var(--white); border-radius: 999px; padding: 13px 20px; font-size: 15px; letter-spacing: -.01em; opacity: 0; transition: opacity .6s, transform .6s cubic-bezier(.2,.85,.2,1); z-index: 60; display: flex; gap: 10px; align-items: center; white-space: nowrap; }
+  .toast.on { opacity: 1; transform: translate(-50%, 0); } .toast i { width: 7px; height: 7px; transform: rotate(45deg); background: #6FD39A; }
+  /* The math as a flow: diamonds down a thin line, each number feeding the next. */
+  .math { background: var(--white); border-radius: 30px; padding: 18px 22px; display: grid; gap: 6px; }
+  .math .mh { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .math .mh > button:first-child { font-size: 10.5px; text-align: left; } .math .mh > button:first-child b { font-weight: 400; opacity: .7; }
+  .math .mh > .more { opacity: .4; }
+  .flow { display: grid; position: relative; padding-left: 20px; }
+  .flow::before { content: ""; position: absolute; left: 4px; top: 18px; bottom: 18px; width: 1.5px; background: rgba(29,29,27,.1); }
+  .fn { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 9px 0; position: relative; }
+  .fn::before { content: ""; position: absolute; left: -20px; top: 50%; width: 7px; height: 7px; margin-top: -4px; transform: rotate(45deg); background: var(--white); border: 1.5px solid rgba(29,29,27,.35); }
+  .fn span { font-size: 15px; letter-spacing: -.01em; } .fn b { font-weight: 500; font-size: 17px; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+  .fn.unk b { opacity: .25; }
+  .fn.end b { font-size: 24px; letter-spacing: -.03em; } .fn.end::before { width: 9px; height: 9px; margin-top: -5.5px; left: -21px; }
+  .fn.green b { color: var(--green); } .fn.green::before { background: var(--green); border-color: var(--green); }
+  .fn.red b { color: var(--orange); } .fn.red::before { background: var(--orange); border-color: var(--orange); }
+  .fs { display: none; justify-content: space-between; gap: 10px; font-family: var(--mono); font-size: 10.5px; letter-spacing: .03em; opacity: .5; padding: 1px 0 3px; font-variant-numeric: tabular-nums; }
+  .math.detail .fs { display: flex; animation: rise .3s ease both; }
+  /* Edit mode keeps the full list, by stage. */
+  .stage { background: var(--white); border-radius: 26px; padding: 18px 20px 10px; display: flex; flex-direction: column; }
+  .stage > h2 { font-weight: 500; font-size: 21px; letter-spacing: -.02em; padding: 2px 0 12px; }
+  .steps { display: flex; flex-direction: column; }
+  .step { display: grid; grid-template-columns: 26px 1fr auto; gap: 4px 8px; align-items: start; padding: 14px 0; border-top: 1px solid rgba(29,29,27,.08); }
+  .tok { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .addstep { margin: 8px 0 6px; border: 1.5px dashed rgba(29,29,27,.25); border-radius: 14px; padding: 12px; font-family: var(--mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; }
   .hd { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; font-size: 18px; line-height: 1; opacity: .4; padding: 6px 4px; text-align: center; }
   .dragging { opacity: .92; box-shadow: 0 12px 28px rgba(29,29,27,.2); position: relative; z-index: 5; border-radius: 14px; }
-  .step.ed { grid-template-columns: 26px 1fr auto; }
   .step.ed textarea, .srow input, .srow select, .setb select.full { font: inherit; font-size: 16px; border: 0; background: var(--fog); border-radius: 12px; padding: 11px 12px; color: var(--ink); width: 100%; min-width: 0; resize: vertical; -webkit-appearance: none; appearance: none; outline: 0; }
   .step.ed textarea:focus, .srow input:focus, .srow select:focus { box-shadow: 0 0 0 2px var(--orange); }
   .step.ed textarea.nt { font-family: var(--mono); font-size: 13px; margin-top: 6px; }
   .step.ed .del, .srow .del { font-family: var(--mono); font-size: 16px; padding: 6px 8px; opacity: .45; }
-  .tokhelp { font-family: var(--mono); font-size: 10.5px; line-height: 1.7; letter-spacing: .03em; background: var(--white); border-radius: 20px; padding: 14px 16px; }
-  /* The math: a quiet card beside the steps on a wide screen; folded under a button on a phone. */
-  .math { background: var(--white); border-radius: 26px; padding: 18px 20px; display: grid; }
-  .math > button { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; width: 100%; padding-bottom: 10px; }
-  .math > button span:first-child { font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; opacity: .5; }
-  .math > button b { font-weight: 500; font-size: 17px; }
-  .ml { display: grid; grid-template-columns: 1fr auto; gap: 12px; padding: 7px 0; border-top: 1px solid rgba(29,29,27,.07); font-variant-numeric: tabular-nums; align-items: baseline; }
-  .ml span { font-family: var(--mono); font-size: 10.5px; letter-spacing: .05em; text-transform: uppercase; opacity: .6; }
-  .ml b { font-weight: 500; font-size: 16px; letter-spacing: -.01em; }
-  .ml.sub b { opacity: .6; font-size: 15px; } .ml.tot { border-top: 1.5px solid rgba(29,29,27,.45); } .ml.tot b { font-size: 19px; }
-  .ml.hi b { color: var(--orange); } .ml.gap { margin-top: 10px; } .ml.neg b { color: var(--orange); }
-  /* The outcome: the three numbers he acts on. */
-  .outcome { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0 0 12px; }
-  .otile { background: var(--fog); border-radius: 18px; padding: 14px 14px; display: flex; flex-direction: column; gap: 8px; justify-content: space-between; min-height: 100px; }
-  .otile b { font-weight: 500; font-size: clamp(20px, 3.2vw, 28px); letter-spacing: -.025em; font-variant-numeric: tabular-nums; line-height: 1; overflow-wrap: anywhere; }
-  .otile .mono { font-size: 10px; opacity: .65; }
-  .otile.win { background: var(--orange); } .otile.short { background: var(--ink); color: var(--white); }
-  /* Finished. */
-  #paydone .big { border-radius: 26px; padding: 26px 24px; display: flex; flex-direction: column; justify-content: space-between; gap: 26px; min-height: 380px; }
-  #paydone .big.quiet { background: var(--white); }
-  .hero-num { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: clamp(68px, 15vw, 156px); line-height: .9; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
-  .hero-num.pop { animation: pop .9s cubic-bezier(.2,.85,.2,1.2) both; } @keyframes pop { from { transform: scale(.6); opacity: 0; } }
-  .three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-  .three .otile { background: var(--white); border-radius: 22px; padding: 18px; min-height: 120px; }
-  .three .otile.win { background: var(--white); box-shadow: inset 0 0 0 2px var(--orange); }
+  .tokhelp { font-family: var(--mono); font-size: 10.5px; line-height: 1.7; letter-spacing: .03em; background: var(--white); border-radius: 20px; padding: 14px 16px; white-space: pre-wrap; }
+  .hero-num { font-variant-numeric: tabular-nums; }
   .rows2 { display: grid; gap: 6px; }
-  .row2 { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: var(--white); border-radius: 18px; padding: 16px 18px; font-weight: 500; font-size: 17px; letter-spacing: -.01em; width: 100%; text-align: left; }
+  .row2 { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: var(--white); border-radius: 20px; padding: 18px 20px; font-weight: 500; font-size: 17px; letter-spacing: -.01em; width: 100%; text-align: left; }
   .row2 .mono { opacity: .5; font-size: 10px; font-weight: 400; }
   .row2[disabled] { opacity: .45; }
-  .confetti { position: fixed; inset: 0; pointer-events: none; z-index: 100; overflow: hidden; }
-  .confetti i { position: absolute; top: -20px; width: 10px; height: 10px; border-radius: 2px; transform: rotate(45deg); animation: fall linear forwards; }
-  @keyframes fall { to { transform: translate(var(--dx), 110vh) rotate(var(--r)); } }
   /* Settings. */
   .setb { background: var(--white); border-radius: 26px; padding: 22px 20px; display: grid; gap: 12px; }
   .setb h2 { font-weight: 500; font-size: 22px; letter-spacing: -.02em; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
@@ -458,8 +503,9 @@
   .itable th:first-child, .itable td:first-child { text-align: left; }
   .empty { background: var(--white); border-radius: 26px; padding: 26px 22px; }
   @media (min-width: 820px) {
-    .pdgrid { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); } .pdside { position: sticky; top: 24px; }
-    .math > button { pointer-events: none; } .math > button b { display: none; }
+    .pdgrid { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); } .pdside { position: sticky; top: 24px; margin-top: 92px; }
+    .math .mh > button:first-child { pointer-events: none; } .math .mh > button:first-child b { display: none; }
+    .focus { padding: 34px 34px 28px; gap: 26px; } .verdict { padding: 28px 34px; }
     .stage { padding: 22px 26px 12px; } .setb { padding: 26px; }
     .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .finrow { padding: 20px 24px; }
@@ -467,10 +513,10 @@
   }
   @media (max-width: 819px) {
     /* The math folds to one line on a phone; tap it for the whole thing. */
-    .math:not(.open) .ml { display: none; } .math:not(.open) > button { padding-bottom: 0; }
+    .math:not(.open) .flow, .math:not(.open) .mh > .more { display: none; }
     .math { order: 2; }
   }
-  @media (max-width: 520px) { .outcome, .three { grid-template-columns: 1fr; } .otile { min-height: 0; flex-direction: row; align-items: baseline; } .srow { grid-template-columns: 26px minmax(0, 1fr) 96px 30px; } .seg button { padding: 9px 10px; } }
+  @media (max-width: 520px) { .amt2.m { display: block; margin-top: 3px; font-size: 17px; } .prow2 > .amt2 { display: none; } .prow2 { gap: 10px; } .prow2 .money { width: 124px; } .prow2.pay .money { width: 112px; } .focus { padding: 22px 18px 18px; } .srow { grid-template-columns: 26px minmax(0, 1fr) 96px 30px; } .seg button { padding: 9px 10px; } }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
@@ -829,6 +875,7 @@
     }
     const all = S.scope === "all";
     $("scope").textContent = all ? "All work" : S.scope;
+    if (S.status !== "open" && key && !demo) { token = null; history.replaceState(null, "", location.pathname); return home(); }
     if (S.status !== "open") { order = S.order; return sent("Already sent.", "This one was already sent. Start a fresh stack rank if things changed."); }
     const saved = store.get("sr:" + token) || {}, local = saved.picks || [];
     picks = (S.picks || []).length >= local.length ? (S.picks || []) : local;
@@ -1664,12 +1711,13 @@
     const val = (v) => (v === null || v === undefined || v === "" || !isFinite(Number(v)) ? null : Number(v));
     const taxes = (cfg.tax || []).slice().sort((a, b) => (a.from < b.from ? -1 : 1));
     const rate = (taxes.filter((t) => t.from <= ctx.payday).pop() || taxes[0] || { rate: 0.32 }).rate;
-    const cards = (cfg.cards || []).map((c) => ({ id: c.id, name: c.name, apr: c.apr, balance: r2(val(inp.cards && inp.cards[c.id]) || 0) }));
+    const cards = (cfg.cards || []).map((c) => ({ id: c.id, name: c.name, apr: c.apr, issuer: c.issuer, owner: c.owner, balance: r2(val(inp.cards && inp.cards[c.id]) || 0) }));
     const cardsTotal = r2(cards.reduce((a, c) => a + c.balance, 0));
     // Who gets paid this payday: everyone set to every payday, plus the end-of-month (or mid-month) ones on theirs.
     const due = (cfg.contractors || []).filter((c) => c.active !== false && (c.when === "every" || c.when === ctx.kind)).map((c) => {
       const typed = val(inp.pay && inp.pay[c.id]);
-      const dflt = c.source === "teller" ? (ctx.tellerReady ? r2(ctx.tellerSam) : null) : r2(c.amount);
+      // "ask": a different amount every time (household pay, say), so nothing until he types it; $0 means none this time.
+      const dflt = c.source === "teller" ? (ctx.tellerReady ? r2(ctx.tellerSam) : null) : c.source === "ask" ? null : r2(c.amount);
       return { id: c.id, name: c.name, household: !!c.household, source: c.source, amount: typed !== null ? r2(typed) : dflt };
     });
     for (const x of inp.extra || []) due.push({ id: x.id, name: x.name || "One-off", household: !!x.household, source: "oneoff", amount: val(x.amount) === null ? null : r2(x.amount) });
@@ -1696,7 +1744,7 @@
     const order = cards.filter((c) => c.balance > 0).map((c, i) => ({ ...c, i })).sort((a, b) =>
       ((a.id === cfg.carry) - (b.id === cfg.carry)) || ((b.apr ?? -1) - (a.apr ?? -1)) || a.i - b.i);
     let left = cardPay;
-    const plan = order.map((c) => { const pay = r2(Math.min(c.balance, left)); left = r2(left - pay); return { id: c.id, name: c.name, apr: c.apr, balance: c.balance, pay, rest: r2(c.balance - pay) }; });
+    const plan = order.map((c) => { const pay = r2(Math.min(c.balance, left)); left = r2(left - pay); return { id: c.id, name: c.name, apr: c.apr, issuer: c.issuer, owner: c.owner, balance: c.balance, pay, rest: r2(c.balance - pay) }; });
     const outcome = forCards < 0 ? "under" : savings > 0 ? "save" : short > 0 ? "short" : "clear";
     return { rate, cards, cardsTotal, due, contractors, household, biz, bizcard, buffer, available, net, zachTax, zachTake, householdTax, checking, checkingTotal, holding, safety, forCards, cardPay, savings, short, plan, outcome,
       tok: { cards_total: cardsTotal, checking, biz, contractors, bizcard, available, net, buffer, zach_tax: zachTax, zach_take: zachTake, household: household, household_tax: householdTax,
@@ -1704,31 +1752,38 @@
   }
   // </paydayMath>
 
+  // PAY DAY, the second pass (Zach, Nov 30 evening, after his first real run): one thing on screen at a time. Each
+  // step is its own card with one button; finished steps fold into a "Done" line he can open, later steps stay out of
+  // sight, and a step with nothing to do this time ($0) never shows. Moves read "From → To: {amount}" and show the
+  // amount big with a quiet copy button. Where it goes is one answer: green (what goes to savings) or red (what stays
+  // on the cards, and on which card). Orange is only ever the next thing to press.
   const PD_STAGES = [{ id: "snapshot", title: "Snapshot" }, { id: "business", title: "3iM payroll" }, { id: "transfers", title: "Transfers" }, { id: "allocate", title: "Where it goes" }];
   const PD_DEFAULT = {
-    snapshot: [
-      { id: "d1", input: "cards", text: "Type in every card balance as it is right now." },
-      { id: "d2", input: "checking", text: "Make sure the paycheck landed, then type in the personal checking balance." }],
-    business: [
-      { id: "d3", input: "biz", text: "Type in the 3iM checking balance." },
-      { id: "d4", input: "contractors", text: "Pay the contractors out of 3iM checking: {contractors} in all.", note: "A contractor set to Teller gets the number Teller worked out for this period. Household pay goes to personal checking whole; its tax comes out of personal checking later, never out of 3iM." },
-      { id: "d5", input: "bizcard", text: "Pay the 3iM card down as much as makes sense, then type in what you paid." }],
-    transfers: [
-      { id: "d6", text: "From 3iM checking, move {zach_tax} to Tax Savings.", note: "Your 3iM tax at {rate}. For the books later: Owner Tax Reserve (Equity)." },
-      { id: "d7", text: "From 3iM checking, move {zach_take} to personal checking.", note: "Your take-home. {buffer} stays in 3iM checking as the buffer. For the books later: Payouts to Zach (Equity)." },
-      { id: "d8", text: "From personal checking, move {household_tax} to Tax Savings.", note: "Tax on household 3iM pay at {rate}. It comes out of personal checking, never out of 3iM." }],
-    allocate: [
-      { id: "d9", text: "Leave {safety} in personal checking as the safety net." },
-      { id: "d10", text: "Move {holding} to the holding account.", note: "Half the month's cash costs, since there are two paydays a month. Edit the costs in Settings." },
-      { id: "d11", input: "cardplan", text: "Pay the cards: {card_pay}." },
-      { id: "d12", text: "Move {savings} to savings." }] };
+    snapshot: [{ id: "d2", input: "checking", text: "Personal checking" }, { id: "d1", input: "cards", text: "Card balances" }],
+    business: [{ id: "d3", input: "biz", text: "3iM checking" },
+      { id: "d4", input: "contractors", text: "Pay contractors", note: "A contractor set to Teller gets Teller's number for this period. Household pay goes to personal checking whole; its tax comes out of personal checking later." },
+      { id: "d5", input: "bizcard", text: "Paid to the 3iM card", note: "Pay it down as much as makes sense, then type what you paid." }],
+    transfers: [{ id: "d6", text: "3iM checking → Tax Savings: {zach_tax}", note: "Your tax at {rate}." },
+      { id: "d7", text: "3iM checking → Personal checking: {zach_take}", note: "Your take-home. {buffer} stays in 3iM checking as the buffer." },
+      { id: "d8", text: "Personal checking → Tax Savings: {household_tax}", note: "Tax on household 3iM pay at {rate}." }],
+    allocate: [{ id: "d10", text: "Personal checking → Holding: {holding}", note: "Half the month's cash costs. Edit them in Settings." },
+      { id: "d11", input: "cardplan", text: "Pay the cards" },
+      { id: "d12", text: "Personal checking → Savings: {savings}" }] };
   const PD_TOK = { cards_total: "every card added up", checking: "personal checking before", biz: "3iM checking", contractors: "contractor pay", bizcard: "3iM card payment", available: "3iM left after contractors and the card",
     net: "your 3iM net", buffer: "the 3iM buffer", zach_tax: "your tax", zach_take: "your take-home", household: "household 3iM pay", household_tax: "tax on household pay", checking_total: "personal checking after",
     safety: "safety net", holding: "holding", for_cards: "left for the cards", card_pay: "card payment", savings: "to savings", short: "left on the cards", rate: "tax rate" };
   const PD_INPUTS = { cards: "card balances", checking: "personal checking", biz: "3iM checking", contractors: "contractor pay", bizcard: "3iM card payment", cardplan: "the card plan" };
+  // Card issuers, for the little branded chip beside each card (colors only; his card names live in his settings).
+  const ISSUERS = { amex: "American Express", chase: "Chase", citi: "Citi", capitalone: "Capital One", barclays: "Barclays", apple: "Apple", discover: "Discover", other: "Other" };
+  const CHIP = { amex: "AMEX", chase: "CHASE", citi: "citi", capitalone: "CAPITAL\nONE", barclays: "BARCLAYS", apple: "Apple", discover: "DISCOVER", other: "" };
+  const FED_SHARE = 0.85; // his quarterly estimate: 85% of what went into Tax Savings that quarter to federal, 15% to state
+  const I_COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></svg>';
+  const I_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 12.5l4.2 4.2L18.5 8"/></svg>';
+  const I_CK = '<svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="12.5"/><path d="M9 14.6l3.3 3.3 6.8-7"/></svg>';
 
   let F = null, PI = {}, PC = {}, pdEdit = false, pdForce = false, pdSaveT = null, cfgSaveT = null, HIST = null;
-  const pdNote = new Set(), pdPeek = new Set();
+  let pdAt = null, pdTrail = false, pdDetail = false, pdMath = false;
+  const pdNote = new Set();
   const isNum = (v) => v !== null && v !== undefined && v !== "" && isFinite(Number(v));
   const money = (n, cents = true) => (n < 0 ? "-" : "") + "$" + Math.abs(Number(n) || 0).toLocaleString("en-US", { minimumFractionDigits: cents ? 2 : 0, maximumFractionDigits: cents ? 2 : 0 });
   const parseMoney = (s) => { const t = String(s ?? "").replace(/[$,\s]/g, ""); if (t === "" || t === "-" || t === ".") return null; const n = Number(t); return isFinite(n) ? Math.round(n * 100) / 100 : null; };
@@ -1736,10 +1791,14 @@
   const dlabel = (d, o) => new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { timeZone: "UTC", ...(o || { weekday: "short", month: "short", day: "numeric" }) });
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
   const uid = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  const pct = (r) => Math.round(r * 1000) / 10 + "%";
   const pdSteps = (sid) => { const s = F.config.steps && F.config.steps[sid]; return s && s.length ? s : PD_DEFAULT[sid]; };
   const pdM = () => paydayMath(F.config, PI, { payday: F.payday, kind: F.kind, tellerReady: F.teller.ready, tellerSam: F.teller.sam });
   const lastRes = () => (F.last && F.last.result) || null;
   const finPost = async (body) => { const r = await fetch(API + "?k=" + encodeURIComponent(key), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fin: body }) }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "Couldn't save"); return j; };
+  // His cards first, then anyone else's (a quiet tag says whose), each group in the order he set.
+  const cardsSorted = (list) => list.map((c, i) => ({ c, i })).sort((a, b) => (!!a.c.owner - !!b.c.owner) || a.i - b.i).map((x) => x.c);
+  const cardOf = (id) => (F.config.cards || []).find((c) => c.id === id) || {};
 
   // Drag to reorder, by the handle (the three lines). Works with a mouse and a finger.
   function sortable(list, onEnd) {
@@ -1765,19 +1824,20 @@
     const history = [];
     for (let i = 14; i >= 1; i--) {
       const d = new Date(Date.now() - i * 15.2 * 864e5).toLocaleDateString("en-CA"), w = Math.sin(i * 1.7);
-      const net = 3900 + 900 * w, cards = 4300 - 1600 * Math.cos(i), save = Math.max(0, 900 + 1100 * w - 200 * (i % 3));
-      history.push({ payday: d, net, zach_tax: net * .32, zach_take: net * .68, household: i % 2 ? 1100 : 0, household_tax: i % 2 ? 352 : 0, cards_total: cards, card_pay: cards, savings: save,
+      const net = 3900 + 900 * w, cards = 4300 - 1600 * Math.cos(i), save = i < 3 ? 600 + 300 * i : Math.max(0, 900 + 1100 * w - 200 * (i % 3));
+      history.push({ payday: d, net, zach_tax: net * .32, zach_take: net * .68, household: i % 2 ? 1100 : 0, household_tax: i % 2 ? 352 : 0, cards_total: cards, card_pay: cards, savings: save, short: 0,
         contractors_total: 900 + 300 * (i % 2), checking_total: 9000 + 600 * w, safety: 500, holding: 1225, outcome: save > 0 ? "save" : "clear" });
     }
     return { today, payday: today, kind: "end", next: new Date(Date.now() + 15 * 864e5).toLocaleDateString("en-CA"),
       teller: { ready: true, sam: 640.25, rows: [{ client: "Client A", amount: 985, cut: 640.25 }] }, record: null,
       last: { payday: history[history.length - 1].payday, result: { checking: 2210.5, biz: 7310, cards: [{ id: "a", balance: 1840.12 }, { id: "b", balance: 410 }, { id: "c", balance: 96.3 }] } },
       config: { tax: [{ from: "2026-01-01", rate: .32 }], buffer: 100, safety: 500, carry: "a",
-        cards: [{ id: "a", name: "Card A", apr: 24.99 }, { id: "b", name: "Card B", apr: 27.5 }, { id: "c", name: "Store card", apr: null }],
+        cards: [{ id: "a", name: "Travel Rewards Card", issuer: "amex", apr: 24.99 }, { id: "b", name: "Cash Back Visa", issuer: "chase", apr: 27.5 }, { id: "c", name: "Everyday Card", issuer: "apple", apr: null },
+          { id: "e", name: "Rewards Card", issuer: "capitalone", apr: null, owner: "Partner" }],
         costs: [{ id: "r", name: "Rent", monthly: 2200 }, { id: "o", name: "Other cash", monthly: 250 }],
         contractors: [{ id: "sam", name: "Sam", amount: 0, source: "teller", when: "every", household: false, active: true },
           { id: "d", name: "Designer", amount: 450, source: "fixed", when: "end", household: false, active: true },
-          { id: "p", name: "Partner (3iM pay)", amount: 1100, source: "fixed", when: "end", household: true, active: true }], steps: {} }, history };
+          { id: "p", name: "Partner", amount: 0, source: "ask", when: "every", household: true, active: true }], steps: {} }, history };
   }
 
   async function finLoad() {
@@ -1796,6 +1856,11 @@
     PC = (useLocal ? local.checks : rec.checks) || {};
     pdForce = !!local.force || !!F.record;
     return true;
+  }
+  async function histLoad() {
+    if (HIST) return HIST;
+    if (demo) return (HIST = F.history);
+    try { const r = await fetch(API + "?fin=history&k=" + encodeURIComponent(key)); const j = await r.json(); if (!r.ok) throw 0; HIST = j.paydays || []; return HIST; } catch { return []; }
   }
   async function finOpen(view) {
     $("scope").textContent = "Personal finances";
@@ -1827,6 +1892,17 @@
     row("Projections", "Coming soon"); row("Savings", "Coming soon");
   }
 
+  // ----- Small pieces: the copy button, the check, the card chip -----
+  function copyBtn(get) {
+    const b = el("button", "cp"); b.innerHTML = I_COPY; b.setAttribute("aria-label", "Copy amount"); b.title = "Copy";
+    b.onclick = (e) => { e.stopPropagation(); const v = Number(get()) || 0; try { navigator.clipboard.writeText(v.toFixed(2)); } catch {} b.classList.add("ok"); b.innerHTML = I_OK; buzz(6);
+      clearTimeout(b._t); b._t = setTimeout(() => { b.classList.remove("ok"); b.innerHTML = I_COPY; }, 1500); };
+    return b;
+  }
+  function ckBtn(on, go, label) { const b = el("button", "ck2" + (on ? " on" : "")); b.innerHTML = I_CK; b.setAttribute("aria-label", label || "Mark done"); if (go) b.onclick = go; else b.tabIndex = -1; return b; }
+  function chip(issuer) { const k = ISSUERS[issuer] ? issuer : "other"; const c = el("span", "cchip " + k, CHIP[k]); c.title = ISSUERS[k]; return c; }
+  function cardName(c) { const nm = el("div", "nm2"), t = el("span", "", c.name || "Card"); nm.append(t); if (c.owner) t.append(el("span", "own", c.owner)); return nm; }
+
   // ----- The payday itself -----
   function paydayOpen() {
     finTabs("payday"); history.replaceState(null, "", "#payday");
@@ -1842,75 +1918,111 @@
   function ensureSteps() { F.config.steps = { ...(F.config.steps || {}) }; for (const s of PD_STAGES) if (!F.config.steps[s.id] || !F.config.steps[s.id].length) F.config.steps[s.id] = PD_DEFAULT[s.id].map((x) => ({ ...x })); }
   function setSteps(sid, list) { ensureSteps(); F.config.steps[sid] = list; cfgSave(); }
 
-  function renderPayday() {
-    const m = pdM(), hero = $("pdhero"); hero.innerHTML = "";
-    // Only what matters about this payday: which one it is, and Teller's number for Sam.
-    const sub = el("div", "sub mono");
-    sub.append(el("span", "", F.kind === "end" ? "End of month" : "Mid-month"));
-    sub.append(F.teller.ready ? el("span", "", F.teller.sam > 0 ? "Sam " + money(F.teller.sam) + " from Teller" : "Nothing for Sam") : el("span", "hot", "Waiting on Teller"));
-    hero.append(el("h1", "", "Pay Day"), sub);
-    const main = $("pdmain"); main.innerHTML = "";
-    if (!F.teller.ready && !pdForce) {
-      const c = el("div", "card2");
-      c.append(el("p", "lede", "Teller hasn't worked out this payday yet. He usually does it the morning of. If the paycheck is in and you want to go now, start anyway and type Sam's amount yourself."));
-      const b = el("button", "pill hot", "Start anyway"); b.onclick = () => { pdForce = true; pdPersist(); renderPayday(); }; c.append(b);
-      main.append(c); $("pdside").style.display = "none"; return;
+  // Every step in order, and where it stands. A step is done once he pressed Done and its fill-ins are still filled.
+  // A $0 step is skipped, but only once everything before it is done (until then its numbers aren't in).
+  function pdFlow(m) {
+    const out = []; let prev = true;
+    for (const sg of PD_STAGES) for (const s of pdSteps(sg.id)) {
+      const ready = pdReady(s, m), done = !!PC[s.id] && ready, skip = prev && !done && pdSkip(s, m);
+      out.push({ s, sg, ready, done, skip }); if (!done && !skip) prev = false;
     }
-    $("pdside").style.display = "";
-    const ln = el("div", "line"), u = el("u"); u.id = "pdtrack"; ln.append(u); hero.append(ln);
-    if (pdEdit) { const h = el("div", "tokhelp"); h.textContent = "Reword any step, add a note behind its ?, drag by the ≡ to reorder, or add your own. Amounts that fill themselves in: " + Object.entries(PD_TOK).map(([k, v]) => "{" + k + "} " + v).join(" · "); main.append(h); }
-    PD_STAGES.forEach((sg, i) => main.appendChild(stageEl(sg, i, m)));
-    if (!pdEdit) { const fin = el("button", "pill pdfin"); fin.id = "pdfin"; fin.append(el("span", "", "Finish payday"), el("span", "", "")); fin.onclick = pdFinish; main.appendChild(fin); }
-    // The rare things, kept out of the way.
-    const links = el("div", "pdlinks");
-    const eb = el("button", pdEdit ? "on" : "", pdEdit ? "Done editing" : "Edit steps"); eb.onclick = () => { pdEdit = !pdEdit; if (pdEdit) ensureSteps(); renderPayday(); };
-    const rs = el("button", "", "Start over");
-    rs.onclick = () => { if (!rs.dataset.sure) { rs.dataset.sure = "1"; rs.textContent = "Tap again to clear it all"; rs.classList.add("on"); return; } PI = {}; PC = {}; pdPeek.clear(); pdPersist(); renderPayday(); };
-    links.append(eb, rs); main.append(links);
-    pdRefresh();
+    return out;
   }
-  function stageEl(sg, i, m) {
-    const box = el("section", "stage"); box.dataset.stage = sg.id;
-    const h = el("h2"), n = el("span", "num", String(i + 1)); h.append(n, el("span", "", sg.title), el("span", "st")); box.append(h);
-    // A finished stage folds to one line; tapping it opens it again to look or fix a number.
-    h.onclick = () => { if (!box.classList.contains("done") || pdEdit) return; if (pdPeek.has(sg.id)) pdPeek.delete(sg.id); else pdPeek.add(sg.id); pdRefresh(); };
-    if (sg.id === "allocate" && !pdEdit) { const o = el("div", "outcome"); o.id = "pdout"; box.append(o); }
-    const list = el("div", "steps");
-    for (const s of pdSteps(sg.id)) list.append(pdEdit ? stepEdit(sg.id, s) : stepEl(s, m));
-    box.append(list);
-    if (pdEdit) {
-      sortable(list, (ids) => { const cur = pdSteps(sg.id); setSteps(sg.id, ids.map((id) => cur.find((x) => x.id === id)).filter(Boolean)); });
-      const add = el("button", "addstep", "+ Add a step"); add.onclick = () => { setSteps(sg.id, [...pdSteps(sg.id), { id: uid("s"), text: "New step" }]); renderPayday(); }; box.append(add);
+  const xferOf = (s) => !s.input && String(s.text).match(/^(.*?)\s*(?:→|->)\s*(.*?):?\s*\{(\w+)\}\s*\.?\s*$/);
+  const stepTitle = (s) => { const x = xferOf(s); return x ? x[1] + " → " + x[2] : String(s.text).replace(/:?\s*\{\w+\}\.?/g, "").trim(); };
+  function stepValue(s, m) {
+    if (s.input === "cards") return money(m.cardsTotal); if (s.input === "contractors") return money(m.contractors); if (s.input === "cardplan") return money(m.cardPay);
+    if (s.input) return money(m[s.input]);
+    const k = String(s.text).match(/\{(\w+)\}/); return k && k[1] in m.tok ? money(m.tok[k[1]]) : "";
+  }
+
+  function renderPayday() {
+    const main = $("pdmain"), side = $("pdside"); main.innerHTML = "";
+    const m = pdM();
+    const top = el("div", "pdtop"); top.append(el("h1", "", "Pay Day"), el("span", "mono", dlabel(F.payday, { month: "short", day: "numeric" })));
+    main.append(top);
+    if (!F.teller.ready && !pdForce) {
+      const c = el("section", "focus");
+      c.append(el("h2", "", "Teller hasn't worked out this payday yet."), el("p", "lede", "He usually does the morning of. If the paycheck is in, you can start now and type Sam's amount yourself."));
+      const b = el("button", "go ready"); b.append(el("span", "", "Start anyway"), el("span")); b.onclick = () => { pdForce = true; pdPersist(); renderPayday(); }; c.append(b);
+      main.append(c); side.style.display = "none"; return;
     }
+    if (pdEdit) { renderEdit(main); side.style.display = "none"; return; }
+    side.style.display = "";
+    const flow = pdFlow(m), live = flow.filter((f) => !f.skip), done = flow.filter((f) => f.done);
+    const ln = el("div", "line"), u = el("u"); u.style.width = (live.length ? (100 * done.length) / live.length : 0) + "%"; ln.append(u); main.append(ln);
+    // What's behind him: one quiet line, open it to look back or fix a number.
+    if (done.length) {
+      const t = el("div", "trail"), tg = el("button", "tg mono"); tg.append(el("span", "", done.length + " of " + live.length + " done"), el("span", "", pdTrail ? "Hide" : "Show"));
+      tg.onclick = () => { pdTrail = !pdTrail; renderPayday(); }; t.append(tg);
+      if (pdTrail) for (const f of done) { const r = el("button", "trow"); r.append(ckBtn(true), el("span", "", stepTitle(f.s)), el("b", "", stepValue(f.s, m))); r.onclick = () => { pdAt = f.s.id; pdTrail = false; renderPayday(); }; t.append(r); }
+      main.append(t);
+    }
+    const cur = flow.find((f) => !f.done && !f.skip), at = pdAt && flow.find((f) => f.s.id === pdAt), f = at || cur;
+    // Where it goes starts with the answer: green or red.
+    if (!f || f.sg.id === "allocate") main.append(verdictEl(vOf(m), false));
+    if (f) main.append(focusEl(f, m, !!at, !at && live.filter((x) => !x.done).length === 1));
+    else { const b = el("button", "go ready"); b.id = "pdgo"; b.append(el("span", "", "Finish payday"), el("span", "mono", "Saves it to Insights")); b.onclick = pdFinish; main.append(b); }
+    const links = el("div", "pdlinks");
+    const eb = el("button", "", "Edit steps"); eb.onclick = () => { pdEdit = true; ensureSteps(); renderPayday(); };
+    const rs = el("button", "", "Start over");
+    rs.onclick = () => { if (!rs.dataset.sure) { rs.dataset.sure = "1"; rs.textContent = "Tap again to clear it all"; rs.classList.add("on"); return; } PI = {}; PC = {}; pdAt = null; pdPersist(); renderPayday(); };
+    links.append(eb, rs); main.append(links);
+    renderMath(m);
+    if (f && matchMedia("(pointer: fine)").matches) setTimeout(() => { const i = main.querySelector(".focus .money input"); if (i && !i.value) i.focus({ preventScroll: true }); }, 80);
+  }
+
+  function focusEl(f, m, revisit, last) {
+    const s = f.s, box = el("section", "focus"); box.dataset.id = s.id;
+    const fk = el("div", "fk"); fk.append(el("span", "mono", f.sg.title));
+    let note = null;
+    if (s.note) {
+      const q = el("button", "qn", "?"); q.setAttribute("aria-label", "More about this step");
+      note = el("div", "note"); fillTokens(note, s.note); note.hidden = !pdNote.has(s.id); q.classList.toggle("on", !note.hidden);
+      q.onclick = () => { note.hidden = !note.hidden; q.classList.toggle("on", !note.hidden); if (note.hidden) pdNote.delete(s.id); else pdNote.add(s.id); };
+      fk.append(q);
+    }
+    box.append(fk);
+    const x = xferOf(s);
+    if (x) {
+      // A move: where from and to, then the amount, big, with a quiet copy button.
+      const route = el("div", "route"); route.append(el("span", "", x[1]), el("i", "", "→"), el("span", "", x[2]));
+      const amt = el("div", "xamt"), b = el("b"); b.dataset.tok = x[3]; amt.append(b, copyBtn(() => pdM().tok[x[3]]));
+      box.append(route, amt);
+    } else { const h = el("h2"); fillTokens(h, s.text); box.append(h); }
+    if (note) box.append(note);
+    if (s.input) { const body = el("div", "body"); body.dataset.body = s.input; buildInput(s.input, body, m); box.append(body); }
+    const go = el("button", "go"); go.id = "pdgo"; go.append(el("span", "", revisit ? "Save" : last ? "Finish payday" : "Done"), el("span", "mono"));
+    go.onclick = () => pdDone(s, revisit);
+    box.append(go);
+    if (revisit) { const bk = el("button", "linkb", "Back to where I was"); bk.onclick = () => { pdAt = null; renderPayday(); }; box.append(bk); }
+    setTimeout(pdUpdate, 0);
     return box;
   }
   function fillTokens(node, text) {
     for (const part of String(text).split(/(\{\w+\})/)) {
       const k = part.match(/^\{(\w+)\}$/)?.[1];
       if (!k || !(k in PD_TOK)) { node.append(part); continue; }
-      const t = el("span", "tok"); t.dataset.tok = k; t.title = "Tap to copy";
-      t.onclick = (e) => { e.stopPropagation(); const v = t.textContent.replace(/[$,%\s]|copied/g, ""); try { navigator.clipboard.writeText(v); } catch {} t.classList.add("copied"); buzz(6); setTimeout(() => t.classList.remove("copied"), 1200); };
-      node.append(t);
+      const t = el("b", "tok"); t.dataset.tok = k; node.append(t);
     }
   }
-  function stepEl(s, m) {
-    const row = el("div", "step"); row.dataset.id = s.id;
-    const ck = el("button", "ck"); ck.setAttribute("aria-label", "Mark done"); ck.onclick = () => pdToggle(s, row);
-    const tx = el("div", "tx"); fillTokens(tx, s.text); tx.append(el("span", "mono sk"));
-    row.append(ck, tx);
-    if (s.note) {
-      const q = el("button", "qn", "?"), note = el("div", "note"); fillTokens(note, s.note); note.hidden = !pdNote.has(s.id); q.classList.toggle("on", !note.hidden);
-      q.onclick = () => { note.hidden = !note.hidden; q.classList.toggle("on", !note.hidden); if (note.hidden) pdNote.delete(s.id); else pdNote.add(s.id); };
-      row.append(q, note);
-    } else row.append(el("span"));
-    if (s.input) { const body = el("div", "body"); body.dataset.body = s.input; buildInput(s.input, body, m); row.append(body); }
-    const need = el("div", "mono need"); need.hidden = true; row.append(need);
-    return row;
+  function renderEdit(main) {
+    const h = el("div", "tokhelp");
+    h.textContent = "Reword any step, add a note behind its ?, drag by the ≡ to reorder, or add your own. Write a move as  From → To: {amount}  and it shows as a transfer. Amounts that fill themselves in: " + Object.entries(PD_TOK).map(([k, v]) => "{" + k + "} " + v).join(" · ");
+    main.append(h);
+    for (const sg of PD_STAGES) {
+      const box = el("section", "stage"), hh = el("h2"); hh.append(el("span", "", sg.title)); box.append(hh);
+      const list = el("div", "steps"); for (const s of pdSteps(sg.id)) list.append(stepEdit(sg.id, s)); box.append(list);
+      sortable(list, (ids) => { const cur = pdSteps(sg.id); setSteps(sg.id, ids.map((id) => cur.find((x) => x.id === id)).filter(Boolean)); });
+      const add = el("button", "addstep", "+ Add a step"); add.onclick = () => { setSteps(sg.id, [...pdSteps(sg.id), { id: uid("s"), text: "New step" }]); renderPayday(); }; box.append(add);
+      main.append(box);
+    }
+    const links = el("div", "pdlinks"), eb = el("button", "on", "Done editing"); eb.onclick = () => { pdEdit = false; renderPayday(); }; links.append(eb); main.append(links);
   }
   function stepEdit(sid, s) {
     const row = el("div", "step ed"); row.dataset.id = s.id;
     const w = el("div"), ta = el("textarea"), nt = el("textarea", "nt");
-    ta.rows = 3; ta.value = s.text; ta.oninput = () => { s.text = ta.value; cfgSave(); };
+    ta.rows = 2; ta.value = s.text; ta.oninput = () => { s.text = ta.value; cfgSave(); };
     nt.rows = 2; nt.placeholder = "Note behind the ? (optional)"; nt.value = s.note || ""; nt.oninput = () => { s.note = nt.value; cfgSave(); };
     w.append(ta, nt);
     if (s.input) w.append(el("div", "hintl", "Has a fill-in (" + PD_INPUTS[s.input] + "), so it can be reworded and moved but not deleted"));
@@ -1926,72 +2038,92 @@
     i.oninput = () => { const n = parseMoney(i.value); w.classList.toggle("filled", n !== null); on(n); };
     i.onblur = () => { i.value = fmtIn(parseMoney(i.value)); };
     i.onfocus = () => setTimeout(() => i.select(), 0);
-    i.onkeydown = (e) => { if (e.key !== "Enter") return; e.preventDefault(); const all = [...document.querySelectorAll("#pdmain .stage:not(.locked) .money input")]; const nx = all[all.indexOf(i) + 1]; if (nx) nx.focus(); else i.blur(); };
+    // Enter goes to the next box, and from the last one presses Done.
+    i.onkeydown = (e) => { if (e.key !== "Enter") return; e.preventDefault(); const all = [...document.querySelectorAll("#pdmain .focus .money input")]; const nx = all[all.indexOf(i) + 1]; if (nx) nx.focus(); else { i.blur(); const g = $("pdgo"); if (g && g.classList.contains("ready")) g.click(); } };
     w.append(i); return w;
   }
-  const pdChanged = () => { pdPersist(); pdRefresh(); };
-  function mrow(name, sub, input) { const r = el("div", "mrow"), nm = el("div", "nm"); nm.append(typeof name === "string" ? document.createTextNode(name) : name); if (sub) nm.append(el("small", "", sub)); r.append(nm, input); return r; }
-  function tokLine(parts) { const d = el("div", "hintl"); for (const p of parts) { if (p.startsWith("{")) fillTokens(d, p); else d.append(p); } return d; }
+  const pdChanged = () => { pdPersist(); pdUpdate(); };
   function buildInput(kind, body, m) {
     body.innerHTML = "";
     const last = lastRes();
-    if (kind === "cards") {
-      for (const c of F.config.cards) {
-        const lb = last && (last.cards || []).find((x) => x.id === c.id);
-        body.append(mrow(c.name, [c.apr != null ? c.apr + "% APR" : "", lb ? "last " + money(lb.balance) : ""].filter(Boolean).join(" · "), moneyInput(PI.cards && PI.cards[c.id], (v) => { PI.cards = { ...(PI.cards || {}), [c.id]: v }; pdChanged(); })));
+    if (kind === "checking" || kind === "biz" || kind === "bizcard") {
+      const w = el("div", "big-in"); w.append(moneyInput(PI[kind], (v) => { PI[kind] = v; pdChanged(); }));
+      const lv = last && last[kind]; if (isNum(lv)) w.append(el("div", "mono last", "Last payday " + money(lv)));
+      body.append(w);
+    } else if (kind === "cards") {
+      const rows = el("div", "rows");
+      for (const c of cardsSorted(F.config.cards)) {
+        const r = el("div", "prow2"), nm = cardName(c), lb = last && (last.cards || []).find((x) => x.id === c.id);
+        if (lb) nm.append(el("small", "", "Last " + money(lb.balance)));
+        r.append(chip(c.issuer), nm, moneyInput(PI.cards && PI.cards[c.id], (v) => { PI.cards = { ...(PI.cards || {}), [c.id]: v }; pdChanged(); }));
+        rows.append(r);
       }
-      if (!F.config.cards.length) body.append(el("div", "hintl", "No cards yet. Add them in Settings."));
-      body.append(tokLine(["Total on the cards: ", "{cards_total}"]));
-      const ed = el("button", "linkb", "Edit cards"); ed.onclick = () => finOpen("paysettings"); body.append(ed);
-    } else if (kind === "checking" || kind === "biz" || kind === "bizcard") {
-      const name = { checking: "Personal checking", biz: "3iM checking", bizcard: "Paid to the 3iM card" }[kind];
-      const lv = last && last[kind];
-      body.append(mrow(name, isNum(lv) ? "last " + money(lv) : "", moneyInput(PI[kind], (v) => { PI[kind] = v; pdChanged(); })));
-      if (kind === "bizcard") body.append(tokLine(["3iM checking after contractors and this payment: ", "{available}", ". Less the ", "{buffer}", " buffer, your net is ", "{net}", "."]));
+      body.append(rows);
+      if (!F.config.cards.length) { const ed = el("button", "linkb", "No cards yet. Add them in Settings"); ed.onclick = () => finOpen("paysettings"); body.append(ed); }
+      else { const t = el("div", "fact"), b = el("b"); b.dataset.tok = "cards_total"; t.append(el("span", "mono", "Total"), b); body.append(t); }
     } else if (kind === "contractors") {
-      if (!m.due.length) body.append(el("div", "hintl", "Nobody to pay this payday."));
+      // Only who's due this payday. Each one paid on its own, so each gets its own copy and check.
+      const rows = el("div", "rows");
+      const payRow = (c, nameNode, input, extra) => {
+        const r = el("div", "prow2 pay"), on = !!PC["pay:" + c.id];
+        const ck = ckBtn(on, () => { const amt = (pdM().due.find((x) => x.id === c.id) || {}).amount; if (!(amt > 0)) return; PC["pay:" + c.id] = !PC["pay:" + c.id]; ck.classList.toggle("on", !!PC["pay:" + c.id]); r.classList.toggle("on", !!PC["pay:" + c.id]); buzz(8); pdChanged(); }, "Mark paid");
+        r.classList.toggle("on", on); r.dataset.pay = c.id;
+        r.append(nameNode, input, copyBtn(() => (pdM().due.find((x) => x.id === c.id) || {}).amount || 0), ck);
+        if (extra) r.append(extra);
+        rows.append(r);
+      };
       for (const c of m.due) {
         if (c.source === "oneoff") continue;
-        const nm = el("span", "", c.name);
-        const tag = c.source === "teller" ? (F.teller.ready ? "Teller" : "Type it in") : c.household ? "To personal checking" : "";
-        if (tag) nm.append(" ", el("span", "tagm", tag));
-        const conf = F.config.contractors.find((x) => x.id === c.id) || {};
-        const sub = conf.when === "end" ? "End of month" : conf.when === "mid" ? "Mid-month" : "Every payday";
-        body.append(mrow(nm, sub, moneyInput(c.amount, (v) => { PI.pay = { ...(PI.pay || {}), [c.id]: v }; pdChanged(); })));
-        if (c.source === "teller" && F.teller.rows && F.teller.rows.length) for (const r of F.teller.rows) body.append(el("div", "hintl", "  " + r.client + ": " + money(r.amount) + " cleared, his cut " + money(r.cut)));
+        const nm = el("div", "nm2"); nm.append(c.name);
+        if (c.source === "teller") nm.append(el("small", "", F.teller.ready ? "From Teller" : "Teller isn't ready: type it"));
+        else if (c.source === "ask") nm.append(el("small", "", "Type this payday's amount"));
+        let extra = null;
+        if (c.source === "teller" && F.teller.rows && F.teller.rows.length) {
+          extra = el("details", "tl"); const sm = el("summary", "mono", F.teller.rows.length + (F.teller.rows.length === 1 ? " payment" : " payments") + " this period"); extra.append(sm);
+          for (const t of F.teller.rows) { const d = el("div"); d.append(el("span", "", t.client), el("span", "", money(t.amount) + "  →  " + money(t.cut))); extra.append(d); }
+        }
+        payRow(c, nm, moneyInput(c.amount, (v) => { PI.pay = { ...(PI.pay || {}), [c.id]: v }; pdChanged(); }, true), extra);
       }
-      (PI.extra || []).forEach((x) => {
-        const r = el("div", "srow"); r.style.gridTemplateColumns = "minmax(0,1fr) 120px 30px";
-        const ni = el("input"); ni.value = x.name || ""; ni.placeholder = "Who"; ni.oninput = () => { x.name = ni.value; pdPersist(); };
-        const del = el("button", "del", "×"); del.onclick = () => { PI.extra = PI.extra.filter((y) => y !== x); pdChanged(); buildInput("contractors", body, pdM()); };
-        const opts = el("div", "opts"); opts.style.gridColumn = "1 / -1"; const lb = el("label"), cb = el("input"); cb.type = "checkbox"; cb.checked = !!x.household; cb.onchange = () => { x.household = cb.checked; pdChanged(); }; lb.append(cb, "Goes to personal checking");
-        opts.append(lb); r.append(ni, moneyInput(x.amount, (v) => { x.amount = v; pdChanged(); }, true), del, opts); body.append(r);
-      });
+      for (const x of PI.extra || []) {
+        const nm = el("div", "nm2"), ni = el("input", "oneoff"); ni.value = x.name || ""; ni.placeholder = "Who"; ni.oninput = () => { x.name = ni.value; pdPersist(); };
+        const opt = el("label", "mono hh"), cb = el("input"); cb.type = "checkbox"; cb.checked = !!x.household; cb.onchange = () => { x.household = cb.checked; pdChanged(); };
+        const del = el("button", "mono rm", "Remove"); del.onclick = () => { PI.extra = PI.extra.filter((y) => y !== x); delete PC["pay:" + x.id]; pdChanged(); buildInput("contractors", body, pdM()); };
+        opt.append(cb, "To personal"); nm.append(ni, opt, del);
+        payRow(x, nm, moneyInput(x.amount, (v) => { x.amount = v; pdChanged(); }, true));
+      }
+      body.append(rows);
+      if (!m.due.length) body.append(el("div", "hintl", "Nobody to pay this payday."));
       const add = el("button", "linkb", "+ One-off payment"); add.onclick = () => { PI.extra = [...(PI.extra || []), { id: uid("x"), name: "", amount: null, household: false }]; pdChanged(); buildInput("contractors", body, pdM()); };
       body.append(add);
     } else if (kind === "cardplan") {
-      if (!m.plan.length) { body.append(el("div", "hintl", m.cardsTotal ? "Nothing left for the cards." : "No card balances this time.")); return; }
-      if (m.short > 0) body.append(el("div", "hintl", "Not enough to clear them all, so highest APR first" + (F.config.carry ? ", " + (F.config.cards.find((c) => c.id === F.config.carry) || {}).name + " last" : "") + ". " + money(m.short) + " stays on the cards."));
-      else body.append(el("div", "hintl", "Every card gets paid in full."));
-      const pl = el("div", "plan");
-      for (const p of m.plan) {
+      if (!m.plan.length) { body.append(el("div", "hintl", "No card balances this time.")); return; }
+      const rows = el("div", "rows");
+      const order = m.short > 0 ? m.plan : cardsSorted(m.plan.map((p) => ({ ...p, owner: cardOf(p.id).owner, i: F.config.cards.findIndex((c) => c.id === p.id) })).sort((a, b) => a.i - b.i));
+      for (const p of order) {
         if (p.pay <= 0) continue;
-        const r = el("div", "prow" + (PC["card:" + p.id] ? " on" : "")), ck = el("button", "ck"), pn = el("div", "pn", p.name), t = el("span", "tok");
-        pn.append(el("small", "", p.rest > 0 ? money(p.rest) + " stays on it" : "Pays it off"));
-        t.textContent = money(p.pay); t.onclick = () => { try { navigator.clipboard.writeText(String(p.pay)); } catch {} t.classList.add("copied"); setTimeout(() => t.classList.remove("copied"), 1200); };
-        ck.onclick = () => { PC["card:" + p.id] = !PC["card:" + p.id]; r.classList.toggle("on", !!PC["card:" + p.id]); buzz(6); pdPersist(); };
-        r.append(ck, pn, t); pl.append(r);
+        const c = cardOf(p.id), r = el("div", "prow2 pay"), on = !!PC["card:" + p.id], nm = cardName(c.id ? c : p);
+        nm.append(el("b", "amt2 m", money(p.pay)), el("small", "", p.rest > 0 ? money(p.rest) + " stays on it" : "Pays it off"));
+        const amt = el("b", "amt2", money(p.pay));
+        const ck = ckBtn(on, () => { PC["card:" + p.id] = !PC["card:" + p.id]; ck.classList.toggle("on", !!PC["card:" + p.id]); r.classList.toggle("on", !!PC["card:" + p.id]); buzz(8); pdChanged(); }, "Mark paid");
+        r.classList.toggle("on", on); r.append(chip(c.issuer), nm, amt, copyBtn(() => p.pay), ck); rows.append(r);
       }
-      body.append(pl);
+      body.append(rows);
     }
   }
   function pdReady(s, m) {
     switch (s.input) {
       case "cards": return F.config.cards.every((c) => isNum(PI.cards && PI.cards[c.id]));
       case "checking": case "biz": case "bizcard": return isNum(PI[s.input]);
-      case "contractors": return m.due.every((c) => c.amount !== null);
+      case "contractors": return m.due.every((c) => c.amount !== null && (c.amount <= 0 || !!PC["pay:" + c.id]));
+      case "cardplan": return m.plan.every((p) => p.pay <= 0 || !!PC["card:" + p.id]);
       default: return true;
     }
+  }
+  function pdNeed(s, m) {
+    if (s.input === "cards") { const n = F.config.cards.filter((c) => !isNum(PI.cards && PI.cards[c.id])).length; return n ? n + " to go" : ""; }
+    if (s.input === "contractors") { if (m.due.some((c) => c.amount === null)) return "Amounts first"; const n = m.due.filter((c) => c.amount > 0 && !PC["pay:" + c.id]).length; return n ? n + " to pay" : ""; }
+    if (s.input === "cardplan") { const n = m.plan.filter((p) => p.pay > 0 && !PC["card:" + p.id]).length; return n ? n + " to pay" : ""; }
+    return "";
   }
   function pdSkip(s, m) {
     if (s.input === "cardplan") return m.cardPay <= 0;
@@ -1999,136 +2131,163 @@
     const toks = [...String(s.text).matchAll(/\{(\w+)\}/g)].map((x) => x[1]).filter((k) => k in m.tok);
     return toks.length > 0 && toks.every((k) => Math.abs(m.tok[k]) < 0.005);
   }
-  function pdToggle(s, row) {
+  // Typing changes numbers, not the screen: only the amounts, the button and the math update.
+  function pdUpdate() {
+    const main = $("pdmain"); if (!main) return;
     const m = pdM();
-    if (!PC[s.id] && !pdReady(s, m)) {
-      row.classList.remove("shake"); void row.offsetWidth; row.classList.add("shake");
-      const nd = row.querySelector(".need"); nd.textContent = "Fill this in first"; nd.hidden = false; setTimeout(() => (nd.hidden = true), 2500); return;
+    main.querySelectorAll("[data-tok]").forEach((t) => { const k = t.dataset.tok; t.textContent = k === "rate" ? pct(m.rate) : money(m.tok[k] ?? 0); });
+    const fc = main.querySelector(".focus[data-id]"), go = $("pdgo");
+    if (fc && go) {
+      const s = PD_STAGES.flatMap((sg) => pdSteps(sg.id)).find((x) => x.id === fc.dataset.id);
+      if (s) { const r = pdReady(s, m); go.classList.toggle("ready", r); go.lastChild.textContent = r ? "" : pdNeed(s, m); }
     }
-    const stage = row.closest(".stage"), wasDone = stage.classList.contains("done");
-    PC[s.id] = !PC[s.id]; buzz(8); pdPersist(); pdRefresh();
-    // Finishing a stage brings the next one up, so it reads as one path.
-    if (!wasDone && stage.classList.contains("done")) { const nx = stage.nextElementSibling; if (nx) setTimeout(() => nx.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" }), 220); }
-  }
-  function pdRefresh() {
-    if (!$("pdmain").querySelector(".stage")) return;
-    const m = pdM(); let total = 0, doneN = 0, prev = true;
-    document.querySelectorAll("#pdmain .tok[data-tok]").forEach((t) => { if (t.classList.contains("copied")) return; const k = t.dataset.tok; t.textContent = k === "rate" ? Math.round(m.rate * 1000) / 10 + "%" : money(m.tok[k] ?? 0); });
-    // What a finished stage says when it's folded: the numbers that came out of it.
-    const sum = { snapshot: "Cards " + money(m.cardsTotal, false) + " · Checking " + money(m.checking, false), business: "Net " + money(m.net, false),
-      transfers: "Take-home " + money(m.zachTake, false), allocate: m.outcome === "save" ? "Savings " + money(m.savings, false) : "Cards " + money(m.cardPay, false) };
-    PD_STAGES.forEach((sg) => {
-      const box = document.querySelector('#pdmain .stage[data-stage="' + sg.id + '"]'); if (!box) return;
-      const steps = pdSteps(sg.id), open = prev; let sd = 0, nextSet = false;
-      for (const s of steps) {
-        // A $0 step is "nothing to do" only once its stage is open: before that its numbers aren't in yet.
-        const ready = pdReady(s, m), skip = open && pdSkip(s, m), on = !!PC[s.id] && ready;
-        const row = box.querySelector('.step[data-id="' + s.id + '"]');
-        // The step he's on gets the orange: its circle, and the amount to move.
-        const next = open && !on && !skip && !nextSet; if (next) nextSet = true;
-        if (row && !pdEdit) { row.classList.toggle("on", on); row.classList.toggle("skip", skip && !on); row.classList.toggle("wait", !ready && !on && !skip); row.classList.toggle("next", next); const sk = row.querySelector(".sk"); if (sk) sk.textContent = skip && !on ? "Nothing to do this time" : ""; }
-        if (on || skip) sd++;
-      }
-      total += steps.length; doneN += sd;
-      const done = sd === steps.length;
-      if (!done) pdPeek.delete(sg.id);
-      box.classList.toggle("locked", !open && !pdEdit); box.classList.toggle("done", done && !pdEdit);
-      box.classList.toggle("now", open && !done && !pdEdit);
-      box.classList.toggle("fold", !pdEdit && ((done && !pdPeek.has(sg.id)) || !open));
-      box.querySelector(".st").textContent = pdEdit ? "" : done ? sum[sg.id] : open ? sd + " of " + steps.length : "";
-      prev = prev && done;
-    });
-    document.querySelectorAll('#pdmain [data-body="cardplan"]').forEach((b) => buildInput("cardplan", b, m));
-    if ($("pdtrack")) $("pdtrack").style.width = (total ? (100 * doneN) / total : 0) + "%";
-    const fin = $("pdfin"); if (fin) { fin.disabled = !prev; fin.classList.toggle("hot", prev); fin.lastChild.textContent = prev ? "Saves it to Insights" : doneN + " of " + total + " done"; }
-    if ($("pdout")) renderOutcome($("pdout"), m);
+    main.querySelectorAll(".prow2.pay[data-pay]").forEach((r) => { const c = m.due.find((x) => x.id === r.dataset.pay); r.classList.toggle("zero", !!c && c.amount !== null && c.amount <= 0); });
     renderMath(m);
   }
-  function otile(label, value, cls, sub) { const t = el("div", "otile" + (cls ? " " + cls : "")); t.append(el("span", "mono", label), el("b", "", value)); if (sub) t.append(el("span", "mono", sub)); return t; }
-  function renderOutcome(box, m) {
-    box.innerHTML = "";
-    box.append(otile("Keep in checking", money(m.safety)), otile("To holding", money(m.holding)));
-    if (m.outcome === "save") box.append(otile("To savings", money(m.savings), "win", "Cards paid in full"));
-    else if (m.outcome === "clear") box.append(otile("Cards paid in full", money(m.cardPay), "win"));
-    else if (m.outcome === "short") box.append(otile("Toward the cards", money(m.cardPay), "short", money(m.short) + " stays on"));
-    else box.append(otile("Short", money(-m.forCards), "short", "Checking can't cover the safety net and holding"));
+  function pdDone(s, revisit) {
+    const m = pdM(), fc = $("pdmain").querySelector(".focus");
+    if (!pdReady(s, m)) { if (fc) { fc.classList.remove("shake"); void fc.offsetWidth; fc.classList.add("shake"); } buzz([6, 40, 6]); return; }
+    PC[s.id] = true; buzz(8); pdPersist();
+    if (revisit) { pdAt = null; return renderPayday(); }
+    if (!pdFlow(pdM()).some((f) => !f.done && !f.skip)) return pdFinish();
+    const go = () => { renderPayday(); window.scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" }); };
+    if (fc && !calm) { fc.classList.add("leave"); setTimeout(go, 220); } else go();
   }
+
+  // ----- The answer: green (savings) or red (what stays on the cards, and where) -----
+  const vOf = (x) => ({ payday: x.payday || F.payday, outcome: x.outcome, savings: x.savings || 0, short: x.short || 0, cardsTotal: x.cardsTotal ?? x.cards_total ?? 0,
+    tax: (x.zachTax ?? x.zach_tax ?? 0) + (x.householdTax ?? x.household_tax ?? 0),
+    plan: (x.plan || []).map((p) => { const c = cardOf(p.id); return { ...p, name: c.name || p.name, apr: p.apr ?? c.apr ?? null }; }) });
+  const isGreen = (o) => o === "save" || o === "clear";
+  function verdictText(v) {
+    if (isGreen(v.outcome)) return v.savings > 0 ? "to savings. Every card paid off." : "Every card paid off. Nothing extra to save this time.";
+    if (v.outcome === "under") return "on the cards. After the safety net and holding, nothing was left for them.";
+    const carry = v.plan.filter((p) => p.rest > 0).sort((a, b) => b.rest - a.rest);
+    return "stays on " + (carry.length === 1 ? carry[0].name : carry.length === 2 ? carry[0].name + " and " + carry[1].name : carry.length ? carry[0].name + " and " + (carry.length - 1) + " more" : "the cards") + ".";
+  }
+  function verdictEl(v, final) {
+    const green = isGreen(v.outcome), box = el("section", (final ? "finale " : "verdict ") + (green ? "green" : "red"));
+    if (final) box.append(el("div", "glow"));
+    const k = el("div", "vk mono"); k.append(el("i"), el("span", "", (final ? "Payday done · " : "") + (green ? "Green" : "Red"))); box.append(k);
+    const wrap = el("div", "vw"), n = final ? heroNum(green ? v.savings : v.short) : el("div", "vn", money(green ? v.savings : v.short, false));
+    if (green && !v.savings && !final) n.textContent = "$0";
+    wrap.append(n, el("p", "vt", verdictText(v))); box.append(wrap);
+    // The extras stay folded: what carrying costs, when it's paid off, and the next quarterly tax payment.
+    const mb = el("button", "more mono", "More"), md = el("div", "moreb"); md.hidden = true;
+    mb.onclick = () => { md.hidden = !md.hidden; mb.textContent = md.hidden ? "More" : "Less"; if (!md.hidden) moreFill(md, v); };
+    box.append(mb, md);
+    return box;
+  }
+  async function moreFill(box, v) {
+    box.innerHTML = "";
+    const row = (a, b) => { const d = el("div"); d.append(el("span", "", a), el("b", "", b)); box.append(d); };
+    if (v.short > 0) {
+      const rest = v.plan.filter((p) => p.rest > 0), i = rest.filter((p) => p.apr != null).reduce((a, p) => a + (p.rest * p.apr) / 1200, 0);
+      if (rest.some((p) => p.apr != null)) row("Interest while it sits", "about " + money(i, false) + " a month");
+      if (rest.some((p) => p.apr == null)) row("No APR set for", rest.filter((p) => p.apr == null).map((p) => p.name).join(", "));
+    }
+    const h = await histLoad();
+    if (v.short > 0) row("Off the cards", debtFree(h, v));
+    const q = taxQuarter(h, v);
+    row(q.label + " estimated tax", money(q.sum * FED_SHARE, false) + " federal · " + money(q.sum * (1 - FED_SHARE), false) + " state");
+  }
+  // When the cards are clear at the pace of his last few paydays (what stayed on them each time).
+  function debtFree(h, v) {
+    const pts = h.filter((x) => x.payday < v.payday).slice(-5).map((x) => Number(x.short) || 0).concat(v.short);
+    if (pts.length < 3) return "Needs a few paydays of history";
+    const n = pts.length, mx = (n - 1) / 2, my = pts.reduce((a, b) => a + b, 0) / n;
+    const slope = pts.reduce((a, y, i) => a + (i - mx) * (y - my), 0) / pts.reduce((a, _, i) => a + (i - mx) ** 2, 0);
+    if (!(slope < -1)) return "Not shrinking yet";
+    const d = new Date(v.payday + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + Math.ceil(v.short / -slope) * 15.2);
+    return "around " + d.toLocaleDateString("en-US", { timeZone: "UTC", month: "short", year: "numeric" });
+  }
+  // He pays everything that went into Tax Savings since the last quarterly payment: 85% federal, 15% state.
+  function taxQuarter(h, v) {
+    const y = Number(v.payday.slice(0, 4)), dues = [`${y - 1}-09-15`, `${y}-01-15`, `${y}-04-15`, `${y}-06-15`, `${y}-09-15`, `${y + 1}-01-15`];
+    const next = dues.find((d) => d > v.payday), prev = dues.filter((d) => d <= v.payday).pop();
+    const sum = h.filter((x) => x.payday >= prev && x.payday < v.payday).reduce((a, x) => a + (Number(x.zach_tax) || 0) + (Number(x.household_tax) || 0), 0) + v.tax;
+    return { label: dlabel(next, { month: "short", day: "numeric" }), sum };
+  }
+
+  // ----- The math, as a flow: each number feeds the next. "More detail" shows what's taken out between them -----
   const hhName = () => { const h = (F.config.contractors || []).find((c) => c.household && c.active !== false); return h ? String(h.name).split(/[\s(]/)[0] + "'s" : "Household"; };
   function renderMath(m) {
-    // On a phone it's one line (what's left for the cards); tap for the whole thing. On a wide screen it's always open.
-    const p = $("pdside"), wasOpen = p.classList.contains("open"); p.innerHTML = "";
-    const tg = el("button"); tg.append(el("span", "", "The math"), el("b", "", (m.outcome === "save" ? "Savings " + money(m.savings) : "For the cards " + money(Math.max(0, m.forCards))) + "  ▾"));
-    tg.onclick = () => p.classList.toggle("open"); p.classList.toggle("open", wasOpen); p.append(tg);
-    const line = (label, v, cls, sign) => { const d = el("div", "ml" + (cls ? " " + cls : "")); d.append(el("span", "", label), el("b", "", (sign || "") + money(v))); p.append(d); };
-    line("3iM checking", m.biz); line("Contractors", m.contractors, "sub", "− "); line("3iM card", m.bizcard, "sub", "− "); line("Buffer", m.buffer, "sub", "− ");
-    line("Your net", m.net, "tot"); line("Tax " + Math.round(m.rate * 1000) / 10 + "%", m.zachTax, "sub", "− "); line("Your take-home", m.zachTake, "hi");
-    line("Personal checking", m.checking, "gap"); line("Your take-home", m.zachTake, "sub", "+ ");
-    if (m.household) { line(hhName() + " 3iM pay", m.household, "sub", "+ "); line(hhName() + " tax", m.householdTax, "sub", "− "); }
-    line("Checking after", m.checkingTotal, "tot");
-    line("Safety net", m.safety, "sub", "− "); line("Holding", m.holding, "sub", "− "); line("For the cards", m.forCards, "tot" + (m.forCards < 0 ? " neg" : ""));
-    line("On the cards", m.cardsTotal, "gap");
-    if (m.outcome === "save") line("To savings", m.savings, "hi tot"); else line("Left on the cards", m.short, "tot" + (m.short > 0 ? " neg" : ""));
+    const p = $("pdside"); if (!p) return; p.innerHTML = ""; p.classList.toggle("detail", pdDetail); p.classList.toggle("open", pdMath);
+    const cardsIn = F.config.cards.every((c) => isNum(PI.cards && PI.cards[c.id])), bizIn = isNum(PI.biz) && isNum(PI.bizcard), chkIn = isNum(PI.checking);
+    const green = isGreen(m.outcome), all = cardsIn && bizIn && chkIn;
+    const h = el("div", "mh"), tg = el("button", "mono", "The math");
+    tg.onclick = () => { pdMath = !pdMath; p.classList.toggle("open", pdMath); };
+    const dt = el("button", "mono more", pdDetail ? "Less" : "More detail"); dt.onclick = () => { pdDetail = !pdDetail; renderMath(pdM()); };
+    h.append(tg, dt); p.append(h);
+    const fl = el("div", "flow"); p.append(fl);
+    const node = (label, v, ok, cls) => { const d = el("div", "fn" + (cls ? " " + cls : "") + (ok ? "" : " unk")); d.append(el("span", "", label), el("b", "", ok ? money(v, false) : "·")); fl.append(d); };
+    const sub = (label, v, sign) => { const d = el("div", "fs"); d.append(el("span", "", label), el("span", "", (sign || "−") + " " + money(v))); fl.append(d); };
+    node("3iM checking", m.biz, isNum(PI.biz));
+    sub("Contractors", m.contractors); sub("3iM card", m.bizcard); sub("Buffer", m.buffer);
+    node("Your net", m.net, bizIn);
+    sub("Tax " + pct(m.rate), m.zachTax);
+    node("Take-home", m.zachTake, bizIn);
+    sub("Personal checking", m.checking, "+"); if (m.household) { sub(hhName() + " 3iM pay", m.household, "+"); sub(hhName() + " tax", m.householdTax); }
+    node("Checking after", m.checkingTotal, bizIn && chkIn);
+    sub("Safety net", m.safety); sub("Holding", m.holding);
+    node("For the cards", m.forCards, bizIn && chkIn);
+    sub("On the cards", m.cardsTotal);
+    node(!all ? "Where it lands" : green ? "To savings" : "Left on the cards", green ? m.savings : m.short, all, "end" + (all ? (green ? " green" : " red") : ""));
+    // On a phone it's folded: the header shows where it lands.
+    tg.append(el("b", "", all ? (green ? " · " + money(m.savings, false) + " to savings" : " · " + money(m.short, false) + " on the cards") : ""));
   }
+
   async function pdFinish() {
-    const m = pdM(), btn = $("pdfin"); btn.disabled = true; btn.lastChild.textContent = "Saving";
-    const result = { v: 1, rate: m.rate, cards_total: m.cardsTotal, cards: m.cards.map((c) => ({ id: c.id, name: c.name, balance: c.balance })), checking: m.checking, biz: m.biz,
+    const m = pdM(), btn = $("pdgo"); if (btn) { btn.disabled = true; btn.lastChild.textContent = "Saving"; }
+    const result = { v: 2, rate: m.rate, cards_total: m.cardsTotal, cards: m.cards.map((c) => ({ id: c.id, name: c.name, balance: c.balance })), checking: m.checking, biz: m.biz,
       contractors_total: m.contractors, contractors: m.due.map((c) => ({ name: c.name, amount: c.amount || 0, household: c.household })), bizcard: m.bizcard, buffer: m.buffer, available: m.available,
       net: m.net, zach_tax: m.zachTax, zach_take: m.zachTake, household: m.household, household_tax: m.householdTax, checking_total: m.checkingTotal, safety: m.safety, holding: m.holding,
-      for_cards: m.forCards, card_pay: m.cardPay, savings: m.savings, short: m.short, outcome: m.outcome, plan: m.plan.map((p) => ({ name: p.name, pay: p.pay, rest: p.rest })) };
-    if (!demo) { try { clearTimeout(pdSaveT); await finPost({ op: "finish", payday: F.payday, inputs: PI, checks: PC, result }); } catch (e) { btn.disabled = false; btn.lastChild.textContent = e.message; return; } }
+      for_cards: m.forCards, card_pay: m.cardPay, savings: m.savings, short: m.short, outcome: m.outcome, plan: m.plan.map((p) => ({ id: p.id, name: p.name, apr: p.apr, pay: p.pay, rest: p.rest })) };
+    if (!demo) { try { clearTimeout(pdSaveT); await finPost({ op: "finish", payday: F.payday, inputs: PI, checks: PC, result }); } catch (e) { if (btn) { btn.disabled = false; btn.lastChild.textContent = e.message; } return; } }
     else F.history = [...F.history.filter((h) => h.payday !== F.payday), { payday: F.payday, ...result }];
     F.record = { status: "finished", result, inputs: PI, checks: PC }; HIST = null;
     doneOpen(result, true);
   }
 
-  // ----- Finished: the three numbers, and a moment when there's money left to save -----
+  // ----- Finished: one answer, given a moment -----
   function heroNum(n) {
-    const s = el("div", "hero-num pop");
-    if (calm) { s.textContent = money(n); return s; }
-    const t0 = performance.now(), dur = 1300;
-    (function step(t) { const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3); s.textContent = money(n * e); if (p < 1) requestAnimationFrame(step); })(t0);
+    const s = el("div", "hero-num vn");
+    if (calm) { s.textContent = money(n, false); return s; }
+    const t0 = performance.now() + 250, dur = 1800;
+    s.textContent = money(0, false);
+    (function step(t) { const p = Math.max(0, Math.min(1, (t - t0) / dur)), e = 1 - Math.pow(1 - p, 4); s.textContent = money(n * e, false); if (p < 1) requestAnimationFrame(step); })(performance.now());
     return s;
   }
-  function confetti() {
+  // Small diamonds drifting up through the card, slowly: the 3iM mark, not party confetti.
+  function motes(box) {
     if (calm) return;
-    const c = el("div", "confetti"), cols = ["#FFC8DA", "#1D1D1B", "#FFFFFF", "#E74B25", "#F5B5A3"];
-    for (let i = 0; i < 90; i++) {
-      const p = el("i"), sz = 6 + Math.random() * 9;
-      p.style.cssText = `left:${Math.random() * 100}%;width:${sz}px;height:${sz}px;background:${cols[i % cols.length]};animation-duration:${1.9 + Math.random() * 1.8}s;animation-delay:${Math.random() * .5}s;--dx:${(Math.random() - .5) * 220}px;--r:${(Math.random() - .5) * 900}deg`;
-      c.append(p);
-    }
-    document.body.append(c); setTimeout(() => c.remove(), 4600);
+    const c = el("div", "motes");
+    for (let i = 0; i < 26; i++) { const p = el("i"), sz = 5 + Math.random() * 7; p.style.cssText = `left:${4 + Math.random() * 92}%;width:${sz}px;height:${sz}px;animation-duration:${3.6 + Math.random() * 3}s;animation-delay:${.3 + Math.random() * 1.6}s`; c.append(p); }
+    box.append(c); setTimeout(() => c.remove(), 8000);
+  }
+  function toast(text) {
+    const d = el("div", "toast"); d.append(el("i"), el("span", "", text)); document.body.append(d);
+    requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add("on")));
+    setTimeout(() => { d.classList.remove("on"); setTimeout(() => d.remove(), 700); }, 4200);
+  }
+  async function streak() {
+    const h = (await histLoad()).slice().sort((a, b) => (a.payday < b.payday ? -1 : 1));
+    let n = 0; for (let i = h.length - 1; i >= 0 && isGreen(h[i].outcome); i--) n++;
+    if (n >= 2) setTimeout(() => toast(n + " green paydays in a row"), 2600);
   }
   function doneOpen(res, fresh) {
     finTabs("payday"); history.replaceState(null, "", "#payday");
     const box = $("donemain"); box.innerHTML = "";
-    const save = res.outcome === "save", clear = res.outcome === "clear";
-    // Money left to save is the one thing worth the orange here; anything else is a quiet white card.
-    const big = el("div", "grain big " + (save ? "orange" : "quiet")), g = el("div");
-    g.style.cssText = "display:grid;gap:16px";
-    big.append(el("span", "mono", "Payday done"));
-    if (save) g.append(el("h1", "", "Cards paid off."), heroNum(res.savings), el("p", "lede", "Left over to save after every card is paid in full."));
-    else if (clear) g.append(el("h1", "", "Cards paid off."), el("p", "lede", "Every card paid in full. Nothing left over to save this time."));
-    else if (res.outcome === "short") g.append(el("h1", "", "Pay " + money(res.card_pay) + " toward the cards."), el("p", "lede", money(res.short) + " stays on them until next payday. Highest APR first."));
-    else g.append(el("h1", "", "Checking came up short."), el("p", "lede", "After the safety net and holding there was nothing for the cards this time."));
-    big.append(g); box.append(big);
-    const three = el("div", "three");
-    three.append(otile("Keep in checking", money(res.safety)), otile("To holding", money(res.holding)), save ? otile("To savings", money(res.savings), "win") : otile("Paid to cards", money(res.card_pay), res.short > 0 ? "short" : "win"));
-    box.append(three);
-    if (res.short > 0 && res.plan && res.plan.length) {
-      const l = el("div", "rows2");
-      for (const p of res.plan) { const r = el("div", "row2"), t = el("span", "", p.name); r.append(t, el("span", "mono", money(p.pay) + (p.rest > 0 ? " · " + money(p.rest) + " stays" : " · paid off"))); l.append(r); }
-      box.append(l);
-    }
+    const v = vOf({ ...res, payday: F.payday }), green = isGreen(v.outcome), fin = verdictEl(v, true);
+    box.append(fin);
     const acts = el("div", "rows2");
-    const sg = el("button", "row2"); sg.append(el("span", "", "See savings goals"), el("span", "mono", "Coming soon")); sg.disabled = true;
+    if (green) { const sg = el("button", "row2"); sg.append(el("span", "", "Savings goals"), el("span", "mono", "Coming soon")); sg.disabled = true; acts.append(sg); }
     const ins = el("button", "row2"); ins.append(el("span", "", "Insights"), el("span", "mono", "Compare paydays")); ins.onclick = () => finOpen("insights");
     const re = el("button", "row2"); re.append(el("span", "", "Reopen this payday"), el("span", "mono", "To fix a number"));
     re.onclick = async () => { if (!demo) { try { await finPost({ op: "reopen", payday: F.payday }); } catch (e) { re.lastChild.textContent = e.message; return; } } F.record = { ...F.record, status: "open" }; HIST = null; renderPayday(); show("payday"); };
-    if (save) acts.append(sg);
     acts.append(ins, re); box.append(acts);
     show("paydone");
-    if (fresh && save) confetti();
+    if (fresh) { motes(fin); streak(); }
   }
 
   // ----- Settings: cards, cash costs, contractors, the numbers, the tax rate -----
@@ -2151,11 +2310,19 @@
     const hero = el("div", "fhead"); hero.append(el("h1", "", "Settings"));
     const sv = el("p", "mono saved"); sv.id = "cfgsaved"; hero.append(sv); box.append(hero);
     // Cards
-    const [b1] = setBlock("Cards", "Balance, name, APR");
+    const [b1] = setBlock("Cards", "Name, APR, issuer, whose");
     const l1 = el("div", "slist");
-    for (const cd of c.cards) { const r = el("div", "srow"); r.dataset.id = cd.id; r.append(el("span", "hd", "≡"), txtIn(cd.name, (v) => { cd.name = v; cfgSave(); }, "Card"), numIn(cd.apr, (v) => { cd.apr = v; cfgSave(); }, "APR %"), delBtn(() => { c.cards = c.cards.filter((x) => x !== cd); if (c.carry === cd.id) c.carry = null; cfgSave(); renderSettings(); })); l1.append(r); }
+    for (const cd of c.cards) {
+      const r = el("div", "srow"); r.dataset.id = cd.id;
+      const opts = el("div", "opts"), is = el("select");
+      for (const [k, v] of Object.entries(ISSUERS)) is.append(new Option(v, k)); is.value = cd.issuer || "other"; is.onchange = () => { cd.issuer = is.value; cfgSave(); };
+      const ow = el("input"); ow.value = cd.owner || ""; ow.placeholder = "Whose (blank: yours)"; ow.style.cssText = "width:auto;flex:1;min-width:140px;font-size:13px;padding:8px 10px"; ow.oninput = () => { cd.owner = ow.value.trim(); cfgSave(); };
+      opts.append(is, ow);
+      r.append(el("span", "hd", "≡"), txtIn(cd.name, (v) => { cd.name = v; cfgSave(); }, "Card"), numIn(cd.apr, (v) => { cd.apr = v; cfgSave(); }, "APR %"), delBtn(() => { c.cards = c.cards.filter((x) => x !== cd); if (c.carry === cd.id) c.carry = null; cfgSave(); renderSettings(); }), opts);
+      l1.append(r);
+    }
     sortable(l1, (ids) => { c.cards = ids.map((id) => c.cards.find((x) => x.id === id)).filter(Boolean); cfgSave(); });
-    const a1 = el("button", "sadd", "+ Add a card"); a1.onclick = () => { c.cards.push({ id: uid("c"), name: "", apr: null }); cfgSave(); renderSettings(); };
+    const a1 = el("button", "sadd", "+ Add a card"); a1.onclick = () => { c.cards.push({ id: uid("c"), name: "", apr: null, issuer: "other", owner: "" }); cfgSave(); renderSettings(); };
     const carry = el("label", ""), cs = el("select", "full"); carry.append("When the cards can't all be paid, carry the rest on", cs);
     cs.append(new Option("No preference", "")); for (const cd of c.cards) cs.append(new Option(cd.name || "Card", cd.id)); cs.value = c.carry || ""; cs.onchange = () => { c.carry = cs.value || null; cfgSave(); };
     b1.append(l1, a1, carry, el("div", "hintl", "Paying down: highest APR first, a card with no APR after the ones that have one, the carry card last. Leaving the most on a high-limit card keeps how much of each card you're using lower, but it costs the interest gap."));
@@ -2173,9 +2340,9 @@
     const l3 = el("div", "slist");
     for (const ct of c.contractors) {
       const r = el("div", "srow ct" + (ct.active === false ? " off" : "")); r.dataset.id = ct.id;
-      const amt = numIn(ct.source === "teller" ? "" : ct.amount, (v) => { ct.amount = v || 0; cfgSave(); }, ct.source === "teller" ? "Teller" : "Amount"); amt.disabled = ct.source === "teller";
+      const amt = numIn(ct.source === "fixed" ? ct.amount : "", (v) => { ct.amount = v || 0; cfgSave(); }, ct.source === "teller" ? "Teller" : ct.source === "ask" ? "Each time" : "Amount"); amt.disabled = ct.source !== "fixed";
       const opts = el("div", "opts");
-      const src = el("select"); src.append(new Option("Fixed amount", "fixed"), new Option("Teller works it out", "teller")); src.value = ct.source; src.onchange = () => { ct.source = src.value; cfgSave(); renderSettings(); };
+      const src = el("select"); src.append(new Option("Fixed amount", "fixed"), new Option("Type it each payday", "ask"), new Option("Teller works it out", "teller")); src.value = ct.source; src.onchange = () => { ct.source = src.value; cfgSave(); renderSettings(); };
       const wh = el("select"); wh.append(new Option("Every payday", "every"), new Option("End-of-month payday", "end"), new Option("Mid-month payday", "mid")); wh.value = ct.when; wh.onchange = () => { ct.when = wh.value; cfgSave(); };
       const hl = el("label"), hc = el("input"); hc.type = "checkbox"; hc.checked = !!ct.household; hc.onchange = () => { ct.household = hc.checked; cfgSave(); }; hl.append(hc, "To personal checking (taxed from personal)");
       const al = el("label"), ac = el("input"); ac.type = "checkbox"; ac.checked = ct.active !== false; ac.onchange = () => { ct.active = ac.checked; cfgSave(); r.classList.toggle("off", !ac.checked); }; al.append(ac, "Active");
