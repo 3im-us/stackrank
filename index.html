@@ -278,7 +278,7 @@
   .mact { display: grid; grid-template-columns: 1fr 1fr 1.5fr; gap: 8px; } .mact .add, .mact .cta { grid-column: 1 / -1; } .mact .tool { padding: 12px 6px; font-size: 11px; }
 
   @media (min-width: 820px) {
-    #home.on { display: grid; grid-template-columns: 1fr 1.2fr; align-items: start; } #home .hero { min-height: 380px; grid-row: span 2; }
+    #home .hero { min-height: 380px; grid-row: span 2; }
     .scope { padding: 20px 24px; } .maprow { padding: 28px 24px; }
     .board { height: calc(100dvh - 176px); min-height: 480px; }
     .mact { grid-template-columns: 1.4fr auto auto auto 1fr; align-items: stretch; } .mact .add, .mact .cta { grid-column: auto; }
@@ -319,8 +319,47 @@
   .card2 { background: var(--white); border-radius: 26px; padding: 22px 20px; display: grid; gap: 14px; }
   .pill { display: inline-flex; align-items: center; justify-content: center; gap: 10px; border-radius: 999px; padding: 15px 22px; font-weight: 500; font-size: 16px; letter-spacing: -.01em; background: var(--white); }
   .pill.hot { background: var(--orange); } .pill.ink { background: var(--ink); color: var(--white); } .pill[disabled] { opacity: .4; }
+  /* Home: the app grid. */
+  #home.on { display: flex; flex-direction: column; gap: 34px; padding-bottom: 130px; }
+  .hmark { font-family: var(--serif); font-style: italic; font-size: 34px; line-height: 1; letter-spacing: -.02em; padding-top: 18px; }
+  .hbar { display: flex; align-items: center; gap: 14px; background: var(--white); border-radius: 999px; padding: 8px 8px 8px 22px; box-shadow: 0 1px 0 rgba(29,29,27,.06), 0 18px 40px -24px rgba(29,29,27,.35); cursor: text; }
+  .hbar .sol { width: 14px; height: 14px; background: var(--orange); transform: rotate(45deg); border-radius: 3px; flex: none; animation: hbreathe 3.6s ease-in-out infinite; }
+  @keyframes hbreathe { 50% { transform: rotate(45deg) scale(.72); opacity: .7; } }
+  .hbar input { flex: 1; min-width: 0; font: inherit; font-size: 19px; letter-spacing: -.01em; border: 0; outline: 0; background: transparent; color: var(--ink); padding: 12px 0; }
+  .hbar input::placeholder { color: rgba(29,29,27,.38); }
+  .hbar kbd { font-family: var(--mono); font-size: 11px; border: 1px solid rgba(29,29,27,.25); border-radius: 6px; padding: 3px 7px; opacity: .6; }
+  .hgo { width: 46px; height: 46px; border-radius: 50%; background: var(--ink); color: var(--white); display: grid; place-items: center; flex: none; opacity: .15; transition: opacity .2s; font-size: 18px; }
+  .hbar.typing .hgo { opacity: 1; }
+  .hask { display: none; align-items: center; gap: 12px; background: var(--white); border-radius: 20px; padding: 16px 18px; font-size: 16px; }
+  .hask.on { display: flex; } .hask i { width: 10px; height: 10px; background: var(--orange); transform: rotate(45deg); border-radius: 2px; flex: none; } .hask span { opacity: .7; }
+  .hgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .hgap { grid-column: 1 / -1; height: 6px; }
+  .htile { position: relative; aspect-ratio: 1; border-radius: 26px; background: var(--white); display: flex; flex-direction: column; justify-content: flex-end; gap: 3px; padding: 16px; text-align: left; overflow: hidden; transition: transform .25s cubic-bezier(.2,.85,.2,1), opacity .2s, background .2s, box-shadow .2s; animation: rise .5s cubic-bezier(.2,.85,.2,1) both; }
+  .htile:nth-child(2) { animation-delay: .04s; } .htile:nth-child(3) { animation-delay: .08s; } .htile:nth-child(5) { animation-delay: .12s; } .htile:nth-child(6) { animation-delay: .16s; } .htile:nth-child(7) { animation-delay: .2s; } .htile:nth-child(8) { animation-delay: .24s; }
+  .htile:hover:not([disabled]) { transform: translateY(-3px); } .htile:active:not([disabled]) { transform: scale(.97); }
+  .htile .hg { width: 56%; max-width: 92px; aspect-ratio: 1; align-self: center; margin: 6% 0 auto; order: 1; }
+  .htile .hg svg { width: 100%; height: 100%; overflow: visible; } .htile .hg svg * { vector-effect: non-scaling-stroke; }
+  .htile b { font-weight: 500; font-size: 15px; letter-spacing: -.015em; line-height: 1.1; order: 2; }
+  .htile .hst { order: 3; font-family: var(--mono); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; display: inline-flex; align-items: center; gap: 6px; }
+  .htile .hst::before { content: ""; width: 6px; height: 6px; background: currentColor; transform: rotate(45deg); border-radius: 1px; }
+  .htile.hot { background: var(--orange); }
+  .htile.soon { background: transparent; box-shadow: inset 0 0 0 1.5px rgba(29,29,27,.14); cursor: default; } .htile.soon b, .htile.soon .hg { opacity: .35; }
+  .htile[disabled]:not(.soon) { opacity: .45; }
+  .htile.dim { opacity: .18; transform: scale(.96); } .htile.match { box-shadow: 0 0 0 2.5px var(--ink); }
+  .htile.busy { opacity: .5; }
+  .hspin { animation: hspin 40s linear infinite; transform-origin: 50px 50px; } @keyframes hspin { to { transform: rotate(360deg); } }
+  .bob { animation: hbob 3s ease-in-out infinite; } @keyframes hbob { 50% { transform: translateY(-4px); } }
+  .hpulse { animation: hpulse 2.4s ease-in-out infinite; transform-origin: 50px 50px; } @keyframes hpulse { 50% { transform: scale(1.08); } }
+  #ranks.on { display: grid; gap: 16px; align-content: start; }
+  @media (min-width: 700px) { .hgrid { grid-template-columns: repeat(5, 1fr); gap: 16px; } .htile b { font-size: 16px; } #home.on { gap: 40px; } .hmark { font-size: 44px; padding-top: 28px; } }
+  @media (max-width: 699px) {
+    .hdock { position: fixed; left: 12px; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); z-index: 20; }
+    .hbar kbd { display: none; } .hbar input { font-size: 17px; }
+    .htile { padding: 13px; border-radius: 22px; } .htile .hg { width: 44%; margin-top: 4%; } .htile b { font-size: 14px; } .htile .hst { font-size: 9px; }
+  }
   /* PAY DAY, second pass: one card on screen at a time, lots of air, one orange thing (the button to press). */
-  body.fin { --green: #1C8A4E; }
+  [hidden] { display: none !important; }
+  :root { --green: #1C8A4E; }
   .pdgrid { display: grid; gap: 14px; align-items: start; }
   .pdmain { display: grid; gap: 14px; min-width: 0; }
   .pdtop { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 18px 2px 0; }
@@ -430,6 +469,57 @@
   @keyframes mote { 12% { opacity: .55; } to { transform: translateY(-560px) rotate(45deg); opacity: 0; } }
   .toast { position: fixed; left: 50%; bottom: max(26px, env(safe-area-inset-bottom)); transform: translate(-50%, 16px); background: var(--ink); color: var(--white); border-radius: 999px; padding: 13px 20px; font-size: 15px; letter-spacing: -.01em; opacity: 0; transition: opacity .6s, transform .6s cubic-bezier(.2,.85,.2,1); z-index: 60; display: flex; gap: 10px; align-items: center; white-space: nowrap; }
   .toast.on { opacity: 1; transform: translate(-50%, 0); } .toast i { width: 7px; height: 7px; transform: rotate(45deg); background: #6FD39A; }
+  /* Back arrow and the jump list: small, top left of the step card. */
+  .fnav2 { display: flex; align-items: center; gap: 4px; margin-left: -8px; }
+  .bk { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: rgba(29,29,27,.55); transition: background .15s; } .bk svg { width: 20px; height: 20px; }
+  .bk:hover:not([disabled]) { background: var(--fog); color: var(--ink); } .bk[disabled] { opacity: .2; cursor: default; }
+  .jt { display: inline-flex; align-items: center; gap: 7px; padding: 7px 10px; border-radius: 999px; opacity: .55; font-size: 10.5px; transition: background .15s, opacity .15s; }
+  .jt i { font-style: normal; font-size: 9px; transition: transform .2s; } .jt:hover, .jt.on { background: var(--fog); opacity: 1; } .jt.on i { transform: rotate(180deg); }
+  .focus { position: relative; }
+  .jl { position: absolute; z-index: 20; top: 64px; left: 18px; width: min(340px, calc(100% - 36px)); max-height: 60vh; overflow: auto; background: var(--white); border-radius: 20px; padding: 8px; box-shadow: 0 1px 0 rgba(29,29,27,.06), 0 24px 50px -18px rgba(29,29,27,.4); display: grid; animation: rise .25s ease both; }
+  .jh { font-size: 9.5px; opacity: .4; padding: 10px 10px 4px; }
+  .jr { display: flex; justify-content: space-between; gap: 12px; padding: 10px; border-radius: 12px; text-align: left; font-size: 15px; letter-spacing: -.01em; }
+  .jr b { font-weight: 500; font-variant-numeric: tabular-nums; opacity: .55; font-size: 14px; } .jr:hover:not([disabled]) { background: var(--fog); }
+  .jr.here { background: var(--fog); } .jr[disabled] { opacity: .3; cursor: default; } .jr.ok span::before { content: "✓  "; opacity: .45; }
+  /* Forward: one round arrow, bottom right, like the next key on a form. */
+  .gorow { display: flex; align-items: center; justify-content: flex-end; gap: 14px; }
+  .gorow .need { opacity: .45; font-size: 10px; }
+  .nx { width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; background: var(--fog); color: rgba(29,29,27,.35); flex: none; transition: background .3s, color .3s, transform .15s; }
+  .nx svg { width: 24px; height: 24px; } .nx.ready { background: var(--ink); color: var(--white); } .nx.ready:hover { transform: translateX(2px); } .nx:active { transform: scale(.94); }
+  /* Editing steps: a plain way back, pinned. */
+  .edbar { position: sticky; top: 0; z-index: 10; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; background: var(--fog); }
+  .edbar .mono { opacity: .5; }
+  .edback { display: inline-flex; align-items: center; gap: 6px; background: var(--ink); color: var(--white); border-radius: 999px; padding: 11px 18px 11px 12px; font-weight: 500; font-size: 15px; } .edback svg { width: 18px; height: 18px; }
+  .hd { display: grid; place-items: center; width: 26px; height: 34px; color: rgba(29,29,27,.32); } .hd svg { width: 18px; height: 18px; }
+  .prow2.drag { margin: 0 -6px; padding-left: 0; padding-right: 6px; border-radius: 16px; background: var(--white); transition: box-shadow .2s; }
+  .prow2.drag .hd { margin-right: -4px; }
+  .prow2.dragging { box-shadow: 0 18px 36px -12px rgba(29,29,27,.35); transform: scale(1.015); }
+  /* Paid. */
+  .paid { display: inline-flex; align-items: center; gap: 5px; margin-top: 5px; font-family: var(--mono); font-size: 10px; letter-spacing: .05em; text-transform: uppercase; color: var(--green); background: rgba(28,138,78,.1); border-radius: 999px; padding: 3px 9px 3px 6px; animation: popin .45s cubic-bezier(.2,.85,.2,1.5) both; }
+  .paid svg { width: 13px; height: 13px; } .paid.part { color: var(--ink); background: var(--fog); }
+  .prow2.on .nm2 > span { opacity: .45; } .prow2.pay.on .nm2, .prow2.pay.on .amt2 { opacity: 1; } .prow2.pay.on .amt2 { opacity: .45; }
+  /* Pay it all off? */
+  .flex { display: grid; gap: 12px; padding: 16px; background: var(--fog); border-radius: 20px; }
+  .flex p { font-size: 16px; letter-spacing: -.01em; line-height: 1.35; } .flexb { display: flex; gap: 8px; flex-wrap: wrap; }
+  .flexb .pill { padding: 12px 18px; font-size: 15px; }
+  /* The moments: full screen, then gone. */
+  .moment { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 24px; opacity: 0; transition: opacity .45s; overflow: hidden; cursor: pointer; }
+  .moment.on { opacity: 1; }
+  .moment.green { background: var(--white); color: var(--ink); } .moment.green .vn, .moment.green .mk { color: var(--green); } .moment .motes { color: var(--green); }
+  .moment.red { background: var(--ink); color: var(--white); } .moment.red .vn, .moment.red .mk { color: var(--orange); }
+  .moment.done { background: var(--fog); }
+  .moment .mi { display: grid; gap: 14px; justify-items: center; text-align: center; max-width: 560px; transform: translateY(18px) scale(.97); transition: transform .7s cubic-bezier(.2,.85,.2,1); }
+  .moment.on .mi { transform: none; }
+  .moment .vn { font-size: clamp(84px, 20vw, 190px); }
+  .moment.red.on .vn { animation: thud .5s .2s cubic-bezier(.3,1.6,.5,1) both; } @keyframes thud { from { transform: scale(1.35); opacity: 0; } }
+  .moment .vt { font-size: 20px; max-width: 30ch; } .moment .mk { font-size: 12px; letter-spacing: .14em; } .moment .mh2 { opacity: .55; max-width: 36ch; line-height: 1.6; }
+  .moment .wh { font-weight: 500; font-size: clamp(36px, 7vw, 56px); letter-spacing: -.035em; }
+  .bigck { width: 84px; height: 84px; display: grid; } .bigck svg { width: 100%; height: 100%; overflow: visible; }
+  .bigck circle { fill: transparent; stroke: rgba(29,29,27,.25); stroke-width: 1.2; transition: fill .4s .1s, stroke .4s .1s; } .bigck path { fill: none; stroke: var(--white); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 16; stroke-dashoffset: 16; transition: stroke-dashoffset .5s .45s ease-out; }
+  .bigck.on circle { fill: var(--ink); stroke: var(--ink); } .bigck.on path { stroke-dashoffset: 0; }
+  .toast button { color: #6FD39A; font-size: 10.5px; padding: 4px 0 4px 8px; margin-left: 4px; border-left: 1px solid rgba(255,255,255,.2); }
+  .practice { display: flex; justify-content: space-between; align-items: center; gap: 10px; border: 1.5px dashed rgba(29,29,27,.3); border-radius: 999px; padding: 9px 9px 9px 16px; }
+  .practice .mono { font-size: 10px; opacity: .7; } .practice button { background: var(--ink); color: var(--white); border-radius: 999px; padding: 8px 12px; opacity: 1; }
   /* The math as a flow: diamonds down a thin line, each number feeding the next. */
   .math { background: var(--white); border-radius: 30px; padding: 18px 22px; display: grid; gap: 6px; }
   .math .mh { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
@@ -484,6 +574,17 @@
   .saved { color: var(--orange); min-height: 1em; }
   /* Insights. */
   .filt { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .drw { position: relative; flex: 1; min-width: 0; }
+  .drbtn { display: grid; gap: 4px; text-align: left; background: var(--white); border-radius: 18px; padding: 12px 16px; width: 100%; }
+  .drbtn b { font-weight: 500; font-size: 16px; letter-spacing: -.01em; } .drbtn .mono { font-size: 9.5px; opacity: .5; line-height: 1.5; }
+  .drp { position: absolute; z-index: 30; top: calc(100% + 8px); left: 0; width: min(560px, 92vw); background: var(--white); border-radius: 22px; padding: 10px; display: grid; grid-template-columns: 170px 1fr; gap: 10px; box-shadow: 0 1px 0 rgba(29,29,27,.06), 0 28px 60px -20px rgba(29,29,27,.45); animation: rise .25s ease both; }
+  .drps { display: grid; align-content: start; } .drps button, .drcmp button { text-align: left; padding: 9px 12px; border-radius: 12px; font-size: 14.5px; } .drps button.on, .drcmp button.on { background: var(--ink); color: var(--white); }
+  .drps button:hover:not(.on), .drcmp button:hover:not(.on) { background: var(--fog); }
+  .drs { display: grid; align-content: start; gap: 8px; padding: 6px 4px; } .drs > .mono { font-size: 9.5px; opacity: .45; padding-top: 6px; }
+  .drcmp { display: grid; } .drrow { display: flex; align-items: center; gap: 8px; } .drrow .mono { opacity: .45; font-size: 9.5px; }
+  .drrow input { font: inherit; font-size: 15px; border: 0; background: var(--fog); border-radius: 10px; padding: 9px 10px; color: var(--ink); min-width: 0; flex: 1; }
+  .drs .pill { justify-self: start; margin-top: 6px; padding: 11px 20px; font-size: 15px; }
+  @media (max-width: 560px) { .drp { grid-template-columns: 1fr; } .drps { grid-template-columns: 1fr 1fr; } }
   .kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .kpi { background: var(--white); border-radius: 22px; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-height: 118px; justify-content: space-between; text-align: left; }
   .kpi.on { box-shadow: inset 0 0 0 2px var(--ink); }
@@ -535,15 +636,20 @@
     </section>
 
     <!-- Home (the permanent app) -->
+    <!-- Home (Zach, Nov 30: the app grid, Quiet). One bar to ask Sol or go anywhere, and a tile per tool. A tile turns
+         orange only when it needs him; nothing else on the page talks. -->
     <section class="screen" id="home">
-      <div class="block ink grain hero">
-        <span class="mono" id="hcount"></span>
-        <div style="display:grid;gap:14px"><h1>What needs sorting?</h1><p class="lede">Rank everything on your plate, or just one client. Or redo the map of where your head is.</p></div>
-      </div>
-      <div class="scopes" id="scopes"></div>
-      <button class="maprow" id="gomap"><span>Mind map</span><span class="mono" id="mapage"></span></button>
-      <div class="finsec finwrap"><span class="mono finlab">Personal finances</span><div class="finsec" id="finrows"></div></div>
+      <div class="hmark">3iM</div>
+      <div class="hdock"><label class="hbar" id="hbar"><span class="sol"></span><input id="hq" placeholder="Ask Sol, or go anywhere" autocomplete="off" enterkeyhint="go" aria-label="Ask Sol, or go anywhere"><kbd>/</kbd><button class="hgo" id="hgo" aria-label="Go">&#8594;</button></label></div>
+      <div class="hask" id="hask"></div>
+      <div class="hgrid" id="hgrid"></div>
       <p class="mono err" id="homeerr"></p>
+    </section>
+    <section class="screen" id="ranks">
+      <div class="fnav"><button class="home" id="rkback" aria-label="Back to 3iM">3iM</button></div>
+      <div class="pdtop"><h1>Stack rank</h1><span class="mono" id="hcount"></span></div>
+      <div class="scopes" id="scopes"></div>
+      <p class="mono err" id="rankerr"></p>
     </section>
 
     <!-- Mind map -->
@@ -642,7 +748,7 @@
   const qs = new URLSearchParams(location.search), demo = qs.has("demo");
   let token = qs.get("t");
   const $ = (id) => document.getElementById(id);
-  const show = (id) => { document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("on", s.id === id)); document.body.classList.toggle("wide", id === "map"); document.body.classList.toggle("fin", /^(payday|paydone|insights|paysettings)$/.test(id)); if (id !== "map" && document.body.classList.contains("full")) $("zfull").click(); window.scrollTo(0, 0); };
+  const show = (id) => { document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("on", s.id === id)); document.body.classList.toggle("wide", id === "map"); document.body.classList.toggle("fin", /^(payday|paydone|insights|paysettings|home|ranks)$/.test(id)); if (id !== "map" && document.body.classList.contains("full")) $("zfull").click(); window.scrollTo(0, 0); };
   const pad = (n) => String(n).padStart(2, "0");
   const store = { get: (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 
@@ -891,17 +997,67 @@
   }
 
   // ---------- Home ----------
+  // The marks: one line weight, drawn from the 3iM diamond and ovals.
+  const HM = {
+    rank: '<path class="bob" d="M50 8l13 13-13 13-13-13z"/><path d="M50 40l10 10-10 10-10-10z"/><path d="M50 68l7 7-7 7-7-7z"/>',
+    next: '<path d="M22 20v60M50 20v60M78 20v60"/><path d="M14 38h16M42 54h16M70 30h16"/>',
+    map: '<g class="hspin"><ellipse cx="50" cy="50" rx="40" ry="20" transform="rotate(-32 50 50)"/><ellipse cx="54" cy="50" rx="28" ry="13" transform="rotate(-32 50 50)"/></g><path d="M50 45l5 5-5 5-5-5z" fill="currentColor"/>',
+    pay: '<g class="hpulse"><path d="M50 10l40 40-40 40-40-40z"/></g><path d="M22 50h56"/><path d="M50 36v-8M50 72v-8"/>',
+    ins: '<path d="M12 76l26-22 20 12 30-38"/><path d="M84 24l5 5-5 5-5-5z" fill="currentColor"/><path d="M12 88h76" stroke-opacity=".35"/>',
+    proj: '<path d="M12 72c22 0 30-14 44-26s20-20 32-22" stroke-dasharray="4 6"/>',
+    save: '<circle cx="50" cy="50" r="38"/><circle cx="50" cy="50" r="24"/><circle cx="50" cy="50" r="10"/>' };
+  let HD = null;
   async function home() {
     $("scope").innerHTML = "&nbsp;"; $("homeerr").textContent = "";
     let H;
-    if (demo) H = { fin: { payday: new Date().toLocaleDateString("en-CA"), next: new Date(Date.now() + 15 * 864e5).toLocaleDateString("en-CA"), ready: true, status: "new" }, total: 29, next3: 11, scopes: [{ name: "Clay", count: 13 }, { name: "3iM", count: 6 }, { name: "Casted Rings", count: 4 }, { name: "Trail Utility", count: 3 }, { name: "Adaygo", count: 2 }, { name: "Varaluz", count: 1 }], map: { at: new Date(Date.now() - 9 * 864e5).toISOString(), top: ["Casted Rings", "Clay", "Bureau"] } };
+    if (demo) H = { fin: { payday: new Date().toLocaleDateString("en-CA"), next: new Date(Date.now() + 15 * 864e5).toLocaleDateString("en-CA"), ready: true, status: "new" }, total: 29, next3: 11, unranked: 5, scopes: [{ name: "Clay", count: 13 }, { name: "3iM", count: 6 }, { name: "Casted Rings", count: 4 }, { name: "Trail Utility", count: 3 }, { name: "Adaygo", count: 2 }, { name: "Varaluz", count: 1 }], map: { at: new Date(Date.now() - 9 * 864e5).toISOString(), top: ["Casted Rings", "Clay", "Bureau"] } };
     else {
       let r; try { r = await fetch(API + "?k=" + encodeURIComponent(key)); } catch { return fail("Can't reach Sol.", "Check your connection and reload"); }
       H = await r.json().catch(() => null);
       if (!r.ok || !H) return fail("This link is done.", (H && H.error) || "Ask Sol for your app link again");
     }
-    $("hcount").textContent = pad(H.total) + " open tasks";
+    HD = H;
     try { if (navigator.setAppBadge) { if (H.unranked) navigator.setAppBadge(H.unranked); else navigator.clearAppBadge(); } } catch {}
+    const f = H.fin || {}, resume = (H.resume || [])[0];
+    const T = [
+      { name: "Stack rank", k: "stack rank rank tasks everything priorities clients", mark: HM.rank, hot: !!(H.unranked || resume), st: resume ? "Resume" : H.unranked ? H.unranked + " new" : "", go: ranksOpen },
+      { name: "Next 3 days", k: "next 3 days week schedule calendar soon", mark: HM.next, go: (t) => startScope("Next 3 days", t), off: H.next3 != null && H.next3 < 3 },
+      { name: "Mind map", k: "mind map map areas spaces head", mark: HM.map, go: openMap },
+      null,
+      { name: "Pay Day", k: "pay day payday money paycheck transfer cards", mark: HM.pay, hot: f.ready && f.status !== "finished", st: f.status === "open" ? "In progress" : f.ready && f.status !== "finished" ? "Ready" : "", go: () => finOpen("payday") },
+      { name: "Insights", k: "insights money history compare net cards saved", mark: HM.ins, go: () => finOpen("insights") },
+      { name: "Projections", k: "projections forecast future", mark: HM.proj, soon: true },
+      { name: "Savings", k: "savings goals save", mark: HM.save, soon: true }];
+    const g = $("hgrid"); g.innerHTML = "";
+    for (const t of T) {
+      if (!t) { g.append(el("span", "hgap")); continue; }
+      const b = el("button", "htile" + (t.hot ? " hot" : "") + (t.soon ? " soon" : "")); b.dataset.k = t.k;
+      if (t.st) b.append(el("span", "hst", t.st));
+      const mk = el("span", "hg"); mk.innerHTML = '<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2">' + t.mark + "</svg>"; b.append(mk, el("b", "", t.name));
+      if (t.soon) { b.disabled = true; b.title = "Coming soon"; } else if (t.off) { b.disabled = true; b.title = "Too few to rank"; } else b.onclick = () => t.go(b);
+      g.append(b);
+    }
+    $("hq").value = ""; hFilter();
+    show("home");
+  }
+  function hFilter() {
+    const q = $("hq").value.trim().toLowerCase(), tiles = [...document.querySelectorAll("#hgrid .htile")];
+    $("hbar").classList.toggle("typing", !!q);
+    let hit = null;
+    for (const t of tiles) { const m = !q || (t.dataset.k + " " + t.querySelector("b").textContent.toLowerCase()).includes(q); t.classList.toggle("dim", !m); t.classList.toggle("match", !!q && m); if (q && m && !hit && !t.disabled) hit = t; }
+    const a = $("hask"); a.innerHTML = "";
+    if (q.length > 2 && !hit) { a.append(el("i"), el("span", "", "Sol in the app is coming next. For now, ask her in Slack.")); a.classList.add("on"); } else a.classList.remove("on");
+    return hit;
+  }
+  $("hq").oninput = hFilter;
+  const hGo = () => { const t = hFilter(); if (t) { $("hq").blur(); t.click(); } };
+  $("hq").onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); hGo(); } if (e.key === "Escape") { $("hq").value = ""; hFilter(); $("hq").blur(); } };
+  $("hgo").onclick = (e) => { e.preventDefault(); hGo(); };
+  addEventListener("keydown", (e) => { if (e.key === "/" && $("home").classList.contains("on") && document.activeElement !== $("hq")) { e.preventDefault(); $("hq").focus(); } });
+  // Stack rank: which list to rank (everything, the next three days, or one client).
+  function ranksOpen() {
+    const H = HD || { total: 0, scopes: [] };
+    $("hcount").textContent = pad(H.total) + " open tasks"; $("rankerr").textContent = "";
     const box = $("scopes"); box.innerHTML = "";
     for (const sc of [{ name: "all", label: "Everything", count: H.total }, ...(H.next3 != null ? [{ name: "Next 3 days", label: "Next 3 days", count: H.next3 }] : []), ...H.scopes.map((x) => ({ ...x, label: x.name }))]) {
       const b = document.createElement("button"); b.className = "scope"; b.disabled = sc.count < 3;
@@ -909,24 +1065,21 @@
       const going = (H.resume || []).find((x) => String(x.scope).toLowerCase() === sc.name.toLowerCase());
       const c = document.createElement("span"); c.className = "mono"; c.textContent = going ? "Resume \u00b7 " + going.picks + " picks in" : sc.count < 3 ? sc.count + " (too few to rank)" : pad(sc.count) + " tasks";
       if (going) { b.disabled = false; c.style.color = "var(--orange)"; }
-      // New tasks he hasn't ranked yet: a bubble on Everything.
       if (sc.name === "all" && H.unranked && !going) { const dot = document.createElement("span"); dot.className = "bubble mono"; dot.textContent = H.unranked + " new"; a.appendChild(dot); }
       b.append(a, c); b.onclick = () => startScope(sc.name, b); box.appendChild(b);
     }
-    finRows(H.fin);
-    const days = H.map ? Math.floor((Date.now() - Date.parse(H.map.at)) / 864e5) : null;
-    $("mapage").textContent = days === null ? "Never sealed" : days === 0 ? "Sealed today" : days === 1 ? "Sealed yesterday" : "Sealed " + days + " days ago";
-    show("home");
+    show("ranks");
   }
+  $("rkback").onclick = () => home();
   async function startScope(name, btn) {
     if (demo) { token = "demo"; return loadSession(); }
-    btn.classList.add("busy"); $("homeerr").textContent = "";
+    btn.classList.add("busy"); $("homeerr").textContent = ""; $("rankerr").textContent = "";
     try {
       const r = await fetch(API + "?k=" + encodeURIComponent(key), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ start: name }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.token) throw new Error(j.error || "Couldn't start that one");
       token = j.token; await loadSession();
-    } catch (e) { $("homeerr").textContent = e.message; }
+    } catch (e) { $("homeerr").textContent = $("rankerr").textContent = e.message; }
     btn.classList.remove("busy");
   }
 
@@ -1693,7 +1846,7 @@
   });
   $("mtasks").onclick = () => { const off = board.classList.toggle("notasks"); $("mtasks").textContent = off ? "Show tasks" : "Hide tasks"; };
   $("mtidy").onclick = tidy; $("mnext").onclick = () => seal(false); $("mseal2").onclick = () => seal(true);
-  $("gomap").onclick = openMap; $("gohome").onclick = () => (key || demo ? home() : null);
+  $("gohome").onclick = () => (key || demo ? home() : null);
   document.querySelector(".word").onclick = () => { if (key || qs.get("demo") === "home" || qs.get("demo") === "map") home(); };
   addEventListener("resize", () => { if ($("map").classList.contains("on")) view(); });
 
@@ -1733,20 +1886,36 @@
     const checking = r2(val(inp.checking) || 0);
     const checkingTotal = r2(checking + zachTake + household - householdTax);
     // Holding is half the month's cash costs: two paydays a month.
-    const holding = r2((cfg.costs || []).reduce((a, c) => a + (Number(c.monthly) || 0), 0) / 2);
-    const safety = r2(cfg.safety || 0);
-    const forCards = r2(checkingTotal - safety - holding);
-    const cardPay = r2(Math.max(0, Math.min(forCards, cardsTotal)));
-    const savings = r2(Math.max(0, forCards - cardsTotal));
-    const short = r2(cardsTotal - cardPay);
+    let holding = r2((cfg.costs || []).reduce((a, c) => a + (Number(c.monthly) || 0), 0) / 2);
+    let safety = r2(cfg.safety || 0);
+    let forCards = r2(checkingTotal - safety - holding);
+    let cardPay = r2(Math.max(0, Math.min(forCards, cardsTotal)));
+    let savings = r2(Math.max(0, forCards - cardsTotal));
+    let short = r2(cardsTotal - cardPay);
+    // Flex (Zach, Nov 30): when what would stay on the cards fits in the safety net, he can choose to clear it from
+    // there; past the safety net, the cash costs he marked skippable go next, whole, in his order. Beyond that
+    // there's no flex. Offered only when it clears the cards completely.
+    const flexCosts = (cfg.costs || []).filter((c) => c.flex && Number(c.monthly) > 0).map((c) => ({ name: c.name, half: r2(Number(c.monthly) / 2) }));
+    let flexOffer = null, flex = null;
+    if (short > 0 && short <= r2(safety + flexCosts.reduce((a, c) => a + c.half, 0)) + 0.005) {
+      const skipped = []; let freed = 0;
+      for (const c of flexCosts) { if (short - freed <= safety + 0.005) break; skipped.push(c); freed = r2(freed + c.half); }
+      const safetyUsed = r2(Math.max(0, short - freed));
+      flexOffer = { safetyUsed, skipped: skipped.map((c) => c.name), say: "Uses " + (safetyUsed > 0 ? "$" + safetyUsed.toFixed(2) + " of the safety net" : "none of the safety net") + (skipped.length ? " and skips " + skipped.map((c) => c.name).join(" and ") + " this time." : ".") };
+      if (inp.flex === true) {
+        flex = { used: true, safetyUsed, skipped: flexOffer.skipped, extra: short };
+        holding = r2(holding - freed); safety = r2(safety - safetyUsed + Math.max(0, freed - short));
+        forCards = r2(checkingTotal - safety - holding); cardPay = cardsTotal; savings = 0; short = 0; flexOffer = null;
+      }
+    }
     // When it can't all be paid: highest APR first, a card with no APR after the ones that have one, and the card he
     // chose to carry a balance on last.
     const order = cards.filter((c) => c.balance > 0).map((c, i) => ({ ...c, i })).sort((a, b) =>
       ((a.id === cfg.carry) - (b.id === cfg.carry)) || ((b.apr ?? -1) - (a.apr ?? -1)) || a.i - b.i);
     let left = cardPay;
     const plan = order.map((c) => { const pay = r2(Math.min(c.balance, left)); left = r2(left - pay); return { id: c.id, name: c.name, apr: c.apr, issuer: c.issuer, owner: c.owner, balance: c.balance, pay, rest: r2(c.balance - pay) }; });
-    const outcome = forCards < 0 ? "under" : savings > 0 ? "save" : short > 0 ? "short" : "clear";
-    return { rate, cards, cardsTotal, due, contractors, household, biz, bizcard, buffer, available, net, zachTax, zachTake, householdTax, checking, checkingTotal, holding, safety, forCards, cardPay, savings, short, plan, outcome,
+    const outcome = flex ? "clear" : forCards < 0 ? "under" : savings > 0 ? "save" : short > 0 ? "short" : "clear";
+    return { rate, cards, cardsTotal, due, contractors, household, biz, bizcard, buffer, available, net, zachTax, zachTake, householdTax, checking, checkingTotal, holding, safety, forCards, cardPay, savings, short, plan, outcome, flexOffer, flex,
       tok: { cards_total: cardsTotal, checking, biz, contractors, bizcard, available, net, buffer, zach_tax: zachTax, zach_take: zachTake, household: household, household_tax: householdTax,
         checking_total: checkingTotal, safety, holding, for_cards: Math.max(0, forCards), card_pay: cardPay, savings, short } };
   }
@@ -1762,17 +1931,17 @@
     snapshot: [{ id: "d2", input: "checking", text: "Personal checking" }, { id: "d1", input: "cards", text: "Card balances" }],
     business: [{ id: "d3", input: "biz", text: "3iM checking" },
       { id: "d4", input: "contractors", text: "Pay contractors", note: "A contractor set to Teller gets Teller's number for this period. Household pay goes to personal checking whole; its tax comes out of personal checking later." },
-      { id: "d5", input: "bizcard", text: "Paid to the 3iM card", note: "Pay it down as much as makes sense, then type what you paid." }],
+      { id: "d5", input: "bizcard", text: "3iM cards", note: "Pay the 3iM cards down as much as makes sense, then type the total you paid." }],
     transfers: [{ id: "d6", text: "3iM checking → Tax Savings: {zach_tax}", note: "Your tax at {rate}." },
       { id: "d7", text: "3iM checking → Personal checking: {zach_take}", note: "Your take-home. {buffer} stays in 3iM checking as the buffer." },
       { id: "d8", text: "Personal checking → Tax Savings: {household_tax}", note: "Tax on household 3iM pay at {rate}." }],
     allocate: [{ id: "d10", text: "Personal checking → Holding: {holding}", note: "Half the month's cash costs. Edit them in Settings." },
       { id: "d11", input: "cardplan", text: "Pay the cards" },
       { id: "d12", text: "Personal checking → Savings: {savings}" }] };
-  const PD_TOK = { cards_total: "every card added up", checking: "personal checking before", biz: "3iM checking", contractors: "contractor pay", bizcard: "3iM card payment", available: "3iM left after contractors and the card",
+  const PD_TOK = { cards_total: "every card added up", checking: "personal checking before", biz: "3iM checking", contractors: "contractor pay", bizcard: "paid to the 3iM cards", available: "3iM left after contractors and the 3iM cards",
     net: "your 3iM net", buffer: "the 3iM buffer", zach_tax: "your tax", zach_take: "your take-home", household: "household 3iM pay", household_tax: "tax on household pay", checking_total: "personal checking after",
     safety: "safety net", holding: "holding", for_cards: "left for the cards", card_pay: "card payment", savings: "to savings", short: "left on the cards", rate: "tax rate" };
-  const PD_INPUTS = { cards: "card balances", checking: "personal checking", biz: "3iM checking", contractors: "contractor pay", bizcard: "3iM card payment", cardplan: "the card plan" };
+  const PD_INPUTS = { cards: "card balances", checking: "personal checking", biz: "3iM checking", contractors: "contractor pay", bizcard: "3iM cards", cardplan: "the card plan" };
   // Card issuers, for the little branded chip beside each card (colors only; his card names live in his settings).
   const ISSUERS = { amex: "American Express", chase: "Chase", citi: "Citi", capitalone: "Capital One", barclays: "Barclays", apple: "Apple", discover: "Discover", other: "Other" };
   const CHIP = { amex: "AMEX", chase: "CHASE", citi: "citi", capitalone: "CAPITAL\nONE", barclays: "BARCLAYS", apple: "Apple", discover: "DISCOVER", other: "" };
@@ -1782,7 +1951,7 @@
   const I_CK = '<svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="12.5"/><path d="M9 14.6l3.3 3.3 6.8-7"/></svg>';
 
   let F = null, PI = {}, PC = {}, pdEdit = false, pdForce = false, pdSaveT = null, cfgSaveT = null, HIST = null;
-  let pdAt = null, pdTrail = false, pdDetail = false, pdMath = false;
+  let pdAt = null, pdDetail = false, pdMath = false, pdPractice = false;
   const pdNote = new Set();
   const isNum = (v) => v !== null && v !== undefined && v !== "" && isFinite(Number(v));
   const money = (n, cents = true) => (n < 0 ? "-" : "") + "$" + Math.abs(Number(n) || 0).toLocaleString("en-US", { minimumFractionDigits: cents ? 2 : 0, maximumFractionDigits: cents ? 2 : 0 });
@@ -1834,7 +2003,7 @@
       config: { tax: [{ from: "2026-01-01", rate: .32 }], buffer: 100, safety: 500, carry: "a",
         cards: [{ id: "a", name: "Travel Rewards Card", issuer: "amex", apr: 24.99 }, { id: "b", name: "Cash Back Visa", issuer: "chase", apr: 27.5 }, { id: "c", name: "Everyday Card", issuer: "apple", apr: null },
           { id: "e", name: "Rewards Card", issuer: "capitalone", apr: null, owner: "Partner" }],
-        costs: [{ id: "r", name: "Rent", monthly: 2200 }, { id: "o", name: "Other cash", monthly: 250 }],
+        costs: [{ id: "r", name: "Rent", monthly: 2200 }, { id: "o", name: "Other cash", monthly: 250, flex: true }],
         contractors: [{ id: "sam", name: "Sam", amount: 0, source: "teller", when: "every", household: false, active: true },
           { id: "d", name: "Designer", amount: 450, source: "fixed", when: "end", household: false, active: true },
           { id: "p", name: "Partner", amount: 0, source: "ask", when: "every", household: true, active: true }], steps: {} }, history };
@@ -1864,7 +2033,8 @@
   }
   async function finOpen(view) {
     $("scope").textContent = "Personal finances";
-    if (!F || view === "payday") { if (!(await finLoad())) return; }
+    if (view === "payday" && pdPractice && F) return paydayOpen();
+    if (!F || view === "payday") { pdPractice = false; if (!(await finLoad())) return; }
     if (view === "insights") return insightsOpen();
     if (view === "paysettings") return settingsOpen();
     return paydayOpen();
@@ -1906,10 +2076,11 @@
   // ----- The payday itself -----
   function paydayOpen() {
     finTabs("payday"); history.replaceState(null, "", "#payday");
-    if (F.record && F.record.status === "finished" && F.record.result) return doneOpen(F.record.result, false);
+    if (!pdPractice && F.record && F.record.status === "finished" && F.record.result) return doneOpen(F.record.result);
     renderPayday(); show("payday");
   }
   function pdPersist() {
+    if (pdPractice) { store.set("pdp:" + F.payday, { inputs: PI, checks: PC }); return; }
     store.set("pd:" + F.payday, { inputs: PI, checks: PC, force: pdForce });
     if (demo) return;
     clearTimeout(pdSaveT);
@@ -1936,45 +2107,61 @@
     const k = String(s.text).match(/\{(\w+)\}/); return k && k[1] in m.tok ? money(m.tok[k[1]]) : "";
   }
 
+  const I_NEXT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg>';
+  const I_BACK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6l-6 6 6 6"/></svg>';
+  const I_GRIP = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="7" r="1.5"/><circle cx="15" cy="7" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="17" r="1.5"/><circle cx="15" cy="17" r="1.5"/></svg>';
+  const I_DONE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 12.5l4.2 4.2L18.5 8"/></svg>';
+
   function renderPayday() {
     const main = $("pdmain"), side = $("pdside"); main.innerHTML = "";
     const m = pdM();
     const top = el("div", "pdtop"); top.append(el("h1", "", "Pay Day"), el("span", "mono", dlabel(F.payday, { month: "short", day: "numeric" })));
     main.append(top);
-    if (!F.teller.ready && !pdForce) {
+    if (pdPractice) main.append(practiceBar());
+    if (!F.teller.ready && !pdForce && !pdPractice) {
       const c = el("section", "focus");
       c.append(el("h2", "", "Teller hasn't worked out this payday yet."), el("p", "lede", "He usually does the morning of. If the paycheck is in, you can start now and type Sam's amount yourself."));
-      const b = el("button", "go ready"); b.append(el("span", "", "Start anyway"), el("span")); b.onclick = () => { pdForce = true; pdPersist(); renderPayday(); }; c.append(b);
+      const b = el("button", "pill ink", "Start anyway"); b.onclick = () => { pdForce = true; pdPersist(); renderPayday(); }; c.append(b);
       main.append(c); side.style.display = "none"; return;
     }
     if (pdEdit) { renderEdit(main); side.style.display = "none"; return; }
     side.style.display = "";
-    const flow = pdFlow(m), live = flow.filter((f) => !f.skip), done = flow.filter((f) => f.done);
+    const flow = pdFlow(m), live = flow.filter((f) => !f.skip), done = live.filter((f) => f.done);
     const ln = el("div", "line"), u = el("u"); u.style.width = (live.length ? (100 * done.length) / live.length : 0) + "%"; ln.append(u); main.append(ln);
-    // What's behind him: one quiet line, open it to look back or fix a number.
-    if (done.length) {
-      const t = el("div", "trail"), tg = el("button", "tg mono"); tg.append(el("span", "", done.length + " of " + live.length + " done"), el("span", "", pdTrail ? "Hide" : "Show"));
-      tg.onclick = () => { pdTrail = !pdTrail; renderPayday(); }; t.append(tg);
-      if (pdTrail) for (const f of done) { const r = el("button", "trow"); r.append(ckBtn(true), el("span", "", stepTitle(f.s)), el("b", "", stepValue(f.s, m))); r.onclick = () => { pdAt = f.s.id; pdTrail = false; renderPayday(); }; t.append(r); }
-      main.append(t);
-    }
-    const cur = flow.find((f) => !f.done && !f.skip), at = pdAt && flow.find((f) => f.s.id === pdAt), f = at || cur;
+    const cur = flow.find((f) => !f.done && !f.skip), at = pdAt && live.find((f) => f.s.id === pdAt), f = at || cur;
     // Where it goes starts with the answer: green or red.
-    if (!f || f.sg.id === "allocate") main.append(verdictEl(vOf(m), false));
-    if (f) main.append(focusEl(f, m, !!at, !at && live.filter((x) => !x.done).length === 1));
-    else { const b = el("button", "go ready"); b.id = "pdgo"; b.append(el("span", "", "Finish payday"), el("span", "mono", "Saves it to Insights")); b.onclick = pdFinish; main.append(b); }
+    if (!f || f.sg.id === "allocate") main.append(verdictEl(vOf(m), false, m));
+    if (f) main.append(focusEl(f, m, live, cur));
+    else { const b = el("button", "pill ink"); b.id = "pdgo"; b.textContent = pdPractice ? "Finish the practice round" : "Finish payday"; b.onclick = pdFinish; main.append(b); }
     const links = el("div", "pdlinks");
-    const eb = el("button", "", "Edit steps"); eb.onclick = () => { pdEdit = true; ensureSteps(); renderPayday(); };
+    const eb = el("button", "", "Edit steps"); eb.onclick = () => { pdEdit = true; ensureSteps(); renderPayday(); window.scrollTo(0, 0); };
     const rs = el("button", "", "Start over");
-    rs.onclick = () => { if (!rs.dataset.sure) { rs.dataset.sure = "1"; rs.textContent = "Tap again to clear it all"; rs.classList.add("on"); return; } PI = {}; PC = {}; pdAt = null; pdPersist(); renderPayday(); };
+    rs.onclick = () => { const was = { PI: structuredClone(PI), PC: { ...PC } }; PI = {}; PC = {}; pdAt = null; pdPersist(); renderPayday();
+      undoToast("Cleared this payday", () => { PI = was.PI; PC = was.PC; pdPersist(); renderPayday(); }); };
     links.append(eb, rs); main.append(links);
     renderMath(m);
     if (f && matchMedia("(pointer: fine)").matches) setTimeout(() => { const i = main.querySelector(".focus .money input"); if (i && !i.value) i.focus({ preventScroll: true }); }, 80);
   }
 
-  function focusEl(f, m, revisit, last) {
+  // One step, one card. Top left: a quiet back arrow and the stage name, which opens a jump list of every step.
+  function focusEl(f, m, live, cur) {
     const s = f.s, box = el("section", "focus"); box.dataset.id = s.id;
-    const fk = el("div", "fk"); fk.append(el("span", "mono", f.sg.title));
+    const idx = live.indexOf(f), prev = idx > 0 ? live[idx - 1] : null, revisit = f !== cur;
+    const fk = el("div", "fk"), nav = el("div", "fnav2");
+    const bk = el("button", "bk"); bk.innerHTML = I_BACK; bk.setAttribute("aria-label", "Back a step"); bk.disabled = !prev;
+    bk.onclick = () => { if (!prev) return; pdAt = prev.s.id; renderPayday(); };
+    const jt = el("button", "jt mono"); jt.append(el("span", "", f.sg.title), el("i", "", "▾"));
+    const jl = el("div", "jl"); jl.hidden = true;
+    jt.onclick = (e) => { e.stopPropagation(); jl.hidden = !jl.hidden; jt.classList.toggle("on", !jl.hidden); };
+    let lastSg = null;
+    for (const x of live) {
+      if (x.sg !== lastSg) { jl.append(el("div", "mono jh", x.sg.title)); lastSg = x.sg; }
+      const reach = x.done || x === cur, r = el("button", "jr" + (x === f ? " here" : "") + (x.done ? " ok" : ""));
+      r.append(el("span", "", stepTitle(x.s)), el("b", "", x.done ? stepValue(x.s, m) : x === cur ? "Now" : ""));
+      r.disabled = !reach; r.onclick = () => { pdAt = x === cur ? null : x.s.id; renderPayday(); };
+      jl.append(r);
+    }
+    nav.append(bk, jt); fk.append(nav);
     let note = null;
     if (s.note) {
       const q = el("button", "qn", "?"); q.setAttribute("aria-label", "More about this step");
@@ -1982,23 +2169,25 @@
       q.onclick = () => { note.hidden = !note.hidden; q.classList.toggle("on", !note.hidden); if (note.hidden) pdNote.delete(s.id); else pdNote.add(s.id); };
       fk.append(q);
     }
-    box.append(fk);
+    box.append(fk, jl);
     const x = xferOf(s);
     if (x) {
-      // A move: where from and to, then the amount, big, with a quiet copy button.
       const route = el("div", "route"); route.append(el("span", "", x[1]), el("i", "", "→"), el("span", "", x[2]));
       const amt = el("div", "xamt"), b = el("b"); b.dataset.tok = x[3]; amt.append(b, copyBtn(() => pdM().tok[x[3]]));
       box.append(route, amt);
     } else { const h = el("h2"); fillTokens(h, s.text); box.append(h); }
     if (note) box.append(note);
     if (s.input) { const body = el("div", "body"); body.dataset.body = s.input; buildInput(s.input, body, m); box.append(body); }
-    const go = el("button", "go"); go.id = "pdgo"; go.append(el("span", "", revisit ? "Save" : last ? "Finish payday" : "Done"), el("span", "mono"));
-    go.onclick = () => pdDone(s, revisit);
-    box.append(go);
-    if (revisit) { const bk = el("button", "linkb", "Back to where I was"); bk.onclick = () => { pdAt = null; renderPayday(); }; box.append(bk); }
+    // The way forward: a round arrow, bottom right. Faint until the step is filled in.
+    const last = !revisit && live.filter((y) => !y.done).length === 1;
+    const row = el("div", "gorow"), need = el("span", "mono need"); need.id = "pdneed";
+    const go = el("button", "nx"); go.id = "pdgo"; go.innerHTML = last ? I_DONE : I_NEXT; go.setAttribute("aria-label", last ? "Finish payday" : "Next");
+    go.onclick = () => pdDone(s, revisit, live);
+    row.append(need, go); box.append(row);
     setTimeout(pdUpdate, 0);
     return box;
   }
+  document.addEventListener("click", (e) => { if (!e.target.closest(".jl, .jt")) document.querySelectorAll(".jl").forEach((j) => { j.hidden = true; }); document.querySelectorAll(".jt.on").forEach((j) => { if (!e.target.closest(".jt")) j.classList.remove("on"); }); });
   function fillTokens(node, text) {
     for (const part of String(text).split(/(\{\w+\})/)) {
       const k = part.match(/^\{(\w+)\}$/)?.[1];
@@ -2007,8 +2196,12 @@
     }
   }
   function renderEdit(main) {
+    // A clear way back, pinned at the top, on every screen size.
+    const bar = el("div", "edbar"), back = el("button", "edback"); back.innerHTML = I_BACK; back.append(el("span", "", "Back to payday"));
+    back.onclick = () => { pdEdit = false; renderPayday(); window.scrollTo(0, 0); };
+    bar.append(back, el("span", "mono", "Editing steps")); main.append(bar);
     const h = el("div", "tokhelp");
-    h.textContent = "Reword any step, add a note behind its ?, drag by the ≡ to reorder, or add your own. Write a move as  From → To: {amount}  and it shows as a transfer. Amounts that fill themselves in: " + Object.entries(PD_TOK).map(([k, v]) => "{" + k + "} " + v).join(" · ");
+    h.textContent = "Reword any step, add a note behind its ?, drag by the handle to reorder, or add your own. Write a move as  From → To: {amount}  and it shows as a transfer. Amounts that fill themselves in: " + Object.entries(PD_TOK).map(([k, v]) => "{" + k + "} " + v).join(" · ");
     main.append(h);
     for (const sg of PD_STAGES) {
       const box = el("section", "stage"), hh = el("h2"); hh.append(el("span", "", sg.title)); box.append(hh);
@@ -2017,7 +2210,6 @@
       const add = el("button", "addstep", "+ Add a step"); add.onclick = () => { setSteps(sg.id, [...pdSteps(sg.id), { id: uid("s"), text: "New step" }]); renderPayday(); }; box.append(add);
       main.append(box);
     }
-    const links = el("div", "pdlinks"), eb = el("button", "on", "Done editing"); eb.onclick = () => { pdEdit = false; renderPayday(); }; links.append(eb); main.append(links);
   }
   function stepEdit(sid, s) {
     const row = el("div", "step ed"); row.dataset.id = s.id;
@@ -2028,8 +2220,9 @@
     if (s.input) w.append(el("div", "hintl", "Has a fill-in (" + PD_INPUTS[s.input] + "), so it can be reworded and moved but not deleted"));
     const del = el("button", "del", "×"); del.setAttribute("aria-label", "Delete step");
     if (s.input) del.style.visibility = "hidden";
-    del.onclick = () => { if (!del.dataset.sure) { del.dataset.sure = "1"; del.textContent = "Delete?"; return; } setSteps(sid, pdSteps(sid).filter((x) => x !== s)); renderPayday(); };
-    row.append(el("span", "hd", "≡"), w, del);
+    del.onclick = () => { const was = pdSteps(sid).slice(); setSteps(sid, was.filter((x) => x !== s)); renderPayday(); undoToast("Step deleted", () => { setSteps(sid, was); renderPayday(); }); };
+    const hd = el("span", "hd"); hd.innerHTML = I_GRIP;
+    row.append(hd, w, del);
     return row;
   }
   function moneyInput(v, on, small) {
@@ -2038,11 +2231,26 @@
     i.oninput = () => { const n = parseMoney(i.value); w.classList.toggle("filled", n !== null); on(n); };
     i.onblur = () => { i.value = fmtIn(parseMoney(i.value)); };
     i.onfocus = () => setTimeout(() => i.select(), 0);
-    // Enter goes to the next box, and from the last one presses Done.
+    // Enter goes to the next box, and from the last one moves on.
     i.onkeydown = (e) => { if (e.key !== "Enter") return; e.preventDefault(); const all = [...document.querySelectorAll("#pdmain .focus .money input")]; const nx = all[all.indexOf(i) + 1]; if (nx) nx.focus(); else { i.blur(); const g = $("pdgo"); if (g && g.classList.contains("ready")) g.click(); } };
     w.append(i); return w;
   }
   const pdChanged = () => { pdPersist(); pdUpdate(); };
+  // Card balances, in the order he wants them this time: dragged by hand, or else biggest to smallest last payday.
+  function cardsInOrder() {
+    const last = lastRes(), lb = (id) => { const x = last && (last.cards || []).find((c) => c.id === id); return x ? Number(x.balance) || 0 : -1; };
+    const list = cardsSorted(F.config.cards.map((c, i) => ({ c, i })).sort((a, b) => (lb(b.c.id) - lb(a.c.id)) || a.i - b.i).map((x) => x.c));
+    const ord = PI.cardOrder || [];
+    if (!ord.length) return list;
+    return list.slice().sort((a, b) => { const ia = ord.indexOf(a.id), ib = ord.indexOf(b.id); return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib); });
+  }
+  // A payment checked off: the balance runs down to what's left, then it says so.
+  function runDown(node, from, to, after) {
+    if (calm) { node.textContent = money(to); after(); return; }
+    const t0 = performance.now(), dur = 650 + Math.min(500, Math.abs(from - to) / 6);
+    (function step(t) { const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3); node.textContent = money(from + (to - from) * e); if (p < 1) requestAnimationFrame(step); else after(); })(t0);
+  }
+  function paidPill(rest) { const p = el("span", "paid" + (rest > 0 ? " part" : "")); p.innerHTML = I_DONE; p.append(rest > 0 ? money(rest) + " left on it" : "Paid off"); return p; }
   function buildInput(kind, body, m) {
     body.innerHTML = "";
     const last = lastRes();
@@ -2052,17 +2260,18 @@
       body.append(w);
     } else if (kind === "cards") {
       const rows = el("div", "rows");
-      for (const c of cardsSorted(F.config.cards)) {
-        const r = el("div", "prow2"), nm = cardName(c), lb = last && (last.cards || []).find((x) => x.id === c.id);
+      for (const c of cardsInOrder()) {
+        const r = el("div", "prow2 drag"), nm = cardName(c), lb = last && (last.cards || []).find((x) => x.id === c.id); r.dataset.id = c.id;
         if (lb) nm.append(el("small", "", "Last " + money(lb.balance)));
-        r.append(chip(c.issuer), nm, moneyInput(PI.cards && PI.cards[c.id], (v) => { PI.cards = { ...(PI.cards || {}), [c.id]: v }; pdChanged(); }));
+        const hd = el("span", "hd"); hd.innerHTML = I_GRIP; hd.setAttribute("aria-label", "Drag to reorder");
+        r.append(hd, chip(c.issuer), nm, moneyInput(PI.cards && PI.cards[c.id], (v) => { PI.cards = { ...(PI.cards || {}), [c.id]: v }; pdChanged(); }));
         rows.append(r);
       }
+      sortable(rows, (ids) => { PI.cardOrder = ids; pdPersist(); });
       body.append(rows);
       if (!F.config.cards.length) { const ed = el("button", "linkb", "No cards yet. Add them in Settings"); ed.onclick = () => finOpen("paysettings"); body.append(ed); }
       else { const t = el("div", "fact"), b = el("b"); b.dataset.tok = "cards_total"; t.append(el("span", "mono", "Total"), b); body.append(t); }
     } else if (kind === "contractors") {
-      // Only who's due this payday. Each one paid on its own, so each gets its own copy and check.
       const rows = el("div", "rows");
       const payRow = (c, nameNode, input, extra) => {
         const r = el("div", "prow2 pay"), on = !!PC["pay:" + c.id];
@@ -2087,7 +2296,9 @@
       for (const x of PI.extra || []) {
         const nm = el("div", "nm2"), ni = el("input", "oneoff"); ni.value = x.name || ""; ni.placeholder = "Who"; ni.oninput = () => { x.name = ni.value; pdPersist(); };
         const opt = el("label", "mono hh"), cb = el("input"); cb.type = "checkbox"; cb.checked = !!x.household; cb.onchange = () => { x.household = cb.checked; pdChanged(); };
-        const del = el("button", "mono rm", "Remove"); del.onclick = () => { PI.extra = PI.extra.filter((y) => y !== x); delete PC["pay:" + x.id]; pdChanged(); buildInput("contractors", body, pdM()); };
+        const del = el("button", "mono rm", "Remove");
+        del.onclick = () => { const was = PI.extra.slice(), wc = PC["pay:" + x.id]; PI.extra = PI.extra.filter((y) => y !== x); delete PC["pay:" + x.id]; pdChanged(); buildInput("contractors", body, pdM());
+          undoToast("Removed " + (x.name || "the one-off"), () => { PI.extra = was; if (wc) PC["pay:" + x.id] = wc; pdChanged(); buildInput("contractors", body, pdM()); }); };
         opt.append(cb, "To personal"); nm.append(ni, opt, del);
         payRow(x, nm, moneyInput(x.amount, (v) => { x.amount = v; pdChanged(); }, true));
       }
@@ -2098,13 +2309,17 @@
     } else if (kind === "cardplan") {
       if (!m.plan.length) { body.append(el("div", "hintl", "No card balances this time.")); return; }
       const rows = el("div", "rows");
-      const order = m.short > 0 ? m.plan : cardsSorted(m.plan.map((p) => ({ ...p, owner: cardOf(p.id).owner, i: F.config.cards.findIndex((c) => c.id === p.id) })).sort((a, b) => a.i - b.i));
-      for (const p of order) {
-        if (p.pay <= 0) continue;
+      // Biggest payment first.
+      for (const p of m.plan.filter((x) => x.pay > 0).sort((a, b) => b.pay - a.pay)) {
         const c = cardOf(p.id), r = el("div", "prow2 pay"), on = !!PC["card:" + p.id], nm = cardName(c.id ? c : p);
-        nm.append(el("b", "amt2 m", money(p.pay)), el("small", "", p.rest > 0 ? money(p.rest) + " stays on it" : "Pays it off"));
-        const amt = el("b", "amt2", money(p.pay));
-        const ck = ckBtn(on, () => { PC["card:" + p.id] = !PC["card:" + p.id]; ck.classList.toggle("on", !!PC["card:" + p.id]); r.classList.toggle("on", !!PC["card:" + p.id]); buzz(8); pdChanged(); }, "Mark paid");
+        const amtM = el("b", "amt2 m", money(on ? p.rest : p.pay)), sub = on ? paidPill(p.rest) : el("small", "", p.rest > 0 ? money(p.rest) + " stays on it" : "Pays it off");
+        nm.append(amtM, sub);
+        const amt = el("b", "amt2", money(on ? p.rest : p.pay));
+        const ck = ckBtn(on, () => {
+          const now = !PC["card:" + p.id]; PC["card:" + p.id] = now; ck.classList.toggle("on", now); buzz(8); pdChanged();
+          if (now) { let n = 0; const fin = () => { if (++n < 2) return; r.classList.add("on"); const pill = paidPill(p.rest); nm.lastChild.replaceWith(pill); }; runDown(amt, p.balance, p.rest, fin); runDown(amtM, p.balance, p.rest, fin); }
+          else { r.classList.remove("on"); amt.textContent = amtM.textContent = money(p.pay); nm.lastChild.replaceWith(el("small", "", p.rest > 0 ? money(p.rest) + " stays on it" : "Pays it off")); }
+        }, "Mark paid");
         r.classList.toggle("on", on); r.append(chip(c.issuer), nm, amt, copyBtn(() => p.pay), ck); rows.append(r);
       }
       body.append(rows);
@@ -2131,48 +2346,63 @@
     const toks = [...String(s.text).matchAll(/\{(\w+)\}/g)].map((x) => x[1]).filter((k) => k in m.tok);
     return toks.length > 0 && toks.every((k) => Math.abs(m.tok[k]) < 0.005);
   }
-  // Typing changes numbers, not the screen: only the amounts, the button and the math update.
   function pdUpdate() {
     const main = $("pdmain"); if (!main) return;
     const m = pdM();
     main.querySelectorAll("[data-tok]").forEach((t) => { const k = t.dataset.tok; t.textContent = k === "rate" ? pct(m.rate) : money(m.tok[k] ?? 0); });
     const fc = main.querySelector(".focus[data-id]"), go = $("pdgo");
-    if (fc && go) {
+    if (fc && go && $("pdneed")) {
       const s = PD_STAGES.flatMap((sg) => pdSteps(sg.id)).find((x) => x.id === fc.dataset.id);
-      if (s) { const r = pdReady(s, m); go.classList.toggle("ready", r); go.lastChild.textContent = r ? "" : pdNeed(s, m); }
+      if (s) { const r = pdReady(s, m); go.classList.toggle("ready", r); $("pdneed").textContent = r ? "" : pdNeed(s, m); }
     }
     main.querySelectorAll(".prow2.pay[data-pay]").forEach((r) => { const c = m.due.find((x) => x.id === r.dataset.pay); r.classList.toggle("zero", !!c && c.amount !== null && c.amount <= 0); });
     renderMath(m);
   }
-  function pdDone(s, revisit) {
+  function pdDone(s, revisit, live) {
     const m = pdM(), fc = $("pdmain").querySelector(".focus");
     if (!pdReady(s, m)) { if (fc) { fc.classList.remove("shake"); void fc.offsetWidth; fc.classList.add("shake"); } buzz([6, 40, 6]); return; }
+    const first = !PC[s.id];
     PC[s.id] = true; buzz(8); pdPersist();
-    if (revisit) { pdAt = null; return renderPayday(); }
-    if (!pdFlow(pdM()).some((f) => !f.done && !f.skip)) return pdFinish();
     const go = () => { renderPayday(); window.scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" }); };
-    if (fc && !calm) { fc.classList.add("leave"); setTimeout(go, 220); } else go();
+    if (revisit) {
+      // Going back through: forward one step at a time until he's caught up with where he was.
+      const i = live.findIndex((x) => x.s.id === s.id), nx = live[i + 1];
+      pdAt = nx && nx.done ? nx.s.id : null; return go();
+    }
+    if (!pdFlow(pdM()).some((f) => !f.done && !f.skip)) return pdFinish();
+    // Once his take-home is in personal checking, the answer is known: give it a moment before going on.
+    const momentNow = first && /\{zach_take\}/.test(s.text);
+    const next = () => { if (fc && !calm) { fc.classList.add("leave"); setTimeout(go, 220); } else go(); };
+    if (momentNow) moment(vOf(pdM()), next); else next();
   }
 
   // ----- The answer: green (savings) or red (what stays on the cards, and where) -----
-  const vOf = (x) => ({ payday: x.payday || F.payday, outcome: x.outcome, savings: x.savings || 0, short: x.short || 0, cardsTotal: x.cardsTotal ?? x.cards_total ?? 0,
-    tax: (x.zachTax ?? x.zach_tax ?? 0) + (x.householdTax ?? x.household_tax ?? 0),
+  const vOf = (x) => ({ payday: x.payday || F.payday, outcome: x.outcome, savings: x.savings || 0, short: x.short || 0, cardPay: x.cardPay ?? x.card_pay ?? 0, cardsTotal: x.cardsTotal ?? x.cards_total ?? 0,
+    tax: (x.zachTax ?? x.zach_tax ?? 0) + (x.householdTax ?? x.household_tax ?? 0), flex: x.flex || null,
     plan: (x.plan || []).map((p) => { const c = cardOf(p.id); return { ...p, name: c.name || p.name, apr: p.apr ?? c.apr ?? null }; }) });
   const isGreen = (o) => o === "save" || o === "clear";
   function verdictText(v) {
-    if (isGreen(v.outcome)) return v.savings > 0 ? "to savings. Every card paid off." : "Every card paid off. Nothing extra to save this time.";
+    if (isGreen(v.outcome)) {
+      const fl = v.flex && v.flex.used ? " Using " + [v.flex.safetyUsed > 0 ? money(v.flex.safetyUsed) + " of the safety net" : "", ...(v.flex.skipped || []).map((n) => "skipping " + n + " this time")].filter(Boolean).join(" and ") + "." : "";
+      return (v.savings > 0 ? "to savings. Every card paid off." : "paid off. Every card at zero.") + fl;
+    }
     if (v.outcome === "under") return "on the cards. After the safety net and holding, nothing was left for them.";
     const carry = v.plan.filter((p) => p.rest > 0).sort((a, b) => b.rest - a.rest);
     return "stays on " + (carry.length === 1 ? carry[0].name : carry.length === 2 ? carry[0].name + " and " + carry[1].name : carry.length ? carry[0].name + " and " + (carry.length - 1) + " more" : "the cards") + ".";
   }
-  function verdictEl(v, final) {
+  function verdictEl(v, final, m) {
     const green = isGreen(v.outcome), box = el("section", (final ? "finale " : "verdict ") + (green ? "green" : "red"));
-    if (final) box.append(el("div", "glow"));
     const k = el("div", "vk mono"); k.append(el("i"), el("span", "", (final ? "Payday done · " : "") + (green ? "Green" : "Red"))); box.append(k);
-    const wrap = el("div", "vw"), n = final ? heroNum(green ? v.savings : v.short) : el("div", "vn", money(green ? v.savings : v.short, false));
-    if (green && !v.savings && !final) n.textContent = "$0";
+    const wrap = el("div", "vw"), n = el("div", "vn", money(green ? (v.savings > 0 ? v.savings : v.cardPay) : v.short, false));
     wrap.append(n, el("p", "vt", verdictText(v))); box.append(wrap);
-    // The extras stay folded: what carrying costs, when it's paid off, and the next quarterly tax payment.
+    // Flex: when what's left on the cards fits in the safety net (and then the skippable cash costs), offer to clear it.
+    if (m && m.flexOffer && !final) {
+      const fx = el("div", "flex"), q = el("p", "", "Pay it all off? " + m.flexOffer.say);
+      const yes = el("button", "pill ink", "Yes, pay it off"), no = el("button", "pill", "No");
+      yes.onclick = () => { PI.flex = true; pdPersist(); renderPayday(); }; no.onclick = () => { PI.flex = false; pdPersist(); renderPayday(); };
+      const btns = el("div", "flexb"); btns.append(yes, no); fx.append(q, btns); box.append(fx);
+    }
+    if (m && m.flex && m.flex.used && !final) { const un = el("button", "more mono", "Undo paying it all off"); un.onclick = () => { PI.flex = false; pdPersist(); renderPayday(); }; box.append(un); }
     const mb = el("button", "more mono", "More"), md = el("div", "moreb"); md.hidden = true;
     mb.onclick = () => { md.hidden = !md.hidden; mb.textContent = md.hidden ? "More" : "Less"; if (!md.hidden) moreFill(md, v); };
     box.append(mb, md);
@@ -2191,7 +2421,6 @@
     const q = taxQuarter(h, v);
     row(q.label + " estimated tax", money(q.sum * FED_SHARE, false) + " federal · " + money(q.sum * (1 - FED_SHARE), false) + " state");
   }
-  // When the cards are clear at the pace of his last few paydays (what stayed on them each time).
   function debtFree(h, v) {
     const pts = h.filter((x) => x.payday < v.payday).slice(-5).map((x) => Number(x.short) || 0).concat(v.short);
     if (pts.length < 3) return "Needs a few paydays of history";
@@ -2201,7 +2430,6 @@
     const d = new Date(v.payday + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + Math.ceil(v.short / -slope) * 15.2);
     return "around " + d.toLocaleDateString("en-US", { timeZone: "UTC", month: "short", year: "numeric" });
   }
-  // He pays everything that went into Tax Savings since the last quarterly payment: 85% federal, 15% state.
   function taxQuarter(h, v) {
     const y = Number(v.payday.slice(0, 4)), dues = [`${y - 1}-09-15`, `${y}-01-15`, `${y}-04-15`, `${y}-06-15`, `${y}-09-15`, `${y + 1}-01-15`];
     const next = dues.find((d) => d > v.payday), prev = dues.filter((d) => d <= v.payday).pop();
@@ -2223,7 +2451,7 @@
     const node = (label, v, ok, cls) => { const d = el("div", "fn" + (cls ? " " + cls : "") + (ok ? "" : " unk")); d.append(el("span", "", label), el("b", "", ok ? money(v, false) : "·")); fl.append(d); };
     const sub = (label, v, sign) => { const d = el("div", "fs"); d.append(el("span", "", label), el("span", "", (sign || "−") + " " + money(v))); fl.append(d); };
     node("3iM checking", m.biz, isNum(PI.biz));
-    sub("Contractors", m.contractors); sub("3iM card", m.bizcard); sub("Buffer", m.buffer);
+    sub("Contractors", m.contractors); sub("3iM cards", m.bizcard); sub("Buffer", m.buffer);
     node("Your net", m.net, bizIn);
     sub("Tax " + pct(m.rate), m.zachTax);
     node("Take-home", m.zachTake, bizIn);
@@ -2238,61 +2466,103 @@
   }
 
   async function pdFinish() {
-    const m = pdM(), btn = $("pdgo"); if (btn) { btn.disabled = true; btn.lastChild.textContent = "Saving"; }
-    const result = { v: 2, rate: m.rate, cards_total: m.cardsTotal, cards: m.cards.map((c) => ({ id: c.id, name: c.name, balance: c.balance })), checking: m.checking, biz: m.biz,
+    const m = pdM(), btn = $("pdgo"); if (btn) btn.disabled = true;
+    const result = { v: 3, rate: m.rate, cards_total: m.cardsTotal, cards: m.cards.map((c) => ({ id: c.id, name: c.name, balance: c.balance })), checking: m.checking, biz: m.biz,
       contractors_total: m.contractors, contractors: m.due.map((c) => ({ name: c.name, amount: c.amount || 0, household: c.household })), bizcard: m.bizcard, buffer: m.buffer, available: m.available,
       net: m.net, zach_tax: m.zachTax, zach_take: m.zachTake, household: m.household, household_tax: m.householdTax, checking_total: m.checkingTotal, safety: m.safety, holding: m.holding,
-      for_cards: m.forCards, card_pay: m.cardPay, savings: m.savings, short: m.short, outcome: m.outcome, plan: m.plan.map((p) => ({ id: p.id, name: p.name, apr: p.apr, pay: p.pay, rest: p.rest })) };
-    if (!demo) { try { clearTimeout(pdSaveT); await finPost({ op: "finish", payday: F.payday, inputs: PI, checks: PC, result }); } catch (e) { if (btn) { btn.disabled = false; btn.lastChild.textContent = e.message; } return; } }
+      for_cards: m.forCards, card_pay: m.cardPay, savings: m.savings, short: m.short, outcome: m.outcome, plan: m.plan.map((p) => ({ id: p.id, name: p.name, apr: p.apr, pay: p.pay, rest: p.rest })),
+      // What the settings were that day, so changing them later never rewrites an old payday.
+      costs: (F.config.costs || []).map((c) => ({ name: c.name, monthly: c.monthly, flex: !!c.flex })), flex: m.flex };
+    if (pdPractice) { store.set("pdp:" + F.payday, null); return wrapUp("Practice round done", "Nothing was saved.", () => { pdPractice = false; F = null; history.replaceState(null, "", location.pathname + location.search); home(); }); }
+    if (!demo) { try { clearTimeout(pdSaveT); await finPost({ op: "finish", payday: F.payday, inputs: PI, checks: PC, result }); } catch (e) { if (btn) btn.disabled = false; toast("Didn't save: " + e.message); return; } }
     else F.history = [...F.history.filter((h) => h.payday !== F.payday), { payday: F.payday, ...result }];
     F.record = { status: "finished", result, inputs: PI, checks: PC }; HIST = null;
-    doneOpen(result, true);
+    // The big moment already happened when his take-home landed; the end is a quiet check, then home.
+    wrapUp("Payday done", isGreen(m.outcome) ? (m.savings > 0 ? money(m.savings, false) + " to savings." : "Every card paid off.") : money(m.short, false) + " stays on the cards.", () => { history.replaceState(null, "", location.pathname + location.search); home(); streak(); });
   }
 
-  // ----- Finished: one answer, given a moment -----
+  // ----- The moments -----
   function heroNum(n) {
-    const s = el("div", "hero-num vn");
+    const s = el("div", "vn");
     if (calm) { s.textContent = money(n, false); return s; }
-    const t0 = performance.now() + 250, dur = 1800;
+    const t0 = performance.now() + 250, dur = 1500;
     s.textContent = money(0, false);
     (function step(t) { const p = Math.max(0, Math.min(1, (t - t0) / dur)), e = 1 - Math.pow(1 - p, 4); s.textContent = money(n * e, false); if (p < 1) requestAnimationFrame(step); })(performance.now());
     return s;
   }
-  // Small diamonds drifting up through the card, slowly: the 3iM mark, not party confetti.
   function motes(box) {
     if (calm) return;
     const c = el("div", "motes");
-    for (let i = 0; i < 26; i++) { const p = el("i"), sz = 5 + Math.random() * 7; p.style.cssText = `left:${4 + Math.random() * 92}%;width:${sz}px;height:${sz}px;animation-duration:${3.6 + Math.random() * 3}s;animation-delay:${.3 + Math.random() * 1.6}s`; c.append(p); }
-    box.append(c); setTimeout(() => c.remove(), 8000);
+    for (let i = 0; i < 30; i++) { const p = el("i"), sz = 5 + Math.random() * 8; p.style.cssText = `left:${4 + Math.random() * 92}%;width:${sz}px;height:${sz}px;animation-duration:${2.8 + Math.random() * 2.4}s;animation-delay:${.2 + Math.random() * 1.2}s`; c.append(p); }
+    box.append(c);
   }
-  function toast(text) {
-    const d = el("div", "toast"); d.append(el("i"), el("span", "", text)); document.body.append(d);
+  // Green: hell yes, the savings counting up, diamonds rising. Red: the screen goes dark and the debt counts up in
+  // orange. Either way it moves on by itself after a few seconds (or a tap).
+  function moment(v, next) {
+    const green = isGreen(v.outcome), o = el("div", "moment " + (green ? "green" : "red"));
+    const inner = el("div", "mi");
+    inner.append(el("div", "mono mk", green ? "Hell yes" : "Not this time"), heroNum(green ? (v.savings > 0 ? v.savings : v.cardPay) : v.short),
+      el("p", "vt", green ? (v.savings > 0 ? "to savings, every card paid off." : "paid off. Every card at zero.") : verdictText(v)));
+    const fx = pdM().flexOffer; if (!green && fx) inner.append(el("p", "mono mh2", "Next: you can choose to pay it all off. " + fx.say));
+    o.append(inner); if (green) motes(o);
+    document.body.append(o); buzz(green ? [10, 60, 10, 60, 20] : [30]);
+    requestAnimationFrame(() => requestAnimationFrame(() => o.classList.add("on")));
+    let gone = false; const close = () => { if (gone) return; gone = true; o.classList.remove("on"); setTimeout(() => o.remove(), 500); next(); };
+    o.onclick = close; setTimeout(close, calm ? 1800 : 3400);
+  }
+  function wrapUp(head, sub, then) {
+    const o = el("div", "moment done"), inner = el("div", "mi"), ck = el("span", "bigck"); ck.innerHTML = I_CK;
+    inner.append(ck, el("div", "wh", head), el("p", "vt", sub)); o.append(inner); document.body.append(o);
+    requestAnimationFrame(() => requestAnimationFrame(() => { o.classList.add("on"); ck.classList.add("on"); }));
+    let gone = false; const close = () => { if (gone) return; gone = true; o.classList.remove("on"); setTimeout(() => o.remove(), 500); then(); };
+    o.onclick = close; setTimeout(close, 1700);
+  }
+  function toast(text, action) {
+    document.querySelectorAll(".toast").forEach((t) => t.remove());
+    const d = el("div", "toast"); d.append(el("i"), el("span", "", text));
+    if (action) { const b = el("button", "mono", action.label); b.onclick = () => { action.go(); d.classList.remove("on"); setTimeout(() => d.remove(), 400); }; d.append(b); }
+    document.body.append(d);
     requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add("on")));
-    setTimeout(() => { d.classList.remove("on"); setTimeout(() => d.remove(), 700); }, 4200);
+    setTimeout(() => { d.classList.remove("on"); setTimeout(() => d.remove(), 700); }, action ? 7000 : 4200);
   }
+  // Anything deleted can be brought back for a few seconds.
+  const undoToast = (text, undo) => toast(text, { label: "Undo", go: undo });
   async function streak() {
     const h = (await histLoad()).slice().sort((a, b) => (a.payday < b.payday ? -1 : 1));
     let n = 0; for (let i = h.length - 1; i >= 0 && isGreen(h[i].outcome); i--) n++;
-    if (n >= 2) setTimeout(() => toast(n + " green paydays in a row"), 2600);
+    if (n >= 2) setTimeout(() => toast(n + " green paydays in a row"), 1200);
   }
-  function doneOpen(res, fresh) {
+  function doneOpen(res) {
     finTabs("payday"); history.replaceState(null, "", "#payday");
     const box = $("donemain"); box.innerHTML = "";
-    const v = vOf({ ...res, payday: F.payday }), green = isGreen(v.outcome), fin = verdictEl(v, true);
-    box.append(fin);
+    const v = vOf({ ...res, payday: F.payday });
+    box.append(verdictEl(v, true));
     const acts = el("div", "rows2");
-    if (green) { const sg = el("button", "row2"); sg.append(el("span", "", "Savings goals"), el("span", "mono", "Coming soon")); sg.disabled = true; acts.append(sg); }
+    if (isGreen(v.outcome)) { const sg = el("button", "row2"); sg.append(el("span", "", "Savings goals"), el("span", "mono", "Coming soon")); sg.disabled = true; acts.append(sg); }
     const ins = el("button", "row2"); ins.append(el("span", "", "Insights"), el("span", "mono", "Compare paydays")); ins.onclick = () => finOpen("insights");
+    const pr = el("button", "row2"); pr.append(el("span", "", "Practice round"), el("span", "mono", "Saves nothing")); pr.onclick = practiceStart;
     const re = el("button", "row2"); re.append(el("span", "", "Reopen this payday"), el("span", "mono", "To fix a number"));
     re.onclick = async () => { if (!demo) { try { await finPost({ op: "reopen", payday: F.payday }); } catch (e) { re.lastChild.textContent = e.message; return; } } F.record = { ...F.record, status: "open" }; HIST = null; renderPayday(); show("payday"); };
-    acts.append(ins, re); box.append(acts);
+    acts.append(ins, pr, re); box.append(acts);
     show("paydone");
-    if (fresh) { motes(fin); streak(); }
+  }
+
+  // ----- Practice: his real settings and Teller's numbers, but nothing is saved anywhere -----
+  function practiceBar() {
+    const b = el("div", "practice"), x = el("button", "mono", "End practice");
+    b.append(el("span", "mono", "Practice round · nothing is saved"), x); x.onclick = () => { pdPractice = false; F = null; history.replaceState(null, "", location.pathname + location.search); home(); };
+    return b;
+  }
+  async function practiceStart() {
+    if (!(await finLoad())) return;
+    pdPractice = true; pdEdit = false; pdAt = null;
+    const loc = store.get("pdp:" + F.payday) || {}; PI = loc.inputs || {}; PC = loc.checks || {};
+    finTabs("payday"); history.replaceState(null, "", "#practice"); renderPayday(); show("payday");
   }
 
   // ----- Settings: cards, cash costs, contractors, the numbers, the tax rate -----
   function cfgSave() {
-    const sv = $("cfgsaved"); if (sv) sv.textContent = "Saving";
+    const sv = $("cfgsaved"); if (pdPractice) { if (sv) sv.textContent = "Practice round: not saved"; return; } if (sv) sv.textContent = "Saving";
     clearTimeout(cfgSaveT);
     cfgSaveT = setTimeout(async () => {
       if (demo) { if ($("cfgsaved")) $("cfgsaved").textContent = "Saved (demo)"; return; }
@@ -2303,7 +2573,8 @@
   function settingsOpen() { finTabs("paysettings"); history.replaceState(null, "", "#paysettings"); renderSettings(); show("paysettings"); }
   function txtIn(v, on, ph) { const i = el("input"); i.value = v ?? ""; i.placeholder = ph || ""; i.oninput = () => on(i.value); return i; }
   function numIn(v, on, ph) { const i = el("input"); i.inputMode = "decimal"; i.value = v ?? ""; i.placeholder = ph || ""; i.oninput = () => on(parseMoney(i.value)); return i; }
-  function delBtn(go) { const b = el("button", "del", "×"); b.setAttribute("aria-label", "Delete"); b.onclick = () => { if (!b.dataset.sure) { b.dataset.sure = "1"; b.textContent = "?"; b.title = "Tap again to delete"; return; } go(); }; return b; }
+  // Deletes happen at once, with a few seconds to undo (Zach lost something to a delete with no way back).
+  function delBtn(go) { const b = el("button", "del", "×"); b.setAttribute("aria-label", "Delete"); b.onclick = () => { const was = structuredClone(F.config); go(); undoToast("Deleted", () => { F.config = was; cfgSave(); renderSettings(); }); }; return b; }
   function setBlock(title, sub) { const b = el("section", "setb"), h = el("h2"); h.append(el("span", "", title)); const s = el("span", "mono", sub || ""); h.append(s); b.append(h); return [b, s]; }
   function renderSettings() {
     const c = F.config, box = $("setmain"); box.innerHTML = "";
@@ -2331,10 +2602,16 @@
     const [b2, s2] = setBlock("Cash costs", "");
     const hold = () => { s2.textContent = "Holding each payday: " + money(c.costs.reduce((a, x) => a + (Number(x.monthly) || 0), 0) / 2); };
     const l2 = el("div", "slist");
-    for (const co of c.costs) { const r = el("div", "srow"); r.dataset.id = co.id; r.append(el("span", "hd", "≡"), txtIn(co.name, (v) => { co.name = v; cfgSave(); }, "What"), numIn(co.monthly, (v) => { co.monthly = v || 0; hold(); cfgSave(); }, "Monthly"), delBtn(() => { c.costs = c.costs.filter((x) => x !== co); cfgSave(); renderSettings(); })); l2.append(r); }
+    for (const co of c.costs) {
+      const r = el("div", "srow"); r.dataset.id = co.id;
+      const opts = el("div", "opts"), fl = el("label"), fc = el("input"); fc.type = "checkbox"; fc.checked = !!co.flex; fc.onchange = () => { co.flex = fc.checked; cfgSave(); };
+      fl.append(fc, "Can skip to pay off the cards"); opts.append(fl);
+      r.append(el("span", "hd", "≡"), txtIn(co.name, (v) => { co.name = v; cfgSave(); }, "What"), numIn(co.monthly, (v) => { co.monthly = v || 0; hold(); cfgSave(); }, "Monthly"), delBtn(() => { c.costs = c.costs.filter((x) => x !== co); cfgSave(); renderSettings(); }), opts);
+      l2.append(r);
+    }
     sortable(l2, (ids) => { c.costs = ids.map((id) => c.costs.find((x) => x.id === id)).filter(Boolean); cfgSave(); });
     const a2 = el("button", "sadd", "+ Add a cash cost"); a2.onclick = () => { c.costs.push({ id: uid("k"), name: "", monthly: 0 }); cfgSave(); renderSettings(); };
-    b2.append(el("div", "hintl", "Monthly amounts. Each payday moves half to the holding account."), l2, a2); hold(); box.append(b2);
+    b2.append(el("div", "hintl", "Monthly amounts. Each payday moves half to the holding account. Changing these only changes paydays from now on; finished ones keep what they used. When the cards can't all be paid, the safety net can cover the rest, then the costs marked skippable, in this order."), l2, a2); hold(); box.append(b2);
     // Contractors
     const [b3] = setBlock("Contractors", "Paid from 3iM checking");
     const l3 = el("div", "slist");
@@ -2378,7 +2655,31 @@
   }
 
   // ----- Insights: every finished payday, like an ads dashboard -----
-  const IN = { range: "6", by: "payday", metric: "savings" };
+  // Dates work like Ads Manager: a preset or custom range, compared with the period before, the same period last year,
+  // or custom dates. Totals for money that moves (saved, net, taxes...), averages for balances (on the cards, checking).
+  const IN = { preset: "6m", start: null, end: null, cmp: "prev", cs: null, ce: null, by: "payday", metric: "savings", open: false };
+  const IN_PRESETS = [["7d", "Last 7 days"], ["14d", "Last 14 days"], ["30d", "Last 30 days"], ["tm", "This month"], ["lm", "Last month"], ["3m", "Last 3 months"], ["6m", "Last 6 months"], ["12m", "Last 12 months"], ["ty", "This year"], ["ly", "Last year"], ["all", "All time"], ["custom", "Custom"]];
+  const IN_CMP = [["none", "No comparison"], ["prev", "Previous period"], ["year", "Same period last year"], ["custom", "Custom"]];
+  const addD = (d, n) => { const x = new Date(d + "T12:00:00Z"); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+  const todayD = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/Denver" });
+  function inRange(all) {
+    const t = todayD(), y = t.slice(0, 4), p = IN.preset, first = all.length ? all[0].payday : t;
+    if (/^\d+d$/.test(p)) return [addD(t, 1 - parseInt(p)), t];
+    if (/^\d+m$/.test(p)) return [addD(addMonths(t, -parseInt(p)), 1), t];
+    if (p === "tm") return [t.slice(0, 8) + "01", t];
+    if (p === "lm") { const s0 = addMonths(t.slice(0, 8) + "01", -1); return [s0, addD(t.slice(0, 8) + "01", -1)]; }
+    if (p === "ty") return [y + "-01-01", t];
+    if (p === "ly") return [(y - 1) + "-01-01", (y - 1) + "-12-31"];
+    if (p === "custom" && IN.start && IN.end) return IN.start <= IN.end ? [IN.start, IN.end] : [IN.end, IN.start];
+    return [first < t ? first : t, t];
+  }
+  function cmpRange(r) {
+    if (IN.cmp === "prev") { const len = Math.round((Date.parse(r[1]) - Date.parse(r[0])) / 864e5) + 1; return [addD(r[0], -len), addD(r[0], -1)]; }
+    if (IN.cmp === "year") return [addMonths(r[0], -12), addMonths(r[1], -12)];
+    if (IN.cmp === "custom" && IN.cs && IN.ce) return IN.cs <= IN.ce ? [IN.cs, IN.ce] : [IN.ce, IN.cs];
+    return null;
+  }
+  const rlabel = (r) => { const sameY = r[0].slice(0, 4) === r[1].slice(0, 4); return dlabel(r[0], { month: "short", day: "numeric", ...(sameY ? {} : { year: "numeric" }) }) + " – " + dlabel(r[1], { month: "short", day: "numeric", year: "numeric" }); };
   const METRICS = [
     { k: "savings", label: "Saved", flow: true, get: (r) => r.savings || 0 },
     { k: "cards_total", label: "On the cards", flow: false, get: (r) => r.cards_total || 0 },
@@ -2409,29 +2710,45 @@
     box.append(hero);
     if (!all.length) { box.append(el("div", "empty lede", "Nothing here yet. Every payday you finish shows up here: your net, what was on the cards, what you saved, compared over any stretch.")); return; }
     const chips = (opts, cur, on) => { const c = el("div", "seg"); for (const [v, l] of opts) { const b = el("button", v === cur ? "on" : "", l); b.onclick = () => on(v); c.append(b); } return c; };
-    const filt = el("div", "filt");
-    filt.append(chips([["3", "3 mo"], ["6", "6 mo"], ["12", "12 mo"], ["all", "All"]], IN.range, (v) => { IN.range = v; renderInsights(); }),
-      chips([["payday", "By payday"], ["month", "By month"]], IN.by, (v) => { IN.by = v; renderInsights(); }));
+    const rng = inRange(all), crng = cmpRange(rng);
+    const cur = all.filter((r) => r.payday >= rng[0] && r.payday <= rng[1]);
+    const prev = crng ? all.filter((r) => r.payday >= crng[0] && r.payday <= crng[1]) : [];
+    // The date picker: one quiet button that says what's showing; it opens presets, custom dates and the comparison.
+    const filt = el("div", "filt"), dr = el("div", "drw"), db = el("button", "drbtn");
+    const pl = (IN_PRESETS.find((x) => x[0] === IN.preset) || [])[1];
+    db.append(el("b", "", pl + " ▾"), el("span", "mono", rlabel(rng) + " · " + cur.length + " payday" + (cur.length === 1 ? "" : "s") + (crng ? "  ·  vs " + rlabel(crng) : "")));
+    db.onclick = () => { IN.open = !IN.open; renderInsights(); };
+    dr.append(db);
+    if (IN.open) {
+      const pn = el("div", "drp"), ps = el("div", "drps");
+      for (const [k, l] of IN_PRESETS) { const b = el("button", k === IN.preset ? "on" : "", l); b.onclick = () => { IN.preset = k; if (k === "custom" && !IN.start) { IN.start = rng[0]; IN.end = rng[1]; } renderInsights(); }; ps.append(b); }
+      const side = el("div", "drs");
+      const dIn = (v, on) => { const i = el("input"); i.type = "date"; i.value = v || ""; i.onchange = () => on(i.value); return i; };
+      if (IN.preset === "custom") { const row = el("div", "drrow"); row.append(dIn(IN.start, (v) => { IN.start = v; renderInsights(); }), el("span", "mono", "to"), dIn(IN.end, (v) => { IN.end = v; renderInsights(); })); side.append(el("span", "mono", "Dates"), row); }
+      side.append(el("span", "mono", "Compare"));
+      const cs = el("div", "drcmp"); for (const [k, l] of IN_CMP) { const b = el("button", k === IN.cmp ? "on" : "", l); b.onclick = () => { IN.cmp = k; if (k === "custom" && !IN.cs) { const pr = [addMonths(rng[0], -12), addMonths(rng[1], -12)]; IN.cs = pr[0]; IN.ce = pr[1]; } renderInsights(); }; cs.append(b); }
+      side.append(cs);
+      if (IN.cmp === "custom") { const row = el("div", "drrow"); row.append(dIn(IN.cs, (v) => { IN.cs = v; renderInsights(); }), el("span", "mono", "to"), dIn(IN.ce, (v) => { IN.ce = v; renderInsights(); })); side.append(row); }
+      const ok = el("button", "pill ink", "Done"); ok.onclick = () => { IN.open = false; renderInsights(); }; side.append(ok);
+      pn.append(ps, side); dr.append(pn);
+    }
+    filt.append(dr, chips([["payday", "By payday"], ["month", "By month"]], IN.by, (v) => { IN.by = v; renderInsights(); }));
     box.append(filt);
-    const end = all[all.length - 1].payday;
-    const start = IN.range === "all" ? null : addMonths(end, -Number(IN.range));
-    const cur = start ? all.filter((r) => r.payday > start) : all;
-    const prev = start ? all.filter((r) => r.payday > addMonths(start, -Number(IN.range)) && r.payday <= start) : [];
     const agg = (rows, mt) => { if (!rows.length) return null; const s = rows.reduce((a, r) => a + mt.get(r), 0); return mt.flow ? s : s / rows.length; };
     const kp = el("div", "kpis");
     for (const mt of METRICS) {
-      const v = agg(cur, mt), t = el("button", "kpi" + (mt.k === IN.metric ? " on" : ""));
-      // Compared per payday, so a stretch with fewer paydays in it (early on, or a month with one) can't skew it.
-      const per = (rows) => (rows.length ? rows.reduce((a, r) => a + mt.get(r), 0) / rows.length : null), pc = per(cur), pv = per(prev);
+      const v = agg(cur, mt), pv = agg(prev, mt), t = el("button", "kpi" + (mt.k === IN.metric ? " on" : ""));
       const dl = el("span", "dl");
-      if (pv === null || !start) dl.textContent = start ? "Nothing before to compare" : (mt.flow ? "Total" : "Average") + " over every payday";
-      else if (Math.abs(pv) < 0.005) dl.textContent = "vs " + money(0, false) + " per payday before";
-      else { const ch = ((pc - pv) / Math.abs(pv)) * 100; dl.textContent = (ch >= 0 ? "▲ " : "▼ ") + Math.abs(Math.round(ch)) + "% per payday vs the " + IN.range + " months before"; }
+      if (!crng) dl.textContent = mt.flow ? "Total" : "Average per payday";
+      else if (pv === null) dl.textContent = "No paydays to compare";
+      else if (Math.abs(pv) < 0.005) dl.textContent = "vs " + money(0, false);
+      else { const ch = (((v ?? 0) - pv) / Math.abs(pv)) * 100; dl.textContent = (ch >= 0 ? "▲ " : "▼ ") + Math.abs(Math.round(ch)) + "% vs " + money(pv, false); }
       t.append(el("span", "mono", mt.label + (mt.flow ? "" : ", avg")), el("b", "", money(v ?? 0, false)), dl);
       t.onclick = () => { IN.metric = mt.k; renderInsights(); };
       kp.append(t);
     }
     box.append(kp);
+    if (!cur.length) { box.append(el("div", "empty lede", "No finished paydays in these dates.")); return; }
     // The chart: the metric he picked, per payday or per month.
     const mt = METRICS.find((x) => x.k === IN.metric);
     let pts;
@@ -2484,9 +2801,9 @@
 
   async function boot() {
     const fin = /^#(payday|insights|paysettings)$/.test(location.hash) ? location.hash.slice(1) : null;
-    if (demo) { const d = qs.get("demo"); return d === "home" ? home() : d === "map" ? openMap() : /^(payday|insights|paysettings)$/.test(d) ? finOpen(d) : loadSession(); }
+    if (demo) { const d = qs.get("demo"); return d === "home" ? home() : d === "map" ? openMap() : d === "practice" ? practiceStart() : /^(payday|insights|paysettings)$/.test(d) ? finOpen(d) : loadSession(); }
     if (token) return loadSession();
-    if (key) return location.hash === "#map" ? openMap() : fin ? finOpen(fin) : home();
+    if (key) return location.hash === "#map" ? openMap() : location.hash === "#practice" ? practiceStart() : fin ? finOpen(fin) : home();
     fail("No link.", "Ask Sol for a stack rank, or for your app link");
   }
 
