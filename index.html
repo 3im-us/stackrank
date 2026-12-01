@@ -335,7 +335,7 @@
   .hmark { font-family: var(--serif); font-style: italic; font-size: 34px; line-height: 1; letter-spacing: -.02em; padding-top: 18px; }
   .hbar { display: flex; align-items: center; gap: 14px; background: var(--white); border-radius: 999px; padding: 8px 8px 8px 22px; box-shadow: 0 1px 0 rgba(var(--shadow-rgb),.06), 0 18px 40px -24px rgba(var(--shadow-rgb),.35); cursor: text; }
   .hbar .sol { width: 14px; height: 14px; background: var(--orange); transform: rotate(45deg); border-radius: 3px; flex: none; animation: hbreathe 3.6s ease-in-out infinite; }
-  .hbar .sol { animation: hbreathe 3.6s ease-in-out infinite, solc 12s ease-in-out infinite; } @keyframes solc { 0%, 100% { background: #E74B25; } 25% { background: #FF8246; } 50% { background: #F39AB8; } 75% { background: #819FD6; } }
+  .hbar .sol { animation: hbreathe 3.6s ease-in-out infinite, solc 32s ease-in-out infinite; } @keyframes solc { 0%, 100% { background: #E74B25; } 25% { background: #FF8246; } 50% { background: #F39AB8; } 75% { background: #819FD6; } }
   @keyframes hbreathe { 50% { transform: rotate(45deg) scale(.72); opacity: .7; } }
   .hbar input { flex: 1; min-width: 0; font: inherit; font-size: 19px; letter-spacing: -.01em; border: 0; outline: 0; background: transparent; color: var(--ink); padding: 12px 0; }
   .hbar input::placeholder { color: rgba(var(--ink-rgb),.38); }
@@ -355,10 +355,10 @@
   .htile .hst { order: 3; font-family: var(--mono); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; display: inline-flex; align-items: center; gap: 6px; }
   .htile .hst::before { content: ""; width: 6px; height: 6px; background: currentColor; transform: rotate(45deg); border-radius: 1px; }
   /* The marks drift slowly through ink, orange and pink, each tile a little out of step with the others. */
-  .htile:not(.soon) .hg svg { animation: hcol 18s ease-in-out infinite; }
-  .htile:nth-child(2) .hg svg { animation-delay: -3s; } .htile:nth-child(3) .hg svg { animation-delay: -7s; } .htile:nth-child(5) .hg svg { animation-delay: -10s; }
-  .htile:nth-child(6) .hg svg { animation-delay: -5s; animation-duration: 16s; } .htile:nth-child(2) .hg svg { animation-duration: 12s; } .htile:nth-child(3) .hg svg { animation-duration: 15s; }
-  @keyframes hcol { 0%, 16%, 100% { color: var(--ink); } 30% { color: #E74B25; } 44% { color: #F39AB8; } 58% { color: #6F8FCB; } 72% { color: #FF8246; } 86% { color: var(--ink); } }
+  .htile:not(.soon) .hg svg { animation: hcol 40s ease-in-out infinite; }
+  .htile:nth-child(2) .hg svg { animation-delay: -9s; } .htile:nth-child(3) .hg svg { animation-delay: -21s; } .htile:nth-child(5) .hg svg { animation-delay: -30s; }
+  .htile:nth-child(6) .hg svg { animation-delay: -15s; animation-duration: 44s; } .htile:nth-child(2) .hg svg { animation-duration: 36s; } .htile:nth-child(3) .hg svg { animation-duration: 42s; }
+  @keyframes hcol { 0%, 30%, 100% { color: var(--ink); } 38% { color: #E74B25; } 46% { color: var(--ink); } 54% { color: #F39AB8; } 62% { color: var(--ink); } 70% { color: #6F8FCB; } 78% { color: var(--ink); } 86% { color: #FF8246; } 94% { color: var(--ink); } }
   .htile.hot .hg svg { animation-name: hcolhot; } @keyframes hcolhot { 0%, 30%, 100% { color: #1D1D1B; } 55% { color: #FFFFFF; } 75% { color: #FFC8DA; } }
   .htile.hot { background: var(--orange); }
   .htile.soon { background: transparent; box-shadow: inset 0 0 0 1.5px rgba(var(--shadow-rgb),.14); cursor: default; } .htile.soon b, .htile.soon .hg { opacity: .35; }
@@ -544,9 +544,9 @@
   .loader h1 { font-size: clamp(28px, 5vw, 40px); } .loader .mono { opacity: .6; } .loader h1:empty, .loader .mono:empty { display: none; }
   .logo3 { width: 92px; height: auto; display: block; animation: lpop .9s cubic-bezier(.2,1.35,.35,1) both; }
   @keyframes lpop { from { transform: scale(.45); opacity: 0; filter: blur(6px); } 60% { opacity: 1; filter: blur(0); } }
-  .logo3 .card { animation: lcard 2.4s linear infinite; }
-  .logo3 .eyes { fill: #1D1D1B; animation: lcolor 2.4s linear infinite; }
-  .logo3 .pp { fill: #FFFFFF; animation: lcard 2.4s linear infinite; }
+  .logo3 .card { animation: lcard 7.2s ease-in-out infinite; }
+  .logo3 .eyes { fill: #1D1D1B; animation: lcolor 7.2s ease-in-out infinite; }
+  .logo3 .pp { fill: #FFFFFF; animation: lcard 7.2s ease-in-out infinite; }
   .logo3 .p { transform-box: fill-box; transform-origin: center; animation: llook 6s ease-in-out infinite; }
   .logo3 .p2 { animation-delay: .25s; } .logo3 .p3 { animation-delay: .5s; }
   /* Eight looks, each legible, through the whole brand: white, pink, blue, red, lime, tangerine, peach, white. */
@@ -589,7 +589,7 @@
   .drbtn i { font-style: normal; font-size: 10px; opacity: .5; }
   .inhead .drp { left: auto; right: 0; }
   .ihero { position: relative; overflow: hidden; background: var(--ink); color: var(--white); border-radius: 30px; padding: 26px 24px 22px; display: grid; gap: 14px; animation: rise .55s cubic-bezier(.2,.85,.2,1) both; }
-  .iglow { position: absolute; inset: -30% -10% auto auto; width: 75%; height: 170%; background: radial-gradient(closest-side, rgba(231,75,37,.34), transparent), radial-gradient(closest-side at 25% 75%, rgba(129,159,214,.34), transparent), radial-gradient(closest-side at 70% 20%, rgba(220,235,75,.16), transparent); filter: blur(12px); animation: iglow 9s ease-in-out infinite; pointer-events: none; }
+  .iglow { position: absolute; inset: -30% -10% auto auto; width: 75%; height: 170%; background: radial-gradient(closest-side, rgba(231,75,37,.34), transparent), radial-gradient(closest-side at 25% 75%, rgba(129,159,214,.34), transparent), radial-gradient(closest-side at 70% 20%, rgba(220,235,75,.16), transparent); filter: blur(12px); animation: iglow 16s ease-in-out infinite; pointer-events: none; }
   @keyframes iglow { 50% { transform: translate(-8%, 6%) scale(1.08); } }
   .ik { display: flex; align-items: center; gap: 9px; opacity: .65; position: relative; } .ik i { width: 8px; height: 8px; background: var(--orange); transform: rotate(45deg); border-radius: 1.5px; animation: hbreathe 3.6s ease-in-out infinite; }
   .ihn { display: flex; align-items: baseline; gap: 12px; position: relative; } .ihn b { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: clamp(64px, 12vw, 112px); line-height: .9; letter-spacing: -.03em; color: #8FE0B0; } .ihn span { opacity: .6; font-size: 18px; }
@@ -726,7 +726,7 @@
     .pink, .vs, .row select.set, .row .due.set, .maprow, .htile.hot, .orange, .finrow.go, .otile.win, .pill.hot, .cchip.apple { color: #1D1D1B; }
     .htile.hot .hg svg { animation-name: hcolhotd; } @keyframes hcolhotd { 0%, 30%, 100% { color: #1D1D1B; } 55% { color: #FFFFFF; } 75% { color: #FFC8DA; } }
     .htile.hot b, .htile.hot .hst { color: #1D1D1B; }
-    .htile:not(.soon):not(.hot) .hg svg { animation-name: hcold; } @keyframes hcold { 0%, 14%, 100% { color: var(--ink); } 28% { color: #E74B25; } 42% { color: #F39AB8; } 56% { color: #819FD6; } 70% { color: #DCEB4B; } 84% { color: #FF8246; } }
+    .htile:not(.soon):not(.hot) .hg svg { animation-name: hcold; } @keyframes hcold { 0%, 26%, 100% { color: var(--ink); } 33% { color: #E74B25; } 40% { color: var(--ink); } 47% { color: #F39AB8; } 54% { color: var(--ink); } 61% { color: #819FD6; } 68% { color: var(--ink); } 75% { color: #DCEB4B; } 82% { color: var(--ink); } 89% { color: #FF8246; } 96% { color: var(--ink); } }
     .ihero, .moment.red { background: #0A0A09; color: #EDEBE8; }
     .moment.green, .moment.even { background: #1A1A19; }
     .toast { background: #EDEBE8; color: #1D1D1B; } .toast button { color: var(--green); border-left-color: rgba(0,0,0,.15); }
