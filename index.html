@@ -520,19 +520,19 @@
   .toast button { color: #6FD39A; font-size: 10.5px; padding: 4px 0 4px 8px; margin-left: 4px; border-left: 1px solid rgba(255,255,255,.2); }
   .practice { display: flex; justify-content: space-between; align-items: center; gap: 10px; border: 1.5px dashed rgba(29,29,27,.3); border-radius: 999px; padding: 9px 9px 9px 16px; }
   .practice .mono { font-size: 10px; opacity: .7; } .practice button { background: var(--ink); color: var(--white); border-radius: 999px; padding: 8px 12px; opacity: 1; }
-  /* The loader: the 3iM mark breathing, its eyes looking around and cycling pink, orange, peach and ink. */
-  .loader { min-height: 72vh; display: grid; place-items: center; align-content: center; gap: 22px; text-align: center; }
+  /* The loader (Zach: an all black screen, just the white logo, true to its shape, with the animation inside it).
+     The mark never moves or changes shape: its three eyes change color together, and the pupils look around. */
+  .loader { position: fixed; inset: 0; z-index: 96; background: #1D1D1B; color: var(--white); display: grid; place-items: center; align-content: center; gap: 22px; text-align: center; padding: 24px; }
   .loader h1 { font-size: clamp(28px, 5vw, 40px); } .loader .mono { opacity: .6; } .loader h1:empty, .loader .mono:empty { display: none; }
-  .logo3 { width: 92px; height: auto; animation: lbreathe 3.2s ease-in-out infinite; filter: drop-shadow(0 18px 30px rgba(29,29,27,.18)); }
-  .logo3 .e { fill: #1D1D1B; transform-box: fill-box; transform-origin: center; animation: lcolor 4.8s ease-in-out infinite, lblink 4.8s ease-in-out infinite; }
-  .logo3 .p { fill: #FFFFFF; transform-box: fill-box; transform-origin: center; animation: llook 4.8s ease-in-out infinite, lpcolor 4.8s ease-in-out infinite; }
-  .logo3 .e2, .logo3 .p2 { animation-delay: .45s; } .logo3 .e3, .logo3 .p3 { animation-delay: .9s; }
-  @keyframes lbreathe { 50% { transform: scale(1.04); } }
-  @keyframes lcolor { 0%, 100% { fill: #1D1D1B; } 25% { fill: #FFC8DA; } 50% { fill: #E74B25; } 75% { fill: #F5B5A3; } }
-  @keyframes lpcolor { 0%, 100% { fill: #FFFFFF; } 25% { fill: #1D1D1B; } 50% { fill: #FFFFFF; } 75% { fill: #1D1D1B; } }
-  @keyframes lblink { 0%, 44%, 52%, 100% { transform: scaleY(1); } 48% { transform: scaleY(.18); } }
-  @keyframes llook { 0%, 100% { transform: translate(0, 0); } 18% { transform: translate(-22px, 0); } 36% { transform: translate(-22px, 0); } 58% { transform: translate(24px, -3px); } 76% { transform: translate(24px, -3px); } 90% { transform: translate(0, 3px); } }
-  .loadov { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; background: rgba(225,223,224,.86); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); opacity: 0; transition: opacity .3s; }
+  .logo3 { width: 84px; height: auto; display: block; }
+  .logo3 .eyes { fill: #1D1D1B; animation: lcolor 6s ease-in-out infinite; }
+  .logo3 .pp { fill: #FFFFFF; animation: lpcolor 6s ease-in-out infinite; }
+  .logo3 .p { transform-box: fill-box; transform-origin: center; animation: llook 6s ease-in-out infinite; }
+  .logo3 .p2 { animation-delay: .25s; } .logo3 .p3 { animation-delay: .5s; }
+  @keyframes lcolor { 0%, 18%, 100% { fill: #1D1D1B; } 30%, 40% { fill: #E74B25; } 55%, 65% { fill: #FFC8DA; } 80%, 88% { fill: #F5B5A3; } }
+  @keyframes lpcolor { 0%, 18%, 100% { fill: #FFFFFF; } 30%, 40% { fill: #FFFFFF; } 55%, 65% { fill: #1D1D1B; } 80%, 88% { fill: #1D1D1B; } }
+  @keyframes llook { 0%, 12%, 100% { transform: translate(0, 0); } 24%, 36% { transform: translate(-11px, 0); } 50%, 62% { transform: translate(11px, 0); } 76%, 86% { transform: translate(0, -3px); } }
+  .loadov { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; background: #1D1D1B; opacity: 0; transition: opacity .3s; }
   .loadov.on { opacity: 1; }
   /* The step's check box: orange means it's his to do; checking it fills it and draws the tick. */
   .dobox { width: 60px; height: 60px; flex: none; display: grid; border-radius: 16px; transition: transform .15s; }
