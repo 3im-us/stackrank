@@ -319,6 +319,16 @@
   .card2 { background: var(--white); border-radius: 26px; padding: 22px 20px; display: grid; gap: 14px; }
   .pill { display: inline-flex; align-items: center; justify-content: center; gap: 10px; border-radius: 999px; padding: 15px 22px; font-weight: 500; font-size: 16px; letter-spacing: -.01em; background: var(--white); }
   .pill.hot { background: var(--orange); } .pill.ink { background: var(--ink); color: var(--white); } .pill[disabled] { opacity: .4; }
+  /* A finished payday. */
+  #paydone.on { display: flex; flex-direction: column; gap: 14px; }
+  #donemain { gap: 14px !important; }
+  .dcard { background: var(--white); border-radius: 30px; padding: 24px 24px 20px; display: grid; gap: 6px; margin-top: 18px; animation: rise .5s cubic-bezier(.2,.85,.2,1) both; }
+  .dcard .dk { opacity: .45; } .dcard .vn { font-size: clamp(72px, 16vw, 128px); }
+  .dcard.green .vn { color: var(--green); } .dcard.red .vn { color: var(--orange); } .dcard.even .vn { color: var(--ink); }
+  .dcard .dl { font-size: 18px; letter-spacing: -.015em; opacity: .7; }
+  .dnext { display: flex; align-items: center; gap: 8px; opacity: .5; padding-top: 14px; margin-top: 8px; border-top: 1px solid rgba(29,29,27,.08); }
+  .dnext svg { width: 15px; height: 15px; }
+  .dgrid { margin-top: 4px; }
   /* Home: the app grid. */
   #home.on { display: flex; flex-direction: column; gap: 34px; padding-bottom: 130px; }
   .hmark { font-family: var(--serif); font-style: italic; font-size: 34px; line-height: 1; letter-spacing: -.02em; padding-top: 18px; }
@@ -2528,7 +2538,7 @@
   }
   function verdictEl(v, final, m) {
     const t = tone(v.outcome), box = el("section", (final ? "finale " : "verdict ") + t);
-    const k = el("div", "vk mono"); k.append(el("i"), el("span", "", TONE[t])); box.append(k);
+    if (t !== "even") { const k = el("div", "vk mono"); k.append(el("i"), el("span", "", TONE[t])); box.append(k); } // "Even" says it once
     const wrap = el("div", "vw"), n = el("div", "vn", t === "even" ? "Even" : money(t === "green" ? v.savings : v.short, false));
     wrap.append(n, el("p", "vt", verdictText(v))); box.append(wrap);
     // Flex: when what's left on the cards fits in the safety net (and then the skippable cash costs), offer to clear it.
@@ -2669,25 +2679,33 @@
     let n = 0; for (let i = h.length - 1; i >= 0 && isGreen(h[i].outcome); i--) n++;
     if (n >= 2) setTimeout(() => toast(n + " paydays in a row without carrying a balance"), 1200);
   }
-  // A finished payday (Zach: make it clear it's over, what the results were, and when the next one is). It stays
-  // locked until the next payday; from here he can look around, practice, fix this one, or start the next one early.
+  // A finished payday, laid out like home (Zach: "too much explanation ... keep it modern the way the home page is").
+  // One card with the result and when the next payday is; then tiles, names only.
+  const DM = {
+    practice: '<path d="M78 50a28 28 0 1 1-8.2-19.8"/><path d="M72 18v13H59"/><path d="M50 44l6 6-6 6-6-6z" fill="currentColor"/>',
+    edit: '<path d="M24 76l6-20 34-34 14 14-34 34z"/><path d="M58 28l14 14"/><path d="M20 84h60" stroke-opacity=".35"/>',
+    early: '<path d="M22 28l22 22-22 22"/><path d="M46 28l22 22-22 22"/><path d="M78 44l6 6-6 6-6-6z" fill="currentColor"/>' };
   function doneOpen(res) {
     finTabs("payday"); history.replaceState(null, "", "#payday");
     const box = $("donemain"); box.innerHTML = "";
-    const v = vOf({ ...res, payday: F.payday }), nx = F.next, days = Math.max(0, Math.round((Date.parse(nx) - Date.parse(todayD())) / 864e5));
-    const top = el("div", "pdtop"); top.append(el("h1", "", "Pay Day"), el("span", "mono", dlabel(F.payday, { month: "short", day: "numeric" }) + " · done")); box.append(top);
-    box.append(verdictEl(v, true));
-    const lock = el("section", "lockc"), lk = el("span", "lki"); lk.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>';
-    const lt = el("div"); lt.append(el("b", "", "This payday is over."), el("span", "", "Next payday is " + dlabel(nx, { weekday: "long", month: "short", day: "numeric" }) + (days ? ", in " + days + " day" + (days === 1 ? "" : "s") : ", today") + ". Pay Day opens again then."));
-    lock.append(lk, lt); box.append(lock);
-    const acts = el("div", "rows2");
-    const row = (a, b, go, off) => { const r = el("button", "row2"); r.append(el("span", "", a), el("span", "mono", b)); if (off) r.disabled = true; else r.onclick = go; acts.append(r); };
-    row("Insights", "How paydays are trending", () => finOpen("insights"));
-    row("Savings goals", "Coming soon", null, true);
-    row("Practice round", "Run it again, saves nothing", practiceStart);
-    row("Edit this payday", "Reopen it to fix a number", async () => { if (!demo) { try { await finPost({ op: "reopen", payday: F.payday }); } catch (e) { toast(e.message); return; } } F.record = { ...F.record, status: "open" }; HIST = null; renderPayday(); show("payday"); });
-    row("Start the " + dlabel(nx, { month: "short", day: "numeric" }) + " payday early", "When the paycheck lands before Teller expects it", earlyStart);
-    box.append(acts);
+    const v = vOf({ ...res, payday: F.payday }), t = tone(v.outcome), nx = F.next;
+    const card = el("section", "dcard " + t);
+    const carry = v.plan.filter((p) => p.rest > 0).sort((a, b) => b.rest - a.rest);
+    const big = t === "even" ? "Even" : money(t === "green" ? v.savings : v.short, false);
+    const line = t === "green" ? "saved" : t === "red" ? "on " + (carry[0] ? carry[0].name + (carry.length > 1 ? " and " + (carry.length - 1) + " more" : "") : "the cards")
+      : v.flex && v.flex.used && v.flex.safetyUsed > 0 ? money(v.flex.safetyUsed) + " from the safety net" : "cards at zero";
+    card.append(el("span", "mono dk", dlabel(F.payday, { month: "short", day: "numeric" })), el("div", "vn", big), el("p", "dl", line));
+    const lk = el("div", "mono dnext"); lk.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>';
+    lk.append("Next payday " + dlabel(nx, { weekday: "short", month: "short", day: "numeric" }));
+    card.append(lk); box.append(card);
+    const g = el("div", "hgrid dgrid");
+    const tile = (name, mark, go, soon) => { const b = el("button", "htile" + (soon ? " soon" : "")); const mk = el("span", "hg"); mk.innerHTML = '<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2">' + mark + "</svg>"; b.append(mk, el("b", "", name)); if (soon) b.disabled = true; else b.onclick = go; g.append(b); };
+    tile("Insights", HM.ins, () => finOpen("insights"));
+    tile("Practice", DM.practice, practiceStart);
+    tile("Edit payday", DM.edit, async () => { if (!demo) { try { await finPost({ op: "reopen", payday: F.payday }); } catch (e) { toast(e.message); return; } } F.record = { ...F.record, status: "open" }; HIST = null; renderPayday(); show("payday"); });
+    tile("Start " + dlabel(nx, { month: "short", day: "numeric" }) + " early", DM.early, earlyStart);
+    tile("Savings goals", HM.save, null, true);
+    box.append(g);
     show("paydone");
   }
   // The next payday, run before its date. Teller won't have worked out Sam's amount yet, so it's typed.
