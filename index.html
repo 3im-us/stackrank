@@ -115,6 +115,14 @@
   /* Home */
   #home .hero { min-height: 190px; display: flex; flex-direction: column; justify-content: space-between; gap: 24px; }
   .scopes { display: grid; gap: 2px; }
+  /* Full re-rank switch (Zach, Dec 1): every task is decided fresh, ranked before or not. */
+  .fullsw { display: flex; justify-content: space-between; align-items: center; gap: 14px; width: 100%; margin: 14px 0 2px; padding: 14px 18px; background: var(--white); text-align: left; }
+  .fullsw b { display: block; font-weight: 500; font-size: 17px; letter-spacing: -.01em; }
+  .fullsw small { display: block; margin-top: 3px; font-size: 12px; opacity: .6; }
+  .fullsw .knob { flex: none; width: 44px; height: 26px; border-radius: 999px; background: var(--fog); position: relative; transition: background .15s; }
+  .fullsw .knob::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--white); box-shadow: 0 1px 3px rgba(var(--shadow-rgb), .25); transition: transform .15s; }
+  .fullsw[aria-checked="true"] .knob { background: var(--orange); }
+  .fullsw[aria-checked="true"] .knob::after { transform: translateX(18px); }
   .scope { display: flex; justify-content: space-between; align-items: center; gap: 14px; background: var(--white); padding: 17px 18px; text-align: left; font-weight: 500; font-size: 21px; letter-spacing: -.02em; transition: background .12s, color .12s; }
   .scope:first-child { background: var(--orange); font-weight: 600; text-transform: uppercase; font-size: 18px; letter-spacing: -.01em; }
   .scope:active, .scope.busy { background: var(--ink); color: var(--white); }
@@ -799,6 +807,7 @@
     <section class="screen" id="ranks">
       <div class="fnav"><button class="home" id="rkback" aria-label="Back to 3iM">3iM</button></div>
       <div class="pdtop"><h1>Rank tasks</h1><span class="mono" id="hcount"></span></div>
+      <button class="fullsw" id="fullsw" role="switch" aria-checked="false"><span><b>Full re-rank</b><small>Decide everything fresh, including what you've ranked before</small></span><span class="knob"></span></button>
       <div class="scopes" id="scopes"></div>
       <p class="mono err" id="rankerr"></p>
     </section>
@@ -1131,7 +1140,7 @@
       if (!r.ok || !S || !S.items) return fail("This link is done.", (S && S.error) || "Ask Sol for a fresh one");
     }
     const all = S.scope === "all";
-    $("scope").textContent = all ? "All work" : S.scope;
+    $("scope").textContent = (all ? "All work" : S.scope) + (S.full ? " \u00b7 Full re-rank" : "");
     if (S.status !== "open" && key && !demo) { token = null; history.replaceState(null, "", location.pathname); return home(); }
     if (S.status !== "open") { order = S.order; return sent("Already sent.", "This one was already sent. Start a fresh stack rank if things changed."); }
     const saved = store.get("sr:" + token) || {}, local = saved.picks || [];
@@ -1214,17 +1223,20 @@
   $("hgo").onclick = (e) => { e.preventDefault(); hGo(); };
   addEventListener("keydown", (e) => { if (e.key === "/" && $("home").classList.contains("on") && document.activeElement !== $("hq")) { e.preventDefault(); $("hq").focus(); } });
   // Stack rank: which list to rank (everything, the next three days, or one client).
+  let fullRank = false;
+  $("fullsw").onclick = () => { fullRank = !fullRank; $("fullsw").setAttribute("aria-checked", String(fullRank)); ranksOpen(); };
   function ranksOpen() {
     const H = HD || { total: 0, scopes: [] };
     $("hcount").textContent = pad(H.total) + " open tasks"; $("rankerr").textContent = "";
     const box = $("scopes"); box.innerHTML = "";
-    for (const sc of [{ name: "all", label: "Everything", count: H.total }, ...(H.next3 != null ? [{ name: "Next 3 days", label: "Next 3 days", count: H.next3 }] : []), ...H.scopes.map((x) => ({ ...x, label: x.name }))]) {
+    // Next 3 days is always decided fresh, so it only shows when the switch is off.
+    for (const sc of [{ name: "all", label: "Everything", count: H.total }, ...(H.next3 != null && !fullRank ? [{ name: "Next 3 days", label: "Next 3 days", count: H.next3 }] : []), ...H.scopes.map((x) => ({ ...x, label: x.name }))]) {
       const b = document.createElement("button"); b.className = "scope"; b.disabled = sc.count < 3;
       const a = document.createElement("span"); a.textContent = sc.label;
-      const going = (H.resume || []).find((x) => String(x.scope).toLowerCase() === sc.name.toLowerCase());
+      const going = (H.resume || []).find((x) => String(x.scope).toLowerCase() === sc.name.toLowerCase() && !!x.full === fullRank);
       const c = document.createElement("span"); c.className = "mono"; c.textContent = going ? "Resume \u00b7 " + going.picks + " picks in" : sc.count < 3 ? sc.count + " (too few to rank)" : pad(sc.count) + " tasks";
       if (going) { b.disabled = false; c.style.color = "var(--orange)"; }
-      if (sc.name === "all" && H.unranked && !going) { const dot = document.createElement("span"); dot.className = "bubble mono"; dot.textContent = H.unranked + " new"; a.appendChild(dot); }
+      if (sc.name === "all" && H.unranked && !going && !fullRank) { const dot = document.createElement("span"); dot.className = "bubble mono"; dot.textContent = H.unranked + " new"; a.appendChild(dot); }
       b.append(a, c); b.onclick = () => startScope(sc.name, b); box.appendChild(b);
     }
     show("ranks");
@@ -1234,7 +1246,7 @@
     if (demo) { token = "demo"; return loadSession(); }
     btn.classList.add("busy"); $("homeerr").textContent = ""; $("rankerr").textContent = "";
     try {
-      const r = await fetch(API + "?k=" + encodeURIComponent(key), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ start: name }) });
+      const r = await fetch(API + "?k=" + encodeURIComponent(key), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ start: name, full: fullRank }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.token) throw new Error(j.error || "Couldn't start that one");
       token = j.token; await loadSession();
