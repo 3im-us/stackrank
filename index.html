@@ -361,6 +361,15 @@
   .pjdet { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 20px; padding: 0 14px 14px 35px; animation: rise .3s ease both; }
   .pjdet > div { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid rgba(var(--ink-rgb),.07); font-size: 15px; } .pjdet span { opacity: .55; } .pjdet b { font-weight: 500; font-variant-numeric: tabular-nums; }
   .pjfoot { opacity: .45; font-size: 9.5px; text-align: center; padding: 10px 0 30px; } .pjfoot a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+  /* Take-home on average. */
+  .pjpay { background: var(--white); border-radius: 26px; padding: 18px 20px; display: grid; gap: 14px; animation: rise .55s .05s cubic-bezier(.2,.85,.2,1) both; }
+  .pjph { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; } .pjph .mono { font-size: 10px; opacity: .55; } .pjph .pjpp { opacity: .45; }
+  .pjpg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .pjpc { display: grid; gap: 6px; padding: 12px 14px; border-radius: 18px; background: var(--fog); } .pjpc .mono { font-size: 9.5px; opacity: .55; }
+  .pjpc b { font-weight: 500; font-size: clamp(22px, 3vw, 28px); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .pjpd { font-family: var(--mono); font-size: 9.5px; letter-spacing: .03em; opacity: .55; } .pjpd.good { color: var(--green); opacity: 1; } .pjpd.bad { color: var(--orange); opacity: 1; }
+  .pjpe { opacity: .6; font-size: 15px; }
+  @media (max-width: 560px) { .pjpg { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   /* Waterfalls: sources in blue, what comes off in orange, subtotals and the bottom line in ink. */
   .pjwf { display: grid; gap: 2px; padding: 4px 14px 16px 35px; animation: rise .3s ease both; }
   .wf { display: grid; grid-template-columns: minmax(120px, 1.1fr) minmax(0, 2fr) minmax(76px, auto); gap: 14px; align-items: center; padding: 7px 0; font-size: 14.5px; }
@@ -2839,11 +2848,13 @@
     $("scope").textContent = "Projections"; history.replaceState(null, "", "#projections");
     let P;
     if (demo) P = PJ_DEMO;
-    else {
-      let r; try { r = await withLoader(fetch(API + "?proj=1&k=" + encodeURIComponent(key))); } catch { return fail("Can't reach Sol.", "Check your connection and reload"); }
+    if (!demo) {
+      let r, h; try { [r, h] = await withLoader(Promise.all([fetch(API + "?proj=1&k=" + encodeURIComponent(key)), fetch(API + "?fin=history&k=" + encodeURIComponent(key)).catch(() => null)])); } catch { return fail("Can't reach Sol.", "Check your connection and reload"); }
       P = await r.json().catch(() => null);
       if (!r.ok || !P || !P.sections) { toast((P && P.error) || "Couldn't read the sheet."); return; }
+      const hj = h && h.ok ? await h.json().catch(() => null) : null; P.hist = (hj && hj.paydays) || [];
     }
+    else P = { ...P, hist: finDemo().history };
     renderProj(P); show("proj");
   }
   // How a number is figured, read from the sheet's own formula (Zach, Dec 3: "clearer waterfalls"). Sources first,
@@ -2894,6 +2905,32 @@
     if ((m = f.match(/^=([A-Z]+\d+)\*([\d.]+)$/)) && byCell.get(m[1])) return [[Math.round(+m[2] * 100) + "% of " + byCell.get(m[1]).label.toLowerCase(), money((it.n || 0) * mult, false)]];
     return null;
   }
+  // What actually landed (Zach, Dec 3: "how my pay is changing on average"): his take-home from each finished payday,
+  // averaged over the last 30 days, 3, 6 and 12 months. Each is shown a month (two paydays), or a year on Annually,
+  // so they compare with each other and with what the sheet projects. A window longer than his Pay Day history says
+  // how many paydays it's built on.
+  function pjPay(P, box) {
+    const hist = (P.hist || []).filter((r) => r.payday && r.zach_take != null).sort((a, b) => (a.payday < b.payday ? -1 : 1));
+    const card = el("section", "pjpay"), head = el("div", "pjph");
+    head.append(el("span", "mono", "Your take-home, on average"));
+    const zs = P.sections.find((x) => !/family|other/i.test(x.title)), proj = zs && zs.items[zs.items.length - 1];
+    if (proj && proj.n != null) head.append(el("span", "mono pjpp", "Projected " + money(proj.n * (PJ_YEAR ? 12 : 1), false) + (PJ_YEAR ? " a year" : " a month")));
+    card.append(head);
+    if (!hist.length) { card.append(el("p", "pjpe", "Fills in as you finish paydays.")); box.append(card); return; }
+    const t = todayD(), mult = PJ_YEAR ? 24 : 2;
+    const W = [["30 days", addD(t, -30)], ["3 months", addMonths(t, -3)], ["6 months", addMonths(t, -6)], ["12 months", addMonths(t, -12)]];
+    const vals = W.map(([label, from]) => { const rows = hist.filter((r) => r.payday > from && r.payday <= t); return { label, n: rows.length, v: rows.length ? (rows.reduce((a, r) => a + (Number(r.zach_take) || 0), 0) / rows.length) * mult : null }; });
+    const g = el("div", "pjpg");
+    vals.forEach((x, i) => {
+      const c = el("div", "pjpc"); c.append(el("span", "mono", x.label), el("b", "", x.v == null ? "·" : money(x.v, false)));
+      const nx = vals.slice(i + 1).find((y) => y.v != null && y.n > x.n);
+      const d = el("span", "pjpd");
+      if (x.v != null && nx) { const ch = ((x.v - nx.v) / Math.abs(nx.v || 1)) * 100; d.textContent = Math.abs(ch) < 1 ? "About the same as " + nx.label : (ch >= 0 ? "▲ " : "▼ ") + Math.abs(Math.round(ch)) + "% vs " + nx.label; d.classList.add(Math.abs(ch) < 1 ? "flat" : ch >= 0 ? "good" : "bad"); }
+      else d.textContent = x.n ? x.n + " payday" + (x.n === 1 ? "" : "s") : "No paydays";
+      c.append(d); g.append(c);
+    });
+    card.append(g); box.append(card);
+  }
   // Monthly, or the year at this pace (each monthly number times 12). The sheet's own figures are shown for monthly.
   let PJ_YEAR = false, PJ_LAST = null;
   const pjVal = (it) => (PJ_YEAR ? (it.n != null ? money(it.n * 12, false) : "·") : it.value || (it.n != null ? money(it.n, false) : "·"));
@@ -2923,6 +2960,7 @@
       const box = el("div", "pjwhy"); for (const [a, b] of why) { const x = el("div"); x.append(el("span", "", a), el("b", "", b)); box.append(x); } d.append(box); hg.append(d);
     }
     hero.append(hk, hn, yr, hg); box.append(hero);
+    pjPay(P, box);
     // Everyone else, stacked: each shows its bottom line; open one for the numbers behind it.
     const list = el("section", "pjlist");
     P.sections.forEach((sec, si) => {
