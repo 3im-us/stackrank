@@ -388,6 +388,56 @@
     .pjwash { background: linear-gradient(90deg, rgba(14,13,16,.95) 0%, rgba(14,13,16,.8) 38%, rgba(14,13,16,.3) 70%, rgba(14,13,16,.05) 100%); }
     .pjn b { color: #F2A48C; } .pjkeys { border-top-color: rgba(255,255,255,.12); }
   }
+  /* Savings: glass vessels that fill. Organic capsules, liquid with a slow wave, a few rising bubbles, a soft aurora. */
+  #sav.on { display: grid; gap: 14px; align-content: start; }
+  .svhero { position: relative; overflow: hidden; isolation: isolate; border-radius: 30px; padding: 26px 24px 22px; display: grid; gap: 10px; background: #FBF9F6; color: #1D1D1B; animation: rise .55s cubic-bezier(.2,.85,.2,1) both; }
+  .svaur { position: absolute; inset: -40%; z-index: -1; background: radial-gradient(30% 35% at 70% 40%, rgba(129,159,214,.62), transparent 70%), radial-gradient(28% 32% at 86% 72%, rgba(243,154,184,.55), transparent 70%), radial-gradient(26% 30% at 58% 84%, rgba(197,217,58,.45), transparent 70%), radial-gradient(24% 30% at 92% 22%, rgba(255,130,70,.38), transparent 70%); filter: blur(20px); animation: svaur 22s ease-in-out infinite alternate; }
+  @keyframes svaur { to { transform: translate(-6%, 4%) rotate(8deg) scale(1.08); } }
+  .svhero .pjn b { color: #1C8A4E; }
+  .svnext { display: flex; align-items: center; gap: 10px; font-size: 17px; letter-spacing: -.01em; } .svnext i { width: 8px; height: 8px; transform: rotate(45deg); border-radius: 1.5px; background: var(--orange); animation: hbreathe 3.6s ease-in-out infinite; }
+  .svover, .svinv { opacity: .55; font-size: 10px; }
+  .svsec { display: grid; gap: 12px; }
+  .svh { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; padding: 10px 4px 0; } .svh > span:first-child { font-weight: 500; font-size: 20px; letter-spacing: -.02em; } .svh .mono { font-size: 9.5px; opacity: .45; }
+  .svrow { display: flex; align-items: stretch; gap: 10px; flex-wrap: wrap; }
+  .svcard { position: relative; flex: 1 1 150px; max-width: 220px; min-width: 140px; background: var(--white); border-radius: 26px; padding: 16px 14px 14px; display: grid; justify-items: center; gap: 4px; text-align: center; animation: rise .6s cubic-bezier(.2,.85,.2,1) both; transition: transform .25s cubic-bezier(.2,.85,.2,1), box-shadow .25s; }
+  .svcard:hover { transform: translateY(-3px); } .svcard:active { transform: scale(.98); }
+  .svcard.next { box-shadow: inset 0 0 0 2px var(--orange); }
+  .svv { width: 104px; margin-bottom: 10px; filter: drop-shadow(0 10px 18px rgba(var(--shadow-rgb),.10)); }
+  .vsl { width: 100%; height: auto; display: block; overflow: visible; }
+  .vsl .glass { fill: rgba(var(--ink-rgb),.04); } .vsl .rim { fill: none; stroke: rgba(var(--ink-rgb),.14); stroke-width: 1.2; }
+  .vsl.planned .rim { stroke-dasharray: 4 5; stroke: rgba(var(--ink-rgb),.3); } .vsl.full .rim { stroke: rgba(28,138,78,.5); stroke-width: 1.6; }
+  .vsl .liq { transform: translateY(var(--top)); transition: transform 1.8s cubic-bezier(.22,.9,.25,1); }
+  .vsl .w1 { animation: svwave 6s linear infinite; } .vsl .w2 { animation: svwave 9s linear infinite reverse; transform: translateY(4px); }
+  @keyframes svwave { from { transform: translateX(0); } to { transform: translateX(120px); } }
+  .vsl .w2 { animation-name: svwave2; } @keyframes svwave2 { from { transform: translate(0, 4px); } to { transform: translate(120px, 4px); } }
+  .vsl .bb { fill: rgba(255,255,255,.7); animation: svbub linear infinite; } @keyframes svbub { from { transform: translateY(0); opacity: 0; } 15% { opacity: .9; } to { transform: translateY(-150px); opacity: 0; } }
+  .svord { position: absolute; top: 12px; left: 14px; font-size: 9.5px; opacity: .4; }
+  .svname { font-weight: 500; font-size: 15px; letter-spacing: -.015em; line-height: 1.2; }
+  .svamt { font-family: var(--serif); font-style: italic; font-size: 30px; letter-spacing: -.02em; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .svst { font-size: 9.5px; opacity: .5; line-height: 1.4; } .svcard.full .svst { color: var(--green); opacity: 1; }
+  .svflex { font-size: 9px; opacity: .4; }
+  .svflow { flex: 0 0 26px; align-self: center; display: grid; } .svflow svg { width: 26px; height: 10px; overflow: visible; }
+  .svflow path { fill: none; stroke: rgba(var(--ink-rgb),.18); stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 2 5; }
+  .svflow.on path { stroke: #819FD6; animation: svflow 1.4s linear infinite; } @keyframes svflow { to { stroke-dashoffset: -14; } }
+  .svadd { flex: 0 1 120px; min-width: 110px; background: transparent; box-shadow: inset 0 0 0 1.5px dashed; border: 1.5px dashed rgba(var(--ink-rgb),.2); align-content: center; min-height: 180px; }
+  .svadd .svplus { font-size: 34px; font-weight: 300; opacity: .4; line-height: 1; } .svadd .svname { opacity: .5; }
+  .svsheet { position: fixed; inset: 0; z-index: 80; background: rgba(0,0,0,.28); display: grid; align-items: end; justify-items: center; opacity: 0; transition: opacity .25s; }
+  .svsheet.on { opacity: 1; }
+  .svform { width: min(520px, 100%); max-height: 88vh; overflow: auto; background: var(--white); border-radius: 28px 28px 0 0; padding: 22px 22px max(22px, env(safe-area-inset-bottom)); display: grid; gap: 14px; transform: translateY(30px); transition: transform .35s cubic-bezier(.2,.85,.2,1); }
+  .svsheet.on .svform { transform: none; }
+  .svfh { font-weight: 500; font-size: 22px; letter-spacing: -.02em; }
+  .svf { display: grid; gap: 7px; } .svf > .mono { font-size: 9.5px; opacity: .5; }
+  .svf > input, .svf > select { font: inherit; font-size: 16px; border: 0; background: var(--fog); border-radius: 14px; padding: 12px 14px; color: var(--ink); outline: 0; }
+  .svf .money input { text-align: left; }
+  .svchecks { display: grid; gap: 8px; } .svchecks label { display: flex; gap: 10px; align-items: center; font-size: 15px; } .svchecks input { width: 18px; height: 18px; accent-color: var(--ink); }
+  .svmove, .svacts { display: flex; gap: 8px; align-items: center; } .svacts { justify-content: space-between; padding-top: 6px; } .svmove .pill { padding: 10px 16px; font-size: 14px; background: var(--fog); }
+  .svsw { display: flex; gap: 10px; flex-wrap: wrap; } .sws { width: 34px; height: 34px; border-radius: 50%; } .sws.on { box-shadow: 0 0 0 2px var(--white), 0 0 0 4px var(--ink); }
+  @media (min-width: 820px) { .svsheet { align-items: center; } .svform { border-radius: 28px; } }
+  @media (max-width: 560px) { .svflow { display: none; } .svcard { flex: 1 1 calc(50% - 5px); max-width: none; min-width: 0; } .svv { width: 80px; } }
+  @media (prefers-color-scheme: dark) {
+    .svhero { background: #0E0D10; color: #EDEBE8; } .svaur { opacity: .9; } .svhero .pjn b { color: #8FE0B0; }
+    .vsl .glass { fill: rgba(255,255,255,.04); }
+  }
   /* Home: the app grid. */
   #home.on { display: flex; flex-direction: column; gap: 34px; padding-bottom: 130px; }
   .hmark { font-family: var(--serif); font-style: italic; font-size: 34px; line-height: 1; letter-spacing: -.02em; padding-top: 18px; }
@@ -825,6 +875,8 @@
     </section>
     <!-- Projections (Zach, Dec 1): the Totals tab of the 3iM Clients sheet, read live every time it opens. -->
     <section class="screen" id="proj"><div class="fnav"><button class="home" id="pjback" aria-label="Back to 3iM">3iM</button></div><div id="pjmain" style="display:grid;gap:12px"></div></section>
+    <!-- Savings (Zach, Dec 3): buckets as glass vessels that fill. -->
+    <section class="screen" id="sav"><div class="fnav"><button class="home" id="svback" aria-label="Back to 3iM">3iM</button></div><div id="svmain" style="display:grid;gap:14px"></div></section>
     <section class="screen" id="ranks">
       <div class="fnav"><button class="home" id="rkback" aria-label="Back to 3iM">3iM</button></div>
       <div class="pdtop"><h1>Rank tasks</h1><span class="mono" id="hcount"></span></div>
@@ -929,7 +981,7 @@
   const qs = new URLSearchParams(location.search), demo = qs.has("demo");
   let token = qs.get("t");
   const $ = (id) => document.getElementById(id);
-  const show = (id) => { document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("on", s.id === id)); document.body.classList.toggle("wide", id === "map"); document.body.classList.toggle("fin", /^(payday|paydone|insights|paysettings|home|ranks|load|proj)$/.test(id)); if (id !== "map" && document.body.classList.contains("full")) $("zfull").click(); window.scrollTo(0, 0); };
+  const show = (id) => { document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("on", s.id === id)); document.body.classList.toggle("wide", id === "map"); document.body.classList.toggle("fin", /^(payday|paydone|insights|paysettings|home|ranks|load|proj|sav)$/.test(id)); if (id !== "map" && document.body.classList.contains("full")) $("zfull").click(); window.scrollTo(0, 0); };
   const pad = (n) => String(n).padStart(2, "0");
   const store = { get: (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 
@@ -1216,7 +1268,7 @@
       { name: "Pay Day", k: "pay day payday money paycheck transfer cards", mark: HM.pay, hot: f.ready && f.status !== "finished", st: f.status === "open" ? "In progress" : f.ready && f.status !== "finished" ? "Ready" : "", go: () => finOpen("payday") },
       { name: "Insights", k: "insights money history compare net cards saved", mark: HM.ins, go: () => finOpen("insights") },
       { name: "Projections", k: "projections forecast future totals monthly family earnings", mark: HM.proj, go: projOpen },
-      { name: "Savings", k: "savings goals save", mark: HM.save, soon: true }];
+      { name: "Savings", k: "savings goals save emergency retirement 401k stocks", mark: HM.save, go: savOpen }];
     const g = $("hgrid"); g.innerHTML = "";
     for (const t of T) {
       if (!t) { g.append(el("span", "hgap")); continue; }
@@ -2804,7 +2856,7 @@
     tile("Practice", DM.practice, practiceStart);
     tile("Edit payday", DM.edit, async () => { if (!demo) { try { await finPost({ op: "reopen", payday: F.payday }); } catch (e) { toast(e.message); return; } } F.record = { ...F.record, status: "open" }; HIST = null; renderPayday(); show("payday"); });
     tile("Start " + dlabel(nx, { month: "short", day: "numeric" }) + " early", DM.early, earlyStart);
-    tile("Savings goals", HM.save, null, true);
+    tile("Savings goals", HM.save, savOpen);
     box.append(g);
     show("paydone");
   }
@@ -2979,6 +3031,148 @@
     const foot = el("div", "mono pjfoot"); foot.append("Live from the 3iM Clients sheet · " + new Date(P.at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }));
     if (P.sheet) { const a = el("a", "", "Open it"); a.href = P.sheet; a.target = "_blank"; a.rel = "noopener"; foot.append("  ·  ", a); }
     box.append(foot);
+  }
+
+
+  // ----- Savings (Zach, Dec 3): "especially beautiful ... futuristic but also organic and hopeful". Each bucket is a
+  // glass vessel that fills as it grows. Goals sit in the order they fill, joined by a stream that flows toward the one
+  // that's next; retirement, investing and protection sit below. Tap any vessel to change it; add one with +. -----
+  const SV_GRAD = { blue: ["#819FD6", "#C3D1F2"], pink: ["#F39AB8", "#FFD6E3"], tang: ["#FF8246", "#FBC2A6"], lime: ["#C5D93A", "#ECF5A0"],
+    green: ["#1C8A4E", "#7FDAA6"], orange: ["#E74B25", "#FF9A6B"], peach: ["#F5B5A3", "#FDE1D7"] };
+  const SV_KINDS = [["goal", "Goals", "Filled in this order"], ["retirement", "Retirement", ""], ["investing", "Investing", ""], ["protection", "Protection", ""]];
+  const SV_DEMO = { retirePct: 10, buckets: [
+    { id: "a", name: "Emergency fund", kind: "goal", balance: 18400, goal: 25000, flexGoal: 40000, flexAfter: ["b", "c"], color: "blue" },
+    { id: "b", name: "New car", kind: "goal", balance: 2600, goal: 12000, color: "pink" },
+    { id: "c", name: "Trip", kind: "goal", balance: 0, goal: 6000, color: "tang" },
+    { id: "d", name: "Home down payment", kind: "goal", balance: 0, goal: null, color: "lime", note: "Everything above the goals" },
+    { id: "e", name: "Solo 401(k)", kind: "retirement", balance: 12500, color: "green" },
+    { id: "f", name: "Roth Solo 401(k)", kind: "retirement", balance: 6800, color: "green" },
+    { id: "g", name: "Brokerage", kind: "investing", balance: 2900, color: "blue" },
+    { id: "h", name: "Life insurance", kind: "protection", balance: 0, color: "peach", note: "Planned for next year" }] };
+  let SAV = null, svSaveT = null, svFilled = false;
+  const svGoalOf = (b, all) => (b.flexGoal && (b.flexAfter || []).length && b.flexAfter.every((id) => { const o = all.find((x) => x.id === id); return o && o.goal && o.balance >= o.goal; }) ? b.flexGoal : b.goal);
+  $("svback").onclick = () => { history.replaceState(null, "", location.pathname + location.search); home(); };
+  async function savOpen() {
+    $("scope").textContent = "Savings"; history.replaceState(null, "", "#savings");
+    if (demo) SAV = SAV || JSON.parse(JSON.stringify(SV_DEMO));
+    else {
+      let r; try { r = await withLoader(fetch(API + "?sav=1&k=" + encodeURIComponent(key))); } catch { return fail("Can't reach Sol.", "Check your connection and reload"); }
+      const j = await r.json().catch(() => null); if (!r.ok || !j) { toast((j && j.error) || "Couldn't load savings."); return; }
+      SAV = { buckets: j.buckets || [], retirePct: j.retirePct ?? 10 };
+    }
+    svFilled = false; renderSav(); show("sav");
+  }
+  function svSave() {
+    clearTimeout(svSaveT);
+    if (demo) return;
+    svSaveT = setTimeout(async () => { try { const r = await fetch(API + "?k=" + encodeURIComponent(key), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sav: { op: "save", value: SAV } }) }); if (!r.ok) throw 0; } catch { toast("Didn't save. Check your connection."); } }, 600);
+  }
+  function vessel(b, level, opts) {
+    const g = SV_GRAD[b.color] || SV_GRAD.blue, u = "v" + b.id + Math.random().toString(36).slice(2, 6);
+    const lv = Math.max(0, Math.min(1, level)), top = 166 - lv * 160;
+    const bubbles = lv > 0.04 ? Array.from({ length: 5 }, (_, i) => `<circle class="bb" cx="${22 + i * 19}" cy="168" r="${1.6 + (i % 3)}" style="animation-delay:${(i * 0.9).toFixed(1)}s;animation-duration:${4 + (i % 3)}s"/>`).join("") : "";
+    const w = "M-120 8 C -90 0, -60 0, -30 8 S 30 16, 60 8 S 120 0, 150 8 S 210 16, 240 8 V 240 H -120 Z";
+    return `<svg class="vsl${opts.planned ? " planned" : ""}${opts.full ? " full" : ""}" viewBox="0 0 120 172" aria-hidden="true">
+      <defs><clipPath id="${u}c"><rect x="6" y="6" width="108" height="160" rx="54"/></clipPath>
+      <linearGradient id="${u}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${g[1]}"/><stop offset="1" stop-color="${g[0]}"/></linearGradient>
+      <radialGradient id="${u}h" cx=".3" cy=".18" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+      <rect class="glass" x="6" y="6" width="108" height="160" rx="54"/>
+      <g clip-path="url(#${u}c)"><g class="liq" style="--top:${top.toFixed(1)}px">
+        <path class="w2" d="${w}" fill="${g[0]}" opacity=".45"/><path class="w1" d="${w}" fill="url(#${u}g)"/>${bubbles}</g></g>
+      <rect x="6" y="6" width="108" height="160" rx="54" fill="url(#${u}h)"/>
+      <rect class="rim" x="6" y="6" width="108" height="160" rx="54"/></svg>`;
+  }
+  function renderSav() {
+    const box = $("svmain"); box.innerHTML = "";
+    const all = SAV.buckets, goals = all.filter((b) => b.kind === "goal");
+    const next = goals.find((b) => { const gl = svGoalOf(b, all); return gl && b.balance < gl; }) || goals.find((b) => !svGoalOf(b, all));
+    const saved = goals.reduce((a, b) => a + (b.balance || 0), 0);
+    const top = el("div", "pdtop"); top.append(el("h1", "", "Savings")); box.append(top);
+    // The lead: an aurora card with the total and what's next.
+    const hero = el("section", "svhero"); hero.append(el("div", "svaur"));
+    const hn = el("div", "pjn"); hn.append(el("b", "", money(saved, false)), el("span", "", "saved toward goals")); hero.append(el("div", "mono pjk", "Savings"), hn);
+    if (next) { const gl = svGoalOf(next, all), nl = el("p", "svnext"); nl.append(el("i"), el("span", "", gl ? "Next up: " + next.name + " · " + money(Math.max(0, gl - next.balance), false) + " to go" : "Next up: " + next.name)); hero.append(nl); }
+    const over = goals.filter((b) => { const gl = svGoalOf(b, all); return gl && b.balance > gl; });
+    for (const b of over) hero.append(el("p", "mono svover", b.name + " is " + money(b.balance - svGoalOf(b, all)) + " over its goal" + (next && next !== b ? ", room for " + next.name : "")));
+    const inv = all.filter((b) => b.kind !== "goal").reduce((a, b) => a + (b.balance || 0), 0);
+    if (inv) hero.append(el("p", "mono svinv", money(inv, false) + " more in retirement and investing"));
+    box.append(hero);
+    // One section per kind.
+    for (const [kind, title, sub] of SV_KINDS) {
+      const items = all.filter((b) => b.kind === kind);
+      const sec = el("section", "svsec " + kind), h = el("div", "svh"); h.append(el("span", "", title)); if (sub) h.append(el("span", "mono", sub));
+      if (kind === "retirement" && items.length) h.append(el("span", "mono", (SAV.retirePct || 10) + "% of earnings once the goals are full"));
+      sec.append(h);
+      const row = el("div", "svrow");
+      const maxBal = Math.max(1, ...items.map((b) => b.balance || 0));
+      items.forEach((b, i) => {
+        const gl = kind === "goal" ? svGoalOf(b, all) : b.goal, planned = !b.balance && /plan/i.test(b.note || "");
+        const level = gl ? b.balance / gl : b.balance ? Math.max(0.08, (b.balance / maxBal) * 0.8) : 0;
+        const full = !!gl && b.balance >= gl;
+        const card = el("button", "svcard" + (b === next ? " next" : "") + (full ? " full" : "")); card.style.animationDelay = (0.06 * i) + "s";
+        const v = el("div", "svv"); v.innerHTML = vessel(b, svFilled ? level : 0, { planned, full }); card.append(v);
+        if (kind === "goal") card.append(el("span", "mono svord", String(i + 1)));
+        const nm = el("b", "svname", b.name);
+        const amt = el("span", "svamt", money(b.balance, b.balance % 1 !== 0 && b.balance < 1000));
+        const st = el("span", "mono svst", planned ? (b.note || "Planned") : full ? (b.balance > gl ? "Full · +" + money(b.balance - gl, false) : "Full") : gl ? Math.floor((100 * b.balance) / gl) + "% of " + money(gl, false) : b.note || (kind === "goal" ? "No cap" : ""));
+        if (b.flexGoal && gl !== b.flexGoal) st.title = "Grows to " + money(b.flexGoal, false) + " once the others are full";
+        card.append(nm, amt, st);
+        if (b.flexGoal && gl !== b.flexGoal) card.append(el("span", "mono svflex", "Then " + money(b.flexGoal, false)));
+        card.onclick = () => svEdit(b);
+        row.append(card);
+        if (kind === "goal" && i < items.length - 1) { const f = el("span", "svflow" + (full ? " on" : "")); f.innerHTML = '<svg viewBox="0 0 40 12"><path d="M2 6h36"/></svg>'; row.append(f); }
+      });
+      const add = el("button", "svcard svadd"); add.innerHTML = '<span class="svplus">+</span>'; add.append(el("b", "svname", "Add"));
+      add.onclick = () => { const b = { id: uid("s"), name: kind === "goal" ? "New goal" : kind === "retirement" ? "New account" : kind === "investing" ? "New account" : "New policy", kind, balance: 0, goal: kind === "goal" ? 5000 : null, color: ["blue", "pink", "tang", "lime", "green", "peach"][all.length % 6], flexAfter: [] }; all.push(b); svSave(); renderSav(); svEdit(b); };
+      row.append(add); sec.append(row); box.append(sec);
+    }
+    const foot = el("div", "mono pjfoot"); foot.append("Balances typed in for now · tap any one to change it"); box.append(foot);
+    // Watch them fill: the liquid rises from empty the first time the page opens.
+    if (!svFilled) { svFilled = true; requestAnimationFrame(() => requestAnimationFrame(() => {
+      renderSavLevels(); })); }
+  }
+  // Set every vessel to its level (the CSS transition makes it rise).
+  function renderSavLevels() {
+    const all = SAV.buckets;
+    for (const [kind] of SV_KINDS) {
+      const items = all.filter((b) => b.kind === kind), maxBal = Math.max(1, ...items.map((b) => b.balance || 0));
+      const cards = [...document.querySelectorAll("#svmain .svsec." + kind + " .svcard:not(.svadd)")];
+      items.forEach((b, i) => {
+        const gl = kind === "goal" ? svGoalOf(b, all) : b.goal, level = gl ? b.balance / gl : b.balance ? Math.max(0.08, (b.balance / maxBal) * 0.8) : 0;
+        const liq = cards[i] && cards[i].querySelector(".liq"); if (liq) setTimeout(() => liq.style.setProperty("--top", (166 - Math.max(0, Math.min(1, level)) * 160).toFixed(1) + "px"), 120 + 110 * i);
+      });
+    }
+  }
+  // Editing a bucket: a sheet over the page. Changes show and save as he types; delete can be undone.
+  function svEdit(b) {
+    document.querySelectorAll(".svsheet").forEach((x) => x.remove());
+    const all = SAV.buckets, o = el("div", "svsheet"), card = el("div", "svform");
+    const close = () => { o.classList.remove("on"); setTimeout(() => o.remove(), 300); renderSav(); renderSavLevels(); };
+    o.onclick = (e) => { if (e.target === o) close(); };
+    const field = (label, input) => { const l = el("label", "svf"); l.append(el("span", "mono", label), input); return l; };
+    const nameI = el("input"); nameI.value = b.name; nameI.oninput = () => { b.name = nameI.value || "Savings"; svSave(); };
+    const balI = moneyInput(b.balance, (v) => { b.balance = v || 0; b.updated = new Date().toISOString(); svSave(); });
+    card.append(el("div", "svfh", b.kind === "goal" ? "Goal" : b.kind === "retirement" ? "Retirement account" : b.kind === "investing" ? "Investing" : "Protection"));
+    card.append(field("Name", nameI), field("Balance now", balI));
+    if (b.kind === "goal") {
+      card.append(field("Goal (leave blank for no cap)", moneyInput(b.goal, (v) => { b.goal = v; svSave(); })));
+      card.append(field("Grows to, once other goals are full (optional)", moneyInput(b.flexGoal, (v) => { b.flexGoal = v; svSave(); })));
+      const others = all.filter((x) => x.kind === "goal" && x !== b && x.goal);
+      if (others.length) { const wrap = el("div", "svchecks"); for (const x of others) { const l = el("label"), c = el("input"); c.type = "checkbox"; c.checked = (b.flexAfter || []).includes(x.id); c.onchange = () => { b.flexAfter = others.filter((y) => y === x ? c.checked : (b.flexAfter || []).includes(y.id)).map((y) => y.id); svSave(); }; l.append(c, x.name); wrap.append(l); } card.append(field("Grows once these are full", wrap)); }
+      const mv = el("div", "svmove"), up = el("button", "pill", "Fill earlier"), dn = el("button", "pill", "Fill later");
+      const move = (d) => { const gs = all.filter((x) => x.kind === "goal"), i = gs.indexOf(b), j = i + d; if (j < 0 || j >= gs.length) return; const ai = all.indexOf(gs[i]), aj = all.indexOf(gs[j]); [all[ai], all[aj]] = [all[aj], all[ai]]; svSave(); };
+      up.onclick = () => move(-1); dn.onclick = () => move(1); mv.append(up, dn); card.append(field("Order", mv));
+    }
+    const noteI = el("input"); noteI.value = b.note || ""; noteI.placeholder = b.kind === "protection" ? "Planned for next year" : "Optional"; noteI.oninput = () => { b.note = noteI.value; svSave(); };
+    card.append(field("Note", noteI));
+    const sw = el("div", "svsw"); for (const c of Object.keys(SV_GRAD)) { const s = el("button", "sws" + (b.color === c ? " on" : "")); s.style.background = `linear-gradient(160deg, ${SV_GRAD[c][1]}, ${SV_GRAD[c][0]})`; s.setAttribute("aria-label", c); s.onclick = () => { b.color = c; sw.querySelectorAll(".sws").forEach((x) => x.classList.toggle("on", x === s)); svSave(); }; sw.append(s); }
+    card.append(field("Color", sw));
+    const kindS = el("select"); for (const [k, t] of SV_KINDS) kindS.append(new Option(t, k)); kindS.value = b.kind; kindS.onchange = () => { b.kind = kindS.value; if (b.kind !== "goal") { b.goal = null; b.flexGoal = null; } svSave(); close(); };
+    card.append(field("Section", kindS));
+    const acts = el("div", "svacts"), del = el("button", "linkb", "Delete"), done = el("button", "pill ink", "Done");
+    del.onclick = () => { const was = all.slice(); SAV.buckets = all.filter((x) => x !== b); svSave(); close(); undoToast("Deleted " + b.name, () => { SAV.buckets = was; svSave(); renderSav(); renderSavLevels(); }); };
+    done.onclick = close; acts.append(del, done); card.append(acts);
+    o.append(card); document.body.append(o); requestAnimationFrame(() => requestAnimationFrame(() => o.classList.add("on")));
   }
 
   // ----- Settings: cards, cash costs, contractors, the numbers, the tax rate -----
@@ -3270,9 +3464,9 @@
 
   async function boot() {
     const fin = /^#(payday|insights|paysettings)$/.test(location.hash) ? location.hash.slice(1) : null;
-    if (demo) { const d = qs.get("demo"); return d === "home" ? home() : d === "map" ? openMap() : d === "practice" ? practiceStart() : d === "projections" ? projOpen() : /^(payday|insights|paysettings)$/.test(d) ? finOpen(d) : loadSession(); }
+    if (demo) { const d = qs.get("demo"); return d === "home" ? home() : d === "map" ? openMap() : d === "practice" ? practiceStart() : d === "projections" ? projOpen() : d === "savings" ? savOpen() : /^(payday|insights|paysettings)$/.test(d) ? finOpen(d) : loadSession(); }
     if (token) return loadSession();
-    if (key) return location.hash === "#map" ? openMap() : location.hash === "#practice" ? practiceStart() : location.hash === "#projections" ? projOpen() : fin ? finOpen(fin) : home();
+    if (key) return location.hash === "#map" ? openMap() : location.hash === "#practice" ? practiceStart() : location.hash === "#projections" ? projOpen() : location.hash === "#savings" ? savOpen() : fin ? finOpen(fin) : home();
     fail("No link.", "Ask Sol for a stack rank, or for your app link");
   }
 
