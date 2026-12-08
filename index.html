@@ -3080,7 +3080,8 @@
       const tile = (k, v, c) => { const t = el("div", "pjtile " + (c || "")); t.append(el("span", "mono", k), el("b", "", v)); tiles.append(t); };
       tile("Coming in to 3iM", money(f.biz, false));
       tile("Your take-home", money(f.take, false));
-      tile("Cards last payday", f.cards_last == null ? "·" : money(f.cards_last, false));
+      const basis = (b) => b ? (b.kind === "any" ? "avg of " + b.n + " payday" + (b.n === 1 ? "" : "s") : "avg, " + b.n + (b.kind === "mid" ? " mid-month" : " month-end")) : "last payday";
+      tile("Cards usually need · " + basis(f.cards_basis), f.cards_last == null ? "·" : money(f.cards_last, false));
       if (f.margin == null) tile("To savings", "·");
       else if (f.margin >= 0) tile("To savings", money(f.margin, false), "good"); else tile("Short", money(-f.margin, false), "bad");
       body.append(tiles);
@@ -3095,7 +3096,7 @@
       if (!ins.length) ins.push(line("Nothing expected in this stretch", 0));
       folds.append(fold("Coming in" + (over ? " · " + over + " overdue" : ""), money(f.biz, false), PJ_ACC[0], ins));
       // Out of 3iM before it reaches you.
-      const outs = [...f.contractors.map((k) => line(k.name, -k.amount, { neg: true })), line("3iM card", -f.bizcard, { neg: true, sub: [el("span", "", "About what you paid last payday")] }),
+      const outs = [...f.contractors.map((k) => line(k.name, -k.amount, { neg: true })), line("3iM card", -f.bizcard, { neg: true, sub: [el("span", "", f.biz_basis ? "Your average (" + basis(f.biz_basis) + ")" : "About what you paid last payday")] }),
         line("Taxes (" + Math.round(f.rate * 100) + "%)", -f.tax, { neg: true }), line("Your take-home", f.take, { tot: true })];
       folds.append(fold("Going out of 3iM", "−" + money(f.contractors_total + f.bizcard + f.tax, false), PJ_ACC[2], outs));
       // Into personal checking, and what's held for bills.
