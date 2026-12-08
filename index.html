@@ -393,68 +393,106 @@
   .pjln .neg b { color: var(--orange); } .pjln .tot { font-weight: 600; } .pjln .tot b { font-weight: 600; }
   .pjchip { padding: 2px 7px; border-radius: 99px; background: var(--fog); opacity: 1; } .pjchip.paid { background: rgba(28,138,78,.12); color: var(--green); }
   .pjchip.overdue { background: rgba(231,75,37,.14); color: var(--orange); } .pjchip.invoiced { background: rgba(129,159,214,.18); color: #4F6FA8; }
-  /* THE BUREAU, preview (Zach, Dec 8): where Zach, Sam and the bots talk. A lobby directory of desks, rooms and client
-     rooms; approvals arrive as paper slips that get stamped; each client room opens on its Rolodex card. Dense on
-     purpose: rows, not cards. Sol floats over every screen. */
-  #bu.on { gap: 8px; }
-  .bugrid { display: grid; gap: 10px; min-width: 0; }
-  @media (min-width: 900px) { .bugrid { grid-template-columns: 300px minmax(0, 1fr); align-items: start; } .bugrid .bulist { position: sticky; top: 12px; max-height: calc(100dvh - 90px); overflow: auto; } }
-  .buhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  .buhead h1 { font-size: 34px; }
-  .buwho { display: inline-flex; background: var(--white); border-radius: 99px; padding: 3px; } .buwho button { font-family: var(--mono); font-size: 10px; padding: 6px 11px; border-radius: 99px; opacity: .5; }
-  .buwho button.on { background: var(--ink); color: var(--fog); opacity: 1; }
+  /* THE BUREAU, preview, second pass (Zach, Dec 8: "a little hard to navigate and a little small ... futuristic, like the
+     future of how work will get done, and very ideal for mobile phone use"). One thumb: a glass dock at the bottom with
+     four places and Sol raised in the middle. Now is everything that wants him, as big cards he can act on in place.
+     The team are orbs that glow while they work. Rooms open full screen with big bubbles. Real objects stay where they
+     help: approvals are paper slips you swipe or tap to stamp, clients are Rolodex cards. */
+  #bu.on { gap: 14px; padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  #bu.inroom .fnav { display: none; } #bu .fnav { margin-bottom: -6px; }
   .bupre { font-family: var(--mono); font-size: 9px; letter-spacing: .06em; opacity: .5; text-transform: uppercase; }
-  .bulist { background: var(--white); border-radius: 22px; padding: 6px; display: grid; min-width: 0; }
-  .busec { font-family: var(--mono); font-size: 9.5px; letter-spacing: .06em; opacity: .45; padding: 10px 10px 4px; display: flex; justify-content: space-between; }
-  .burow { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 2px 10px; align-items: center; padding: 7px 10px; border-radius: 14px; text-align: left; width: 100%; }
-  .burow:hover, .burow.on { background: var(--fog); }
-  .burow .nm { font-size: 15px; font-weight: 500; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .burow .ln { grid-column: 2; font-size: 13px; opacity: .55; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: -2px; }
-  .burow .av { grid-row: span 2; }
-  .burow .meta { grid-row: span 2; display: grid; justify-items: end; gap: 3px; font-family: var(--mono); font-size: 9px; opacity: .6; }
-  .burow .cnt { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 99px; background: var(--ink); color: var(--fog); display: grid; place-items: center; font-size: 9.5px; opacity: 1; }
-  .burow .cnt.hot { background: var(--orange); color: #fff; }
-  .burow.muted { opacity: .55; }
-  .av { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: var(--fog); flex: none; font-family: var(--serif); font-style: italic; font-size: 16px; }
-  .av svg { width: 62%; height: 62%; } .av.h-zach { background: var(--pink); color: #1D1D1B; } .av.h-sam { background: var(--blue); color: #1D1D1B; }
-  .av.room { background: var(--fog); color: var(--ink); font-family: var(--mono); font-style: normal; font-size: 13px; } .av.client { background: transparent; border: 1.5px solid currentColor; color: var(--ink); font-size: 14px; }
-  .av.client.sam { border-style: dashed; }
-  /* A room */
-  .buroom { display: grid; gap: 8px; min-width: 0; }
-  .burh { display: flex; align-items: center; gap: 10px; background: var(--white); border-radius: 22px; padding: 10px 14px; min-width: 0; }
-  .burh .back { font-size: 18px; opacity: .5; padding: 2px 6px 2px 0; } @media (min-width: 900px) { .burh .back { display: none; } }
-  .burh b { font-size: 18px; font-weight: 500; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .burh .sub { font-family: var(--mono); font-size: 9px; opacity: .5; }
-  .burh .who { margin-left: auto; display: flex; } .burh .who .av { width: 22px; height: 22px; font-size: 12px; margin-left: -6px; box-shadow: 0 0 0 2px var(--white); }
-  /* The client's Rolodex card: an index card on its tab, ruled lines, the numbers that matter. */
-  .rdx { position: relative; margin-top: 10px; background: #FBF8F1; color: #1D1D1B; border-radius: 6px 14px 14px 14px; padding: 12px 14px 10px; box-shadow: 0 1px 0 rgba(0,0,0,.06), 0 10px 24px -18px rgba(0,0,0,.5);
-    background-image: repeating-linear-gradient(transparent 0 23px, rgba(129,159,214,.28) 23px 24px); background-position: 0 34px; }
-  .rdx::before { content: attr(data-tab); position: absolute; top: -10px; left: 0; height: 12px; padding: 0 12px; border-radius: 6px 6px 0 0; background: #FBF8F1; font-family: var(--mono); font-size: 8.5px; line-height: 13px; letter-spacing: .08em; text-transform: uppercase; color: rgba(29,29,27,.55); }
-  .rdx .rl { position: absolute; left: 34px; top: 0; bottom: 0; width: 1px; background: rgba(231,75,37,.35); }
-  .rdx .rr { display: flex; flex-wrap: wrap; gap: 4px 18px; padding-left: 30px; font-size: 13.5px; line-height: 24px; }
-  .rdx .rr b { font-weight: 600; font-variant-numeric: tabular-nums; } .rdx .rr .bad { color: #E74B25; } .rdx .rr .good { color: #1C8A4E; }
-  .rdx .bugo { position: absolute; right: 6px; top: -15px; font-family: var(--mono); font-size: 9px; text-decoration: underline; text-underline-offset: 3px; opacity: .6; }
-  @media (prefers-color-scheme: dark) { .rdx, .rdx::before { background-color: #E9E4D8; } }
-  .bumsgs { display: grid; gap: 2px; background: var(--white); border-radius: 22px; padding: 8px 6px; min-width: 0; }
-  .bum { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 0 10px; padding: 5px 8px; border-radius: 12px; }
-  .bum .buhd { display: flex; align-items: baseline; gap: 8px; } .bum .buhd b { font-size: 14px; font-weight: 600; } .bum .buhd span { font-family: var(--mono); font-size: 9px; opacity: .45; }
-  .bum .tx { font-size: 15px; line-height: 1.42; overflow-wrap: anywhere; } .bum.cont { padding-top: 0; } .bum.cont .av { visibility: hidden; height: 0; } .bum.cont .buhd { display: none; }
-  .bum .tag { font-family: var(--mono); font-size: 8.5px; padding: 1px 6px; border-radius: 99px; background: rgba(231,75,37,.14); color: var(--orange); margin-right: 6px; vertical-align: 2px; }
-  .bum .thr { display: inline-flex; gap: 6px; align-items: center; margin-top: 4px; font-family: var(--mono); font-size: 9.5px; opacity: .6; }
-  .bucc { display: inline-flex; align-items: center; gap: 5px; padding: 0 7px 0 5px; border-radius: 99px; background: var(--fog); font-size: 13.5px; font-weight: 500; cursor: pointer; vertical-align: 1px; }
-  .bucc::before { content: ""; width: 6px; height: 6px; transform: rotate(45deg); border-radius: 1px; background: currentColor; opacity: .7; }
-  /* An approval is a paper slip: torn top, carbon mono type, two buttons; approving stamps it. */
-  .slip { position: relative; margin: 6px 0 4px; background: #FBF8F1; color: #1D1D1B; border-radius: 4px; padding: 14px 14px 12px; box-shadow: 0 8px 20px -14px rgba(0,0,0,.45); max-width: 420px; overflow: hidden;
-    -webkit-mask: radial-gradient(circle 4px at 8px 0, transparent 98%, #000) -4px 0 / 16px 100% repeat-x; mask: radial-gradient(circle 4px at 8px 0, transparent 98%, #000) -4px 0 / 16px 100% repeat-x; }
-  .slip .k { font-family: var(--mono); font-size: 9px; letter-spacing: .08em; text-transform: uppercase; opacity: .55; display: flex; justify-content: space-between; }
-  .slip .t { font-size: 15px; margin: 6px 0 4px; } .slip .amt { font-family: var(--serif); font-style: italic; font-size: 30px; line-height: 1; margin-bottom: 4px; }
-  .slip .bt { display: flex; gap: 8px; margin-top: 10px; } .slip .bt button { font-family: var(--mono); font-size: 10px; padding: 8px 12px; border-radius: 99px; background: rgba(29,29,27,.08); }
+  .bux { display: grid; gap: 14px; min-width: 0; animation: rise .4s cubic-bezier(.2,.85,.2,1) both; }
+  .buh { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 6px 4px 0; }
+  .buh h1 { font-size: clamp(44px, 12vw, 64px); line-height: .95; letter-spacing: -.04em; }
+  .buh .k { font-family: var(--mono); font-size: 10px; letter-spacing: .06em; opacity: .5; text-transform: uppercase; padding-bottom: 6px; }
+  .buas { white-space: nowrap; flex: none; font-family: var(--mono); font-size: 10px; letter-spacing: .04em; padding: 9px 12px; border-radius: 99px; background: var(--white); display: inline-flex; gap: 6px; align-items: center; }
+  .buas i { width: 8px; height: 8px; border-radius: 50%; background: var(--pink); } .buas.sam i { background: var(--blue); }
+  /* Now: one card per thing that wants him. */
+  .nowc { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 4px 14px; align-items: start; padding: 16px 18px; background: var(--white); border-radius: 26px; text-align: left; width: 100%; transition: transform .15s; }
+  .nowc:active { transform: scale(.985); }
+  .nowc .wh { font-size: 13px; opacity: .5; display: flex; gap: 8px; align-items: center; } .nowc .wh b { font-weight: 600; opacity: 1; color: var(--ink); }
+  .nowc .tx { grid-column: 2; font-size: 17px; line-height: 1.38; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .nowc .orb { grid-row: span 2; }
+  .nowc .alert { font-family: var(--mono); font-size: 9px; padding: 2px 7px; border-radius: 99px; background: rgba(231,75,37,.14); color: var(--orange); }
+  .clear { text-align: center; padding: 28px 10px; font-family: var(--serif); font-style: italic; font-size: 28px; opacity: .6; }
+  /* Orbs: the team. A bot that's working glows. */
+  .orb { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 35% 30%, #3a3a37, #1D1D1B 70%); color: #EDEBE8; flex: none; position: relative;
+    font-family: var(--serif); font-style: italic; font-size: 22px; box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 8px 18px -10px rgba(0,0,0,.6); }
+  .orb svg { width: 56%; height: 56%; }
+  .orb.h-zach { background: radial-gradient(circle at 35% 30%, #ffe1eb, #FFC8DA 70%); color: #1D1D1B; } .orb.h-sam { background: radial-gradient(circle at 35% 30%, #b3c6ea, #819FD6 70%); color: #1D1D1B; }
+  .orb.room { background: var(--fog); color: var(--ink); box-shadow: none; font-family: var(--mono); font-style: normal; font-size: 17px; }
+  .orb.client { background: transparent; border: 1.5px solid currentColor; box-shadow: none; color: var(--ink); } .orb.client.sam { border-style: dashed; }
+  .orb.live::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 1.5px solid var(--orange); opacity: .0; animation: orbglow 2.4s ease-in-out infinite; }
+  @keyframes orbglow { 0%, 100% { opacity: 0; transform: scale(.92); } 50% { opacity: .7; transform: scale(1.04); } }
+  .orb .dot { position: absolute; right: -1px; top: -1px; width: 12px; height: 12px; border-radius: 50%; background: var(--orange); box-shadow: 0 0 0 2.5px var(--white); }
+  .team { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  @media (min-width: 700px) { .team { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .tm { display: grid; gap: 8px; padding: 16px 16px 14px; background: var(--white); border-radius: 26px; text-align: left; min-width: 0; transition: transform .15s; }
+  .tm:active { transform: scale(.97); } .tm .orb { width: 50px; height: 50px; font-size: 25px; }
+  .tm b { font-size: 20px; font-weight: 500; letter-spacing: -.02em; } .tm .role { font-family: var(--mono); font-size: 9.5px; letter-spacing: .04em; opacity: .5; text-transform: uppercase; margin-top: -6px; }
+  .tm .ln { font-size: 14px; line-height: 1.35; opacity: .65; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .rlist { display: grid; gap: 8px; }
+  .rrow { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 2px 14px; align-items: center; padding: 12px 16px; min-height: 72px; background: var(--white); border-radius: 22px; text-align: left; width: 100%; }
+  .rrow:active { transform: scale(.985); } .rrow .orb { grid-row: span 2; }
+  .rrow b { font-size: 18px; font-weight: 500; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rrow .ln { grid-column: 2; font-size: 14px; opacity: .55; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rrow .n { grid-row: span 2; min-width: 24px; height: 24px; padding: 0 7px; border-radius: 99px; background: var(--orange); color: #fff; display: grid; place-items: center; font-family: var(--mono); font-size: 11px; }
+  .rrow.muted { opacity: .5; }
+  .busub { font-family: var(--mono); font-size: 10px; letter-spacing: .06em; opacity: .45; text-transform: uppercase; padding: 4px 6px 0; }
+  /* Clients: a fan of Rolodex cards. */
+  .rdx { position: relative; margin-top: 12px; background: #FBF8F1; color: #1D1D1B; border-radius: 6px 20px 20px 20px; padding: 16px 18px 14px 48px; text-align: left; width: 100%; display: grid; gap: 6px;
+    box-shadow: 0 1px 0 rgba(0,0,0,.06), 0 14px 28px -20px rgba(0,0,0,.55); background-image: repeating-linear-gradient(transparent 0 27px, rgba(129,159,214,.3) 27px 28px); background-position: 0 44px; }
+  .rdx::before { content: attr(data-tab); position: absolute; top: -12px; left: 0; height: 14px; padding: 0 14px; border-radius: 8px 8px 0 0; background: #FBF8F1; font-family: var(--mono); font-size: 9px; line-height: 15px; letter-spacing: .08em; text-transform: uppercase; color: rgba(29,29,27,.55); }
+  .rdx::after { content: ""; position: absolute; left: 34px; top: 0; bottom: 0; width: 1px; background: rgba(231,75,37,.35); }
+  .rdx .nm { font-size: 24px; font-weight: 500; letter-spacing: -.03em; line-height: 1.1; }
+  .rdx .rr { display: flex; flex-wrap: wrap; gap: 2px 16px; font-size: 15px; line-height: 28px; } .rdx .rr b { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .rdx .good { color: #1C8A4E; } .rdx .bad { color: #E74B25; }
+  .rdx .n { position: absolute; right: 16px; top: 16px; width: 12px; height: 12px; border-radius: 50%; background: var(--orange); }
+  .rdx.sam { background-color: #F1F4FA; } .rdx.sam::before { background: #F1F4FA; }
+  .rdxs { display: grid; gap: 10px; }
+  @media (prefers-color-scheme: dark) { .rdx, .rdx::before { background-color: #E9E4D8; } .rdx.sam, .rdx.sam::before { background-color: #DDE3EE; } }
+  /* An approval slip: swipe right to approve, left to hold, or tap the buttons. */
+  .slip { position: relative; background: #FBF8F1; color: #1D1D1B; border-radius: 6px; padding: 18px 18px 14px; box-shadow: 0 14px 30px -18px rgba(0,0,0,.5); overflow: hidden; touch-action: pan-y; transition: transform .25s cubic-bezier(.2,.85,.2,1);
+    -webkit-mask: radial-gradient(circle 5px at 10px 0, transparent 98%, #000) -5px 0 / 20px 100% repeat-x; mask: radial-gradient(circle 5px at 10px 0, transparent 98%, #000) -5px 0 / 20px 100% repeat-x; }
+  .slip .k { font-family: var(--mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; opacity: .55; display: flex; justify-content: space-between; gap: 10px; }
+  .slip .t { font-size: 18px; margin: 8px 0 2px; font-weight: 500; letter-spacing: -.01em; } .slip .amt { font-family: var(--serif); font-style: italic; font-size: 40px; line-height: 1.05; letter-spacing: -.02em; }
+  .slip .slnote { font-family: var(--mono); font-size: 10.5px; letter-spacing: .04em; opacity: .6; }
+  .slip .bt { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; } .slip .bt button { font-family: var(--mono); font-size: 12px; letter-spacing: .04em; padding: 14px 12px; border-radius: 99px; background: rgba(29,29,27,.08); }
   .slip .bt button.yes { background: #1D1D1B; color: #FBF8F1; }
-  .slip .stamp { position: absolute; right: 14px; top: 22px; font-family: var(--mono); font-size: 15px; font-weight: 700; letter-spacing: .14em; color: #E74B25; border: 2.5px solid #E74B25; border-radius: 6px; padding: 4px 9px; transform: rotate(-12deg) scale(2.2); opacity: 0; transition: transform .28s cubic-bezier(.3,1.6,.5,1), opacity .2s; mix-blend-mode: multiply; }
-  .slip.stamped .stamp { opacity: .85; transform: rotate(-12deg) scale(1); } .slip.stamped .bt { opacity: .35; pointer-events: none; }
-  .slip.held .stamp { color: #6b6b66; border-color: #6b6b66; }
-  .bubar { position: sticky; bottom: 0; display: flex; gap: 8px; padding: 6px 0 calc(8px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--fog) 35%); }
-  .bubar input { flex: 1; min-width: 0; font: inherit; font-size: 16px; border: 0; outline: 0; border-radius: 22px; padding: 12px 16px; background: var(--white); color: var(--ink); }
-  .bubar button { width: 44px; height: 44px; border-radius: 50%; background: var(--orange); color: #fff; font-size: 18px; flex: none; }
+  .slip .slhint { text-align: center; font-family: var(--mono); font-size: 9px; letter-spacing: .06em; opacity: .4; margin-top: 10px; text-transform: uppercase; }
+  .slip .stamp { position: absolute; right: 18px; top: 34px; font-family: var(--mono); font-size: 20px; font-weight: 700; letter-spacing: .14em; color: #E74B25; border: 3px solid #E74B25; border-radius: 8px; padding: 6px 12px; transform: rotate(-12deg) scale(2.4); opacity: 0; transition: transform .28s cubic-bezier(.3,1.6,.5,1), opacity .2s; mix-blend-mode: multiply; pointer-events: none; }
+  .slip.stamped .stamp { opacity: .88; transform: rotate(-12deg) scale(1); } .slip.stamped .bt, .slip.stamped .slhint { opacity: .3; pointer-events: none; } .slip.held .stamp { color: #6b6b66; border-color: #6b6b66; }
+  /* A room, full screen. */
+  .burh { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 12px; padding: max(8px, env(safe-area-inset-top)) 2px 10px; background: linear-gradient(var(--fog) 75%, transparent); }
+  .burh .back { width: 46px; height: 46px; border-radius: 50%; background: var(--white); display: grid; place-items: center; font-size: 20px; flex: none; }
+  .burh .tt { min-width: 0; flex: 1; } .burh b { display: block; font-size: 22px; font-weight: 500; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .burh .sub { font-family: var(--mono); font-size: 9.5px; letter-spacing: .04em; opacity: .5; }
+  .burh .who { display: flex; } .burh .who .orb { width: 30px; height: 30px; font-size: 15px; margin-left: -9px; box-shadow: 0 0 0 2.5px var(--fog); }
+  .bms { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding-bottom: 8px; }
+  .bm { display: flex; gap: 10px; align-items: flex-end; max-width: 92%; } .bm.me { align-self: flex-end; flex-direction: row-reverse; }
+  .bm .orb { width: 32px; height: 32px; font-size: 16px; } .bm.cont .orb { visibility: hidden; }
+  .bm .bb { background: var(--white); border-radius: 22px 22px 22px 6px; padding: 12px 16px; min-width: 0; } .bm.me .bb { background: var(--ink); color: var(--fog); border-radius: 22px 22px 6px 22px; }
+  .bm .who { font-size: 12.5px; font-weight: 600; opacity: .6; margin-bottom: 2px; display: flex; gap: 8px; } .bm .who span { font-family: var(--mono); font-weight: 400; font-size: 9.5px; padding-top: 2px; }
+  .bm .tx { font-size: 17px; line-height: 1.42; overflow-wrap: anywhere; }
+  .bm .alert { font-family: var(--mono); font-size: 9px; padding: 2px 7px; border-radius: 99px; background: rgba(231,75,37,.14); color: var(--orange); margin-right: 6px; vertical-align: 2px; }
+  .bm .thr { margin-top: 6px; font-family: var(--mono); font-size: 10px; opacity: .55; }
+  .bm.slipm { max-width: 100%; width: 100%; } .bm.slipm .slip { flex: 1; }
+  .bucc { display: inline-flex; align-items: center; gap: 6px; padding: 1px 10px 1px 8px; border-radius: 99px; background: var(--fog); font-size: 15.5px; font-weight: 500; cursor: pointer; }
+  .bm.me .bucc { background: rgba(255,255,255,.14); color: inherit; }
+  .bucc::before { content: ""; width: 6px; height: 6px; transform: rotate(45deg); border-radius: 1px; background: var(--orange); }
+  .bucomp { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: flex; gap: 10px; align-items: flex-end; padding: 10px max(14px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+    background: rgba(var(--shadow-rgb),.0); }
+  .bucomp .in { flex: 1; display: flex; align-items: center; gap: 8px; max-width: 1040px; margin: 0 auto; background: rgba(29,29,27,.86); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); border-radius: 30px; padding: 6px 6px 6px 18px; box-shadow: 0 18px 40px -18px rgba(0,0,0,.6); }
+  .bucomp input { flex: 1; min-width: 0; font: inherit; font-size: 17px; border: 0; outline: 0; background: transparent; color: #EDEBE8; padding: 12px 0; } .bucomp input::placeholder { color: rgba(237,235,232,.45); }
+  .bucomp button { width: 46px; height: 46px; border-radius: 50%; background: var(--orange); color: #fff; font-size: 20px; flex: none; }
+  /* The dock: four places and Sol, in reach of a thumb. */
+  .dock { position: fixed; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 30; display: none; align-items: center; gap: 2px; padding: 7px; border-radius: 34px;
+    background: rgba(29,29,27,.86); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); box-shadow: 0 20px 44px -18px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.08); width: min(420px, calc(100vw - 24px)); justify-content: space-between; }
+  body.bu-dock .dock { display: flex; }
+  .dock button { flex: 1; display: grid; justify-items: center; gap: 3px; padding: 8px 0 6px; border-radius: 26px; color: rgba(237,235,232,.5); font-family: var(--mono); font-size: 8.5px; letter-spacing: .06em; text-transform: uppercase; position: relative; transition: color .2s, background .2s; }
+  .dock button svg { width: 22px; height: 22px; } .dock button.on { color: #EDEBE8; background: rgba(255,255,255,.08); }
+  .dock button .n { position: absolute; top: 5px; right: calc(50% - 18px); min-width: 16px; height: 16px; padding: 0 4px; border-radius: 99px; background: var(--orange); color: #fff; font-size: 9px; display: grid; place-items: center; letter-spacing: 0; }
+  .dock .solb { flex: none; width: 58px; height: 58px; margin: -18px 4px 0; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #3a3a37, #121211 70%); box-shadow: 0 0 0 4px rgba(29,29,27,.86), 0 10px 24px -6px rgba(231,75,37,.55); display: grid; place-items: center; padding: 0; }
+  .dock .solb i { width: 18px; height: 18px; border-radius: 4px; transform: rotate(45deg); animation: hbreathe 3.6s ease-in-out infinite, solc 32s ease-in-out infinite; }
   /* Sol floats over every screen (Zach, Dec 8). */
   .solfab { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: calc(84px + env(safe-area-inset-bottom)); width: 50px; height: 50px; border-radius: 50%; background: var(--ink); display: none; place-items: center; z-index: 40;
     box-shadow: 0 12px 28px -12px rgba(0,0,0,.55); transition: transform .2s; }
@@ -1011,6 +1049,7 @@
     <!-- THE BUREAU, preview (Zach, Dec 8). -->
     <section class="screen" id="bu"><div class="fnav"><button class="home" id="buback" aria-label="Back to 3iM">3iM</button><span class="bupre">Preview · sample data</span></div><div class="bugrid" id="bumain"></div></section>
     <button class="solfab" id="solfab" aria-label="Sol"><i></i></button>
+    <nav class="dock" id="dock"></nav><form class="bucomp" id="bucomp" style="display:none"><div class="in"><input id="buin" enterkeyhint="send"><button type="submit" aria-label="Send">&#8593;</button></div></form>
     <!-- SOL in the app (Zach, Dec 8). -->
     <section class="screen" id="sol"><div class="fnav"><button class="home" id="chback" aria-label="Back to 3iM">3iM</button></div>
       <div class="chlog" id="chlog"></div><div class="chtype" id="chtype"><i></i><i></i><i></i></div>
@@ -1123,7 +1162,7 @@
   const qs = new URLSearchParams(location.search), demo = qs.has("demo");
   let token = qs.get("t");
   const $ = (id) => document.getElementById(id);
-  const show = (id) => { document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("on", s.id === id)); document.body.classList.toggle("wide", id === "map"); document.body.classList.toggle("fin", /^(payday|paydone|insights|paysettings|home|ranks|load|proj|sav|cl|sol|bu)$/.test(id)); document.body.classList.toggle("fab", /^(bu|cl|proj|sav|ranks|payday|insights)$/.test(id) && !(id === "bu" && BU && BU.room === "d:sol")); if (id !== "map" && document.body.classList.contains("full")) $("zfull").click(); window.scrollTo(0, 0); };
+  const show = (id) => { document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("on", s.id === id)); document.body.classList.toggle("wide", id === "map"); document.body.classList.toggle("bu-dock", id === "bu" && !!BU && !BU.room); document.body.classList.toggle("fin", /^(payday|paydone|insights|paysettings|home|ranks|load|proj|sav|cl|sol|bu)$/.test(id)); document.body.classList.toggle("fab", /^(cl|proj|sav|ranks|payday|insights)$/.test(id)); if (id !== "map" && document.body.classList.contains("full")) $("zfull").click(); window.scrollTo(0, 0); };
   const pad = (n) => String(n).padStart(2, "0");
   const store = { get: (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 
@@ -3758,102 +3797,159 @@
     msgs: [["thursday", "Last 7 days: $" + c.spend.toLocaleString() + " spent, ROAS " + c.roas.toFixed(1) + "x (was " + c.was.toFixed(1) + "x).", 600], ["sol", c.roas < c.was ? "Down a bit from last week. Nothing to act on yet; I'll flag it if it holds." : "Up from last week. Nice.", 590]] };
   var BU = null;
   const buSees = (r, who) => !(r.zachOnly && who !== "zach") && !(r.forZach && who !== "zach") && !(r.forSam && who !== "sam");
-  $("buback").onclick = () => { history.replaceState(null, "", location.pathname + location.search); home(); };
-  $("solfab").onclick = () => { if ($("bu").classList.contains("on")) { BU.room = "d:sol"; buDraw(); } else solOpen(); };
+  const BU_ROLE = { sol: "Chief of staff", teller: "Money", dex: "Roster", thursday: "Reports and data", sam: "Partner", zach: "Founder" };
+  const BU_LIVE = { sol: true, thursday: true }; // working right now (sample)
+  function orb(who, kind) {
+    const a = el("span", "orb");
+    if (BU_MARK[who]) { a.innerHTML = '<svg viewBox="0 0 100 100">' + BU_MARK[who] + "</svg>"; if (BU_LIVE[who]) a.classList.add("live"); }
+    else if (who === "zach" || who === "sam") { a.classList.add("h-" + who); a.textContent = who[0].toUpperCase(); }
+    else if (kind === "client") { a.classList.add("client"); a.textContent = who[0]; }
+    else { a.classList.add("room"); a.textContent = kind || "#"; }
+    return a;
+  }
+  const DOCK_ICON = {
+    now: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l9 9-9 9-9-9z"/><path d="M12 9l3 3-3 3-3-3z" fill="currentColor"/></svg>',
+    team: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="10" r="4"/><circle cx="16.5" cy="10" r="4"/><path d="M3 20c.6-3 2.6-4.6 5-4.6s4.4 1.6 5 4.6M11.5 20c.6-3 2.6-4.6 5-4.6s4.4 1.6 5 4.6"/></svg>',
+    rooms: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="4"/><path d="M3 10h18"/></svg>',
+    clients: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M7 7V4h6v3M7 12h10M7 16h6"/></svg>' };
+  $("buback").onclick = () => { $("bucomp").style.display = "none"; BU.room = null; history.replaceState(null, "", location.pathname + location.search); home(); };
+  $("solfab").onclick = () => solOpen();
   function buOpen() {
-    BU = BU || { who: "zach", room: null };
+    BU = BU || { who: "zach", tab: "now", room: null };
     $("scope").textContent = "Bureau"; history.replaceState(null, "", "#bureau");
-    if (!BU.room && matchMedia("(min-width: 900px)").matches) BU.room = "d:sol";
     buDraw(); show("bu");
   }
+  const buUnread = (ids) => ids.reduce((n, id) => n + ((BU_ROOMS[id] && buSees(BU_ROOMS[id], BU.who) && BU_ROOMS[id].unread) || 0), 0);
+  function buDraw() {
+    const box = $("bumain"); box.innerHTML = ""; box.className = "bux";
+    document.body.classList.toggle("bu-dock", !BU.room);
+    $("bucomp").style.display = "none"; $("bu").classList.toggle("inroom", !!BU.room);
+    if (BU.room && buSees(BU_ROOMS[BU.room], BU.who)) buRoom(box, BU.room); else { BU.room = null; ({ now: buNow, team: buTeam, rooms: buRooms, clients: buClients })[BU.tab](box); }
+    buDock();
+  }
+  function buDock() {
+    const d = $("dock"); d.innerHTML = "";
+    const ids = Object.keys(BU_ROOMS);
+    const tabs = [["now", "Now", buUnread(["r:approvals", "r:alerts"]) + buUnread(ids.filter((i) => i.startsWith("d:")))], ["team", "Team", 0], null, ["rooms", "Rooms", 0], ["clients", "Clients", buUnread(ids.filter((i) => i.startsWith("c:")))]];
+    for (const t of tabs) {
+      if (!t) { const s = el("button", "solb"); s.setAttribute("aria-label", "Sol"); s.append(el("i")); s.onclick = () => buGo("d:sol"); d.append(s); continue; }
+      const b = el("button", BU.tab === t[0] && !BU.room ? "on" : ""); b.innerHTML = DOCK_ICON[t[0]]; b.append(el("span", "", t[1]));
+      if (t[2]) b.append(el("span", "n", String(t[2])));
+      b.onclick = () => { BU.tab = t[0]; BU.room = null; buDraw(); scrollTo(0, 0); };
+      d.append(b);
+    }
+  }
+  const buGo = (id) => { BU.room = id; buDraw(); scrollTo(0, 0); };
+  function buHead(box, title, k, withAs) {
+    const h = el("div", "buh"), l = el("div"); l.append(el("div", "k", k), el("h1", "", title)); h.append(l);
+    if (withAs) { const as = el("button", "buas" + (BU.who === "sam" ? " sam" : "")); as.append(el("i"), el("span", "", "As " + BU_WHO[BU.who])); as.onclick = () => { BU.who = BU.who === "zach" ? "sam" : "zach"; buDraw(); }; h.append(as); }
+    box.append(h);
+  }
+  // Now: what wants him, in the order it matters. Approvals are acted on right here; everything else opens.
+  function buNow(box) {
+    buHead(box, "Now", new Date().toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" }) + " · Preview", true);
+    let any = false;
+    const ap = BU_ROOMS["r:approvals"];
+    if (buSees(ap, BU.who)) for (const [w, , m, x] of ap.msgs) if (x && x.slip && !x.done) { any = true; box.append(buSlip(w, m, x)); }
+    const cards = Object.entries(BU_ROOMS).filter(([id, r]) => id !== "r:approvals" && r.unread && buSees(r, BU.who)).sort((a, b) => (b[1].msgs.slice(-1)[0][2] < a[1].msgs.slice(-1)[0][2] ? 1 : -1));
+    for (const [id, r] of cards) {
+      any = true; const last = r.msgs[r.msgs.length - 1];
+      const c = el("button", "nowc"); const o = r.kind === "client" ? orb(r.name, "client") : orb(last[0]); o.append(el("span", "dot")); c.append(o);
+      const wh = el("div", "wh"); if (last[3] && last[3].alert) wh.append(el("span", "alert", "ALERT")); wh.append(el("b", "", BU_WHO[last[0]]), el("span", "", (r.kind === "desk" ? "" : "in " + r.name + " · ") + buWhen(last[2])));
+      c.append(wh, buText(last[1])); c.onclick = () => { r.unread = 0; buGo(id); }; box.append(c);
+    }
+    if (!any) box.append(el("div", "clear", "Nothing needs you."));
+  }
+  function buTeam(box) {
+    buHead(box, "Team", "Private desks · just you and them", true);
+    const g = el("div", "team");
+    for (const id of ["d:sol", "d:teller", "d:dex", "d:thursday", "d:sam", "d:zach"]) {
+      const r = BU_ROOMS[id]; if (!buSees(r, BU.who)) continue;
+      const t = el("button", "tm"), o = orb(r.who); if (r.unread) o.append(el("span", "dot"));
+      t.append(o, el("b", "", r.name), el("span", "role", BU_ROLE[r.who] + (BU_LIVE[r.who] ? " · working" : "")), el("span", "ln", r.line));
+      t.onclick = () => { r.unread = 0; buGo(id); }; g.append(t);
+    }
+    box.append(g);
+  }
+  function buRooms(box) {
+    buHead(box, "Rooms", "Shared with the team", true);
+    const l = el("div", "rlist");
+    for (const id of ["r:approvals", "r:alerts", "r:front", "r:kitchen", "r:bluehour", "r:reports", "r:playbook", "r:handoffs"]) {
+      const r = BU_ROOMS[id]; if (!buSees(r, BU.who)) continue;
+      const b = el("button", "rrow" + (r.muted ? " muted" : "")); b.append(orb(null, r.mark), el("b", "", r.name));
+      if (r.unread) b.append(el("span", "n", String(r.unread))); else b.append(el("span"));
+      b.append(el("span", "ln", r.line)); b.onclick = () => { r.unread = 0; buGo(id); }; l.append(b);
+    }
+    box.append(l);
+  }
+  function buCard(c, onclick) {
+    const r = BU_ROOMS["c:" + c.name], d = el(onclick ? "button" : "div", "rdx" + (c.owner === "sam" ? " sam" : "")); d.dataset.tab = (c.owner === "sam" ? "Sam" : "Zach") + " · Rolodex";
+    if (onclick) d.append(el("span", "nm", c.name));
+    const rr = el("div", "rr"), it = (k, v, cls) => { const x = el("span"); x.append(document.createTextNode(k + " "), el("b", cls || "", v)); rr.append(x); };
+    it("7 days", "$" + c.spend.toLocaleString()); it("ROAS", c.roas.toFixed(1) + "x " + (c.roas >= c.was ? "▲" : "▼"), c.roas >= c.was ? "good" : "bad"); it("Renews", c.renew);
+    if (BU.who === "zach" && c.owed) it("Owed", "$" + c.owed.toLocaleString(), "bad");
+    d.append(rr); if (onclick && r && r.unread) d.append(el("span", "n"));
+    if (onclick) d.onclick = onclick; return d;
+  }
+  function buClients(box) {
+    buHead(box, "Clients", "One room per client", true);
+    const l = el("div", "rdxs");
+    for (const c of BU_CLIENTS.slice().sort((a, b) => (a.owner === BU.who ? 0 : 1) - (b.owner === BU.who ? 0 : 1))) l.append(buCard(c, () => { BU_ROOMS["c:" + c.name].unread = 0; buGo("c:" + c.name); }));
+    box.append(l);
+  }
+  // Client names anywhere are chips that open that client's room.
   function buText(t) {
     const x = el("div", "tx");
     for (const part of String(t).split(/(\{[^}]+\})/)) {
       const m = part.match(/^\{(.+)\}$/);
-      if (m) { const c = el("span", "bucc", m[1]); c.onclick = () => { BU.room = "c:" + m[1]; buDraw(); }; x.append(c); } else if (part) x.append(document.createTextNode(part));
+      if (m) { const c = el("span", "bucc", m[1]); c.onclick = (e) => { e.stopPropagation(); buGo("c:" + m[1]); }; x.append(c); } else if (part) x.append(document.createTextNode(part));
     }
     return x;
   }
-  function buDraw() {
-    const box = $("bumain"); box.innerHTML = "";
-    const wide = matchMedia("(min-width: 900px)").matches, who = BU.who;
-    if (BU.room && !buSees(BU_ROOMS[BU.room] || {}, who)) BU.room = wide ? "d:sol" : null;
-    document.body.classList.toggle("fab", BU.room !== "d:sol");
-    if (!BU.room || wide) box.append(buList(who));
-    if (BU.room) box.append(buRoom(BU.room, who));
+  const buWhen = (m) => { const d = new Date(Date.now() - m * 60e3); return m < 1 ? "now" : m < 60 ? m + "m ago" : m < 1440 ? d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) : d.toLocaleDateString("en-US", { weekday: "short" }); };
+  // A slip: swipe right to approve, left to hold, or tap.
+  function buSlip(w, m, x) {
+    const sl = el("div", "slip"), k = el("div", "k"); k.append(el("span", "", x.slip.k), el("span", "", "No. " + (1040 + m)));
+    sl.append(k, el("div", "t", x.slip.t), el("div", "amt", x.slip.amt), el("div", "slnote", x.slip.note));
+    const st = el("div", "stamp", "APPROVED"), bt = el("div", "bt"), no = el("button", "", "Not yet"), yes = el("button", "yes", "Approve");
+    const stamp = (ok) => { if (!ok) { st.textContent = "HELD"; sl.classList.add("held"); } sl.classList.add("stamped"); sl.style.transform = ""; try { navigator.vibrate && navigator.vibrate(ok ? 22 : 10); } catch {} setTimeout(() => { x.done = true; }, 900); };
+    yes.onclick = () => stamp(true); no.onclick = () => stamp(false);
+    bt.append(no, yes); sl.append(bt, el("div", "slhint", "or swipe right to approve"), st);
+    let x0 = null, dx = 0;
+    sl.addEventListener("pointerdown", (e) => { if (sl.classList.contains("stamped") || e.target.closest("button")) return; x0 = e.clientX; dx = 0; sl.style.transition = "none"; });
+    sl.addEventListener("pointermove", (e) => { if (x0 == null) return; dx = e.clientX - x0; sl.style.transform = "translateX(" + dx * .6 + "px) rotate(" + dx / 60 + "deg)"; });
+    const end = () => { if (x0 == null) return; x0 = null; sl.style.transition = ""; if (dx > 90) stamp(true); else if (dx < -90) stamp(false); else sl.style.transform = ""; };
+    sl.addEventListener("pointerup", end); sl.addEventListener("pointercancel", end);
+    return sl;
   }
-  function buList(who) {
-    const wrap = el("div", "bulist");
-    const head = el("div", "buhead"); head.style.padding = "6px 8px 2px";
-    const sw = el("div", "buwho");
-    for (const w of ["zach", "sam"]) { const b = el("button", who === w ? "on" : "", "As " + BU_WHO[w]); b.onclick = () => { BU.who = w; BU.room = matchMedia("(min-width: 900px)").matches ? "d:sol" : null; buDraw(); }; sw.append(b); }
-    head.append(el("h1", "", "Bureau"), sw); wrap.append(head);
-    const row = (id) => {
-      const r = BU_ROOMS[id]; if (!r || !buSees(r, who)) return null;
-      const b = el("button", "burow" + (BU.room === id ? " on" : "") + (r.muted ? " muted" : ""));
-      b.append(r.kind === "client" ? buAv(r.name, "client") : r.who ? buAv(r.who) : buAv(null, r.mark));
-      if (r.kind === "client" && r.client.owner === "sam") b.firstChild.classList.add("sam");
-      b.append(el("span", "nm", r.name));
-      const meta = el("span", "meta"); const last = r.msgs[r.msgs.length - 1];
-      meta.append(el("span", "", buWhen(last[2], true)));
-      if (r.unread) meta.append(el("span", "cnt" + (r.hot ? " hot" : ""), String(r.unread)));
-      b.append(meta, el("span", "ln", r.line));
-      b.onclick = () => { BU.room = id; buDraw(); if (!matchMedia("(min-width: 900px)").matches) scrollTo(0, 0); };
-      return b;
-    };
-    const sec = (title, ids, note) => { const rows = ids.map(row).filter(Boolean); if (!rows.length) return; const h = el("div", "busec"); h.append(el("span", "", title), el("span", "", note || "")); wrap.append(h, ...rows); };
-    sec("Needs you", ["r:approvals"]);
-    sec("Desks", ["d:sol", "d:teller", "d:dex", "d:thursday", "d:sam", "d:zach"], "Private");
-    sec("Rooms", ["r:front", "r:kitchen", "r:bluehour", "r:alerts", "r:reports", "r:playbook", "r:handoffs"], "Shared");
-    sec("Clients", BU_CLIENTS.slice().sort((a, b) => (a.owner === who ? 0 : 1) - (b.owner === who ? 0 : 1)).map((c) => "c:" + c.name), "One room each");
-    return wrap;
-  }
-  const buWhen = (m, short) => { const d = new Date(Date.now() - m * 60e3); return m < 60 ? m + "m" : m < 1440 ? d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) : d.toLocaleDateString("en-US", short ? { weekday: "short" } : { weekday: "short", hour: "numeric", minute: "2-digit" }); };
-  function buRoom(id, who) {
-    const r = BU_ROOMS[id], box = el("div", "buroom");
-    const h = el("div", "burh"), back = el("button", "back", "←"); back.onclick = () => { BU.room = null; buDraw(); };
-    const t = el("div"); t.style.minWidth = "0"; t.append(el("b", "", r.name), el("div", "sub", r.kind === "desk" ? "Private · just you and " + r.name : r.zachOnly ? "Only you" : r.kind === "client" ? (r.client.owner === "sam" ? "Sam's client" : "Zach's client") + " · team and bots" : r.muted ? "The bots' back room · read only" : "Shared room"));
-    h.append(back, t);
-    if (r.members) { const w = el("div", "who"); for (const m of r.members) w.append(buAv(m)); h.append(w); }
+  function buRoom(box, id) {
+    const r = BU_ROOMS[id], who = BU.who;
+    const h = el("div", "burh"), back = el("button", "back", "←"); back.setAttribute("aria-label", "Back"); back.onclick = () => { BU.room = null; buDraw(); };
+    const tt = el("div", "tt"); tt.append(el("b", "", r.name), el("div", "sub", r.kind === "desk" ? "Private · " + BU_ROLE[r.who] : r.zachOnly ? "Only you" : r.kind === "client" ? (r.client.owner === "sam" ? "Sam's client" : "Zach's client") + " · team and bots" : r.muted ? "The bots' back room · read only" : "Shared room"));
+    h.append(back, tt);
+    if (r.kind === "desk") h.append(orb(r.who)); else if (r.members) { const w = el("div", "who"); for (const m of r.members.slice(0, 4)) w.append(orb(m)); h.append(w); }
     box.append(h);
-    if (r.kind === "client") {
-      const c = r.client, card = el("div", "rdx"); card.dataset.tab = c.name.slice(0, 1) + " · Rolodex";
-      card.append(el("span", "rl"));
-      const rr = el("div", "rr");
-      const it = (k, v, cls) => { const x = el("span"); x.append(document.createTextNode(k + " "), el("b", cls || "", v)); rr.append(x); };
-      it("7 days", "$" + c.spend.toLocaleString()); it("ROAS", c.roas.toFixed(1) + "x", c.roas >= c.was ? "good" : "bad"); it("Renews", c.renew); it("Owner", BU_WHO[c.owner]);
-      if (who === "zach") it("Owed", c.owed ? "$" + c.owed.toLocaleString() : "Nothing", c.owed ? "bad" : "");
-      card.append(rr); const go = el("button", "bugo", "Client page"); go.onclick = () => toast("The client page opens here once this is wired."); card.append(go);
-      box.append(card);
+    if (r.kind === "client") box.append(buCard(r.client));
+    const ms = el("div", "bms"); let prev = null;
+    for (const msg of r.msgs) {
+      const [w, text, m, x = {}] = msg;
+      if (x.slip) { if (x.done) continue; const row = el("div", "bm slipm"); row.append(buSlip(w, m, x)); ms.append(row); prev = null; continue; }
+      const me = w === who, row = el("div", "bm" + (me ? " me" : "") + (prev === w ? " cont" : "")); prev = w;
+      if (!me) row.append(orb(w));
+      const bb = el("div", "bb");
+      if (!me && r.kind !== "desk" && !row.classList.contains("cont")) { const wh = el("div", "who"); wh.append(el("b", "", BU_WHO[w]), el("span", "", buWhen(m))); bb.append(wh); }
+      const tx = buText(text); if (x.alert) tx.prepend(el("span", "alert", "ALERT")); bb.append(tx);
+      if (x.thread) bb.append(el("div", "thr", "↳ " + x.thread + " replies"));
+      row.append(bb); ms.append(row);
     }
-    const ms = el("div", "bumsgs"); let prev = null;
-    for (const [w, text, m, x = {}] of r.msgs) {
-      const row = el("div", "bum" + (prev === w && !x.slip ? " cont" : "")); prev = w;
-      row.append(buAv(w)); const body = el("div"); body.style.minWidth = "0";
-      const hd = el("div", "buhd"); hd.append(el("b", "", BU_WHO[w]), el("span", "", buWhen(m))); body.append(hd);
-      if (x.slip) {
-        const sl = el("div", "slip"), k = el("div", "k"); k.append(el("span", "", x.slip.k), el("span", "", "No. " + (1040 + m)));
-        sl.append(k, el("div", "t", x.slip.t), el("div", "amt", x.slip.amt), el("div", "bupre", x.slip.note));
-        const st = el("div", "stamp", "APPROVED"), bt = el("div", "bt"), yes = el("button", "yes", "Approve"), no = el("button", "", "Not yet");
-        yes.onclick = () => { sl.classList.add("stamped"); try { navigator.vibrate && navigator.vibrate(18); } catch {} };
-        no.onclick = () => { st.textContent = "HELD"; sl.classList.add("stamped", "held"); };
-        bt.append(yes, no); sl.append(bt, st); body.append(sl);
-      } else {
-        const tx = buText(text); if (x.alert) tx.prepend(el("span", "tag", "ALERT")); body.append(tx);
-        if (x.thread) body.append(el("div", "thr", "↳ " + x.thread + " replies"));
-      }
-      row.append(body); ms.append(row);
-    }
+    if (!ms.children.length) ms.append(el("div", "clear", "All handled."));
     box.append(ms);
     if (!r.muted && id !== "r:approvals") {
-      const bar = el("form", "bubar"), inp = el("input"); inp.placeholder = r.kind === "desk" ? "Message " + r.name : "Message " + r.name + ", @ a bot or person";
-      const send = el("button", "", "↑"); send.type = "submit"; bar.append(inp, send);
-      bar.onsubmit = (e) => { e.preventDefault(); if (!inp.value.trim()) return; r.msgs.push([who, inp.value.trim(), 0]); r.line = inp.value.trim(); buDraw(); };
-      box.append(bar);
+      const f = $("bucomp"), inp = $("buin"); f.style.display = "flex"; inp.value = ""; inp.placeholder = r.kind === "desk" ? "Message " + r.name : "Message " + r.name + " · @ anyone";
+      f.onsubmit = (e) => { e.preventDefault(); const v = inp.value.trim(); if (!v) return; r.msgs.push([who, v, 0]); r.line = v; buDraw(); requestAnimationFrame(() => scrollTo(0, document.body.scrollHeight)); };
+      box.style.paddingBottom = "70px";
     }
-    return box;
   }
-  addEventListener("resize", () => { if ($("bu").classList.contains("on")) buDraw(); });
 
   // ---------- SOL in the app (Zach, Dec 8: "build chat with Sol in app") ----------
   // His DM with her, read and written here: what he types, what he said to her by voice, and everything she sent him
