@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>3iM</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -21,6 +21,8 @@
     --serif:"Instrument Serif", "Times New Roman", serif; --sans:"Inter Tight", "Helvetica Neue", Arial, sans-serif; --mono:"Space Mono", ui-monospace, Menlo, monospace; }
   * { box-sizing: border-box; margin: 0; }
   html, body { height: 100%; }
+  /* Stays still like an app (Zach, Dec 8): nothing scrolls sideways on a phone. */
+  html, body { overflow-x: hidden; overflow-x: clip; overscroll-behavior-x: none; max-width: 100%; }
   body { background: var(--fog); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
   button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
   .mono { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
@@ -361,15 +363,36 @@
   .pjdet { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 20px; padding: 0 14px 14px 35px; animation: rise .3s ease both; }
   .pjdet > div { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid rgba(var(--ink-rgb),.07); font-size: 15px; } .pjdet span { opacity: .55; } .pjdet b { font-weight: 500; font-variant-numeric: tabular-nums; }
   .pjfoot { opacity: .45; font-size: 9.5px; text-align: center; padding: 10px 0 30px; } .pjfoot a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
-  /* The next two paydays (Zach, Dec 8): what's coming and whether it covers the cards. */
-  .pjfc { background: var(--white); border-radius: 26px; padding: 20px 20px 12px; display: grid; gap: 12px; animation: rise .55s cubic-bezier(.2,.85,.2,1) both; }
-  .pjfh { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; } .pjfh .mono { font-size: 10px; opacity: .55; }
-  .pjfn { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; } .pjfn b { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: clamp(48px, 9vw, 80px); line-height: .95; letter-spacing: -.03em; font-variant-numeric: tabular-nums; } .pjfn span { opacity: .6; font-size: 16px; }
+  /* The next two paydays (Zach, Dec 8): a dashboard per payday. Header, the one number, four tiles, then folds. */
+  #proj .pdtop { flex-wrap: wrap; row-gap: 10px; }
+  @media (max-width: 560px) { #proj .pdtop h1 { font-size: 40px; } #proj .seg button { padding-left: 11px; padding-right: 11px; } }
+  .pjfc { background: var(--white); border-radius: 26px; padding: 0; animation: rise .55s cubic-bezier(.2,.85,.2,1) both; min-width: 0; }
+  .pjfc > summary { list-style: none; cursor: pointer; display: grid; gap: 10px; padding: 18px 20px; border-radius: 26px; }
+  .pjfc > summary::-webkit-details-marker { display: none; }
+  .pjfh { display: flex; justify-content: space-between; align-items: center; gap: 10px; } .pjfh .mono { font-size: 10px; opacity: .55; }
+  .pjpill { font-family: var(--mono); font-size: 9.5px; letter-spacing: .04em; text-transform: uppercase; padding: 5px 9px; border-radius: 99px; background: var(--fog); white-space: nowrap; }
+  .pjfc.green .pjpill { background: rgba(28,138,78,.12); color: var(--green); } .pjfc.red .pjpill { background: rgba(231,75,37,.12); color: var(--orange); }
+  .pjfn { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; } .pjfn b { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: clamp(46px, 11vw, 78px); line-height: .95; letter-spacing: -.03em; font-variant-numeric: tabular-nums; } .pjfn span { opacity: .55; font-size: 14px; }
   .pjfc.green .pjfn b { color: var(--green); } .pjfc.red .pjfn b { color: var(--orange); }
-  .pjfv { font-size: 16px; line-height: 1.4; } .pjfc.green .pjfv { color: var(--green); } .pjfc.red .pjfv { color: var(--orange); }
-  .pjfi { display: grid; padding: 0 14px 12px 35px; animation: rise .3s ease both; }
-  .pjfi > div { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid rgba(var(--ink-rgb),.07); font-size: 15px; } .pjfi span { opacity: .6; } .pjfi b { font-weight: 500; font-variant-numeric: tabular-nums; } .pjfi .in span { opacity: .35; }
-  .pjfnote { opacity: .45; font-size: 9.5px; padding: 0 4px 6px; }
+  .pjfc > summary .pjchev { justify-self: center; font-size: 10px; opacity: .3; transition: transform .2s; } .pjfc[open] > summary .pjchev { transform: rotate(180deg); }
+  .pjbody { display: grid; gap: 10px; padding: 0 12px 12px; }
+  .pjtiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .pjtile { display: grid; gap: 5px; padding: 12px 12px; border-radius: 18px; background: var(--fog); min-width: 0; } .pjtile .mono { font-size: 9px; opacity: .55; line-height: 1.3; }
+  .pjtile b { font-weight: 500; font-size: clamp(18px, 4.6vw, 24px); letter-spacing: -.03em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .pjtile.good b { color: var(--green); } .pjtile.bad b { color: var(--orange); }
+  @media (max-width: 560px) { .pjtiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .pjfold { border-radius: 0; } .pjfold > summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 14px 10px; border-radius: 16px; }
+  .pjfold > summary::-webkit-details-marker { display: none; } .pjfold > summary:hover { background: var(--fog); }
+  .pjfold + .pjfold { border-top: 1px solid rgba(var(--ink-rgb),.07); }
+  .pjfold .pjnm { font-size: 16px; } .pjfold .pjr b { font-family: var(--sans); font-style: normal; font-weight: 500; font-size: 18px; letter-spacing: -.02em; }
+  .pjfold > summary .pjr::after { content: "▾"; font-size: 10px; opacity: .35; transition: transform .2s; } .pjfold[open] > summary .pjr::after { transform: rotate(180deg); }
+  .pjln { display: grid; padding: 0 10px 8px 31px; animation: rise .3s ease both; }
+  .pjln > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 9px 0; border-top: 1px solid rgba(var(--ink-rgb),.07); align-items: center; }
+  .pjln .nm { font-size: 15px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .pjln b { font-weight: 500; font-size: 15px; font-variant-numeric: tabular-nums; text-align: right; }
+  .pjln .sub { grid-column: 1 / -1; display: flex; gap: 8px; align-items: center; font-family: var(--mono); font-size: 9.5px; opacity: .6; }
+  .pjln .neg b { color: var(--orange); } .pjln .tot { font-weight: 600; } .pjln .tot b { font-weight: 600; }
+  .pjchip { padding: 2px 7px; border-radius: 99px; background: var(--fog); opacity: 1; } .pjchip.paid { background: rgba(28,138,78,.12); color: var(--green); }
+  .pjchip.overdue { background: rgba(231,75,37,.14); color: var(--orange); } .pjchip.invoiced { background: rgba(129,159,214,.18); color: #4F6FA8; }
   /* Take-home on average. */
   .pjpay { background: var(--white); border-radius: 26px; padding: 18px 20px; display: grid; gap: 14px; animation: rise .55s .05s cubic-bezier(.2,.85,.2,1) both; }
   .pjph { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; } .pjph .mono { font-size: 10px; opacity: .55; } .pjph .pjpp { opacity: .45; }
@@ -2905,10 +2928,10 @@
   PJ_DEMO.forecast = [
     { payday: "2026-12-15", kind: "mid", window: { from: "2026-12-01", to: "2026-12-15" }, rate: 0.32, biz: 7340, contractors: [{ name: "Partner", amount: 1210 }, { name: "Household", amount: 1000 }], contractors_total: 2210, bizcard: 260, net: 4870, tax: 1558.4, take: 3311.6,
       sierra3im: { gross: 1000, tax: 320 }, thread: 1776, other: [{ label: "Rent In", amount: 300 }], personal: 6067.6, holding: 1550, available: 4517.6, cards_last: 4224.14, outcome: "green", margin: 293.46,
-      items: [{ client: "Client A", lands: "2026-12-01", amount: 2000, landed: true }, { client: "Client B", lands: "2026-12-04", amount: 1820, landed: true }, { client: "Client C", lands: "2026-12-11", amount: 1450, landed: false }, { client: "Client D", lands: "2026-12-13", amount: 2070, landed: false }] },
+      items: [{ client: "Client A", due: "2026-12-01", lands: "2026-12-01", amount: 2000, status: "paid" }, { client: "Client B", ref: "#1301", due: "2026-11-26", lands: "2026-12-08", amount: 1820, status: "overdue" }, { client: "Client C", ref: "#1310", due: "2026-12-08", lands: "2026-12-11", amount: 1450, status: "invoiced" }, { client: "Client D", due: "2026-12-13", lands: "2026-12-13", amount: 2070, status: "estimate" }] },
     { payday: "2026-12-31", kind: "end", window: { from: "2026-12-16", to: "2026-12-31" }, rate: 0.32, biz: 3100, contractors: [{ name: "Partner", amount: 610 }, { name: "Assistant", amount: 500 }], contractors_total: 1110, bizcard: 260, net: 1730, tax: 553.6, take: 1176.4,
       sierra3im: { gross: 0, tax: 0 }, thread: 1776, other: [], personal: 2952.4, holding: 1550, available: 1402.4, cards_last: 4224.14, outcome: "red", margin: -2821.74,
-      items: [{ client: "Client E", lands: "2026-12-17", amount: 900, landed: false }, { client: "Client F", lands: "2026-12-26", amount: 1300, landed: false }, { client: "Client G", lands: "2026-12-29", amount: 900, landed: false }] }];
+      items: [{ client: "Client E", due: "2026-12-16", lands: "2026-12-17", amount: 900, status: "estimate" }, { client: "Client F", due: "2026-12-26", lands: "2026-12-26", amount: 1300, status: "estimate" }, { client: "Client G", due: "2026-12-26", lands: "2026-12-29", amount: 900, status: "estimate" }] }];
   const PJ_ACC = ["#819FD6", "#F39AB8", "#FF8246", "#DCEB4B"];
   const pjTitle = (t) => String(t).replace(/\s*(monthly\s*)?totals?$/i, "").replace(/^other income$/i, "Other").trim() || t;
   $("pjback").onclick = () => { history.replaceState(null, "", location.pathname + location.search); home(); };
@@ -3008,46 +3031,60 @@
   // needed last payday. Sol works it out (projections.ts); these are estimates, and Pay Day is still the real count.
   const pjDay = (d) => new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
   function pjPaydays(P, box) {
+    const ST = { paid: "Paid", invoiced: "Invoiced", overdue: "Overdue", estimate: "Estimate" };
+    const fold = (title, total, color, lines, open) => {
+      const d = el("details", "pjfold"), sm = el("summary"), nm = el("span", "pjnm"), dot = el("i"); dot.style.background = color;
+      nm.append(dot, el("span", "", title)); const r = el("span", "pjr"); r.append(el("b", "", total)); sm.append(nm, r); d.append(sm);
+      const l = el("div", "pjln"); for (const x of lines) l.append(x); d.append(l); if (open) d.open = true; return d;
+    };
+    const line = (name, amt, opt = {}) => {
+      const x = el("div", (opt.neg ? "neg " : "") + (opt.tot ? "tot" : ""));
+      x.append(el("span", "nm", name), el("b", "", (opt.neg ? "−" : "") + money(Math.abs(amt), false)));
+      if (opt.sub) { const sb = el("div", "sub"); for (const part of opt.sub) sb.append(part); x.append(sb); }
+      return x;
+    };
     P.forecast.forEach((f, i) => {
-      const card = el("section", "pjfc " + (f.outcome === "green" ? "green" : f.outcome === "red" ? "red" : ""));
-      card.style.animationDelay = (i * 0.06) + "s";
-      const h = el("div", "pjfh"); h.append(el("span", "mono", "Payday · " + pjDay(f.payday)), el("span", "mono", "Money landing " + pjDay(f.window.from) + " to " + pjDay(f.window.to)));
+      const cls = f.outcome === "green" ? "green" : f.outcome === "red" ? "red" : "";
+      const card = el("details", "pjfc " + cls); card.style.animationDelay = (i * 0.06) + "s"; if (i === 0) card.open = true;
+      const sm = el("summary"), h = el("div", "pjfh");
+      h.append(el("span", "mono", "Payday · " + pjDay(f.payday)),
+        el("span", "pjpill", f.cards_last == null ? "No card history yet" : f.outcome === "green" ? "Covers the cards" : "Short " + money(-f.margin, false)));
       const n = el("div", "pjfn"); n.append(el("b", "", money(f.available, false)), el("span", "", "for the cards and savings"));
-      const v = el("div", "pjfv");
-      if (f.cards_last == null) v.textContent = "Take-home about " + money(f.personal, false) + ". Finish a payday and this compares it with your cards.";
-      else if (f.outcome === "green") v.textContent = "Covers the cards (they needed " + money(f.cards_last, false) + " last payday), with about " + money(f.margin, false) + " toward savings.";
-      else v.textContent = "About " + money(-f.margin, false) + " short of what the cards needed last payday (" + money(f.cards_last, false) + ").";
-      card.append(h, n, v);
-      const list = el("div", "pjlist"); list.style.padding = "0"; list.style.animation = "none";
-      // What lands in 3iM checking, client by client.
-      const d1 = el("details", "pjrow"), s1 = el("summary"), nm1 = el("span", "pjnm"), dot1 = el("i"); dot1.style.background = PJ_ACC[0];
-      nm1.append(dot1, el("span", "", "Coming in to 3iM")); const r1 = el("span", "pjr"); r1.append(el("span", "mono", f.items.length + " payment" + (f.items.length === 1 ? "" : "s")), el("b", "", money(f.biz, false)));
-      s1.append(nm1, r1); d1.append(s1);
-      const items = el("div", "pjfi");
-      for (const it of f.items) { const x = el("div", it.landed ? "in" : ""); x.append(el("span", "", it.client + " · " + (it.landed ? "about " : "") + pjDay(it.lands) + (it.note ? " · " + it.note : "") + (it.invoiced || demo ? "" : " · est.")), el("b", "", money(it.amount, false))); items.append(x); }
-      if (!f.items.length) items.append(el("div", "", "Nothing expected in this stretch."));
-      d1.append(items); list.append(d1);
-      // The Pay Day math, as a waterfall.
-      const rows = []; let run = 0;
-      const add = (k, label, val) => { if (!val) return; rows.push({ k, label, v: val, from: run, to: run + val }); run += val; };
-      add("in", "Into 3iM checking", f.biz);
-      for (const k of f.contractors) add("out", k.name, -k.amount);
-      add("out", "3iM card (about last payday's)", -f.bizcard);
-      rows.push({ k: "sub", label: "Your net", from: 0, to: run });
-      add("out", "Taxes (" + Math.round(f.rate * 100) + "%)", -f.tax);
-      rows.push({ k: "sub", label: "Your take-home", from: 0, to: run });
-      add("in", "Sierra's Thread pay", f.thread);
-      if (f.sierra3im.gross) add("in", "Sierra's Clay pay, after tax", f.sierra3im.gross - f.sierra3im.tax);
-      for (const o of f.other) add("in", o.label, o.amount);
-      add("out", "Held for this half of the month's bills", -f.holding);
-      rows.push({ k: "end", label: "For the cards and savings", from: 0, to: f.available });
-      const d2 = el("details", "pjrow"), s2 = el("summary"), nm2 = el("span", "pjnm"), dot2 = el("i"); dot2.style.background = PJ_ACC[1];
-      nm2.append(dot2, el("span", "", "How it's figured")); const r2 = el("span", "pjr"); r2.append(el("span", "mono", "take-home"), el("b", "", money(f.take, false)));
-      s2.append(nm2, r2); d2.append(s2, pjWaterfall(rows)); list.append(d2);
-      card.append(list); box.append(card);
+      sm.append(h, n, el("span", "pjchev", "▾")); card.append(sm);
+      const body = el("div", "pjbody");
+      // Four numbers at a glance.
+      const tiles = el("div", "pjtiles");
+      const tile = (k, v, c) => { const t = el("div", "pjtile " + (c || "")); t.append(el("span", "mono", k), el("b", "", v)); tiles.append(t); };
+      tile("Coming in to 3iM", money(f.biz, false));
+      tile("Your take-home", money(f.take, false));
+      tile("Cards last payday", f.cards_last == null ? "·" : money(f.cards_last, false));
+      if (f.margin == null) tile("To savings", "·");
+      else if (f.margin >= 0) tile("To savings", money(f.margin, false), "good"); else tile("Short", money(-f.margin, false), "bad");
+      body.append(tiles);
+      const folds = el("div", "pjlist"); folds.style.animation = "none"; folds.style.padding = "4px";
+      // Coming in, client by client, with where each one stands.
+      const over = f.items.filter((it) => it.status === "overdue").length;
+      const ins = f.items.map((it) => {
+        const chip = el("span", "pjchip " + it.status, ST[it.status] || "Estimate");
+        const when = it.status === "overdue" ? "Due " + pjDay(it.due) + ", carried over" : (it.status === "paid" ? "Landed about " : "Lands about ") + pjDay(it.lands);
+        return line(it.client + (it.ref ? " " + it.ref : ""), it.amount, { sub: [chip, el("span", "", when + (it.note && it.status !== "overdue" ? " · " + it.note : ""))] });
+      });
+      if (!ins.length) ins.push(line("Nothing expected in this stretch", 0));
+      folds.append(fold("Coming in" + (over ? " · " + over + " overdue" : ""), money(f.biz, false), PJ_ACC[0], ins));
+      // Out of 3iM before it reaches you.
+      const outs = [...f.contractors.map((k) => line(k.name, -k.amount, { neg: true })), line("3iM card", -f.bizcard, { neg: true, sub: [el("span", "", "About what you paid last payday")] }),
+        line("Taxes (" + Math.round(f.rate * 100) + "%)", -f.tax, { neg: true }), line("Your take-home", f.take, { tot: true })];
+      folds.append(fold("Going out of 3iM", "−" + money(f.contractors_total + f.bizcard + f.tax, false), PJ_ACC[2], outs));
+      // Into personal checking, and what's held for bills.
+      const hh = [line("Your take-home", f.take), line("Sierra's Thread pay", f.thread)];
+      if (f.sierra3im.gross) hh.push(line("Sierra's Clay pay, after tax", f.sierra3im.gross - f.sierra3im.tax));
+      for (const o of f.other) hh.push(line(o.label, o.amount));
+      hh.push(line("Held for bills (half the month)", -f.holding, { neg: true }), line("For the cards and savings", f.available, { tot: true }));
+      folds.append(fold("Household", money(f.available, false), PJ_ACC[1], hh));
+      body.append(folds); card.append(body); box.append(card);
     });
     const foot = el("div", "mono pjfoot");
-    foot.append("Invoiced amounts where Teller has billed, otherwise retainer plus Est. Commission (est.), timed by when each client usually pays. Pay Day is the real count.");
+    foot.append("Estimates. Each client is timed by how many days after the due date they usually pay; anything unpaid carries to the next payday. Pay Day is the real count.");
     box.append(foot);
   }
   function renderProj(P) {
