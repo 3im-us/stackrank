@@ -519,7 +519,7 @@
   .hask { display: none; align-items: center; gap: 12px; background: var(--white); border-radius: 20px; padding: 16px 18px; font-size: 16px; }
   .hask.on { display: flex; } .hask i { width: 10px; height: 10px; background: var(--orange); transform: rotate(45deg); border-radius: 2px; flex: none; } .hask span { opacity: .7; }
   .hgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-  .hgap { grid-column: 1 / -1; height: 6px; }
+  .hgap { grid-column: 1 / -1; font-size: 10px; letter-spacing: .04em; opacity: .45; padding: 14px 4px 0; margin-bottom: -4px; } .hgap:first-child { padding-top: 0; }
   .htile { position: relative; aspect-ratio: 1; border-radius: 26px; background: var(--white); display: flex; flex-direction: column; justify-content: flex-end; gap: 3px; padding: 16px; text-align: left; overflow: hidden; transition: transform .25s cubic-bezier(.2,.85,.2,1), opacity .2s, background .2s, box-shadow .2s; animation: rise .5s cubic-bezier(.2,.85,.2,1) both; }
   .htile:nth-child(2) { animation-delay: .04s; } .htile:nth-child(3) { animation-delay: .08s; } .htile:nth-child(5) { animation-delay: .12s; } .htile:nth-child(6) { animation-delay: .16s; } .htile:nth-child(7) { animation-delay: .2s; } .htile:nth-child(8) { animation-delay: .24s; }
   .htile:hover:not([disabled]) { transform: translateY(-3px); } .htile:active:not([disabled]) { transform: scale(.97); }
@@ -1344,20 +1344,24 @@
     HD = H;
     try { if (navigator.setAppBadge) { if (H.unranked) navigator.setAppBadge(H.unranked); else navigator.clearAppBadge(); } } catch {}
     const f = H.fin || {}, resume = (H.resume || [])[0];
+    // Grouped by what goes together (Zach, Dec 8): the business (Sol and the clients), his time (what's next, what goes
+    // first, the map of his head), then his own money (today's payday, what's ahead, how it's gone, what it's building).
     const T = [
+      "3iM",
       { name: "Sol", k: "sol chat talk message ask solari", mark: HM.sol, go: () => solOpen() },
-      { name: "Rank tasks", k: "stack rank rank tasks everything priorities clients", mark: HM.rank, hot: !!(H.unranked || resume), st: resume ? "Resume" : H.unranked ? H.unranked + " new" : "", go: ranksOpen },
-      { name: "Next 3 days", k: "next 3 days week schedule calendar soon", mark: HM.next, go: (t) => startScope("Next 3 days", t), off: H.next3 != null && H.next3 < 3 },
-      { name: "Mind map", k: "mind map map areas spaces head", mark: HM.map, go: openMap },
       { name: "Clients", k: "clients client roster accounts ads roas brief owed", mark: HM.clients, go: () => clOpen() },
-      null,
+      "Your time",
+      { name: "Next 3 days", k: "next 3 days week schedule calendar soon", mark: HM.next, go: (t) => startScope("Next 3 days", t), off: H.next3 != null && H.next3 < 3 },
+      { name: "Rank tasks", k: "stack rank rank tasks everything priorities clients", mark: HM.rank, hot: !!(H.unranked || resume), st: resume ? "Resume" : H.unranked ? H.unranked + " new" : "", go: ranksOpen },
+      { name: "Mind map", k: "mind map map areas spaces head", mark: HM.map, go: openMap },
+      "Personal finances",
       { name: "Pay Day", k: "pay day payday money paycheck transfer cards", mark: HM.pay, hot: f.ready && f.status !== "finished", st: f.status === "open" ? "In progress" : f.ready && f.status !== "finished" ? "Ready" : "", go: () => finOpen("payday") },
-      { name: "Insights", k: "insights money history compare net cards saved", mark: HM.ins, go: () => finOpen("insights") },
       { name: "Projections", k: "projections forecast future totals monthly family earnings", mark: HM.proj, go: projOpen },
+      { name: "Insights", k: "insights money history compare net cards saved", mark: HM.ins, go: () => finOpen("insights") },
       { name: "Savings", k: "savings goals save emergency retirement 401k stocks", mark: HM.save, go: savOpen }];
     const g = $("hgrid"); g.innerHTML = "";
     for (const t of T) {
-      if (!t) { g.append(el("span", "hgap")); continue; }
+      if (typeof t === "string") { g.append(el("span", "hgap mono", t)); continue; }
       const b = el("button", "htile" + (t.hot ? " hot" : "") + (t.soon ? " soon" : "")); b.dataset.k = t.k;
       if (t.st) b.append(el("span", "hst", t.st));
       const mk = el("span", "hg"); mk.innerHTML = '<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2">' + t.mark + "</svg>"; b.append(mk, el("b", "", t.name));
