@@ -1271,7 +1271,7 @@
     ins: '<path d="M12 76l26-22 20 12 30-38"/><path d="M84 24l5 5-5 5-5-5z" fill="currentColor"/><path d="M12 88h76" stroke-opacity=".35"/>',
     proj: '<path d="M12 72c22 0 30-14 44-26s20-20 32-22" stroke-dasharray="4 6"/>',
     save: '<circle cx="50" cy="50" r="38"/><circle cx="50" cy="50" r="24"/><circle cx="50" cy="50" r="10"/>' };
-  let HD = null;
+  let HD = null, homeNext = null;
   // Any wait over a moment shows the same breathing mark, full screen, until the next screen is ready.
   let loadN = 0, loadT = null;
   function withLoader(p) {
@@ -1285,9 +1285,19 @@
     let H;
     if (demo) H = { fin: { payday: new Date().toLocaleDateString("en-CA"), next: new Date(Date.now() + 15 * 864e5).toLocaleDateString("en-CA"), ready: true, status: "new" }, total: 29, next3: 11, unranked: 5, scopes: [{ name: "Clay", count: 13 }, { name: "3iM", count: 6 }, { name: "Casted Rings", count: 4 }, { name: "Trail Utility", count: 3 }, { name: "Adaygo", count: 2 }, { name: "Varaluz", count: 1 }], map: { at: new Date(Date.now() - 9 * 864e5).toISOString(), top: ["Casted Rings", "Clay", "Bureau"] } };
     else {
-      let r; try { r = await withLoader(fetch(API + "?k=" + encodeURIComponent(key))); } catch { return fail("Can't reach Sol.", "Check your connection and reload"); }
-      H = await r.json().catch(() => null);
-      if (!r.ok || !H) return fail("This link is done.", (H && H.error) || "Ask Sol for your app link again");
+      // Opens instantly (Zach, Dec 8: "The app takes a little too long to load"): the home screen draws from the last
+      // copy this device saw, then quietly redraws when Sol's fresh numbers arrive. Only the first open ever waits.
+      let cached = null; try { cached = JSON.parse(localStorage.getItem("bureau.home") || "null"); } catch {}
+      const getFresh = () => fetch(API + "?k=" + encodeURIComponent(key)).then(async (r) => { const j = await r.json().catch(() => null); if (!r.ok || !j) throw Object.assign(new Error("bad"), { j }); try { localStorage.setItem("bureau.home", JSON.stringify(j)); } catch {} return j; });
+      if (homeNext) { H = homeNext; homeNext = null; }
+      else if (cached) {
+        H = cached;
+        getFresh().then((j) => { if ($("home").classList.contains("on")) { homeNext = j; home(); } else HD = j; })
+          .catch((e) => { if (e && e.j) { try { localStorage.removeItem("bureau.home"); } catch {} fail("This link is done.", e.j.error || "Ask Sol for your app link again"); } });
+      } else {
+        try { H = await withLoader(getFresh()); }
+        catch (e) { return e && e.j ? fail("This link is done.", e.j.error || "Ask Sol for your app link again") : fail("Can't reach Sol.", "Check your connection and reload"); }
+      }
     }
     HD = H;
     try { if (navigator.setAppBadge) { if (H.unranked) navigator.setAppBadge(H.unranked); else navigator.clearAppBadge(); } } catch {}
@@ -2941,10 +2951,22 @@
     let P;
     if (demo) P = PJ_DEMO;
     if (!demo) {
-      let r, h; try { [r, h] = await withLoader(Promise.all([fetch(API + "?proj=1&k=" + encodeURIComponent(key)), fetch(API + "?fin=history&k=" + encodeURIComponent(key)).catch(() => null)])); } catch { return fail("Can't reach Sol.", "Check your connection and reload"); }
-      P = await r.json().catch(() => null);
-      if (!r.ok || !P || !P.sections) { toast((P && P.error) || "Couldn't read the sheet."); return; }
-      const hj = h && h.ok ? await h.json().catch(() => null) : null; P.hist = (hj && hj.paydays) || [];
+      // Like the home screen: the last copy draws at once, then the live sheet replaces it (Zach, Dec 8).
+      const get = async () => {
+        const [r, h] = await Promise.all([fetch(API + "?proj=1&k=" + encodeURIComponent(key)), fetch(API + "?fin=history&k=" + encodeURIComponent(key)).catch(() => null)]);
+        const j = await r.json().catch(() => null);
+        if (!r.ok || !j || !j.sections) throw Object.assign(new Error("bad"), { j });
+        const hj = h && h.ok ? await h.json().catch(() => null) : null; j.hist = (hj && hj.paydays) || [];
+        try { localStorage.setItem("bureau.proj", JSON.stringify(j)); } catch {}
+        return j;
+      };
+      let cached = null; try { cached = JSON.parse(localStorage.getItem("bureau.proj") || "null"); } catch {}
+      if (cached) {
+        renderProj(cached); show("proj");
+        get().then((j) => { if ($("proj").classList.contains("on")) renderProj(j); }).catch(() => {});
+        return;
+      }
+      try { P = await withLoader(get()); } catch (e) { if (e && e.j) { toast(e.j.error || "Couldn't read the sheet."); return; } return fail("Can't reach Sol.", "Check your connection and reload"); }
     }
     else P = { ...P, hist: finDemo().history };
     renderProj(P); show("proj");
