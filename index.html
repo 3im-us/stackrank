@@ -393,6 +393,73 @@
   .pjln .neg b { color: var(--orange); } .pjln .tot { font-weight: 600; } .pjln .tot b { font-weight: 600; }
   .pjchip { padding: 2px 7px; border-radius: 99px; background: var(--fog); opacity: 1; } .pjchip.paid { background: rgba(28,138,78,.12); color: var(--green); }
   .pjchip.overdue { background: rgba(231,75,37,.14); color: var(--orange); } .pjchip.invoiced { background: rgba(129,159,214,.18); color: #4F6FA8; }
+  /* THE BUREAU, preview (Zach, Dec 8): where Zach, Sam and the bots talk. A lobby directory of desks, rooms and client
+     rooms; approvals arrive as paper slips that get stamped; each client room opens on its Rolodex card. Dense on
+     purpose: rows, not cards. Sol floats over every screen. */
+  #bu.on { gap: 8px; }
+  .bugrid { display: grid; gap: 10px; min-width: 0; }
+  @media (min-width: 900px) { .bugrid { grid-template-columns: 300px minmax(0, 1fr); align-items: start; } .bugrid .bulist { position: sticky; top: 12px; max-height: calc(100dvh - 90px); overflow: auto; } }
+  .buhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .buhead h1 { font-size: 34px; }
+  .buwho { display: inline-flex; background: var(--white); border-radius: 99px; padding: 3px; } .buwho button { font-family: var(--mono); font-size: 10px; padding: 6px 11px; border-radius: 99px; opacity: .5; }
+  .buwho button.on { background: var(--ink); color: var(--fog); opacity: 1; }
+  .bupre { font-family: var(--mono); font-size: 9px; letter-spacing: .06em; opacity: .5; text-transform: uppercase; }
+  .bulist { background: var(--white); border-radius: 22px; padding: 6px; display: grid; min-width: 0; }
+  .busec { font-family: var(--mono); font-size: 9.5px; letter-spacing: .06em; opacity: .45; padding: 10px 10px 4px; display: flex; justify-content: space-between; }
+  .burow { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 2px 10px; align-items: center; padding: 7px 10px; border-radius: 14px; text-align: left; width: 100%; }
+  .burow:hover, .burow.on { background: var(--fog); }
+  .burow .nm { font-size: 15px; font-weight: 500; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .burow .ln { grid-column: 2; font-size: 13px; opacity: .55; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: -2px; }
+  .burow .av { grid-row: span 2; }
+  .burow .meta { grid-row: span 2; display: grid; justify-items: end; gap: 3px; font-family: var(--mono); font-size: 9px; opacity: .6; }
+  .burow .cnt { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 99px; background: var(--ink); color: var(--fog); display: grid; place-items: center; font-size: 9.5px; opacity: 1; }
+  .burow .cnt.hot { background: var(--orange); color: #fff; }
+  .burow.muted { opacity: .55; }
+  .av { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: var(--fog); flex: none; font-family: var(--serif); font-style: italic; font-size: 16px; }
+  .av svg { width: 62%; height: 62%; } .av.h-zach { background: var(--pink); color: #1D1D1B; } .av.h-sam { background: var(--blue); color: #1D1D1B; }
+  .av.room { background: var(--fog); color: var(--ink); font-family: var(--mono); font-style: normal; font-size: 13px; } .av.client { background: transparent; border: 1.5px solid currentColor; color: var(--ink); font-size: 14px; }
+  .av.client.sam { border-style: dashed; }
+  /* A room */
+  .buroom { display: grid; gap: 8px; min-width: 0; }
+  .burh { display: flex; align-items: center; gap: 10px; background: var(--white); border-radius: 22px; padding: 10px 14px; min-width: 0; }
+  .burh .back { font-size: 18px; opacity: .5; padding: 2px 6px 2px 0; } @media (min-width: 900px) { .burh .back { display: none; } }
+  .burh b { font-size: 18px; font-weight: 500; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .burh .sub { font-family: var(--mono); font-size: 9px; opacity: .5; }
+  .burh .who { margin-left: auto; display: flex; } .burh .who .av { width: 22px; height: 22px; font-size: 12px; margin-left: -6px; box-shadow: 0 0 0 2px var(--white); }
+  /* The client's Rolodex card: an index card on its tab, ruled lines, the numbers that matter. */
+  .rdx { position: relative; margin-top: 10px; background: #FBF8F1; color: #1D1D1B; border-radius: 6px 14px 14px 14px; padding: 12px 14px 10px; box-shadow: 0 1px 0 rgba(0,0,0,.06), 0 10px 24px -18px rgba(0,0,0,.5);
+    background-image: repeating-linear-gradient(transparent 0 23px, rgba(129,159,214,.28) 23px 24px); background-position: 0 34px; }
+  .rdx::before { content: attr(data-tab); position: absolute; top: -10px; left: 0; height: 12px; padding: 0 12px; border-radius: 6px 6px 0 0; background: #FBF8F1; font-family: var(--mono); font-size: 8.5px; line-height: 13px; letter-spacing: .08em; text-transform: uppercase; color: rgba(29,29,27,.55); }
+  .rdx .rl { position: absolute; left: 34px; top: 0; bottom: 0; width: 1px; background: rgba(231,75,37,.35); }
+  .rdx .rr { display: flex; flex-wrap: wrap; gap: 4px 18px; padding-left: 30px; font-size: 13.5px; line-height: 24px; }
+  .rdx .rr b { font-weight: 600; font-variant-numeric: tabular-nums; } .rdx .rr .bad { color: #E74B25; } .rdx .rr .good { color: #1C8A4E; }
+  .rdx .bugo { position: absolute; right: 6px; top: -15px; font-family: var(--mono); font-size: 9px; text-decoration: underline; text-underline-offset: 3px; opacity: .6; }
+  @media (prefers-color-scheme: dark) { .rdx, .rdx::before { background-color: #E9E4D8; } }
+  .bumsgs { display: grid; gap: 2px; background: var(--white); border-radius: 22px; padding: 8px 6px; min-width: 0; }
+  .bum { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 0 10px; padding: 5px 8px; border-radius: 12px; }
+  .bum .buhd { display: flex; align-items: baseline; gap: 8px; } .bum .buhd b { font-size: 14px; font-weight: 600; } .bum .buhd span { font-family: var(--mono); font-size: 9px; opacity: .45; }
+  .bum .tx { font-size: 15px; line-height: 1.42; overflow-wrap: anywhere; } .bum.cont { padding-top: 0; } .bum.cont .av { visibility: hidden; height: 0; } .bum.cont .buhd { display: none; }
+  .bum .tag { font-family: var(--mono); font-size: 8.5px; padding: 1px 6px; border-radius: 99px; background: rgba(231,75,37,.14); color: var(--orange); margin-right: 6px; vertical-align: 2px; }
+  .bum .thr { display: inline-flex; gap: 6px; align-items: center; margin-top: 4px; font-family: var(--mono); font-size: 9.5px; opacity: .6; }
+  .bucc { display: inline-flex; align-items: center; gap: 5px; padding: 0 7px 0 5px; border-radius: 99px; background: var(--fog); font-size: 13.5px; font-weight: 500; cursor: pointer; vertical-align: 1px; }
+  .bucc::before { content: ""; width: 6px; height: 6px; transform: rotate(45deg); border-radius: 1px; background: currentColor; opacity: .7; }
+  /* An approval is a paper slip: torn top, carbon mono type, two buttons; approving stamps it. */
+  .slip { position: relative; margin: 6px 0 4px; background: #FBF8F1; color: #1D1D1B; border-radius: 4px; padding: 14px 14px 12px; box-shadow: 0 8px 20px -14px rgba(0,0,0,.45); max-width: 420px; overflow: hidden;
+    -webkit-mask: radial-gradient(circle 4px at 8px 0, transparent 98%, #000) -4px 0 / 16px 100% repeat-x; mask: radial-gradient(circle 4px at 8px 0, transparent 98%, #000) -4px 0 / 16px 100% repeat-x; }
+  .slip .k { font-family: var(--mono); font-size: 9px; letter-spacing: .08em; text-transform: uppercase; opacity: .55; display: flex; justify-content: space-between; }
+  .slip .t { font-size: 15px; margin: 6px 0 4px; } .slip .amt { font-family: var(--serif); font-style: italic; font-size: 30px; line-height: 1; margin-bottom: 4px; }
+  .slip .bt { display: flex; gap: 8px; margin-top: 10px; } .slip .bt button { font-family: var(--mono); font-size: 10px; padding: 8px 12px; border-radius: 99px; background: rgba(29,29,27,.08); }
+  .slip .bt button.yes { background: #1D1D1B; color: #FBF8F1; }
+  .slip .stamp { position: absolute; right: 14px; top: 22px; font-family: var(--mono); font-size: 15px; font-weight: 700; letter-spacing: .14em; color: #E74B25; border: 2.5px solid #E74B25; border-radius: 6px; padding: 4px 9px; transform: rotate(-12deg) scale(2.2); opacity: 0; transition: transform .28s cubic-bezier(.3,1.6,.5,1), opacity .2s; mix-blend-mode: multiply; }
+  .slip.stamped .stamp { opacity: .85; transform: rotate(-12deg) scale(1); } .slip.stamped .bt { opacity: .35; pointer-events: none; }
+  .slip.held .stamp { color: #6b6b66; border-color: #6b6b66; }
+  .bubar { position: sticky; bottom: 0; display: flex; gap: 8px; padding: 6px 0 calc(8px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--fog) 35%); }
+  .bubar input { flex: 1; min-width: 0; font: inherit; font-size: 16px; border: 0; outline: 0; border-radius: 22px; padding: 12px 16px; background: var(--white); color: var(--ink); }
+  .bubar button { width: 44px; height: 44px; border-radius: 50%; background: var(--orange); color: #fff; font-size: 18px; flex: none; }
+  /* Sol floats over every screen (Zach, Dec 8). */
+  .solfab { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: calc(84px + env(safe-area-inset-bottom)); width: 50px; height: 50px; border-radius: 50%; background: var(--ink); display: none; place-items: center; z-index: 40;
+    box-shadow: 0 12px 28px -12px rgba(0,0,0,.55); transition: transform .2s; }
+  .solfab i { width: 14px; height: 14px; border-radius: 3px; transform: rotate(45deg); background: var(--orange); animation: hbreathe 3.6s ease-in-out infinite, solc 32s ease-in-out infinite; }
+  .solfab:active { transform: scale(.92); } body.fab .solfab { display: grid; }
   /* SOL in the app (Zach, Dec 8): his DM with her. Her words on white, his on ink; the bar stays at the bottom. */
   #sol.on { min-height: calc(100dvh - 60px); }
   .chlog { display: flex; flex-direction: column; gap: 8px; padding: 4px 0 12px; flex: 1; min-width: 0; }
@@ -519,7 +586,7 @@
   .hask { display: none; align-items: center; gap: 12px; background: var(--white); border-radius: 20px; padding: 16px 18px; font-size: 16px; }
   .hask.on { display: flex; } .hask i { width: 10px; height: 10px; background: var(--orange); transform: rotate(45deg); border-radius: 2px; flex: none; } .hask span { opacity: .7; }
   .hgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-  .hgap { grid-column: 1 / -1; font-size: 10px; letter-spacing: .04em; opacity: .45; padding: 14px 4px 0; margin-bottom: -4px; } .hgap:first-child { padding-top: 0; }
+  .hgap { grid-column: 1 / -1; font-size: 10px; letter-spacing: .04em; text-transform: none; opacity: .45; padding: 14px 4px 0; margin-bottom: -4px; } .hgap:first-child { padding-top: 0; }
   .htile { position: relative; aspect-ratio: 1; border-radius: 26px; background: var(--white); display: flex; flex-direction: column; justify-content: flex-end; gap: 3px; padding: 16px; text-align: left; overflow: hidden; transition: transform .25s cubic-bezier(.2,.85,.2,1), opacity .2s, background .2s, box-shadow .2s; animation: rise .5s cubic-bezier(.2,.85,.2,1) both; }
   .htile:nth-child(2) { animation-delay: .04s; } .htile:nth-child(3) { animation-delay: .08s; } .htile:nth-child(5) { animation-delay: .12s; } .htile:nth-child(6) { animation-delay: .16s; } .htile:nth-child(7) { animation-delay: .2s; } .htile:nth-child(8) { animation-delay: .24s; }
   .htile:hover:not([disabled]) { transform: translateY(-3px); } .htile:active:not([disabled]) { transform: scale(.97); }
@@ -941,6 +1008,9 @@
     </section>
     <!-- Projections (Zach, Dec 1): the Totals tab of the 3iM Clients sheet, read live every time it opens. -->
     <section class="screen" id="proj"><div class="fnav"><button class="home" id="pjback" aria-label="Back to 3iM">3iM</button></div><div id="pjmain" style="display:grid;gap:12px"></div></section>
+    <!-- THE BUREAU, preview (Zach, Dec 8). -->
+    <section class="screen" id="bu"><div class="fnav"><button class="home" id="buback" aria-label="Back to 3iM">3iM</button><span class="bupre">Preview · sample data</span></div><div class="bugrid" id="bumain"></div></section>
+    <button class="solfab" id="solfab" aria-label="Sol"><i></i></button>
     <!-- SOL in the app (Zach, Dec 8). -->
     <section class="screen" id="sol"><div class="fnav"><button class="home" id="chback" aria-label="Back to 3iM">3iM</button></div>
       <div class="chlog" id="chlog"></div><div class="chtype" id="chtype"><i></i><i></i><i></i></div>
@@ -1053,7 +1123,7 @@
   const qs = new URLSearchParams(location.search), demo = qs.has("demo");
   let token = qs.get("t");
   const $ = (id) => document.getElementById(id);
-  const show = (id) => { document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("on", s.id === id)); document.body.classList.toggle("wide", id === "map"); document.body.classList.toggle("fin", /^(payday|paydone|insights|paysettings|home|ranks|load|proj|sav|cl|sol)$/.test(id)); if (id !== "map" && document.body.classList.contains("full")) $("zfull").click(); window.scrollTo(0, 0); };
+  const show = (id) => { document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("on", s.id === id)); document.body.classList.toggle("wide", id === "map"); document.body.classList.toggle("fin", /^(payday|paydone|insights|paysettings|home|ranks|load|proj|sav|cl|sol|bu)$/.test(id)); document.body.classList.toggle("fab", /^(bu|cl|proj|sav|ranks|payday|insights)$/.test(id) && !(id === "bu" && BU && BU.room === "d:sol")); if (id !== "map" && document.body.classList.contains("full")) $("zfull").click(); window.scrollTo(0, 0); };
   const pad = (n) => String(n).padStart(2, "0");
   const store = { get: (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 
@@ -1311,6 +1381,7 @@
     ins: '<path d="M12 76l26-22 20 12 30-38"/><path d="M84 24l5 5-5 5-5-5z" fill="currentColor"/><path d="M12 88h76" stroke-opacity=".35"/>',
     proj: '<path d="M12 72c22 0 30-14 44-26s20-20 32-22" stroke-dasharray="4 6"/>',
     sol: '<ellipse cx="50" cy="46" rx="38" ry="26"/><path d="M30 68l-8 16 22-11"/><path class="hpulse" d="M50 39l7 7-7 7-7-7z" fill="currentColor"/>',
+    bureau: '<path d="M14 84h72M20 84V40l30-18 30 18v44"/><path d="M34 84V54h32v30M42 54v30M58 54v30"/><path d="M50 30l4 4-4 4-4-4z" fill="currentColor"/>',
     clients: '<circle cx="34" cy="38" r="12"/><circle cx="66" cy="38" r="12"/><path d="M14 78c2-14 10-20 20-20s18 6 20 20M46 78c2-14 10-20 20-20s18 6 20 20"/><path d="M50 14l4 4-4 4-4-4z" fill="currentColor"/>',
     save: '<circle cx="50" cy="50" r="38"/><circle cx="50" cy="50" r="24"/><circle cx="50" cy="50" r="10"/>' };
   let HD = null, homeNext = null;
@@ -1348,6 +1419,7 @@
     // first, the map of his head), then his own money (today's payday, what's ahead, how it's gone, what it's building).
     const T = [
       "3iM",
+      { name: "Bureau", k: "bureau comms team channels rooms messages sam bots approvals", mark: HM.bureau, st: "Preview", go: () => buOpen() },
       { name: "Sol", k: "sol chat talk message ask solari", mark: HM.sol, go: () => solOpen() },
       { name: "Clients", k: "clients client roster accounts ads roas brief owed", mark: HM.clients, go: () => clOpen() },
       "Your time",
@@ -3637,6 +3709,152 @@
     holder.append(svg);
   }
 
+  // ---------- THE BUREAU, preview (Zach, Dec 8: "a place where both me and Sam can communicate with each bot privately
+  // and publicly and things are segmented out right ... a future comms platform for what 3iM is becoming") ----------
+  // Not wired yet: sample data only, so he can shape the layout. Segmented four ways: what needs him (approval slips),
+  // Desks (private, one per bot and the other person), Rooms (shared), and one room per client (Sol and Dex and
+  // Thursday post there; each opens on its Rolodex card). The Zach / Sam switch shows what each of them would see:
+  // Sam gets no Teller desk, no Approvals, no Kitchen Table, and no money on the cards.
+  const BU_MARK = {
+    sol: '<path d="M50 30l20 20-20 20-20-20z" fill="#E74B25" stroke="none"/>',
+    teller: '<g fill="none" stroke="currentColor" stroke-width="6"><ellipse cx="50" cy="36" rx="28" ry="10"/><path d="M22 36v14a28 10 0 0 0 56 0V36M22 52v14a28 10 0 0 0 56 0V52"/></g>',
+    dex: '<g fill="none" stroke="currentColor" stroke-width="6"><rect x="18" y="32" width="64" height="44" rx="6"/><path d="M32 32v-8h16v8M30 50h40M30 62h26"/></g>',
+    thursday: '<path d="M16 70l22-20 14 10 32-30" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>' };
+  const BU_WHO = { sol: "Sol", teller: "Teller", dex: "Dex", thursday: "Thursday", zach: "Zach", sam: "Sam" };
+  function buAv(who, kind) {
+    const a = el("span", "av");
+    if (BU_MARK[who]) a.innerHTML = '<svg viewBox="0 0 100 100">' + BU_MARK[who] + "</svg>";
+    else if (who === "zach" || who === "sam") { a.classList.add("h-" + who); a.textContent = who[0].toUpperCase(); }
+    else if (kind === "client") { a.classList.add("client"); a.textContent = who[0]; }
+    else { a.classList.add("room"); a.textContent = kind || "#"; }
+    return a;
+  }
+  const BU_CLIENTS = [
+    { name: "Juniper Supply", owner: "zach", spend: 4120, roas: 3.4, was: 3.0, renew: "Dec 16", owed: 0 },
+    { name: "Fieldnote Co.", owner: "zach", spend: 2310, roas: 2.1, was: 2.7, renew: "Dec 26", owed: 1820 },
+    { name: "Pinecrest Candle", owner: "sam", spend: 980, roas: 4.2, was: 3.9, renew: "Jan 1", owed: 0 },
+    { name: "Wildwood Pet", owner: "sam", spend: 1460, roas: 1.6, was: 2.2, renew: "Dec 20", owed: 0 }];
+  const ago = (m) => new Date(Date.now() - m * 60e3).toISOString();
+  // Messages: [who, text, minutesAgo, extra]. {Name} is a client chip; extra.alert marks an ALERT, extra.thread a reply count, extra.slip an approval.
+  const BU_ROOMS = {
+    "d:sol": { name: "Sol", kind: "desk", who: "sol", line: "Morning. Two things need you.", msgs: [["sol", "Morning. Two things need you in Approvals. Meetings: {Juniper Supply} at 2.", 300], ["zach", "Push the Fieldnote audit to tomorrow", 120], ["sol", "Done. It's first thing tomorrow, 9:30.", 119]] },
+    "d:teller": { name: "Teller", kind: "desk", who: "teller", zachOnly: true, line: "Fieldnote's invoice is drafted.", msgs: [["teller", "Fieldnote's December invoice is drafted: $2,310 commission plus the $1,500 retainer. It's in Approvals.", 90]] },
+    "d:dex": { name: "Dex", kind: "desk", who: "dex", line: "Wildwood's contract is signed.", msgs: [["dex", "Good news. {Wildwood Pet} signed this morning. Their Renew event is on the 20th.", 200]] },
+    "d:thursday": { name: "Thursday", kind: "desk", who: "thursday", line: "Reports go out Thursday at 9.", msgs: [["thursday", "All four reports are reconciled. They go out Thursday at 9:07.", 400]] },
+    "d:sam": { name: "Sam", kind: "desk", who: "sam", forZach: true, line: "Can you look at Wildwood's ad sets?", unread: 1, msgs: [["sam", "Can you look at {Wildwood Pet}'s ad sets when you get a sec? ROAS dipped and I'm not sure if it's the new creative.", 25]] },
+    "d:zach": { name: "Zach", kind: "desk", who: "zach", forSam: true, line: "Yep, I'll look after lunch.", msgs: [["sam", "Can you look at {Wildwood Pet}'s ad sets when you get a sec?", 25], ["zach", "Yep, I'll look after lunch.", 12]] },
+    "r:approvals": { name: "Approvals", kind: "room", mark: "✓", zachOnly: true, line: "2 waiting", unread: 2, hot: true, msgs: [
+      ["teller", "", 90, { slip: { k: "Invoice · Teller", t: "Fieldnote Co., December", amt: "$3,810", note: "Retainer $1,500 + 10% of $23,100 revenue" } }],
+      ["dex", "", 60, { slip: { k: "Contract · Dex", t: "Pinecrest Candle renewal, 6 months", amt: "$1,250/mo", note: "Same terms, new start Jan 1" } }]] },
+    "r:front": { name: "Front Office", kind: "room", mark: "#", line: "Sam: Wildwood creative is live", members: ["zach", "sam", "sol", "dex", "thursday"], msgs: [["sam", "New creative for {Wildwood Pet} is live as of this morning.", 180], ["sol", "Noted. I'll watch it through the weekend and bring it to BLUE HOUR Monday.", 178, { thread: 2 }], ["zach", "Nice. Let's give it 4 days before touching anything.", 150]] },
+    "r:kitchen": { name: "Kitchen Table", kind: "room", mark: "#", zachOnly: true, line: "Your orders to the team", members: ["zach", "sol", "teller", "dex", "thursday"], msgs: [["zach", "From now on, Fieldnote's reports should lead with new customers.", 2000], ["sol", "Got it. Saved that for Thursday.", 1999]] },
+    "r:bluehour": { name: "BLUE HOUR", kind: "room", mark: "◐", line: "Monday at blue hour", members: ["zach", "sam", "sol"], msgs: [["sol", "BLUE HOUR. Steady week. {Juniper Supply} is up, {Fieldnote Co.} is soft on ROAS, and {Wildwood Pet} has new creative in its first days.", 4300, { thread: 4 }]] },
+    "r:alerts": { name: "Alerts", kind: "room", mark: "!", line: "Fieldnote: zero purchases 3 days", unread: 1, members: ["zach", "sam", "sol"], msgs: [["sol", "{Fieldnote Co.} spent $410 since Friday with zero purchases in Meta, but Shopify has orders. Probably tracking. Want me to block 30 minutes?", 45, { alert: true }]] },
+    "r:reports": { name: "Reports", kind: "room", mark: "▤", line: "4 reports, Thursday", members: ["zach", "sam", "thursday"], msgs: [["thursday", "This week's reports: {Juniper Supply}, {Fieldnote Co.}, {Pinecrest Candle}, {Wildwood Pet}.", 6000]] },
+    "r:playbook": { name: "Playbook", kind: "room", mark: "§", line: "How we test creative", members: ["zach", "sam", "sol"], msgs: [["sam", "When do we kill a creative test?", 3000], ["sol", "Per the PLAYBOOK: after 2x the target CPA with no purchase, or 7 days, whichever comes first.", 2990]] },
+    "r:handoffs": { name: "Handoffs", kind: "room", mark: "⇄", muted: true, line: "The bots, passing work", members: ["sol", "teller", "dex", "thursday"], msgs: [["dex", "HANDOFF to Teller: {Wildwood Pet} signed. First invoice on the 20th.", 200], ["teller", "Taken. Drafting it for the 20th.", 199]] },
+  };
+  for (const c of BU_CLIENTS) BU_ROOMS["c:" + c.name] = { name: c.name, kind: "client", client: c, line: c.owner === "sam" ? "Sam's client" : "Renews " + c.renew, members: [c.owner, "sol", "thursday", "dex"], unread: c.roas < c.was - 0.4 ? 1 : 0,
+    msgs: [["thursday", "Last 7 days: $" + c.spend.toLocaleString() + " spent, ROAS " + c.roas.toFixed(1) + "x (was " + c.was.toFixed(1) + "x).", 600], ["sol", c.roas < c.was ? "Down a bit from last week. Nothing to act on yet; I'll flag it if it holds." : "Up from last week. Nice.", 590]] };
+  var BU = null;
+  const buSees = (r, who) => !(r.zachOnly && who !== "zach") && !(r.forZach && who !== "zach") && !(r.forSam && who !== "sam");
+  $("buback").onclick = () => { history.replaceState(null, "", location.pathname + location.search); home(); };
+  $("solfab").onclick = () => { if ($("bu").classList.contains("on")) { BU.room = "d:sol"; buDraw(); } else solOpen(); };
+  function buOpen() {
+    BU = BU || { who: "zach", room: null };
+    $("scope").textContent = "Bureau"; history.replaceState(null, "", "#bureau");
+    if (!BU.room && matchMedia("(min-width: 900px)").matches) BU.room = "d:sol";
+    buDraw(); show("bu");
+  }
+  function buText(t) {
+    const x = el("div", "tx");
+    for (const part of String(t).split(/(\{[^}]+\})/)) {
+      const m = part.match(/^\{(.+)\}$/);
+      if (m) { const c = el("span", "bucc", m[1]); c.onclick = () => { BU.room = "c:" + m[1]; buDraw(); }; x.append(c); } else if (part) x.append(document.createTextNode(part));
+    }
+    return x;
+  }
+  function buDraw() {
+    const box = $("bumain"); box.innerHTML = "";
+    const wide = matchMedia("(min-width: 900px)").matches, who = BU.who;
+    if (BU.room && !buSees(BU_ROOMS[BU.room] || {}, who)) BU.room = wide ? "d:sol" : null;
+    document.body.classList.toggle("fab", BU.room !== "d:sol");
+    if (!BU.room || wide) box.append(buList(who));
+    if (BU.room) box.append(buRoom(BU.room, who));
+  }
+  function buList(who) {
+    const wrap = el("div", "bulist");
+    const head = el("div", "buhead"); head.style.padding = "6px 8px 2px";
+    const sw = el("div", "buwho");
+    for (const w of ["zach", "sam"]) { const b = el("button", who === w ? "on" : "", "As " + BU_WHO[w]); b.onclick = () => { BU.who = w; BU.room = matchMedia("(min-width: 900px)").matches ? "d:sol" : null; buDraw(); }; sw.append(b); }
+    head.append(el("h1", "", "Bureau"), sw); wrap.append(head);
+    const row = (id) => {
+      const r = BU_ROOMS[id]; if (!r || !buSees(r, who)) return null;
+      const b = el("button", "burow" + (BU.room === id ? " on" : "") + (r.muted ? " muted" : ""));
+      b.append(r.kind === "client" ? buAv(r.name, "client") : r.who ? buAv(r.who) : buAv(null, r.mark));
+      if (r.kind === "client" && r.client.owner === "sam") b.firstChild.classList.add("sam");
+      b.append(el("span", "nm", r.name));
+      const meta = el("span", "meta"); const last = r.msgs[r.msgs.length - 1];
+      meta.append(el("span", "", buWhen(last[2], true)));
+      if (r.unread) meta.append(el("span", "cnt" + (r.hot ? " hot" : ""), String(r.unread)));
+      b.append(meta, el("span", "ln", r.line));
+      b.onclick = () => { BU.room = id; buDraw(); if (!matchMedia("(min-width: 900px)").matches) scrollTo(0, 0); };
+      return b;
+    };
+    const sec = (title, ids, note) => { const rows = ids.map(row).filter(Boolean); if (!rows.length) return; const h = el("div", "busec"); h.append(el("span", "", title), el("span", "", note || "")); wrap.append(h, ...rows); };
+    sec("Needs you", ["r:approvals"]);
+    sec("Desks", ["d:sol", "d:teller", "d:dex", "d:thursday", "d:sam", "d:zach"], "Private");
+    sec("Rooms", ["r:front", "r:kitchen", "r:bluehour", "r:alerts", "r:reports", "r:playbook", "r:handoffs"], "Shared");
+    sec("Clients", BU_CLIENTS.slice().sort((a, b) => (a.owner === who ? 0 : 1) - (b.owner === who ? 0 : 1)).map((c) => "c:" + c.name), "One room each");
+    return wrap;
+  }
+  const buWhen = (m, short) => { const d = new Date(Date.now() - m * 60e3); return m < 60 ? m + "m" : m < 1440 ? d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) : d.toLocaleDateString("en-US", short ? { weekday: "short" } : { weekday: "short", hour: "numeric", minute: "2-digit" }); };
+  function buRoom(id, who) {
+    const r = BU_ROOMS[id], box = el("div", "buroom");
+    const h = el("div", "burh"), back = el("button", "back", "←"); back.onclick = () => { BU.room = null; buDraw(); };
+    const t = el("div"); t.style.minWidth = "0"; t.append(el("b", "", r.name), el("div", "sub", r.kind === "desk" ? "Private · just you and " + r.name : r.zachOnly ? "Only you" : r.kind === "client" ? (r.client.owner === "sam" ? "Sam's client" : "Zach's client") + " · team and bots" : r.muted ? "The bots' back room · read only" : "Shared room"));
+    h.append(back, t);
+    if (r.members) { const w = el("div", "who"); for (const m of r.members) w.append(buAv(m)); h.append(w); }
+    box.append(h);
+    if (r.kind === "client") {
+      const c = r.client, card = el("div", "rdx"); card.dataset.tab = c.name.slice(0, 1) + " · Rolodex";
+      card.append(el("span", "rl"));
+      const rr = el("div", "rr");
+      const it = (k, v, cls) => { const x = el("span"); x.append(document.createTextNode(k + " "), el("b", cls || "", v)); rr.append(x); };
+      it("7 days", "$" + c.spend.toLocaleString()); it("ROAS", c.roas.toFixed(1) + "x", c.roas >= c.was ? "good" : "bad"); it("Renews", c.renew); it("Owner", BU_WHO[c.owner]);
+      if (who === "zach") it("Owed", c.owed ? "$" + c.owed.toLocaleString() : "Nothing", c.owed ? "bad" : "");
+      card.append(rr); const go = el("button", "bugo", "Client page"); go.onclick = () => toast("The client page opens here once this is wired."); card.append(go);
+      box.append(card);
+    }
+    const ms = el("div", "bumsgs"); let prev = null;
+    for (const [w, text, m, x = {}] of r.msgs) {
+      const row = el("div", "bum" + (prev === w && !x.slip ? " cont" : "")); prev = w;
+      row.append(buAv(w)); const body = el("div"); body.style.minWidth = "0";
+      const hd = el("div", "buhd"); hd.append(el("b", "", BU_WHO[w]), el("span", "", buWhen(m))); body.append(hd);
+      if (x.slip) {
+        const sl = el("div", "slip"), k = el("div", "k"); k.append(el("span", "", x.slip.k), el("span", "", "No. " + (1040 + m)));
+        sl.append(k, el("div", "t", x.slip.t), el("div", "amt", x.slip.amt), el("div", "bupre", x.slip.note));
+        const st = el("div", "stamp", "APPROVED"), bt = el("div", "bt"), yes = el("button", "yes", "Approve"), no = el("button", "", "Not yet");
+        yes.onclick = () => { sl.classList.add("stamped"); try { navigator.vibrate && navigator.vibrate(18); } catch {} };
+        no.onclick = () => { st.textContent = "HELD"; sl.classList.add("stamped", "held"); };
+        bt.append(yes, no); sl.append(bt, st); body.append(sl);
+      } else {
+        const tx = buText(text); if (x.alert) tx.prepend(el("span", "tag", "ALERT")); body.append(tx);
+        if (x.thread) body.append(el("div", "thr", "↳ " + x.thread + " replies"));
+      }
+      row.append(body); ms.append(row);
+    }
+    box.append(ms);
+    if (!r.muted && id !== "r:approvals") {
+      const bar = el("form", "bubar"), inp = el("input"); inp.placeholder = r.kind === "desk" ? "Message " + r.name : "Message " + r.name + ", @ a bot or person";
+      const send = el("button", "", "↑"); send.type = "submit"; bar.append(inp, send);
+      bar.onsubmit = (e) => { e.preventDefault(); if (!inp.value.trim()) return; r.msgs.push([who, inp.value.trim(), 0]); r.line = inp.value.trim(); buDraw(); };
+      box.append(bar);
+    }
+    return box;
+  }
+  addEventListener("resize", () => { if ($("bu").classList.contains("on")) buDraw(); });
+
   // ---------- SOL in the app (Zach, Dec 8: "build chat with Sol in app") ----------
   // His DM with her, read and written here: what he types, what he said to her by voice, and everything she sent him
   // (the brief, the close). Same brain and same memory as Slack, so it's one conversation wherever he says it. A sent
@@ -3876,9 +4094,9 @@
 
   async function boot() {
     const fin = /^#(payday|insights|paysettings)$/.test(location.hash) ? location.hash.slice(1) : null;
-    if (demo) { const d = qs.get("demo"); return d === "home" ? home() : d === "map" ? openMap() : d === "practice" ? practiceStart() : d === "projections" ? projOpen() : d === "clients" ? clOpen() : d === "sol" ? solOpen() : d === "client" ? clPage("Client B") : d === "savings" ? savOpen() : /^(payday|insights|paysettings)$/.test(d) ? finOpen(d) : loadSession(); }
+    if (demo) { const d = qs.get("demo"); return d === "home" ? home() : d === "map" ? openMap() : d === "practice" ? practiceStart() : d === "projections" ? projOpen() : d === "clients" ? clOpen() : d === "sol" ? solOpen() : d === "bureau" ? buOpen() : d === "client" ? clPage("Client B") : d === "savings" ? savOpen() : /^(payday|insights|paysettings)$/.test(d) ? finOpen(d) : loadSession(); }
     if (token) return loadSession();
-    if (key) return location.hash === "#map" ? openMap() : location.hash === "#practice" ? practiceStart() : location.hash === "#projections" ? projOpen() : location.hash === "#sol" ? solOpen() : location.hash === "#clients" ? clOpen() : location.hash.startsWith("#client/") ? clPage(decodeURIComponent(location.hash.slice(8))) : location.hash === "#savings" ? savOpen() : fin ? finOpen(fin) : home();
+    if (key) return location.hash === "#map" ? openMap() : location.hash === "#practice" ? practiceStart() : location.hash === "#projections" ? projOpen() : location.hash === "#sol" ? solOpen() : location.hash === "#bureau" ? buOpen() : location.hash === "#clients" ? clOpen() : location.hash.startsWith("#client/") ? clPage(decodeURIComponent(location.hash.slice(8))) : location.hash === "#savings" ? savOpen() : fin ? finOpen(fin) : home();
     fail("No link.", "Ask Sol for a stack rank, or for your app link");
   }
 
