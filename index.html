@@ -139,7 +139,7 @@
   .board { position: relative; flex: 1; min-height: 380px; height: calc(100dvh - 128px); overflow: hidden; background-color: #ECEAEB; background-image: radial-gradient(rgba(var(--ink-rgb),.22) 1.2px, transparent 1.3px); touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; overscroll-behavior: contain; }
   .board.pan { cursor: grabbing; }
   .world { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; will-change: transform; }
-  .parkline { position: absolute; left: -6000px; width: 12000px; height: 0; border-top: 2px dashed rgba(var(--ink-rgb),.4); cursor: ns-resize; }
+  .parkline { position: absolute; left: -6000px; width: 12000px; height: 0; border-top: 2px dashed rgba(var(--ink-rgb),.4); pointer-events: none; }
   .parkline::before { content: ""; position: absolute; left: 0; right: 0; top: -14px; height: 28px; }
   .parkline::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 6000px; background: rgba(var(--ink-rgb),.05); pointer-events: none; }
   .midline { position: absolute; top: -6000px; width: 0; border-left: 2px dashed rgba(var(--ink-rgb),.25); pointer-events: none; }
@@ -184,7 +184,7 @@
   .ball.r1 { outline: 2.5px solid var(--ink); outline-offset: 5px; }
   .ball.unset { outline: 2px dashed rgba(var(--ink-rgb),.45); outline-offset: 5px; }
   .ball.lift { z-index: 9; box-shadow: 0 12px 26px rgba(var(--shadow-rgb),.28); cursor: grabbing; }
-  .board.av .ball { display: flex; } .board.av .grp, .board.av .parkline span { display: none; } .board.av .parkline { cursor: grab; }
+  .board.av .ball { display: flex; } .board.av .grp, .board.av .parkline span { display: none; } 
   .grp[data-calc] > .tile { cursor: pointer; }
   #avdone { left: 10px; top: 70px; display: none; } .board.av #avdone { display: block; } .board.av .hud.legend { top: 106px; }
   /* Sam's clients: the same card, striped, so his are easy to tell from Zach's. */
@@ -920,7 +920,7 @@
     <!-- Mind map -->
     <section class="screen" id="map">
       <div class="board" id="board">
-        <div class="world" id="world"><div class="midline" id="midline"></div><div class="parkline" id="parkline"><span class="mono">Not on my mind below this line (drag the line)</span></div></div>
+        <div class="world" id="world"><div class="midline" id="midline"></div><div class="parkline" id="parkline"><span class="mono">Not on my mind below this line</span></div></div>
         <div class="axis mono"><span>Should prioritize</span><span>Less</span></div>
         <span class="xl mono">Don't enjoy</span><span class="xr mono">Enjoy</span>
         <div class="hud count mono" id="mleft"></div>
@@ -1949,7 +1949,7 @@
     $("mhint").classList.add("off");
     if (pts.size === 2) { cancelAct(); const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), k: V.k }; return; }
     if (pts.size > 2) return;
-    const bl = e.target.closest(".ball"), ch = e.target.closest(".chip"), tile = e.target.closest(".tile"), line = !AV && e.target.closest(".parkline");
+    const bl = e.target.closest(".ball"), ch = e.target.closest(".chip"), tile = e.target.closest(".tile"), line = false; // the line stays put (Zach, Dec 8: "I don't want it to be movable")
     act = { kind: bl ? "ball" : ch ? "chip" : tile ? "grp" : line ? "line" : "pan", x0: e.clientX, y0: e.clientY, moved: false, el: bl || ch || (tile && tile.parentNode), vx: V.x, vy: V.y, py: parkY, ph: e.target.closest(".ph") };
     if (act.kind === "grp") { act.gx = gx(act.el); act.gy = gy(act.el); act.onCt = !!e.target.closest(".ct"); act.nx = parseFloat(act.el.style.getPropertyValue("--nx")) || 0; act.ny = parseFloat(act.el.style.getPropertyValue("--ny")) || 0; act.calc = !!act.el.dataset.calc; }
     if (act.kind === "ball") { act.gx = parseFloat(bl.style.left) || 0; act.gy = parseFloat(bl.style.top) || 0; }
@@ -2039,7 +2039,8 @@
     for (const g of gs) { g.classList.add("tidy"); delete g.dataset.hid; } // hidden cards are measured and placed too, then hidden again below
     // Height order in rows; each card keeps its side of the center line, snapped to one of five lanes.
     for (const g of live) { g.style.left = midX - W / 2 + Math.max(-2, Math.min(2, Math.round((gx(g) + W / 2 - midX) / 320))) * 320 + "px"; g.style.top = y + "px"; y += g.offsetHeight + (g.classList.contains("r1") ? 40 : 30); }
-    parkY = Math.max(y + 50, 300);
+    // The line stays where it is; it only steps down if the column wouldn't fit above it (nothing gets parked by tidying).
+    parkY = Math.max(parkY, y + 50);
     const rest = gs.filter((g) => !live.includes(g) && !g.classList.contains("new"));
     rest.forEach((g, i) => parkAt(g, i, 60));
     // The pile steps aside, still a pile: beside the column on a wide board, above it on a phone.
