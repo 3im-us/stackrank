@@ -393,6 +393,22 @@
   .pjln .neg b { color: var(--orange); } .pjln .tot { font-weight: 600; } .pjln .tot b { font-weight: 600; }
   .pjchip { padding: 2px 7px; border-radius: 99px; background: var(--fog); opacity: 1; } .pjchip.paid { background: rgba(28,138,78,.12); color: var(--green); }
   .pjchip.overdue { background: rgba(231,75,37,.14); color: var(--orange); } .pjchip.invoiced { background: rgba(129,159,214,.18); color: #4F6FA8; }
+  /* CLIENTS (Zach, Dec 8): a list, then one page per client in the same dashboard style as Projections. */
+  .cllist { display: grid; gap: 10px; }
+  .clrow { background: var(--white); border-radius: 22px; padding: 16px 18px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 14px; align-items: center; text-align: left; width: 100%; animation: rise .5s cubic-bezier(.2,.85,.2,1) both; transition: transform .2s; }
+  .clrow:active { transform: scale(.985); }
+  .clrow .clnm { font-size: 19px; font-weight: 500; letter-spacing: -.02em; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .clrow .clv { font-variant-numeric: tabular-nums; font-weight: 500; font-size: 17px; text-align: right; white-space: nowrap; }
+  .clrow .clsub { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-family: var(--mono); font-size: 9.5px; opacity: .7; }
+  .clgrp { font-family: var(--mono); font-size: 10px; opacity: .5; padding: 10px 4px 0; text-transform: uppercase; letter-spacing: .06em; }
+  .clchip { padding: 2px 7px; border-radius: 99px; background: var(--fog); white-space: nowrap; } .clchip.bad { background: rgba(231,75,37,.14); color: var(--orange); } .clchip.good { background: rgba(28,138,78,.12); color: var(--green); }
+  .clhead { background: var(--white); border-radius: 26px; padding: 18px 20px; display: grid; gap: 12px; animation: rise .55s cubic-bezier(.2,.85,.2,1) both; min-width: 0; }
+  .clhead h1 { font-size: clamp(34px, 8vw, 56px); line-height: 1; overflow-wrap: anywhere; }
+  .clhead .clsub { display: flex; flex-wrap: wrap; gap: 6px; font-family: var(--mono); font-size: 9.5px; }
+  .clspark { width: 100%; height: 70px; display: block; }
+  .cllinks { display: flex; flex-wrap: wrap; gap: 8px; } .cllinks a { font-family: var(--mono); font-size: 10px; padding: 9px 13px; border-radius: 99px; background: var(--white); color: inherit; text-decoration: none; }
+  .clbrief { font-size: 14px; line-height: 1.5; white-space: pre-wrap; opacity: .8; max-height: 320px; overflow: auto; padding: 8px 0; }
+  .pjln .clwrap .nm { white-space: normal; }
   /* Take-home on average. */
   .pjpay { background: var(--white); border-radius: 26px; padding: 18px 20px; display: grid; gap: 14px; animation: rise .55s .05s cubic-bezier(.2,.85,.2,1) both; }
   .pjph { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; } .pjph .mono { font-size: 10px; opacity: .55; } .pjph .pjpp { opacity: .45; }
@@ -907,6 +923,8 @@
     </section>
     <!-- Projections (Zach, Dec 1): the Totals tab of the 3iM Clients sheet, read live every time it opens. -->
     <section class="screen" id="proj"><div class="fnav"><button class="home" id="pjback" aria-label="Back to 3iM">3iM</button></div><div id="pjmain" style="display:grid;gap:12px"></div></section>
+    <!-- CLIENTS (Zach, Dec 8): one page per client. -->
+    <section class="screen" id="cl"><div class="fnav"><button class="home" id="clback" aria-label="Back">3iM</button></div><div id="clmain" style="display:grid;gap:12px;min-width:0"></div></section>
     <!-- Savings (Zach, Dec 3): buckets as glass vessels that fill. -->
     <section class="screen" id="sav"><div class="fnav"><button class="home" id="svback" aria-label="Back to 3iM">3iM</button></div><div id="svmain" style="display:grid;gap:14px"></div></section>
     <section class="screen" id="ranks">
@@ -1013,7 +1031,7 @@
   const qs = new URLSearchParams(location.search), demo = qs.has("demo");
   let token = qs.get("t");
   const $ = (id) => document.getElementById(id);
-  const show = (id) => { document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("on", s.id === id)); document.body.classList.toggle("wide", id === "map"); document.body.classList.toggle("fin", /^(payday|paydone|insights|paysettings|home|ranks|load|proj|sav)$/.test(id)); if (id !== "map" && document.body.classList.contains("full")) $("zfull").click(); window.scrollTo(0, 0); };
+  const show = (id) => { document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("on", s.id === id)); document.body.classList.toggle("wide", id === "map"); document.body.classList.toggle("fin", /^(payday|paydone|insights|paysettings|home|ranks|load|proj|sav|cl)$/.test(id)); if (id !== "map" && document.body.classList.contains("full")) $("zfull").click(); window.scrollTo(0, 0); };
   const pad = (n) => String(n).padStart(2, "0");
   const store = { get: (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 
@@ -1270,6 +1288,7 @@
     pay: '<path d="M20 70v8a30 10 0 0 0 60 0v-8"/><path d="M20 58v8a30 10 0 0 0 60 0v-8"/><g class="bob"><ellipse cx="50" cy="46" rx="30" ry="10"/><path d="M20 46v8a30 10 0 0 0 60 0v-8"/><path d="M50 41l5 5-5 5-5-5z" fill="currentColor"/></g><path class="hpulse" d="M78 16l4 4-4 4-4-4z" fill="currentColor"/>',
     ins: '<path d="M12 76l26-22 20 12 30-38"/><path d="M84 24l5 5-5 5-5-5z" fill="currentColor"/><path d="M12 88h76" stroke-opacity=".35"/>',
     proj: '<path d="M12 72c22 0 30-14 44-26s20-20 32-22" stroke-dasharray="4 6"/>',
+    clients: '<circle cx="34" cy="38" r="12"/><circle cx="66" cy="38" r="12"/><path d="M14 78c2-14 10-20 20-20s18 6 20 20M46 78c2-14 10-20 20-20s18 6 20 20"/><path d="M50 14l4 4-4 4-4-4z" fill="currentColor"/>',
     save: '<circle cx="50" cy="50" r="38"/><circle cx="50" cy="50" r="24"/><circle cx="50" cy="50" r="10"/>' };
   let HD = null, homeNext = null;
   // Any wait over a moment shows the same breathing mark, full screen, until the next screen is ready.
@@ -1306,6 +1325,7 @@
       { name: "Rank tasks", k: "stack rank rank tasks everything priorities clients", mark: HM.rank, hot: !!(H.unranked || resume), st: resume ? "Resume" : H.unranked ? H.unranked + " new" : "", go: ranksOpen },
       { name: "Next 3 days", k: "next 3 days week schedule calendar soon", mark: HM.next, go: (t) => startScope("Next 3 days", t), off: H.next3 != null && H.next3 < 3 },
       { name: "Mind map", k: "mind map map areas spaces head", mark: HM.map, go: openMap },
+      { name: "Clients", k: "clients client roster accounts ads roas brief owed", mark: HM.clients, go: () => clOpen() },
       null,
       { name: "Pay Day", k: "pay day payday money paycheck transfer cards", mark: HM.pay, hot: f.ready && f.status !== "finished", st: f.status === "open" ? "In progress" : f.ready && f.status !== "finished" ? "Ready" : "", go: () => finOpen("payday") },
       { name: "Insights", k: "insights money history compare net cards saved", mark: HM.ins, go: () => finOpen("insights") },
@@ -3589,11 +3609,164 @@
     holder.append(svg);
   }
 
+  // ---------- CLIENTS (Zach, Dec 8: "the clients section where each client has their own page") ----------
+  // The list: every client, what they're worth a month, how their ads did this week against last, and anything owed
+  // or flagged. Tap one for its page: money, ads, what's going on, open tasks, the brief, contacts and links. Sol reads
+  // it all live (solari/clients.ts); the page draws its last copy first, like the home screen.
+  const CL_DEMO = { clients: [
+    { client: "Client A", owner: "zach", status: "confirmed", retainer: 1500, commission: "5% of ad spend", est: 820, next_renewal: "2026-12-16", billing: "qbo_manual", owed: 0, overdue: false, alerts: 0, spend7: 6120, roas7: 3.4, spend_prev7: 5800, roas_prev7: 3.1, has_ads: true },
+    { client: "Client B", owner: "zach", status: "confirmed", retainer: 2000, commission: "10% of Meta-attributed revenue", est: 1450, next_renewal: "2026-12-26", billing: "billcom", owed: 1820, overdue: true, alerts: 1, spend7: 4300, roas7: 2.2, spend_prev7: 4100, roas_prev7: 2.8, has_ads: true },
+    { client: "Client C", owner: "sam", status: "confirmed", retainer: 1000, commission: null, est: null, next_renewal: "2027-01-01", billing: "transfer", owed: 0, overdue: false, alerts: 0, spend7: 0, roas7: null, spend_prev7: 0, roas_prev7: null, has_ads: false },
+    { client: "Client D", owner: "zach", status: "ended", retainer: 0, commission: "8% of ad spend", est: 300, next_renewal: "2026-12-17", billing: "qbo_manual", owed: 0, overdue: false, alerts: 0, spend7: 900, roas7: 1.9, spend_prev7: 1200, roas_prev7: 2.0, has_ads: true }] };
+  function clDemoDetail(name) {
+    const c = CL_DEMO.clients.find((x) => x.client === name) || CL_DEMO.clients[0], daily = [];
+    for (let i = 29; i >= 0; i--) { const d = new Date(Date.now() - (i + 1) * 864e5).toLocaleDateString("en-CA"), sp = 700 + Math.round(Math.sin(i / 3) * 150 + (i % 5) * 20); daily.push({ date: d, spend: sp, value: Math.round(sp * (2.4 + Math.cos(i / 4) * .6)) }); }
+    const win = (sp, ro) => ({ spend: sp, value: ro ? sp * ro : 0, purchases: Math.round(sp / 40), roas: ro, days: 7 });
+    return { client: c.client, owner: c.owner, status: c.status, final_renewal: c.status === "ended" ? c.next_renewal : null,
+      contract: { retainer: c.retainer, commission: c.commission, renew_day: 16, next_renewal: c.next_renewal, billing: c.billing, sam_split: c.owner === "sam" ? 0.5 : null, term_start: "2025-06-16", est: c.est },
+      payments: { status: c.overdue ? "late" : "ok", days_late: c.overdue ? 4 : 0, usual_days: 3, open: c.owed ? [{ ref: "#1301", date: "2026-11-26", due: "2026-12-03", amount: c.owed }] : [] },
+      earned: [{ month: "2026-11", to_zach: 2240, retainer: 1500, commission: 740, estimated: false }, { month: "2026-10", to_zach: 2110, retainer: 1500, commission: 610, estimated: false }],
+      ads: { has: c.has_ads, last7: win(c.spend7, c.roas7), prev7: win(c.spend_prev7, c.roas_prev7), last30: win(c.spend7 * 4.2, c.roas7), prev30: win(c.spend7 * 4, c.roas_prev7), daily },
+      target: { metric: "ROAS", target: "3.0", note: "Blended, Meta only" }, friction: { friction: 2, neediness: 3, why: "Quick to reply, likes weekly calls" },
+      log: [{ kind: "email", text: "Asked about holiday creative timing.", at: new Date(Date.now() - 864e5).toISOString() }, { kind: "alert", text: "ROAS under target 3 days running.", at: new Date(Date.now() - 2 * 864e5).toISOString() }, { kind: "task_done", text: "Launched December sale campaign.", at: new Date(Date.now() - 4 * 864e5).toISOString() }],
+      tasks: [{ title: "Refresh prospecting creative", at: new Date(Date.now() + 864e5).toISOString(), deadline: null, minutes: 60 }, { title: "Monthly report call", at: new Date(Date.now() + 3 * 864e5).toISOString(), deadline: null, minutes: 30 }],
+      contacts: ["owner@example.com"], brief: { updated: new Date(Date.now() - 6 * 864e5).toISOString(), url: "#", text: "Goals: grow new customers while holding ROAS at 3.\nOffer: holiday bundle through Dec 20." },
+      links: [{ label: "Ads Manager", url: "#" }], at: new Date().toISOString() };
+  }
+  const clGet = async (q, cacheKey) => {
+    const r = await fetch(API + "?" + q + "&k=" + encodeURIComponent(key)); const j = await r.json().catch(() => null);
+    if (!r.ok || !j || j.error) throw Object.assign(new Error("bad"), { j });
+    try { localStorage.setItem(cacheKey, JSON.stringify(j)); } catch {}
+    return j;
+  };
+  // Draw from the last copy at once when there is one, then redraw with Sol's fresh read while the screen is still open.
+  async function clLoad(q, cacheKey, draw, still) {
+    let cached = null; try { cached = JSON.parse(localStorage.getItem(cacheKey) || "null"); } catch {}
+    if (cached) { draw(cached); show("cl"); clGet(q, cacheKey).then((j) => { if ($("cl").classList.contains("on") && still()) draw(j); }).catch(() => {}); return; }
+    try { draw(await withLoader(clGet(q, cacheKey))); show("cl"); }
+    catch (e) { if (e && e.j) toast(e.j.error || "Couldn't read that."); else fail("Can't reach Sol.", "Check your connection and reload"); }
+  }
+  let CL_AT = "list";
+  const roasTxt = (r) => r == null ? "·" : r.toFixed(2) + "x";
+  const pctCh = (a, b) => (a == null || !b) ? null : Math.round(((a - b) / Math.abs(b)) * 100);
+  function clChange(now, before, k) { const p = pctCh(now, before); if (p == null || Math.abs(p) < 3) return null; return el("span", "clchip " + (p > 0 ? "good" : "bad"), (p > 0 ? "▲ " : "▼ ") + Math.abs(p) + "% " + k); }
+  $("clback").onclick = () => { if (CL_AT !== "list") return clOpen(); history.replaceState(null, "", location.pathname + location.search); home(); };
+  async function clOpen() {
+    CL_AT = "list"; $("scope").textContent = "Clients"; history.replaceState(null, "", "#clients");
+    if (demo) { clList(CL_DEMO); show("cl"); return; }
+    await clLoad("clients=1", "bureau.clients", clList, () => CL_AT === "list");
+  }
+  function clList(D) {
+    const box = $("clmain"); box.innerHTML = "";
+    const top = el("div", "pdtop"); top.append(el("h1", "", "Clients"), el("span", "mono", D.clients.length + " clients")); box.append(top);
+    const list = el("div", "cllist");
+    let grp = null;
+    const rows = [...D.clients].sort((x, y) => (x.owner === "sam") - (y.owner === "sam"));
+    rows.forEach((c, i) => {
+      const g = c.owner === "sam" ? "Sam's" : "Yours";
+      if (g !== grp) { grp = g; list.append(el("div", "clgrp", g)); }
+      const b = el("button", "clrow"); b.style.animationDelay = Math.min(i * 0.03, .3) + "s";
+      const month = (c.retainer || 0) + (c.est || 0);
+      b.append(el("span", "clnm", c.client), el("span", "clv", month ? money(month, false) + "/mo" : ""));
+      const sub = el("div", "clsub");
+      if (c.status === "ended") sub.append(el("span", "clchip bad", "Leaving " + pjDay(c.next_renewal)));
+      else if (c.status === "paused") sub.append(el("span", "clchip", "Paused"));
+      if (c.overdue) sub.append(el("span", "clchip bad", c.owed ? money(c.owed, false) + " overdue" : "Payment late")); else if (c.owed) sub.append(el("span", "clchip", money(c.owed, false) + " invoiced"));
+      if (c.alerts) sub.append(el("span", "clchip bad", c.alerts + " ALERT" + (c.alerts === 1 ? "" : "S") + " this week"));
+      if (c.has_ads) { sub.append(el("span", "", "7d " + money(c.spend7, false) + " · ROAS " + roasTxt(c.roas7))); const ch = clChange(c.roas7, c.roas_prev7, "ROAS"); if (ch) sub.append(ch); }
+      else sub.append(el("span", "", "No ad account"));
+      if (c.next_renewal && c.status !== "ended") sub.append(el("span", "", "Renews " + pjDay(c.next_renewal)));
+      b.append(sub);
+      b.onclick = () => clPage(c.client);
+      list.append(b);
+    });
+    if (!D.clients.length) list.append(el("div", "empty lede", "No clients on the roster."));
+    box.append(list);
+  }
+  async function clPage(name) {
+    CL_AT = name; $("scope").textContent = name; history.replaceState(null, "", "#client/" + encodeURIComponent(name));
+    if (demo) { clDetail(clDemoDetail(name)); show("cl"); scrollTo(0, 0); return; }
+    await clLoad("client=" + encodeURIComponent(name), "bureau.client." + name.toLowerCase(), (d) => { clDetail(d); }, () => CL_AT === name);
+    scrollTo(0, 0);
+  }
+  function clSpark(daily) {
+    const W = 300, H = 70, svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, class: "clspark", preserveAspectRatio: "none" });
+    if (!daily.length) return svg;
+    const mx = Math.max(1, ...daily.map((d) => Math.max(d.spend, d.value))), x = (i) => (i / Math.max(1, daily.length - 1)) * W, y = (v) => H - 4 - (v / mx) * (H - 8);
+    const path = (k) => daily.map((d, i) => (i ? "L" : "M") + x(i).toFixed(1) + " " + y(d[k]).toFixed(1)).join(" ");
+    svg.append(svgEl("path", { d: path("value"), fill: "none", stroke: "var(--green)", "stroke-width": 2, "vector-effect": "non-scaling-stroke" }),
+      svgEl("path", { d: path("spend"), fill: "none", stroke: "#819FD6", "stroke-width": 2, "stroke-dasharray": "4 4", "vector-effect": "non-scaling-stroke" }));
+    return svg;
+  }
+  function clDetail(d) {
+    const box = $("clmain"); box.innerHTML = "";
+    const c = d.contract, a = d.ads, pay = d.payments;
+    // Header: name, whose, status, next renewal.
+    const head = el("section", "clhead"); head.append(el("h1", "", d.client));
+    const chips = el("div", "clsub");
+    chips.append(el("span", "clchip", d.owner === "sam" ? "Sam's client" : "Your client"));
+    if (d.status === "ended") chips.append(el("span", "clchip bad", "Leaving · last invoice " + pjDay(d.final_renewal)));
+    else if (d.status === "paused") chips.append(el("span", "clchip", "Paused"));
+    else if (c.next_renewal) chips.append(el("span", "clchip", "Renews " + pjDay(c.next_renewal)));
+    if (pay.open.some((o) => o.due < new Date().toLocaleDateString("en-CA"))) chips.append(el("span", "clchip bad", "Overdue"));
+    head.append(chips); box.append(head);
+    // Four numbers.
+    const card = el("section", "pjfc"); card.style.padding = "12px"; card.style.display = "grid"; card.style.gap = "10px";
+    const tiles = el("div", "pjtiles");
+    const tile = (k, v, cls) => { const t = el("div", "pjtile " + (cls || "")); t.append(el("span", "mono", k), el("b", "", v)); tiles.append(t); };
+    tile("A month to 3iM", money((c.retainer || 0) + (c.est || 0), false));
+    const owed = pay.open.reduce((s, o) => s + (Number(o.amount) || 0), 0);
+    tile("Owed now", owed ? money(owed, false) : "Nothing", owed && pay.open.some((o) => o.due < new Date().toLocaleDateString("en-CA")) ? "bad" : "");
+    if (a.has) {
+      const p7 = pctCh(a.last7.roas, a.prev7.roas);
+      tile("ROAS · 7 days", roasTxt(a.last7.roas), p7 == null ? "" : p7 >= 0 ? "good" : "bad");
+      tile("Spend · 30 days", money(a.last30.spend, false));
+    } else { tile("Ads", "None"); tile("Pays", pay.usual_days == null ? "·" : pay.usual_days <= 0 ? "On time" : "~" + pay.usual_days + " days late"); }
+    card.append(tiles);
+    if (a.has && a.daily.length) { const k = el("div", "mono"); k.style.cssText = "font-size:9px;opacity:.55;padding:0 4px"; k.textContent = "Last 30 days · revenue (solid) vs spend (dashed)"; card.append(clSpark(a.daily), k); }
+    box.append(card);
+    // Folds, like Projections.
+    const folds = el("div", "pjlist");
+    const fold = (title, total, color, lines, open) => {
+      const f = el("details", "pjfold"), sm = el("summary"), nm = el("span", "pjnm"), dot = el("i"); dot.style.background = color;
+      nm.append(dot, el("span", "", title)); const r = el("span", "pjr"); r.append(el("b", "", total)); sm.append(nm, r); f.append(sm);
+      const l = el("div", "pjln"); for (const x of lines) l.append(x); f.append(l); if (open) f.open = true; folds.append(f);
+    };
+    const line = (name, val, opt = {}) => { const x = el("div", (opt.bad ? "neg " : "") + (opt.wrap ? "clwrap" : "")); x.append(el("span", "nm", name), el("b", "", val)); if (opt.sub) { const sb = el("div", "sub"); for (const p of [].concat(opt.sub)) sb.append(typeof p === "string" ? el("span", "", p) : p); x.append(sb); } return x; };
+    const ago = (iso) => { const h = (Date.now() - new Date(iso)) / 36e5; return h < 1 ? "just now" : h < 24 ? Math.round(h) + "h ago" : Math.round(h / 24) + "d ago"; };
+    // Money (Zach only; Sam's version will leave this fold out).
+    const mon = [line("Retainer", money(c.retainer || 0, false)), line(c.commission || "No commission", "", { wrap: true, sub: "Commission" })];
+    if (c.est != null) mon.push(line("Next commission, estimated", money(c.est, false)));
+    if (c.sam_split) mon.push(line("Sam's split", Math.round(c.sam_split * 100) + "%"));
+    mon.push(line("Billed through", ({ billcom: "Bill.com", transfer: "Direct transfer", invoice: "QuickBooks invoice", qbo_auto: "QuickBooks, automatic", qbo_manual: "QuickBooks" })[c.billing] || c.billing || "·"));
+    if (pay.usual_days != null) mon.push(line("Usually pays", pay.usual_days <= 0 ? "On time" : pay.usual_days + " days after due"));
+    for (const o of pay.open) mon.push(line("Open " + (o.ref || "invoice"), money(o.amount, false), { bad: o.due < new Date().toLocaleDateString("en-CA"), sub: "Due " + pjDay(o.due) }));
+    for (const m of d.earned) mon.push(line("To you, " + new Date(m.month + "-15T12:00:00Z").toLocaleDateString("en-US", { month: "long", timeZone: "UTC" }), money(m.to_zach, false), { sub: m.estimated ? "Commission estimated" : "" }));
+    fold("Money", money((c.retainer || 0) + (c.est || 0), false) + "/mo", PJ_ACC[0], mon, false);
+    if (a.has) {
+      const row = (k, w, pw) => { const ch = clChange(w.roas, pw.roas, "vs before"); return line(k, money(w.spend, false) + " · " + roasTxt(w.roas), { sub: [w.purchases + " purchases · " + money(w.value, false) + " revenue"].concat(ch ? [ch] : []) }); };
+      const ads = [row("Last 7 days", a.last7, a.prev7), row("Last 30 days", a.last30, a.prev30)];
+      if (d.target) ads.push(line("Target", d.target.metric + " " + d.target.target, { wrap: true, sub: d.target.note || "" }));
+      fold("Ads", roasTxt(a.last7.roas), PJ_ACC[3], ads, true);
+    }
+    if (d.log.length) fold("What's going on", d.log.length + "", PJ_ACC[1], d.log.map((l) => line(l.text, "", { wrap: true, bad: l.kind === "alert", sub: [({ email: "Email", task_done: "Done", alert: "ALERT", flag: "Flag", capacity: "Capacity" })[l.kind] || l.kind, ago(l.at)] })), true);
+    fold("Open tasks", d.tasks.length + "", PJ_ACC[2], d.tasks.length ? d.tasks.map((t) => line(t.title, t.minutes ? t.minutes + "m" : "", { wrap: true, sub: t.at ? pjDay(new Date(t.at).toLocaleDateString("en-CA")) : t.deadline ? "Due " + pjDay(t.deadline) : "Not scheduled" })) : [line("Nothing open", "")], false);
+    if (d.brief) { const b = el("div", "clbrief", d.brief.text); fold("Brief", "Updated " + ago(d.brief.updated), "#9a9a9a", [b], false); }
+    if (d.friction) fold("How they are to work with", "", "#9a9a9a", [line("Friction", (d.friction.friction ?? "·") + "/5"), line("Neediness", (d.friction.neediness ?? "·") + "/5"), ...(d.friction.why ? [line(d.friction.why, "", { wrap: true })] : [])], false);
+    if (d.contacts.length) fold("Contacts", d.contacts.length + "", "#9a9a9a", d.contacts.map((e) => line(e, "")), false);
+    box.append(folds);
+    const links = el("div", "cllinks");
+    for (const l of [...(d.brief ? [{ label: "Brief", url: d.brief.url }] : []), ...d.links]) { const x = el("a", "", l.label); x.href = l.url; x.target = "_blank"; x.rel = "noopener"; links.append(x); }
+    if (links.children.length) box.append(links);
+    const foot = el("div", "mono pjfoot", "Read live from the roster, Meta, QuickBooks and the brief · " + new Date(d.at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }));
+    box.append(foot);
+  }
+
   async function boot() {
     const fin = /^#(payday|insights|paysettings)$/.test(location.hash) ? location.hash.slice(1) : null;
-    if (demo) { const d = qs.get("demo"); return d === "home" ? home() : d === "map" ? openMap() : d === "practice" ? practiceStart() : d === "projections" ? projOpen() : d === "savings" ? savOpen() : /^(payday|insights|paysettings)$/.test(d) ? finOpen(d) : loadSession(); }
+    if (demo) { const d = qs.get("demo"); return d === "home" ? home() : d === "map" ? openMap() : d === "practice" ? practiceStart() : d === "projections" ? projOpen() : d === "clients" ? clOpen() : d === "client" ? clPage("Client B") : d === "savings" ? savOpen() : /^(payday|insights|paysettings)$/.test(d) ? finOpen(d) : loadSession(); }
     if (token) return loadSession();
-    if (key) return location.hash === "#map" ? openMap() : location.hash === "#practice" ? practiceStart() : location.hash === "#projections" ? projOpen() : location.hash === "#savings" ? savOpen() : fin ? finOpen(fin) : home();
+    if (key) return location.hash === "#map" ? openMap() : location.hash === "#practice" ? practiceStart() : location.hash === "#projections" ? projOpen() : location.hash === "#clients" ? clOpen() : location.hash.startsWith("#client/") ? clPage(decodeURIComponent(location.hash.slice(8))) : location.hash === "#savings" ? savOpen() : fin ? finOpen(fin) : home();
     fail("No link.", "Ask Sol for a stack rank, or for your app link");
   }
 
