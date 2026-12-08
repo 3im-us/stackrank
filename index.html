@@ -393,6 +393,24 @@
   .pjln .neg b { color: var(--orange); } .pjln .tot { font-weight: 600; } .pjln .tot b { font-weight: 600; }
   .pjchip { padding: 2px 7px; border-radius: 99px; background: var(--fog); opacity: 1; } .pjchip.paid { background: rgba(28,138,78,.12); color: var(--green); }
   .pjchip.overdue { background: rgba(231,75,37,.14); color: var(--orange); } .pjchip.invoiced { background: rgba(129,159,214,.18); color: #4F6FA8; }
+  /* SOL in the app (Zach, Dec 8): his DM with her. Her words on white, his on ink; the bar stays at the bottom. */
+  #sol.on { min-height: calc(100dvh - 60px); }
+  .chlog { display: flex; flex-direction: column; gap: 8px; padding: 4px 0 12px; flex: 1; min-width: 0; }
+  .chday { align-self: center; font-family: var(--mono); font-size: 9.5px; opacity: .45; padding: 10px 0 2px; }
+  .bub { max-width: 86%; padding: 11px 15px; border-radius: 20px; font-size: 16px; line-height: 1.42; overflow-wrap: anywhere; animation: rise .35s cubic-bezier(.2,.85,.2,1) both; }
+  .bub.sol { align-self: flex-start; background: var(--white); border-bottom-left-radius: 6px; }
+  .bub.me { align-self: flex-end; background: var(--ink); color: var(--fog); border-bottom-right-radius: 6px; }
+  .bub.me.wait { opacity: .55; }
+  .bub a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+  .bub .t { display: block; font-family: var(--mono); font-size: 8.5px; opacity: .45; margin-top: 4px; }
+  .chtype { align-self: flex-start; display: none; gap: 6px; padding: 16px 16px; background: var(--white); border-radius: 20px; border-bottom-left-radius: 6px; }
+  .chtype.on { display: flex; } .chtype i { width: 7px; height: 7px; border-radius: 1.5px; transform: rotate(45deg); background: var(--orange); animation: chdot 1.2s ease-in-out infinite; }
+  .chtype i:nth-child(2) { animation-delay: .15s; } .chtype i:nth-child(3) { animation-delay: .3s; }
+  @keyframes chdot { 0%, 100% { opacity: .25; transform: rotate(45deg) scale(.8); } 50% { opacity: 1; transform: rotate(45deg) scale(1.1); } }
+  .chbar { position: sticky; bottom: 0; display: flex; align-items: flex-end; gap: 10px; padding: 10px 0 calc(10px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--fog) 30%); }
+  .chbar textarea { flex: 1; min-width: 0; resize: none; font: inherit; font-size: 17px; line-height: 1.35; border: 0; outline: 0; border-radius: 24px; padding: 13px 18px; background: var(--white); color: var(--ink); max-height: 160px; box-shadow: 0 18px 40px -24px rgba(var(--shadow-rgb),.35); }
+  .chbar button { flex: none; width: 50px; height: 50px; border-radius: 50%; background: var(--orange); color: #fff; font-size: 20px; display: grid; place-items: center; transition: opacity .2s, transform .15s; }
+  .chbar button:disabled { opacity: .3; } .chbar button:active:not(:disabled) { transform: scale(.93); }
   /* CLIENTS (Zach, Dec 8): a list, then one page per client in the same dashboard style as Projections. */
   .cllist { display: grid; gap: 10px; }
   .clrow { background: var(--white); border-radius: 22px; padding: 16px 18px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 14px; align-items: center; text-align: left; width: 100%; animation: rise .5s cubic-bezier(.2,.85,.2,1) both; transition: transform .2s; }
@@ -923,6 +941,10 @@
     </section>
     <!-- Projections (Zach, Dec 1): the Totals tab of the 3iM Clients sheet, read live every time it opens. -->
     <section class="screen" id="proj"><div class="fnav"><button class="home" id="pjback" aria-label="Back to 3iM">3iM</button></div><div id="pjmain" style="display:grid;gap:12px"></div></section>
+    <!-- SOL in the app (Zach, Dec 8). -->
+    <section class="screen" id="sol"><div class="fnav"><button class="home" id="chback" aria-label="Back to 3iM">3iM</button></div>
+      <div class="chlog" id="chlog"></div><div class="chtype" id="chtype"><i></i><i></i><i></i></div>
+      <form class="chbar" id="chbar"><textarea id="chin" rows="1" placeholder="Message Sol" enterkeyhint="send"></textarea><button id="chsend" type="submit" aria-label="Send" disabled>&#8593;</button></form></section>
     <!-- CLIENTS (Zach, Dec 8): one page per client. -->
     <section class="screen" id="cl"><div class="fnav"><button class="home" id="clback" aria-label="Back">3iM</button></div><div id="clmain" style="display:grid;gap:12px;min-width:0"></div></section>
     <!-- Savings (Zach, Dec 3): buckets as glass vessels that fill. -->
@@ -1031,7 +1053,7 @@
   const qs = new URLSearchParams(location.search), demo = qs.has("demo");
   let token = qs.get("t");
   const $ = (id) => document.getElementById(id);
-  const show = (id) => { document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("on", s.id === id)); document.body.classList.toggle("wide", id === "map"); document.body.classList.toggle("fin", /^(payday|paydone|insights|paysettings|home|ranks|load|proj|sav|cl)$/.test(id)); if (id !== "map" && document.body.classList.contains("full")) $("zfull").click(); window.scrollTo(0, 0); };
+  const show = (id) => { document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("on", s.id === id)); document.body.classList.toggle("wide", id === "map"); document.body.classList.toggle("fin", /^(payday|paydone|insights|paysettings|home|ranks|load|proj|sav|cl|sol)$/.test(id)); if (id !== "map" && document.body.classList.contains("full")) $("zfull").click(); window.scrollTo(0, 0); };
   const pad = (n) => String(n).padStart(2, "0");
   const store = { get: (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 
@@ -1288,6 +1310,7 @@
     pay: '<path d="M20 70v8a30 10 0 0 0 60 0v-8"/><path d="M20 58v8a30 10 0 0 0 60 0v-8"/><g class="bob"><ellipse cx="50" cy="46" rx="30" ry="10"/><path d="M20 46v8a30 10 0 0 0 60 0v-8"/><path d="M50 41l5 5-5 5-5-5z" fill="currentColor"/></g><path class="hpulse" d="M78 16l4 4-4 4-4-4z" fill="currentColor"/>',
     ins: '<path d="M12 76l26-22 20 12 30-38"/><path d="M84 24l5 5-5 5-5-5z" fill="currentColor"/><path d="M12 88h76" stroke-opacity=".35"/>',
     proj: '<path d="M12 72c22 0 30-14 44-26s20-20 32-22" stroke-dasharray="4 6"/>',
+    sol: '<ellipse cx="50" cy="46" rx="38" ry="26"/><path d="M30 68l-8 16 22-11"/><path class="hpulse" d="M50 39l7 7-7 7-7-7z" fill="currentColor"/>',
     clients: '<circle cx="34" cy="38" r="12"/><circle cx="66" cy="38" r="12"/><path d="M14 78c2-14 10-20 20-20s18 6 20 20M46 78c2-14 10-20 20-20s18 6 20 20"/><path d="M50 14l4 4-4 4-4-4z" fill="currentColor"/>',
     save: '<circle cx="50" cy="50" r="38"/><circle cx="50" cy="50" r="24"/><circle cx="50" cy="50" r="10"/>' };
   let HD = null, homeNext = null;
@@ -1322,6 +1345,7 @@
     try { if (navigator.setAppBadge) { if (H.unranked) navigator.setAppBadge(H.unranked); else navigator.clearAppBadge(); } } catch {}
     const f = H.fin || {}, resume = (H.resume || [])[0];
     const T = [
+      { name: "Sol", k: "sol chat talk message ask solari", mark: HM.sol, go: () => solOpen() },
       { name: "Rank tasks", k: "stack rank rank tasks everything priorities clients", mark: HM.rank, hot: !!(H.unranked || resume), st: resume ? "Resume" : H.unranked ? H.unranked + " new" : "", go: ranksOpen },
       { name: "Next 3 days", k: "next 3 days week schedule calendar soon", mark: HM.next, go: (t) => startScope("Next 3 days", t), off: H.next3 != null && H.next3 < 3 },
       { name: "Mind map", k: "mind map map areas spaces head", mark: HM.map, go: openMap },
@@ -1349,11 +1373,11 @@
     let hit = null;
     for (const t of tiles) { const m = !q || (t.dataset.k + " " + t.querySelector("b").textContent.toLowerCase()).includes(q); t.classList.toggle("dim", !m); t.classList.toggle("match", !!q && m); if (q && m && !hit && !t.disabled) hit = t; }
     const a = $("hask"); a.innerHTML = "";
-    if (q.length > 2 && !hit) { a.append(el("i"), el("span", "", "Sol in the app is coming next. For now, ask her in Slack.")); a.classList.add("on"); } else a.classList.remove("on");
+    if (q.length > 2 && !hit) { a.append(el("i"), el("span", "", "Enter to ask Sol")); a.classList.add("on"); } else a.classList.remove("on");
     return hit;
   }
   $("hq").oninput = hFilter;
-  const hGo = () => { const t = hFilter(); if (t) { $("hq").blur(); t.click(); } };
+  const hGo = () => { const t = hFilter(), q = $("hq").value.trim(); if (t) { $("hq").blur(); t.click(); } else if (q.length > 2) { $("hq").blur(); solOpen(q); } };
   $("hq").onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); hGo(); } if (e.key === "Escape") { $("hq").value = ""; hFilter(); $("hq").blur(); } };
   $("hgo").onclick = (e) => { e.preventDefault(); hGo(); };
   addEventListener("keydown", (e) => { if (e.key === "/" && $("home").classList.contains("on") && document.activeElement !== $("hq")) { e.preventDefault(); $("hq").focus(); } });
@@ -3609,6 +3633,90 @@
     holder.append(svg);
   }
 
+  // ---------- SOL in the app (Zach, Dec 8: "build chat with Sol in app") ----------
+  // His DM with her, read and written here: what he types, what he said to her by voice, and everything she sent him
+  // (the brief, the close). Same brain and same memory as Slack, so it's one conversation wherever he says it. A sent
+  // message is queued on Sol's side (never lost), and the page polls for her answer while she works.
+  const CH_DEMO = [{ id: 1, me: false, text: "Morning. Nothing needs you. Meetings: Trail at 2. Casted build first.", at: new Date(Date.now() - 5 * 36e5).toISOString() },
+    { id: 2, me: true, text: "Can you push the Casted build to tomorrow morning?", at: new Date(Date.now() - 2 * 36e5).toISOString() },
+    { id: 3, me: false, text: "Done. It's tomorrow at *9:30*, right after nothing, so it's first thing.", at: new Date(Date.now() - 2 * 36e5 + 40e3).toISOString() }];
+  let CH = [], chLast = 0, chPoll = null, chUntil = 0, chOpen = false;
+  const chEsc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  // Slack's marks, read for the page: links, channel names, bold and italics.
+  function chFmt(t) {
+    const links = []; let x = String(t).replace(/<(https?:[^|>]+)(?:\|([^>]+))?>/g, (_, u, l) => { links.push([u, l || u.replace(/^https?:\/\//, "").slice(0, 40)]); return "\u0000" + (links.length - 1) + "\u0000"; })
+      .replace(/<#C[A-Z0-9]+\|?([^>]*)>/g, (_, n) => "#" + (n || "channel")).replace(/<@U[A-Z0-9]+>/g, "").replace(/<!(here|channel)>/g, "");
+    x = chEsc(x).replace(/\*([^*\n]+)\*/g, "<b>$1</b>").replace(/(^|[\s(])_([^_\n]+)_(?=[\s.,!?)]|$)/g, "$1<i>$2</i>").replace(/\n/g, "<br>");
+    return x.replace(/\u0000(\d+)\u0000/g, (_, i) => '<a href="' + chEsc(links[i][0]) + '" target="_blank" rel="noopener">' + chEsc(links[i][1]) + "</a>");
+  }
+  function chDraw(stick) {
+    const log = $("chlog"), atBottom = stick || innerHeight + scrollY >= document.body.scrollHeight - 80;
+    log.innerHTML = ""; let day = "";
+    for (const m of CH) {
+      const d = new Date(m.at), dk = d.toLocaleDateString("en-CA");
+      if (dk !== day) { day = dk; log.append(el("div", "chday", dk === new Date().toLocaleDateString("en-CA") ? "Today" : d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }))); }
+      const b = el("div", "bub " + (m.me ? "me" : "sol") + (m.wait ? " wait" : "")); b.innerHTML = chFmt(m.text);
+      b.append(el("span", "t", d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }))); log.append(b);
+    }
+    if (atBottom) requestAnimationFrame(() => scrollTo(0, document.body.scrollHeight));
+  }
+  const chBusy = (on) => $("chtype").classList.toggle("on", !!on);
+  async function chFetch(after) {
+    const r = await fetch(API + "?chat=1" + (after ? "&after=" + after : "") + "&k=" + encodeURIComponent(key)); const j = await r.json().catch(() => null);
+    if (!r.ok || !j || !j.messages) throw Object.assign(new Error("bad"), { j });
+    return j;
+  }
+  // While she's working (or right after he sends), check every 2 seconds; otherwise every 15, so her brief shows up.
+  async function chTick() {
+    clearTimeout(chPoll); if (!chOpen || demo) return;
+    let busy = false;
+    try {
+      const j = await chFetch(chLast); busy = j.busy;
+      if (j.messages.length) {
+        const mine = j.messages.filter((m) => m.me).length;
+        CH = CH.filter((m) => !m.wait || mine === 0); // his sent message comes back from Sol; the placeholder goes
+        CH.push(...j.messages); chLast = j.messages[j.messages.length - 1].id; chDraw();
+        try { localStorage.setItem("bureau.chat", JSON.stringify(CH.slice(-60))); } catch {}
+      }
+    } catch {}
+    chBusy(busy || Date.now() < chUntil);
+    chPoll = setTimeout(chTick, busy || Date.now() < chUntil ? 2000 : 15000);
+  }
+  $("chback").onclick = () => { chOpen = false; clearTimeout(chPoll); history.replaceState(null, "", location.pathname + location.search); home(); };
+  async function solOpen(first) {
+    chOpen = true; $("scope").textContent = "Sol"; history.replaceState(null, "", "#sol");
+    if (demo) { CH = CH.length ? CH : CH_DEMO.slice(); show("sol"); chDraw(true); if (first) chSend(first); return; }
+    let cached = null; try { cached = JSON.parse(localStorage.getItem("bureau.chat") || "null"); } catch {}
+    if (cached && cached.length) { CH = cached.filter((m) => !m.wait); chLast = 0; show("sol"); chDraw(true); }
+    try {
+      const j = cached && cached.length ? await chFetch() : await withLoader(chFetch());
+      CH = j.messages; chLast = CH.length ? CH[CH.length - 1].id : 0;
+      try { localStorage.setItem("bureau.chat", JSON.stringify(CH.slice(-60))); } catch {}
+      show("sol"); chDraw(true); chBusy(j.busy);
+    } catch (e) { if (!cached) { if (e && e.j) return fail("This link is done.", e.j.error || "Ask Sol for your app link again"); return fail("Can't reach Sol.", "Check your connection and reload"); } }
+    chPoll = setTimeout(chTick, 2000);
+    if (first) chSend(first);
+  }
+  async function chSend(text) {
+    text = String(text || "").trim(); if (!text) return;
+    CH.push({ id: 0, me: true, wait: true, text, at: new Date().toISOString() }); chDraw(true);
+    $("chin").value = ""; chGrow();
+    chUntil = Date.now() + 4 * 60e3; chBusy(true);
+    if (demo) { setTimeout(() => { CH[CH.length - 1].wait = false; CH.push({ id: Date.now(), me: false, text: "Got it. (Sample answer: in the real app this is Sol.)", at: new Date().toISOString() }); chBusy(false); chDraw(true); }, 1400); return; }
+    try {
+      const r = await fetch(API + "?k=" + encodeURIComponent(key), { method: "POST", body: JSON.stringify({ chat: text }) });
+      const j = await r.json().catch(() => null);
+      if (!r.ok || !j || !j.ok) throw new Error((j && j.error) || "That didn't send.");
+    } catch (e) { CH = CH.filter((m) => !(m.wait && m.text === text)); chDraw(); $("chin").value = text; chGrow(); chUntil = 0; chBusy(false); toast(e.message || "That didn't send."); return; }
+    clearTimeout(chPoll); chPoll = setTimeout(chTick, 1500);
+  }
+  function chGrow() { const t = $("chin"); t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 160) + "px"; $("chsend").disabled = !t.value.trim(); }
+  $("chin").oninput = chGrow;
+  // Enter sends on a computer; on a phone the return key makes a new line and the arrow sends.
+  $("chin").onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey && matchMedia("(hover: hover)").matches) { e.preventDefault(); chSend($("chin").value); } };
+  $("chbar").onsubmit = (e) => { e.preventDefault(); chSend($("chin").value); };
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && chOpen) chTick(); });
+
   // ---------- CLIENTS (Zach, Dec 8: "the clients section where each client has their own page") ----------
   // The list: every client, what they're worth a month, how their ads did this week against last, and anything owed
   // or flagged. Tap one for its page: money, ads, what's going on, open tasks, the brief, contacts and links. Sol reads
@@ -3764,9 +3872,9 @@
 
   async function boot() {
     const fin = /^#(payday|insights|paysettings)$/.test(location.hash) ? location.hash.slice(1) : null;
-    if (demo) { const d = qs.get("demo"); return d === "home" ? home() : d === "map" ? openMap() : d === "practice" ? practiceStart() : d === "projections" ? projOpen() : d === "clients" ? clOpen() : d === "client" ? clPage("Client B") : d === "savings" ? savOpen() : /^(payday|insights|paysettings)$/.test(d) ? finOpen(d) : loadSession(); }
+    if (demo) { const d = qs.get("demo"); return d === "home" ? home() : d === "map" ? openMap() : d === "practice" ? practiceStart() : d === "projections" ? projOpen() : d === "clients" ? clOpen() : d === "sol" ? solOpen() : d === "client" ? clPage("Client B") : d === "savings" ? savOpen() : /^(payday|insights|paysettings)$/.test(d) ? finOpen(d) : loadSession(); }
     if (token) return loadSession();
-    if (key) return location.hash === "#map" ? openMap() : location.hash === "#practice" ? practiceStart() : location.hash === "#projections" ? projOpen() : location.hash === "#clients" ? clOpen() : location.hash.startsWith("#client/") ? clPage(decodeURIComponent(location.hash.slice(8))) : location.hash === "#savings" ? savOpen() : fin ? finOpen(fin) : home();
+    if (key) return location.hash === "#map" ? openMap() : location.hash === "#practice" ? practiceStart() : location.hash === "#projections" ? projOpen() : location.hash === "#sol" ? solOpen() : location.hash === "#clients" ? clOpen() : location.hash.startsWith("#client/") ? clPage(decodeURIComponent(location.hash.slice(8))) : location.hash === "#savings" ? savOpen() : fin ? finOpen(fin) : home();
     fail("No link.", "Ask Sol for a stack rank, or for your app link");
   }
 
