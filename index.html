@@ -2317,7 +2317,9 @@
     const due = (cfg.contractors || []).filter((c) => c.active !== false && (c.when === "every" || c.when === ctx.kind)).map((c) => {
       const typed = val(inp.pay && inp.pay[c.id]);
       // "ask": a different amount every time (household pay, say), so nothing until he types it; $0 means none this time.
-      const dflt = c.source === "teller" ? (ctx.tellerReady ? r2(ctx.tellerSam) : null) : c.source === "ask" ? null : r2(c.amount);
+      // A household "ask" line is suggested from Teller when a transfer it rides on landed this period (Sierra's Clay cut, Dec 15).
+      const dflt = c.source === "teller" ? (ctx.tellerReady ? r2(ctx.tellerSam) : null)
+        : c.source === "ask" ? (c.household && ctx.tellerHousehold > 0 ? r2(ctx.tellerHousehold) : null) : r2(c.amount);
       return { id: c.id, name: c.name, household: !!c.household, source: c.source, amount: typed !== null ? r2(typed) : dflt };
     });
     for (const x of inp.extra || []) due.push({ id: x.id, name: x.name || "One-off", household: !!x.household, source: "oneoff", amount: val(x.amount) === null ? null : r2(x.amount) });
@@ -2409,7 +2411,7 @@
   const uid = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
   const pct = (r) => Math.round(r * 1000) / 10 + "%";
   const pdSteps = (sid) => { const s = F.config.steps && F.config.steps[sid]; return s && s.length ? s : PD_DEFAULT[sid]; };
-  const pdM = () => paydayMath(F.config, PI, { payday: F.payday, kind: F.kind, tellerReady: F.teller.ready, tellerSam: F.teller.sam });
+  const pdM = () => paydayMath(F.config, PI, { payday: F.payday, kind: F.kind, tellerReady: F.teller.ready, tellerSam: F.teller.sam, tellerHousehold: (F.teller.household && F.teller.household.total) || 0 });
   const lastRes = () => (F.last && F.last.result) || null;
   const finPost = async (body) => { const r = await fetch(API + "?k=" + encodeURIComponent(key), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fin: body }) }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "Couldn't save"); return j; };
   // His cards first, then anyone else's (a quiet tag says whose), each group in the order he set.
@@ -2779,7 +2781,10 @@
         if (c.source === "oneoff") continue;
         const nm = el("div", "nm2"); nm.append(c.name);
         if (c.source === "teller") nm.append(el("small", "", F.teller.ready ? "From Teller" : "Teller isn't ready: type it"));
-        else if (c.source === "ask") nm.append(el("small", "", "Type this payday's amount"));
+        else if (c.source === "ask") {
+          const hh = c.household && F.teller.household && F.teller.household.rows && F.teller.household.rows.length ? F.teller.household.rows : null;
+          nm.append(el("small", "", hh ? "Suggested: " + hh.map((t) => t.client + " paid " + t.date.slice(5).replace("-", "/")).join(", ") + ". Add any UGC." : "Type this payday's amount"));
+        }
         let extra = null;
         if (c.source === "teller" && F.teller.rows && F.teller.rows.length) {
           extra = el("details", "tl"); const sm = el("summary", "mono", F.teller.rows.length + (F.teller.rows.length === 1 ? " payment" : " payments") + " this period"); extra.append(sm);
