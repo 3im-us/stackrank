@@ -362,6 +362,9 @@
   .pjrow:not(.solo) .pjr::after { content: "▾"; font-size: 10px; opacity: .35; transition: transform .2s; } .pjrow[open] .pjr::after { transform: rotate(180deg); }
   .pjdet { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 20px; padding: 0 14px 14px 35px; animation: rise .3s ease both; }
   .pjdet > div { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid rgba(var(--ink-rgb),.07); font-size: 15px; } .pjdet span { opacity: .55; } .pjdet b { font-weight: 500; font-variant-numeric: tabular-nums; }
+  .pjend { margin: 10px 2px 4px; padding: 10px 14px; border-radius: 14px; border: 1px dashed color-mix(in srgb, currentColor 22%, transparent); display: grid; gap: 6px; font-size: 14px; }
+  .pjend > div { display: flex; justify-content: space-between; gap: 10px; opacity: .8; }
+  .pjend b { font-variant-numeric: tabular-nums; text-decoration: line-through; text-decoration-thickness: 1px; }
   .pjfoot { opacity: .45; font-size: 9.5px; text-align: center; padding: 10px 0 30px; } .pjfoot a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
   /* The next two paydays (Zach, Dec 8): a dashboard per payday. Header, the one number, four tiles, then folds. */
   #proj .pdtop { flex-wrap: wrap; row-gap: 10px; }
@@ -3092,7 +3095,7 @@
 
 
   // ----- Projections: the sheet's Totals tab, live. The sheet is the source of truth; nothing here keeps a copy. -----
-  const PJ_DEMO = { at: new Date().toISOString(), sheet: null, sections: [
+  const PJ_DEMO = { at: new Date().toISOString(), sheet: null, ending: [{ client: "Client F", status: "ended", final_renewal: "2026-12-17", monthly: 310 }], sections: [
     { title: "Your Monthly Totals", items: [{ label: "Retainer Total", n: 5000, cell: "A3", f: "=SUM(X)" }, { label: "Commission Total", n: 3200, cell: "B3", f: "=SUM(Y)" }, { label: "Partner Cut", n: 900, cell: "C3", f: "=SUM(Z)" },
       { label: "Total Revenue", n: 9100, cell: "D3", f: "=A3+B3+C3" }, { label: "Gross Profit", n: 7900, cell: "E3", f: "=D3-1200" }, { label: "Net Profit", n: 5372, cell: "F3", f: "=E3*0.68" }] },
     { title: "Household Monthly Totals", items: [{ label: "W2 Total", n: 4800, cell: "A7", f: "4800" }, { label: "W2 Profit", n: 3552, cell: "B7", f: "=A7*0.74" }, { label: "3iM Total", n: 1000, cell: "C7", f: "1000" },
@@ -3303,6 +3306,15 @@
       const box = el("div", "pjwhy"); for (const [a, b] of why) { const x = el("div"); x.append(el("span", "", a), el("b", "", b)); box.append(x); } d.append(box); hg.append(d);
     }
     hero.append(hk, hn, yr, hg); box.append(hero);
+    // What's left out (Zach, Dec 15): a client marked ended or paused isn't reliable, so Sol takes it out of every number
+    // here even while it's still on the sheet. Listed so the gap from the sheet is never a mystery.
+    const gone = (P.ending || []).filter((e) => e.monthly > 0);
+    if (gone.length) {
+      const g = el("div", "pjend"), mult = PJ_YEAR ? 12 : 1;
+      g.append(el("span", "mono", "Not counted · ending"));
+      for (const e of gone) { const x = el("div"); x.append(el("span", "", e.client + (e.status === "paused" ? " (paused)" : e.final_renewal ? " · last invoice " + pjDay(e.final_renewal) : "")), el("b", "", money(e.monthly * mult, false))); g.append(x); }
+      box.append(g);
+    }
     pjPay(P, box);
     // Everyone else, stacked: each shows its bottom line; open one for the numbers behind it.
     const list = el("section", "pjlist");
@@ -3319,7 +3331,7 @@
       list.append(d);
     });
     box.append(list);
-    const foot = el("div", "mono pjfoot"); foot.append("Live from the 3iM Clients sheet · " + new Date(P.at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }));
+    const foot = el("div", "mono pjfoot"); foot.append("Live from the 3iM Clients sheet" + ((P.ending || []).some((e) => e.monthly > 0) ? ", ending clients left out" : "") + " · " + new Date(P.at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }));
     if (P.sheet) { const a = el("a", "", "Open it"); a.href = P.sheet; a.target = "_blank"; a.rel = "noopener"; foot.append("  ·  ", a); }
     box.append(foot);
   }
