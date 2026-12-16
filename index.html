@@ -617,7 +617,10 @@
   .tdcard { background: var(--white); border-radius: 26px; padding: 6px 18px 8px; min-width: 0; animation: rise .5s cubic-bezier(.2,.85,.2,1) both; } .still .tdcard { animation: none; }
   .tdh { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 14px 0 12px; list-style: none; cursor: pointer; } .tdh::-webkit-details-marker { display: none; }
   .tdh b { font-weight: 500; font-size: 22px; letter-spacing: -.025em; overflow-wrap: anywhere; } .tdh .mono { font-size: 11px; opacity: .5; }
-  .tdrow { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 13px; align-items: start; padding: 11px 0; border-top: 1px solid rgba(var(--ink-rgb),.07); } section.tdcard > .tdrow:first-child { border-top: 0; }
+  .tdrow { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto 20px; gap: 13px; align-items: start; padding: 11px 0; border-top: 1px solid rgba(var(--ink-rgb),.07); -webkit-touch-callout: none; } section.tdcard .tdrow:first-child { border-top: 0; }
+  #todo .hd { width: 34px; height: 34px; padding: 0; margin: -5px -10px -5px -8px; opacity: .55; } .tdrow.slift { border-color: transparent; margin: 0 -12px; padding-left: 12px; padding-right: 12px; } .tdlist.sorting .tdt { pointer-events: none; }
+  .tdbar { position: fixed; z-index: 45; left: 50%; transform: translateX(-50%); bottom: max(18px, env(safe-area-inset-bottom)); display: none; align-items: center; gap: 4px; padding: 6px; border-radius: 999px; background: var(--white); box-shadow: 0 1px 0 rgba(var(--ink-rgb),.06), 0 18px 40px -14px rgba(var(--shadow-rgb),.45); animation: rise .35s cubic-bezier(.2,.85,.2,1); } @keyframes tdbar { from { opacity: 0; } } .tdbar { animation-name: tdbar; }
+  body.todobar #todo.on .tdbar { display: flex; } .tdbar .mono { padding: 12px 16px; opacity: .6; } .tdbar .pill { white-space: nowrap; padding: 13px 20px; color: #1D1D1B; } body.todobar.fab:has(#todo.on) .solfab { display: none; } body.todobar:has(#todo.on) .toast { bottom: calc(96px + env(safe-area-inset-bottom)); }
   .tdt { min-width: 0; font-size: 16.5px; letter-spacing: -.01em; line-height: 1.35; overflow-wrap: anywhere; transition: opacity .25s; } .tdt small { display: block; margin-top: 3px; font-family: var(--mono); font-size: 10px; letter-spacing: .03em; opacity: .5; }
   .tdn { text-decoration: line-through transparent; transition: text-decoration-color .25s; } .tdrow.off .tdt { opacity: .4; } .tdrow.off .tdn { text-decoration-color: currentColor; }
   .tdr { font-size: 11px; letter-spacing: 0; opacity: .4; padding-top: 4px; font-variant-numeric: tabular-nums; } .tdr.new { font-size: 9.5px; color: var(--orange); opacity: 1; }
@@ -1060,7 +1063,7 @@
     </section>
     <!-- Projections (Zach, Dec 1): the Totals tab of the 3iM Clients sheet, read live every time it opens. -->
     <!-- To-do (Zach, Dec 15): a checklist per client, in stack rank order. -->
-    <section class="screen" id="todo"><div class="fnav"><button class="home" id="todoback" aria-label="Back to 3iM">3iM</button></div><div id="todomain" style="display:grid;gap:12px;min-width:0"></div></section>
+    <section class="screen" id="todo"><div class="fnav"><button class="home" id="todoback" aria-label="Back to 3iM">3iM</button></div><div id="todomain" style="display:grid;gap:12px;min-width:0"></div><div id="todobar" class="tdbar"></div></section>
     <section class="screen" id="proj"><div class="fnav"><button class="home" id="pjback" aria-label="Back to 3iM">3iM</button></div><div id="pjmain" style="display:grid;gap:12px"></div></section>
     <!-- THE BUREAU, preview (Zach, Dec 8). -->
     <section class="screen" id="bu"><div class="fnav"><button class="home" id="buback" aria-label="Back to 3iM">3iM</button><span class="bupre">Preview · sample data</span></div><div class="bugrid" id="bumain"></div></section>
@@ -2441,7 +2444,7 @@
   // make room as it moves; let go and it settles into its new place. Works with a mouse and a finger.
   const shadowRGB = () => getComputedStyle(document.documentElement).getPropertyValue("--shadow-rgb").trim() || "29,29,27";
   function sortable(list, onEnd) {
-    let st = null, pend = null, justDragged = false;
+    let st = null, pend = null, justDragged = false, at = null, rolling = false;
     const items = () => [...list.children].filter((x) => x.dataset.id);
     const py = (e) => e.clientY + window.scrollY;
     const begin = (item, e) => {
@@ -2456,7 +2459,7 @@
       if (pend && !st) {
         const dx = e.clientX - pend.x, dy = e.clientY - pend.y, far = Math.hypot(dx, dy);
         if (pend.touch && !pend.handle) { if (far > 9) { clearTimeout(pend.t); pend = null; } return; }
-        if (far > 5) { clearTimeout(pend.t); begin(pend.item, e); }
+        if (far > 5) { clearTimeout(pend.t); begin(pend.item, { clientY: pend.y }); } // from where he pressed, so it stays under the finger
         else return;
       }
       if (!st) return;
@@ -2467,7 +2470,13 @@
       if (to !== st.to) buzz(4);
       st.to = to;
       st.its.forEach((x, j) => { if (x === st.item) return; let t = 0; if (st.from < to && j > st.from && j <= to) t = -st.h; if (st.from > to && j >= to && j < st.from) t = st.h; x.style.transform = t ? `translateY(${t}px)` : ""; });
-      const edge = 80; if (e.clientY < edge) window.scrollBy(0, -12); else if (e.clientY > innerHeight - edge) window.scrollBy(0, 12);
+      // Held near the top or bottom, the page keeps scrolling by itself, so a long list can be crossed in one drag.
+      at = { clientX: e.clientX, clientY: e.clientY };
+      if (!rolling) { rolling = true; const roll = () => {
+        if (!st) { rolling = false; return; }
+        const edge = 90, top = edge - at.clientY, low = at.clientY - (innerHeight - edge), by = top > 0 ? -Math.min(16, 3 + top / 5) : low > 0 ? Math.min(16, 3 + low / 5) : 0, was = window.scrollY;
+        if (by) { window.scrollBy(0, by); if (window.scrollY !== was) move(at); }
+        requestAnimationFrame(roll); }; requestAnimationFrame(roll); }
     };
     const up = () => {
       if (pend) { clearTimeout(pend.t); pend = null; }
@@ -3526,6 +3535,56 @@
   }
   // Leaving the app inside those few seconds still counts as done.
   addEventListener("pagehide", () => { if (TD) for (const t of TD.tasks) todoFinish(t, true); });
+  // Re-ranking by hand (Zach, Dec 16: "drag and drop reorder that list and have that re rank those tasks and relay my
+  // calendar around that"). Drags pile up in TDO, kept on this device, and nothing is saved or moved until he taps
+  // Update calendar: one repack for the whole reshuffle, through the same path as a finished stack rank. Inside a
+  // client's list the client keeps the places it holds in the overall order; only which task has which changes.
+  let TDO = store.get("sr:todoorder"); // { ids: the whole order, hot: new tasks he placed himself } or null
+  const todoKeep = (o) => { TDO = o; store.set("sr:todoorder", o); };
+  /** The tasks in the order he's working on: his pending drags if there are any, over Sol's. Renumbers as it goes. */
+  function todoOrder() {
+    const set = TD.tasks.filter((t) => t.state === "set"); let list = TD.tasks.filter((t) => t.state !== "set");
+    if (TDO) {
+      const by = new Map(list.map((t) => [t.id, t])), out = TDO.ids.filter((id) => by.has(id)), has = new Set(out);
+      // Something new since he dragged goes behind the task it follows today.
+      list.forEach((t, i) => { if (has.has(t.id)) return; const prev = list.slice(0, i).reverse().find((x) => has.has(x.id)); out.splice(prev ? out.indexOf(prev.id) + 1 : 0, 0, t.id); has.add(t.id); });
+      list = out.map((id) => by.get(id));
+    }
+    const hot = new Set(TDO ? TDO.hot : []); let n = 0;
+    return [...list.map((t) => { const ranked = t.state === "ranked" || hot.has(t.id); return { ...t, state: ranked ? "ranked" : "new", n: ranked ? ++n : null }; }), ...set];
+  }
+  /** Put the dragged rows back into the places those same rows held. */
+  function todoDrop(ids) {
+    ids = ids.map(Number);
+    const list = todoOrder().filter((t) => t.state !== "set"), mine = new Set(ids), was = list.filter((t) => mine.has(t.id)).map((t) => t.id); let k = 0;
+    // The one he moved is the one whose removal makes the two orders match.
+    const moved = ids.find((id) => was.filter((x) => x !== id).join() === ids.filter((x) => x !== id).join() && was.indexOf(id) !== ids.indexOf(id));
+    const hot = new Set(TDO ? TDO.hot : []); if (moved !== undefined && list.find((t) => t.id === moved).state === "new") hot.add(moved);
+    todoKeep({ ids: list.map((t) => (mine.has(t.id) ? ids[k++] : t.id)), hot: [...hot] });
+    const same = !hot.size && TD.tasks.filter((t) => t.state !== "set").map((t) => t.id).join() === TDO.ids.join(); if (same) todoKeep(null);
+    todoDraw(false);
+  }
+  function todoBar(busy) {
+    document.body.classList.toggle("todobar", !!TDO);
+    const b = $("todobar"); b.innerHTML = ""; if (!TDO) return;
+    const reset = el("button", "mono", "Reset"), go = el("button", "pill hot", busy ? "Saving" : "Update calendar"); reset.disabled = go.disabled = !!busy;
+    reset.onclick = () => { const was = TDO; todoKeep(null); todoDraw(false); undoToast("Back to your last ranking", () => { todoKeep(was); if (todoOn()) todoDraw(false); }); };
+    go.onclick = async () => {
+      const order = todoOrder().filter((t) => t.state === "ranked" && !todoGone.has(t.id)).map((t) => t.id);
+      todoBar(true);
+      try {
+        if (!demo) {
+          const r = await fetch(API + "?k=" + encodeURIComponent(key), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reorder: order }) });
+          const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "");
+        }
+        // What's on screen is now his ranking.
+        TD = { ...TD, tasks: todoOrder() }; todoKeep(null); if (!demo) store.set("bureau.todo", TD); buzz(12);
+        if (todoOn()) todoDraw(false); else todoBar(); toast("Saved. Sol's lining up your calendar.");
+        if (!demo) todoGet().then((j) => { if (!TDO) { TD = j; if (todoOn()) todoDraw(false); } }).catch(() => {});
+      } catch (e) { todoBar(); toast(e.message || "That didn't save. Your order is still here, try again."); }
+    };
+    b.append(reset, go);
+  }
   function todoRow(t, where) {
     const row = el("div", "tdrow" + (todoGone.has(t.id) ? " off" : ""));
     const day = (d) => new Date(d).toLocaleDateString("en-US", { timeZone: "America/Denver", month: "short", day: "numeric" });
@@ -3538,23 +3597,27 @@
       todoGone.set(t.id, setTimeout(() => todoFinish(t), 7200));
       undoToast("Done", uncheck);
     }, "Mark done: " + t.title);
-    row.append(ck, tx, el("span", "mono tdr" + (t.state === "new" ? " new" : ""), t.state === "ranked" ? String(t.n) : t.state === "new" ? "New" : "")); return row;
+    row.append(ck, tx, el("span", "mono tdr" + (t.state === "new" ? " new" : ""), t.state === "ranked" ? String(t.n) : t.state === "new" ? "New" : ""));
+    const g = el("span", "hd"); if (t.state !== "set") { row.dataset.id = t.id; g.innerHTML = I_GRIP; g.setAttribute("aria-hidden", "true"); } else g.style.visibility = "hidden";
+    row.append(g); return row;
   }
+  // Every list of rows can be dragged; what's set to a day stays put underneath.
+  function todoList(tasks, where) { const l = el("div", "tdlist"); for (const t of tasks) l.append(todoRow(t, where ? t.client : "")); sortable(l, todoDrop); return l; }
   function todoDraw(fresh) {
     const box = $("todomain"), all = store.get("sr:todoview") === "all"; box.innerHTML = ""; box.classList.toggle("still", !fresh);
-    const tasks = TD.tasks.filter((t) => todoGone.get(t.id) !== null);
+    const tasks = todoOrder().filter((t) => todoGone.get(t.id) !== null); todoBar();
     const top = el("div", "pdtop"), seg = el("div", "seg");
     for (const [v, l] of [["clients", "By client"], ["all", "One list"]]) { const b = el("button", (v === "all") === all ? "on" : "", l); b.onclick = () => { store.set("sr:todoview", v); todoDraw(true); }; seg.append(b); }
     top.append(el("h1", "", "To-do"), seg); box.append(top);
     if (!tasks.length) box.append(el("div", "empty lede", "All done."));
-    if (all) { if (tasks.length) { const c = el("section", "tdcard"); for (const t of tasks) c.append(todoRow(t, t.client)); box.append(c); } return; }
+    if (all) { if (tasks.length) { const c = el("section", "tdcard"); c.append(todoList(tasks, true)); box.append(c); } return; }
     // Tasks arrive in order, so the first client seen is the one holding his highest task.
     const by = new Map(); for (const t of tasks) by.set(t.client, [...(by.get(t.client) || []), t]);
     const shut = new Set(store.get("sr:todoshut") || []); let i = 0;
     for (const [client, rows] of by) {
       const d = el("details", "tdcard"); d.open = !shut.has(client); d.style.animationDelay = Math.min(i++ * .03, .3) + "s";
       const h = el("summary", "tdh"); h.append(el("b", "", client), el("span", "mono", rows.length + " open")); d.append(h);
-      for (const t of rows) d.append(todoRow(t, ""));
+      d.append(todoList(rows, false));
       d.ontoggle = () => { const s2 = new Set(store.get("sr:todoshut") || []); if (d.open) s2.delete(client); else s2.add(client); store.set("sr:todoshut", [...s2]); };
       box.append(d);
     }
