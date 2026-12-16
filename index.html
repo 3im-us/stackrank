@@ -612,6 +612,18 @@
     .svhero { background: #0E0D10; color: #EDEBE8; } .svaur { opacity: .9; } .svhero .pjn b { color: #8FE0B0; }
     .vsl .glass { fill: rgba(255,255,255,.04); }
   }
+  /* Projects. The check boxes are quiet here: a wall of orange would say everything needs him at once. */
+  #pl .pdtop { align-items: center; flex-wrap: wrap; }
+  .plcard { background: var(--white); border-radius: 26px; padding: 6px 18px 8px; min-width: 0; animation: rise .5s cubic-bezier(.2,.85,.2,1) both; } .still .plcard { animation: none; }
+  .plh { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0 12px; } summary.plh { list-style: none; cursor: pointer; } summary.plh::-webkit-details-marker { display: none; }
+  .plhn { display: flex; align-items: baseline; gap: 4px 10px; flex-wrap: wrap; min-width: 0; } .plh b { font-weight: 500; font-size: 19px; letter-spacing: -.02em; overflow-wrap: anywhere; } .plh .mono { font-size: 9.5px; opacity: .5; }
+  .plc { font-size: 11px !important; } details.plcard:not([open]) { padding-bottom: 6px; }
+  .plrow { display: grid; grid-template-columns: 30px minmax(0, 1fr) 32px; gap: 10px; align-items: center; padding: 11px 0; border-top: 1px solid rgba(var(--ink-rgb),.07); transition: opacity .3s; } .plrow.off { opacity: .35; } .plrow.bare { grid-template-columns: minmax(0, 1fr); }
+  section.plcard > .plrow:first-child { border-top: 0; }
+  .pln { font-size: 12px; letter-spacing: 0; opacity: .5; font-variant-numeric: tabular-nums; } .pln.new { font-size: 9.5px; color: var(--orange); opacity: 1; }
+  .plt { min-width: 0; font-size: 16px; letter-spacing: -.01em; line-height: 1.3; overflow-wrap: anywhere; } .plt small { display: block; margin-top: 3px; font-family: var(--mono); font-size: 10px; letter-spacing: .03em; opacity: .5; }
+  #pl .ck2 { width: 42px; height: 42px; padding: 10px; margin: -6px -10px -6px 0; } #plmain { padding-bottom: 96px; } #pl .ck2:not(.on) rect { stroke: rgba(var(--ink-rgb),.28); stroke-width: 1.5; } #pl .ck2:not(.on):hover rect { stroke: var(--ink); fill: transparent; }
+  .plcard.quiet { background: transparent; box-shadow: inset 0 0 0 1.5px rgba(var(--ink-rgb),.12); } .plnone { padding: 16px 0; opacity: .6; }
   /* Home: the app grid. */
   #home.on { display: flex; flex-direction: column; gap: 34px; padding-bottom: 130px; }
   .hmark { font-family: var(--serif); font-style: italic; font-size: 34px; line-height: 1; letter-spacing: -.02em; padding-top: 18px; }
@@ -1048,6 +1060,8 @@
       <p class="mono err" id="homeerr"></p>
     </section>
     <!-- Projections (Zach, Dec 1): the Totals tab of the 3iM Clients sheet, read live every time it opens. -->
+    <!-- Projects (Zach, Dec 15): every Project with its open tasks, in stack rank order. -->
+    <section class="screen" id="pl"><div class="fnav"><button class="home" id="plback" aria-label="Back to 3iM">3iM</button></div><div id="plmain" style="display:grid;gap:12px;min-width:0"></div></section>
     <section class="screen" id="proj"><div class="fnav"><button class="home" id="pjback" aria-label="Back to 3iM">3iM</button></div><div id="pjmain" style="display:grid;gap:12px"></div></section>
     <!-- THE BUREAU, preview (Zach, Dec 8). -->
     <section class="screen" id="bu"><div class="fnav"><button class="home" id="buback" aria-label="Back to 3iM">3iM</button><span class="bupre">Preview · sample data</span></div><div class="bugrid" id="bumain"></div></section>
@@ -1165,7 +1179,7 @@
   const qs = new URLSearchParams(location.search), demo = qs.has("demo");
   let token = qs.get("t");
   const $ = (id) => document.getElementById(id);
-  const show = (id) => { document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("on", s.id === id)); document.body.classList.toggle("wide", id === "map"); document.body.classList.toggle("bu-dock", id === "bu" && !!BU && !BU.room); document.body.classList.toggle("fin", /^(payday|paydone|insights|paysettings|home|ranks|load|proj|sav|cl|sol|bu)$/.test(id)); document.body.classList.toggle("fab", /^(cl|proj|sav|ranks|payday|insights)$/.test(id)); if (id !== "map" && document.body.classList.contains("full")) $("zfull").click(); window.scrollTo(0, 0); };
+  const show = (id) => { document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("on", s.id === id)); document.body.classList.toggle("wide", id === "map"); document.body.classList.toggle("bu-dock", id === "bu" && !!BU && !BU.room); document.body.classList.toggle("fin", /^(payday|paydone|insights|paysettings|home|ranks|load|proj|sav|cl|sol|bu|pl)$/.test(id)); document.body.classList.toggle("fab", /^(cl|proj|sav|ranks|payday|insights|pl)$/.test(id)); if (id !== "map" && document.body.classList.contains("full")) $("zfull").click(); window.scrollTo(0, 0); };
   const pad = (n) => String(n).padStart(2, "0");
   const store = { get: (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 
@@ -1421,6 +1435,7 @@
     map: '<g class="hspin"><ellipse cx="50" cy="50" rx="40" ry="20" transform="rotate(-32 50 50)"/><ellipse cx="54" cy="50" rx="28" ry="13" transform="rotate(-32 50 50)"/></g><path d="M50 45l5 5-5 5-5-5z" fill="currentColor"/>',
     pay: '<path d="M20 70v8a30 10 0 0 0 60 0v-8"/><path d="M20 58v8a30 10 0 0 0 60 0v-8"/><g class="bob"><ellipse cx="50" cy="46" rx="30" ry="10"/><path d="M20 46v8a30 10 0 0 0 60 0v-8"/><path d="M50 41l5 5-5 5-5-5z" fill="currentColor"/></g><path class="hpulse" d="M78 16l4 4-4 4-4-4z" fill="currentColor"/>',
     ins: '<path d="M12 76l26-22 20 12 30-38"/><path d="M84 24l5 5-5 5-5-5z" fill="currentColor"/><path d="M12 88h76" stroke-opacity=".35"/>',
+    plist: '<g class="bob"><path d="M22 20l7 7-7 7-7-7z" fill="currentColor"/><path d="M42 27h44"/></g><path d="M22 45l5 5-5 5-5-5zM42 50h34"/><path d="M22 69l4 4-4 4-4-4zM42 73h22"/>',
     proj: '<path d="M12 72c22 0 30-14 44-26s20-20 32-22" stroke-dasharray="4 6"/>',
     sol: '<ellipse cx="50" cy="46" rx="38" ry="26"/><path d="M30 68l-8 16 22-11"/><path class="hpulse" d="M50 39l7 7-7 7-7-7z" fill="currentColor"/>',
     bureau: '<path d="M14 84h72M20 84V40l30-18 30 18v44"/><path d="M34 84V54h32v30M42 54v30M58 54v30"/><path d="M50 30l4 4-4 4-4-4z" fill="currentColor"/>',
@@ -1467,6 +1482,7 @@
       "Your time",
       { name: "Next 3 days", k: "next 3 days week schedule calendar soon", mark: HM.next, go: (t) => startScope("Next 3 days", t), off: H.next3 != null && H.next3 < 3 },
       { name: "Rank tasks", k: "stack rank rank tasks everything priorities clients", mark: HM.rank, hot: !!(H.unranked || resume), st: resume ? "Resume" : H.unranked ? H.unranked + " new" : "", go: ranksOpen },
+      { name: "Projects", k: "projects project tasks list to do todo open everything", mark: HM.plist, go: plOpen },
       { name: "Mind map", k: "mind map map areas spaces head", mark: HM.map, go: openMap },
       "Personal finances",
       { name: "Pay Day", k: "pay day payday money paycheck transfer cards", mark: HM.pay, hot: f.ready && f.status !== "finished", st: f.status === "open" ? "In progress" : f.ready && f.status !== "finished" ? "Ready" : "", go: () => finOpen("payday") },
@@ -3478,6 +3494,90 @@
     o.append(card); document.body.append(o); requestAnimationFrame(() => requestAnimationFrame(() => o.classList.add("on")));
   }
 
+  // ----- Projects (Zach, Dec 15: "every single project and then I can see every open task in order of my stack rank").
+  // Sol sends every Project and every open task already in order (solari/projects.ts); this groups and draws. Two ways
+  // to look: by Project (the Project holding his highest task first) or one list. The number is the task's place in his
+  // stack rank. Checking one off waits a few seconds so it can be undone, then Sol completes it everywhere. -----
+  const PL_DEMO = { projects: [{ id: 1, name: "Spring launch", space: "Client A" }, { id: 2, name: "Email flows", space: "Client A" }, { id: 3, name: "Holiday ads", space: "Client B" }, { id: 4, name: "Website", space: "Studio" }, { id: 5, name: "Reporting", space: "Client B" }, { id: 6, name: "Garage", space: "Home" }],
+    tasks: [[1, "Cut the launch video", 3, "ranked", 45], [2, "Write the welcome email", 2, "ranked", 30], [3, "New static ads", 3, "ranked", 90], [4, "Send the launch plan", 1, "ranked", 15], [5, "Reply about the sample order", null, "new", 10], [6, "Fix the pricing page", 4, "ranked", 60], [7, "Build the winback flow", 2, "ranked", 120], [8, "Kickoff call", 1, "set", 30]]
+      .map(([id, title, pid, state, minutes], i) => ({ id, title, pid, state, minutes, n: state === "ranked" ? (i < 4 ? i + 1 : i) : null, space: pid === 3 ? "Client B" : pid === 4 ? "Studio" : "Client A", at: new Date(Date.now() + (i + 1) * 864e5).toISOString(), due: i === 1 ? new Date(Date.now() + 2 * 864e5).toISOString() : null })),
+    items: [{ id: 1, title: "Clear the shelves", pid: 6, space: "Home" }] };
+  let PLD = null;
+  const plGone = new Map(); // checked off here: key -> its timer while it can still be undone, then null
+  const plKey = (t) => (t.state ? "t" : "i") + t.id;
+  $("plback").onclick = () => { history.replaceState(null, "", location.pathname + location.search); home(); };
+  async function plGet() {
+    const r = await fetch(API + "?projects=1&k=" + encodeURIComponent(key)), j = await r.json().catch(() => null);
+    if (!r.ok || !j || !j.tasks) throw Object.assign(new Error("bad"), { j: j || {} });
+    store.set("bureau.projects", j); return j;
+  }
+  async function plOpen() {
+    $("scope").textContent = "Projects"; history.replaceState(null, "", "#projects");
+    const cached = demo ? PL_DEMO : store.get("bureau.projects");
+    if (cached) { PLD = cached; plDraw(true); show("pl"); if (demo) return; }
+    try { PLD = await (cached ? plGet() : withLoader(plGet())); } catch (e) { if (cached) return toast("Couldn't refresh. Showing the last copy."); return e.j ? toast(e.j.error || "Couldn't read your projects.") : fail("Can't reach Sol.", "Check your connection and reload"); }
+    if (!cached) { plDraw(true); show("pl"); } else if ($("pl").classList.contains("on")) plDraw(false);
+  }
+  function plFinish(t, unloading) {
+    const k = plKey(t), timer = plGone.get(k); if (timer == null) return;
+    clearTimeout(timer); plGone.set(k, null); if (demo) return;
+    fetch(API + "?k=" + encodeURIComponent(key), { method: "POST", keepalive: !!unloading, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ space: { op: "done_task", id: t.id, kind: t.state ? "task" : "item" } }) })
+      .then(async (r) => { if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || ""); })
+      .catch((e) => { if (unloading) return; plGone.delete(k); if ($("pl").classList.contains("on")) plDraw(false); toast("Couldn't mark that done. " + (e.message || "Try again.")); });
+  }
+  // Leaving the app inside the undo window still counts as done.
+  addEventListener("pagehide", () => { if (PLD) for (const t of [...PLD.tasks, ...PLD.items]) plFinish(t, true); });
+  function plRow(t, where) {
+    const row = el("div", "plrow"), n = el("span", "mono pln" + (t.state === "new" ? " new" : ""), t.state === "ranked" ? String(t.n) : t.state === "new" ? "New" : "");
+    const day = (d) => new Date(d).toLocaleDateString("en-US", { timeZone: "America/Denver", month: "short", day: "numeric" });
+    const meta = [where, t.state === "set" && t.at ? "Set for " + day(t.at) : "", t.due ? "Due " + day(t.due) : "", t.minutes ? hm(t.minutes) : ""].filter(Boolean).join(" · ");
+    const tx = el("span", "plt"); tx.append(el("span", "", t.title)); if (meta) tx.append(el("small", "", meta));
+    const ck = ckBtn(false, () => {
+      const k = plKey(t); if (plGone.has(k)) return;
+      ck.classList.add("on"); row.classList.add("off"); buzz(8);
+      plGone.set(k, setTimeout(() => plFinish(t), 7200));
+      undoToast("Done: " + t.title, () => { if (plGone.get(k) == null) return; clearTimeout(plGone.get(k)); plGone.delete(k); if ($("pl").classList.contains("on")) plDraw(false); });
+      setTimeout(() => { if (plGone.has(k) && $("pl").classList.contains("on")) plDraw(false); }, calm ? 0 : 650);
+    }, "Mark done: " + t.title);
+    row.append(n, tx, ck); return row;
+  }
+  function plDraw(fresh) {
+    const box = $("plmain"), all = store.get("sr:plview") === "all", D = PLD; box.innerHTML = ""; box.classList.toggle("still", !fresh);
+    const tasks = D.tasks.filter((t) => !plGone.has(plKey(t))), items = D.items.filter((t) => !plGone.has(plKey(t)));
+    const top = el("div", "pdtop"), seg = el("div", "seg");
+    for (const [v, l] of [["projects", "By project"], ["all", "One list"]]) { const b = el("button", (v === "all") === all ? "on" : "", l); b.onclick = () => { store.set("sr:plview", v); plDraw(true); }; seg.append(b); }
+    top.append(el("h1", "", "Projects"), seg); box.append(top);
+    const name = new Map(D.projects.map((p) => [p.id, p.name]));
+    if (all) {
+      const card = el("section", "plcard");
+      if (!tasks.length) card.append(el("p", "plnone", "Nothing open."));
+      for (const t of tasks) card.append(plRow(t, (t.pid ? name.get(t.pid) + " · " : "") + t.space));
+      box.append(card);
+      if (items.length) { const c2 = el("section", "plcard"), h = el("div", "plh"); h.append(el("b", "", "Not ranked"), el("span", "mono", "On the mind map only")); c2.append(h); for (const t of items) c2.append(plRow(t, (t.pid ? name.get(t.pid) + " · " : "") + t.space)); box.append(c2); }
+      return;
+    }
+    // Every Project, plus a "No project" card for a Space's loose tasks. First the ones holding his highest tasks, then
+    // the ones with only unranked things, then (folded) the ones with nothing open.
+    const gs = new Map(D.projects.map((p) => ["p" + p.id, { k: "p" + p.id, name: p.name, space: p.space, rows: [], at: Infinity }]));
+    const put = (t, at) => { const k = t.pid ? "p" + t.pid : "s" + t.space; if (!gs.has(k)) gs.set(k, { k, name: "No project", space: t.space, rows: [], at: Infinity }); const g = gs.get(k); g.rows.push(t); g.at = Math.min(g.at, at); };
+    tasks.forEach((t, i) => put(t, i)); items.forEach((t, i) => put(t, 1e6 + i));
+    const list = [...gs.values()], open = list.filter((g) => g.rows.length).sort((a, b) => a.at - b.at), none = list.filter((g) => !g.rows.length);
+    const shut = new Set(store.get("sr:plshut") || []);
+    open.forEach((g, i) => {
+      const d = el("details", "plcard"); d.open = !shut.has(g.k); d.style.animationDelay = Math.min(i * .03, .3) + "s";
+      const h = el("summary", "plh"), l = el("span", "plhn"); l.append(el("b", "", g.name), el("span", "mono", g.space)); h.append(l, el("span", "mono plc", String(g.rows.length))); d.append(h);
+      for (const t of g.rows) d.append(plRow(t, ""));
+      d.ontoggle = () => { const s2 = new Set(store.get("sr:plshut") || []); if (d.open) s2.delete(g.k); else s2.add(g.k); store.set("sr:plshut", [...s2]); };
+      box.append(d);
+    });
+    if (!open.length) box.append(el("div", "empty lede", "Nothing open."));
+    if (none.length) {
+      const d = el("details", "plcard quiet"), h = el("summary", "plh"), l = el("span", "plhn"); l.append(el("b", "", "Nothing open")); h.append(l, el("span", "mono plc", String(none.length))); d.append(h);
+      for (const g of none.sort((a, b) => a.space.localeCompare(b.space))) { const r = el("div", "plrow bare"), tx = el("span", "plt"); tx.append(el("span", "", g.name), el("small", "", g.space)); r.append(tx); d.append(r); }
+      box.append(d);
+    }
+  }
+
   // ----- Settings: cards, cash costs, contractors, the numbers, the tax rate -----
   function cfgSave() {
     const sv = $("cfgsaved"); if (pdPractice) { if (sv) sv.textContent = "Practice round: not saved"; return; } if (sv) sv.textContent = "Saving";
@@ -4207,9 +4307,9 @@
 
   async function boot() {
     const fin = /^#(payday|insights|paysettings)$/.test(location.hash) ? location.hash.slice(1) : null;
-    if (demo) { const d = qs.get("demo"); return d === "home" ? home() : d === "map" ? openMap() : d === "practice" ? practiceStart() : d === "projections" ? projOpen() : d === "clients" ? clOpen() : d === "sol" ? solOpen() : d === "bureau" ? buOpen() : d === "client" ? clPage("Client B") : d === "savings" ? savOpen() : /^(payday|insights|paysettings)$/.test(d) ? finOpen(d) : loadSession(); }
+    if (demo) { const d = qs.get("demo"); return d === "home" ? home() : d === "map" ? openMap() : d === "practice" ? practiceStart() : d === "projections" ? projOpen() : d === "projects" ? plOpen() : d === "clients" ? clOpen() : d === "sol" ? solOpen() : d === "bureau" ? buOpen() : d === "client" ? clPage("Client B") : d === "savings" ? savOpen() : /^(payday|insights|paysettings)$/.test(d) ? finOpen(d) : loadSession(); }
     if (token) return loadSession();
-    if (key) return location.hash === "#map" ? openMap() : location.hash === "#practice" ? practiceStart() : location.hash === "#projections" ? projOpen() : location.hash === "#sol" ? solOpen() : location.hash === "#bureau" ? buOpen() : location.hash === "#clients" ? clOpen() : location.hash.startsWith("#client/") ? clPage(decodeURIComponent(location.hash.slice(8))) : location.hash === "#savings" ? savOpen() : fin ? finOpen(fin) : home();
+    if (key) return location.hash === "#map" ? openMap() : location.hash === "#practice" ? practiceStart() : location.hash === "#projections" ? projOpen() : location.hash === "#projects" ? plOpen() : location.hash === "#sol" ? solOpen() : location.hash === "#bureau" ? buOpen() : location.hash === "#clients" ? clOpen() : location.hash.startsWith("#client/") ? clPage(decodeURIComponent(location.hash.slice(8))) : location.hash === "#savings" ? savOpen() : fin ? finOpen(fin) : home();
     fail("No link.", "Ask Sol for a stack rank, or for your app link");
   }
 
