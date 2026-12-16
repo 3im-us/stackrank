@@ -2499,11 +2499,11 @@
       const b = item.getBoundingClientRect();
       item.animate([{ transform: `translateY(${a.top - b.top}px) scale(1.025)`, boxShadow: "0 22px 44px -14px rgba(" + shadowRGB() + ",.45)" }, { transform: "none", boxShadow: "0 0 0 rgba(0,0,0,0)" }], { duration: 280, easing: "cubic-bezier(.2,.85,.2,1)" });
       requestAnimationFrame(() => its.forEach((x) => { x.style.transition = ""; }));
-      if (to !== from) { buzz(8); onEnd(items().map((x) => x.dataset.id)); }
+      if (to !== from) { buzz(8); onEnd(items().map((x) => x.dataset.id), item.dataset.id); }
     };
     list.addEventListener("pointerdown", (e) => {
       if (e.button > 0) return;
-      const item = e.target.closest("[data-id]"); if (!item || item.parentElement !== list) return;
+      const item = e.target.closest("[data-id]"); if (!item || item.parentElement !== list || item.dataset.still) return; // still: holds its place, but others can go around it
       const handle = !!e.target.closest(".hd");
       if (!handle && e.target.closest("input, textarea, select, button, a, .money, summary")) return;
       const touch = e.pointerType !== "mouse";
@@ -3515,8 +3515,8 @@
   // listed checklist like a to-do list and I could check them off"). Sol sends every open task already in order
   // (solari/todo.ts); this puts each under its client, the client holding his highest task first. A checked task stays,
   // crossed out, for a few seconds so it can be unchecked; then it leaves and Sol completes it everywhere. -----
-  const TODO_DEMO = { clients: ["Client A", "Client B", "Client C"], tasks: [["Cut the launch video", "Client B", "ranked", 45, "Holiday ads"], ["Write the welcome email", "Client A", "ranked", 30, "Email flows"], ["New static ads", "Client B", "ranked", 90, "Holiday ads"], ["Send the launch plan", "Client A", "ranked", 15, null], ["Reply about the sample order", "Client A", "new", 10, null], ["Fix the pricing page", "Studio", "ranked", 60, "Website"], ["Build the winback flow", "Client A", "ranked", 120, "Email flows"], ["Holiday hours post", "Client A", "set", 20, null], ["Kickoff call", "Client A", "set", 30, null]]
-    .map(([title, client, state, minutes, project], i) => ({ id: i + 1, title, client, state, minutes, project, pinned: title === "Holiday hours post", n: state === "ranked" ? (i < 4 ? i + 1 : i) : null, at: new Date(Date.now() + (i + 1) * 864e5).toISOString(), due: i === 1 ? new Date(Date.now() + 2 * 864e5).toISOString() : null })) };
+  const TODO_DEMO = { clients: ["Client A", "Client B", "Client C"], tasks: [["Cut the launch video", "Client B", "ranked", 45, "Holiday ads"], ["Write the welcome email", "Client A", "ranked", 30, "Email flows"], ["New static ads", "Client B", "ranked", 90, "Holiday ads"], ["Send the launch plan", "Client A", "ranked", 15, null], ["Holiday hours post", "Client A", "set", 20, null], ["Reply about the sample order", "Client A", "new", 10, null], ["Fix the pricing page", "Studio", "ranked", 60, "Website"], ["Build the winback flow", "Client A", "ranked", 120, "Email flows"], ["Kickoff call", "Client A", "set", 30, null]]
+    .map(([title, client, state, minutes, project], i) => ({ id: i + 1, title, client, state, minutes, project, pinned: title === "Holiday hours post", n: state === "ranked" ? (i < 4 ? i + 1 : i - 1) : null, at: new Date(Date.now() + (i + 1) * 864e5).toISOString(), due: i === 1 ? new Date(Date.now() + 2 * 864e5).toISOString() : null })) };
   let TD = null;
   const todoGone = new Map(); // checked off here: task id -> its timer while it can still be unchecked, then null
   const todoOn = () => $("todo").classList.contains("on");
@@ -3548,41 +3548,51 @@
   // calendar around that"). Drags pile up in TDO, kept on this device, and nothing is saved or moved until he taps
   // Update calendar: one repack for the whole reshuffle, through the same path as a finished stack rank. Inside a
   // client's list the client keeps the places it holds in the overall order; only which task has which changes.
-  let TDO = store.get("sr:todoorder"); // { ids: the whole order, hot: tasks he placed himself that had no rank, unpin: the ones that were pinned } or null
+  // { ids: the whole list, pinned ones included; hot: tasks he placed himself that had no rank; unpin: ones that were
+  // pinned; after: task id -> the pinned task or meeting he dropped it behind (0: not behind it anymore) } or null
+  let TDO = store.get("sr:todoorder");
   const todoKeep = (o) => { TDO = o; store.set("sr:todoorder", o); };
   /** The tasks in the order he's working on: his pending drags if there are any, over Sol's. Renumbers as it goes. */
   function todoOrder() {
-    const un = new Set((TDO && TDO.unpin) || []), isSet = (t) => t.state === "set" && !un.has(t.id), set = TD.tasks.filter(isSet); let list = TD.tasks.filter((t) => !isSet(t));
+    const un = new Set((TDO && TDO.unpin) || []), hot = new Set(TDO ? TDO.hot : []), after = (TDO && TDO.after) || {}; let list = TD.tasks, n = 0;
     if (TDO) {
       const by = new Map(list.map((t) => [t.id, t])), out = TDO.ids.filter((id) => by.has(id)), has = new Set(out);
       // Something new since he dragged goes behind the task it follows today.
       list.forEach((t, i) => { if (has.has(t.id)) return; const prev = list.slice(0, i).reverse().find((x) => has.has(x.id)); out.splice(prev ? out.indexOf(prev.id) + 1 : 0, 0, t.id); has.add(t.id); });
       list = out.map((id) => by.get(id));
     }
-    const hot = new Set(TDO ? TDO.hot : []); let n = 0;
-    return [...list.map((t) => { const ranked = t.state === "ranked" || hot.has(t.id); return { ...t, pinned: false, state: ranked ? "ranked" : "new", n: ranked ? ++n : null }; }), ...set];
+    return list.map((t) => {
+      if (t.state === "set" && !un.has(t.id)) return t;
+      const ranked = t.state === "ranked" || hot.has(t.id); return { ...t, pinned: false, after: (t.id in after ? after[t.id] : t.after) || null, state: ranked ? "ranked" : "new", n: ranked ? ++n : null };
+    });
   }
-  /** Put the dragged rows back into the places those same rows held. */
-  function todoDrop(ids) {
-    ids = ids.map(Number);
-    const every = todoOrder(), list = every.filter((t) => t.state !== "set"), mine = new Set(ids), was = every.filter((t) => mine.has(t.id)).map((t) => t.id), find = (id) => every.find((t) => t.id === id); let k = 0;
-    // The one he moved is the one whose removal makes the two orders match.
-    const moved = ids.find((id) => was.filter((x) => x !== id).join() === ids.filter((x) => x !== id).join() && was.indexOf(id) !== ids.indexOf(id));
-    const hot = new Set(TDO ? TDO.hot : []), unpin = (TDO && TDO.unpin) || [];
-    if (moved !== undefined && find(moved).state === "set") {
-      // A pinned task, dragged up into the ranked ones (Zach, Dec 16: "move pinned tasks as well. Just give me an are
-      // you sure"). Yes takes it off its day and puts it right before the task he dropped it above.
-      const next = ids.slice(ids.indexOf(moved) + 1).find((id) => find(id).state !== "set"), t = find(moved);
-      if (next === undefined) return todoDraw(false);
+  /** One row was dragged. Among ordinary tasks, the rows trade the places those same rows held. Across a pinned task or a
+   * meeting (Zach, Dec 16: "I don't like that I can't move non pinned tasks behind pinned tasks"), it goes exactly where he
+   * dropped it, and dropped behind one it waits for it: Sol won't schedule it any earlier. */
+  function todoDrop(ids, moved) {
+    ids = ids.map(Number); moved = Number(moved);
+    const every = todoOrder(), mine = new Set(ids), was = every.filter((t) => mine.has(t.id)).map((t) => t.id), find = (id) => every.find((t) => t.id === id), isSet = (id) => find(id).state === "set";
+    const t = find(moved), i = ids.indexOf(moved), from = was.indexOf(moved), down = i > from, crossed = down ? was.slice(from + 1, i + 1) : was.slice(i, from);
+    const hot = new Set(TDO ? TDO.hot : []), unpin = (TDO && TDO.unpin) || [], after = { ...((TDO && TDO.after) || {}) };
+    const there = () => { const o = every.map((x) => x.id).filter((id) => id !== moved); o.splice(down ? o.indexOf(ids[i - 1]) + 1 : o.indexOf(ids[i + 1]), 0, moved); return o; };
+    if (t.state === "set") {
+      // A pinned task (Zach, Dec 16: "move pinned tasks as well. Just give me an are you sure"). Yes takes it off its day.
+      if (crossed.every(isSet)) return todoDraw(false);
       return askSure("Move this pinned task?", t.title + " is pinned to " + todoDay(t.at) + ". Moving it takes the pin off, so Sol can put it on any day that fits your ranking.", "Unpin and move").then((ok) => {
-        if (ok) { const o = list.map((x) => x.id); o.splice(o.indexOf(next), 0, moved); todoKeep({ ids: o, hot: [...hot, moved], unpin: [...unpin, moved] }); }
+        if (ok) { for (const x of every) if (x.after === moved) after[x.id] = 0; todoKeep({ ids: there(), hot: [...hot, moved], unpin: [...unpin, moved], after }); }
         if (todoOn()) todoDraw(false);
       });
     }
-    ids = ids.filter((id) => find(id).state !== "set"); const places = new Set(ids);
-    if (moved !== undefined && find(moved).state === "new") hot.add(moved);
-    todoKeep({ ids: list.map((t) => (places.has(t.id) ? ids[k++] : t.id)), hot: [...hot], unpin });
-    const same = !hot.size && TD.tasks.filter((t) => t.state !== "set").map((t) => t.id).join() === TDO.ids.join(); if (same) todoKeep(null);
+    if (t.state === "new") hot.add(moved);
+    const past = crossed.filter(isSet); let order;
+    if (past.length) {
+      order = there();
+      if (down) after[moved] = [...past, ...(t.after ? [t.after] : [])].reduce((a, b) => (Date.parse(find(a)?.at) >= Date.parse(find(b)?.at) ? a : b));
+      else if (past.includes(t.after)) after[moved] = 0;
+      if (moved in after && after[moved] === (TD.tasks.find((x) => x.id === moved).after || 0)) delete after[moved];
+    } else { const rows = ids.filter((id) => !isSet(id)), places = new Set(rows); let k = 0; order = every.map((x) => (places.has(x.id) ? rows[k++] : x.id)); }
+    const same = !hot.size && !unpin.length && !Object.keys(after).length && TD.tasks.map((x) => x.id).join() === order.join();
+    todoKeep(same ? null : { ids: order, hot: [...hot], unpin, after });
     todoDraw(false);
   }
   const todoDay = (d) => new Date(d).toLocaleDateString("en-US", { timeZone: "America/Denver", month: "short", day: "numeric" });
@@ -3611,7 +3621,7 @@
           const r = await fetch(API + "?k=" + encodeURIComponent(key), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ space: { op: "add_task", space: client, title, ...(minutes ? { minutes } : {}) } }) });
           j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "");
         }
-        if (j.task) { TD = { ...TD, tasks: [...TD.tasks.filter((t) => t.state !== "set"), { id: j.task.id, title: j.task.title, n: null, state: "new", client, project: null, at: null, due: null, minutes: j.task.minutes }, ...TD.tasks.filter((t) => t.state === "set")] }; if (!demo) store.set("bureau.todo", TD); }
+        if (j.task) { TD = { ...TD, tasks: [...TD.tasks, { id: j.task.id, title: j.task.title, n: null, state: "new", client, project: null, at: null, due: null, minutes: j.task.minutes }] }; if (!demo) store.set("bureau.todo", TD); }
         else toast(j.reminder ? j.note : j.item ? client + " isn't set up for tasks yet, so that went on your mind map." : "Added.");
         todoAdding = todoAdding.filter((x) => x !== a);
         // Once the last one is in, Sol's own list puts each where her score does.
@@ -3646,11 +3656,11 @@
     const reset = el("button", "mono", "Reset"), go = el("button", "pill hot", busy ? "Saving" : "Update calendar"); reset.disabled = go.disabled = !!busy;
     reset.onclick = () => { const was = TDO; todoKeep(null); todoDraw(false); undoToast("Back to your last ranking", () => { todoKeep(was); if (todoOn()) todoDraw(false); }); };
     go.onclick = async () => {
-      const order = todoOrder().filter((t) => t.state === "ranked" && !todoGone.has(t.id)).map((t) => t.id), unpin = (TDO.unpin || []).filter((id) => order.includes(id));
+      const order = todoOrder().filter((t) => t.state === "ranked" && !todoGone.has(t.id)).map((t) => t.id), unpin = (TDO.unpin || []).filter((id) => order.includes(id)), after = TDO.after || {};
       todoBar(true);
       try {
         if (!demo) {
-          const r = await fetch(API + "?k=" + encodeURIComponent(key), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reorder: order, unpin }) });
+          const r = await fetch(API + "?k=" + encodeURIComponent(key), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reorder: order, unpin, after }) });
           const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "");
         }
         // What's on screen is now his ranking.
@@ -3663,7 +3673,8 @@
   }
   function todoRow(t, where) {
     const row = el("div", "tdrow" + (todoGone.has(t.id) ? " off" : ""));
-    const meta = [where, t.project, t.state === "set" && t.at ? (t.pinned ? "Pinned to " : "Set for ") + todoDay(t.at) : "", t.due ? "Due " + todoDay(t.due) : "", t.minutes ? hm(t.minutes) : ""].filter(Boolean).join(" · ");
+    const wait = t.after && todoOrder().find((x) => x.id === t.after && x.state === "set");
+    const meta = [where, t.project, t.state === "set" && t.at ? (t.pinned ? "Pinned to " : "Set for ") + todoDay(t.at) : "", wait ? "After " + todoDay(wait.at) : "", t.due ? "Due " + todoDay(t.due) : "", t.minutes ? hm(t.minutes) : ""].filter(Boolean).join(" · ");
     const tx = el("span", "tdt"); tx.append(el("span", "tdn", t.title)); if (meta) tx.append(el("small", "", meta));
     const uncheck = () => { const tm = todoGone.get(t.id); if (tm == null) return; clearTimeout(tm); todoGone.delete(t.id); if (todoOn()) todoDraw(false); };
     const ck = ckBtn(todoGone.has(t.id), () => {
@@ -3673,10 +3684,10 @@
       undoToast("Done", uncheck);
     }, "Mark done: " + t.title);
     row.append(ck, tx, el("span", "mono tdr" + (t.state === "new" ? " new" : ""), t.state === "ranked" ? String(t.n) : t.state === "new" ? "New" : ""));
-    const g = el("span", "hd"); if (t.state !== "set" || t.pinned) { row.dataset.id = t.id; g.innerHTML = I_GRIP; g.setAttribute("aria-hidden", "true"); } else g.style.visibility = "hidden";
+    const g = el("span", "hd"); row.dataset.id = t.id; if (t.state !== "set" || t.pinned) { g.innerHTML = I_GRIP; g.setAttribute("aria-hidden", "true"); } else { row.dataset.still = "1"; g.style.visibility = "hidden"; }
     row.append(g); return row;
   }
-  // Every list of rows can be dragged, pinned ones too (with a yes); meetings and calls stay put underneath.
+  // Every list of rows can be dragged, pinned ones too (with a yes); meetings and calls hold their place.
   function todoList(tasks, where) { const l = el("div", "tdlist"); for (const t of tasks) l.append(todoRow(t, where ? t.client : "")); sortable(l, todoDrop); return l; }
   function todoDraw(fresh) {
     const box = $("todomain"), all = store.get("sr:todoview") === "all";
@@ -3690,7 +3701,8 @@
     if (!tasks.length) box.append(el("div", "empty lede", "All done."));
     if (all) { const c = el("section", "tdcard"); c.append(todoAddRow(null), ...todoAddingRows(null), todoList(tasks, true)); box.append(c); return refocus(); }
     // Tasks arrive in order, so the first client seen is the one holding his highest task.
-    const by = new Map(); for (const t of tasks) by.set(t.client, [...(by.get(t.client) || []), t]);
+    const by = new Map(); for (const t of tasks) if (t.state !== "set") by.set(t.client, []);
+    for (const t of tasks) by.set(t.client, [...(by.get(t.client) || []), t]);
     for (const c of [...todoShown, ...todoAdding.map((a) => a.client)]) if (!by.has(c)) by.set(c, []);
     const shut = new Set(store.get("sr:todoshut") || []); let i = 0;
     for (const [client, rows] of by) {
