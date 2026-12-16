@@ -625,7 +625,13 @@
   .tdn { text-decoration: line-through transparent; transition: text-decoration-color .25s; } .tdrow.off .tdt { opacity: .4; } .tdrow.off .tdn { text-decoration-color: currentColor; }
   .tdr { font-size: 11px; letter-spacing: 0; opacity: .4; padding-top: 4px; font-variant-numeric: tabular-nums; } .tdr.new { font-size: 9.5px; color: var(--orange); opacity: 1; }
   #todo .ck2 { width: 42px; height: 42px; padding: 10px; margin: -10px; } #todo .ck2:not(.on) rect { stroke: rgba(var(--ink-rgb),.3); stroke-width: 1.6; } #todo .ck2:not(.on):hover rect { stroke: var(--ink); fill: transparent; }
-  .tdnone { display: grid; gap: 5px; padding: 8px 18px; font-size: 14.5px; line-height: 1.45; } .tdnone span { opacity: .6; } .tdnone .mono { font-size: 9.5px; }
+  .tdadd { display: flex; align-items: center; gap: 13px; border-top: 1px solid rgba(var(--ink-rgb),.07); padding: 4px 0; } section.tdcard .tdadd { border-top: 0; border-bottom: 1px solid rgba(var(--ink-rgb),.07); }
+  .tdplus { width: 24px; text-align: center; font-size: 22px; font-weight: 300; opacity: .4; flex: none; } .tdadd input { flex: 1; min-width: 0; font: inherit; font-size: 16.5px; letter-spacing: -.01em; color: var(--ink); background: transparent; border: 0; outline: 0; padding: 11px 0; border-radius: 0; } .tdadd input::placeholder { color: rgba(var(--ink-rgb),.38); } .tdadd:focus-within .tdplus { opacity: 1; color: var(--orange); }
+  .tdadd select { font-size: 10px; max-width: 130px; border: 0; outline: 0; border-radius: 999px; background: var(--fog); color: var(--ink); padding: 8px 10px; -webkit-appearance: none; appearance: none; text-overflow: ellipsis; }
+  .tdrow.adding { opacity: .5; } .tdrow.adding:has(.err) { opacity: 1; cursor: pointer; } .tdrow .err { color: var(--orange); opacity: 1; }
+  .tdnames { display: flex; flex-wrap: wrap; gap: 7px; } .tdnames button { padding: 8px 13px; border-radius: 999px; box-shadow: inset 0 0 0 1.5px rgba(var(--ink-rgb),.14); font-size: 14px; }
+  .svform.sure b { font-weight: 500; font-size: 22px; letter-spacing: -.025em; } .svform.sure p { font-size: 16px; line-height: 1.45; opacity: .75; } .sureb { display: flex; gap: 8px; justify-content: flex-end; padding-top: 4px; } .sureb .pill { padding: 13px 20px; } .sureb .pill:first-child { background: var(--fog); }
+  .tdnone { display: grid; gap: 9px; padding: 8px 18px; font-size: 14.5px; line-height: 1.45; } .tdnone span { opacity: .6; } .tdnone .mono { font-size: 9.5px; }
   /* Home: the app grid. */
   #home.on { display: flex; flex-direction: column; gap: 34px; padding-bottom: 130px; }
   .hmark { font-family: var(--serif); font-style: italic; font-size: 34px; line-height: 1; letter-spacing: -.02em; padding-top: 18px; }
@@ -3506,8 +3512,8 @@
   // listed checklist like a to-do list and I could check them off"). Sol sends every open task already in order
   // (solari/todo.ts); this puts each under its client, the client holding his highest task first. A checked task stays,
   // crossed out, for a few seconds so it can be unchecked; then it leaves and Sol completes it everywhere. -----
-  const TODO_DEMO = { clients: ["Client A", "Client B", "Client C"], tasks: [["Cut the launch video", "Client B", "ranked", 45, "Holiday ads"], ["Write the welcome email", "Client A", "ranked", 30, "Email flows"], ["New static ads", "Client B", "ranked", 90, "Holiday ads"], ["Send the launch plan", "Client A", "ranked", 15, null], ["Reply about the sample order", "Client A", "new", 10, null], ["Fix the pricing page", "Studio", "ranked", 60, "Website"], ["Build the winback flow", "Client A", "ranked", 120, "Email flows"], ["Kickoff call", "Client A", "set", 30, null]]
-    .map(([title, client, state, minutes, project], i) => ({ id: i + 1, title, client, state, minutes, project, n: state === "ranked" ? (i < 4 ? i + 1 : i) : null, at: new Date(Date.now() + (i + 1) * 864e5).toISOString(), due: i === 1 ? new Date(Date.now() + 2 * 864e5).toISOString() : null })) };
+  const TODO_DEMO = { clients: ["Client A", "Client B", "Client C"], tasks: [["Cut the launch video", "Client B", "ranked", 45, "Holiday ads"], ["Write the welcome email", "Client A", "ranked", 30, "Email flows"], ["New static ads", "Client B", "ranked", 90, "Holiday ads"], ["Send the launch plan", "Client A", "ranked", 15, null], ["Reply about the sample order", "Client A", "new", 10, null], ["Fix the pricing page", "Studio", "ranked", 60, "Website"], ["Build the winback flow", "Client A", "ranked", 120, "Email flows"], ["Holiday hours post", "Client A", "set", 20, null], ["Kickoff call", "Client A", "set", 30, null]]
+    .map(([title, client, state, minutes, project], i) => ({ id: i + 1, title, client, state, minutes, project, pinned: title === "Holiday hours post", n: state === "ranked" ? (i < 4 ? i + 1 : i) : null, at: new Date(Date.now() + (i + 1) * 864e5).toISOString(), due: i === 1 ? new Date(Date.now() + 2 * 864e5).toISOString() : null })) };
   let TD = null;
   const todoGone = new Map(); // checked off here: task id -> its timer while it can still be unchecked, then null
   const todoOn = () => $("todo").classList.contains("on");
@@ -3539,11 +3545,11 @@
   // calendar around that"). Drags pile up in TDO, kept on this device, and nothing is saved or moved until he taps
   // Update calendar: one repack for the whole reshuffle, through the same path as a finished stack rank. Inside a
   // client's list the client keeps the places it holds in the overall order; only which task has which changes.
-  let TDO = store.get("sr:todoorder"); // { ids: the whole order, hot: new tasks he placed himself } or null
+  let TDO = store.get("sr:todoorder"); // { ids: the whole order, hot: tasks he placed himself that had no rank, unpin: the ones that were pinned } or null
   const todoKeep = (o) => { TDO = o; store.set("sr:todoorder", o); };
   /** The tasks in the order he's working on: his pending drags if there are any, over Sol's. Renumbers as it goes. */
   function todoOrder() {
-    const set = TD.tasks.filter((t) => t.state === "set"); let list = TD.tasks.filter((t) => t.state !== "set");
+    const un = new Set((TDO && TDO.unpin) || []), isSet = (t) => t.state === "set" && !un.has(t.id), set = TD.tasks.filter(isSet); let list = TD.tasks.filter((t) => !isSet(t));
     if (TDO) {
       const by = new Map(list.map((t) => [t.id, t])), out = TDO.ids.filter((id) => by.has(id)), has = new Set(out);
       // Something new since he dragged goes behind the task it follows today.
@@ -3551,18 +3557,80 @@
       list = out.map((id) => by.get(id));
     }
     const hot = new Set(TDO ? TDO.hot : []); let n = 0;
-    return [...list.map((t) => { const ranked = t.state === "ranked" || hot.has(t.id); return { ...t, state: ranked ? "ranked" : "new", n: ranked ? ++n : null }; }), ...set];
+    return [...list.map((t) => { const ranked = t.state === "ranked" || hot.has(t.id); return { ...t, pinned: false, state: ranked ? "ranked" : "new", n: ranked ? ++n : null }; }), ...set];
   }
   /** Put the dragged rows back into the places those same rows held. */
   function todoDrop(ids) {
     ids = ids.map(Number);
-    const list = todoOrder().filter((t) => t.state !== "set"), mine = new Set(ids), was = list.filter((t) => mine.has(t.id)).map((t) => t.id); let k = 0;
+    const every = todoOrder(), list = every.filter((t) => t.state !== "set"), mine = new Set(ids), was = every.filter((t) => mine.has(t.id)).map((t) => t.id), find = (id) => every.find((t) => t.id === id); let k = 0;
     // The one he moved is the one whose removal makes the two orders match.
     const moved = ids.find((id) => was.filter((x) => x !== id).join() === ids.filter((x) => x !== id).join() && was.indexOf(id) !== ids.indexOf(id));
-    const hot = new Set(TDO ? TDO.hot : []); if (moved !== undefined && list.find((t) => t.id === moved).state === "new") hot.add(moved);
-    todoKeep({ ids: list.map((t) => (mine.has(t.id) ? ids[k++] : t.id)), hot: [...hot] });
+    const hot = new Set(TDO ? TDO.hot : []), unpin = (TDO && TDO.unpin) || [];
+    if (moved !== undefined && find(moved).state === "set") {
+      // A pinned task, dragged up into the ranked ones (Zach, Dec 16: "move pinned tasks as well. Just give me an are
+      // you sure"). Yes takes it off its day and puts it right before the task he dropped it above.
+      const next = ids.slice(ids.indexOf(moved) + 1).find((id) => find(id).state !== "set"), t = find(moved);
+      if (next === undefined) return todoDraw(false);
+      return askSure("Move this pinned task?", t.title + " is pinned to " + todoDay(t.at) + ". Moving it takes the pin off, so Sol can put it on any day that fits your ranking.", "Unpin and move").then((ok) => {
+        if (ok) { const o = list.map((x) => x.id); o.splice(o.indexOf(next), 0, moved); todoKeep({ ids: o, hot: [...hot, moved], unpin: [...unpin, moved] }); }
+        if (todoOn()) todoDraw(false);
+      });
+    }
+    ids = ids.filter((id) => find(id).state !== "set"); const places = new Set(ids);
+    if (moved !== undefined && find(moved).state === "new") hot.add(moved);
+    todoKeep({ ids: list.map((t) => (places.has(t.id) ? ids[k++] : t.id)), hot: [...hot], unpin });
     const same = !hot.size && TD.tasks.filter((t) => t.state !== "set").map((t) => t.id).join() === TDO.ids.join(); if (same) todoKeep(null);
     todoDraw(false);
+  }
+  const todoDay = (d) => new Date(d).toLocaleDateString("en-US", { timeZone: "America/Denver", month: "short", day: "numeric" });
+  /** An are-you-sure sheet. Resolves true only on the yes button. */
+  function askSure(title, text, yes) {
+    return new Promise((res) => {
+      const o = el("div", "svsheet"), f = el("div", "svform sure"), row = el("div", "sureb"), no = el("button", "pill", "Cancel"), ok = el("button", "pill hot", yes);
+      const close = (v) => { removeEventListener("keydown", esc); o.classList.remove("on"); setTimeout(() => o.remove(), 260); res(v); }, esc = (e) => { if (e.key === "Escape") close(false); };
+      f.setAttribute("role", "alertdialog"); f.setAttribute("aria-label", title); f.append(el("b", "", title), el("p", "", text), row); row.append(no, ok); o.append(f);
+      no.onclick = () => close(false); ok.onclick = () => close(true); o.onclick = (e) => { if (e.target === o) close(false); }; addEventListener("keydown", esc);
+      document.body.append(o); requestAnimationFrame(() => requestAnimationFrame(() => o.classList.add("on"))); ok.focus({ preventScroll: true });
+    });
+  }
+  // Adding a task here (Zach, Dec 16: "I also want to be able to put tasks in here"). The same add the mind map uses: it
+  // goes on his calendar with a length Sol estimates, shows as New, and is his to drag. One at a time, so two quick ones
+  // can't be given the same slot. What he's typed survives a redraw.
+  const todoDraft = new Map(); let todoAdding = [], todoChain = Promise.resolve(), todoShown = new Set();
+  const todoClients = () => [...new Set(["3iM", ...TD.tasks.map((t) => t.client), ...(TD.clients || [])])].sort((a, b) => a.localeCompare(b));
+  function todoAdd(client, title) {
+    const a = { client, title }; todoAdding.push(a); todoDraw(false);
+    todoChain = todoChain.then(async () => {
+      try {
+        let j;
+        if (demo) { await new Promise((r) => setTimeout(r, 500)); j = { task: { id: Date.now(), title, minutes: 30 } }; }
+        else {
+          const r = await fetch(API + "?k=" + encodeURIComponent(key), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ space: { op: "add_task", space: client, title } }) });
+          j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "");
+        }
+        if (j.task) { TD = { ...TD, tasks: [...TD.tasks.filter((t) => t.state !== "set"), { id: j.task.id, title: j.task.title, n: null, state: "new", client, project: null, at: null, due: null, minutes: j.task.minutes }, ...TD.tasks.filter((t) => t.state === "set")] }; if (!demo) store.set("bureau.todo", TD); }
+        else toast(j.reminder ? j.note : j.item ? client + " isn't set up for tasks yet, so that went on your mind map." : "Added.");
+        todoAdding = todoAdding.filter((x) => x !== a);
+        // Once the last one is in, Sol's own list puts each where her score does.
+        if (!demo && !todoAdding.length) todoGet().then((x) => { if (todoAdding.length) return; TD = x; if (todoOn()) todoDraw(false); }).catch(() => {});
+      } catch (e) { a.err = e.message || "That didn't save."; }
+      if (todoOn()) todoDraw(false);
+    });
+  }
+  function todoAddRow(client) {
+    const f = el("form", "tdadd"), i = el("input"), k = client || "*"; let pick = null;
+    f.append(el("span", "tdplus", "+")); i.placeholder = "Add a task"; i.maxLength = 120; i.autocomplete = "off"; i.enterKeyHint = "done"; i.value = todoDraft.get(k) || ""; i.dataset.key = k; i.setAttribute("aria-label", client ? "Add a task for " + client : "Add a task");
+    i.oninput = () => todoDraft.set(k, i.value); f.append(i);
+    if (!client) { pick = el("select", "mono"); pick.setAttribute("aria-label", "Client"); const last = store.get("sr:todoclient"); for (const c of todoClients()) pick.append(new Option(c, c)); if (last && todoClients().includes(last)) pick.value = last; pick.onchange = () => store.set("sr:todoclient", pick.value); f.append(pick); }
+    f.onsubmit = (e) => { e.preventDefault(); const v = i.value.replace(/\s+/g, " ").trim(); if (!v) return; todoDraft.delete(k); i.value = ""; todoAdd(client || pick.value, v); };
+    return f;
+  }
+  function todoAddingRows(client) {
+    return todoAdding.filter((a) => !client || a.client === client).map((a) => {
+      const r = el("div", "tdrow adding"), tx = el("span", "tdt"); tx.append(el("span", "tdn", a.title), el("small", a.err ? "err" : "", a.err ? a.err + " Tap to try again." : "Adding" + (client ? "" : " to " + a.client)));
+      if (a.err) r.onclick = () => { todoAdding = todoAdding.filter((x) => x !== a); todoAdd(a.client, a.title); };
+      r.append(el("span", ""), tx); return r;
+    });
   }
   function todoBar(busy) {
     document.body.classList.toggle("todobar", !!TDO);
@@ -3570,11 +3638,11 @@
     const reset = el("button", "mono", "Reset"), go = el("button", "pill hot", busy ? "Saving" : "Update calendar"); reset.disabled = go.disabled = !!busy;
     reset.onclick = () => { const was = TDO; todoKeep(null); todoDraw(false); undoToast("Back to your last ranking", () => { todoKeep(was); if (todoOn()) todoDraw(false); }); };
     go.onclick = async () => {
-      const order = todoOrder().filter((t) => t.state === "ranked" && !todoGone.has(t.id)).map((t) => t.id);
+      const order = todoOrder().filter((t) => t.state === "ranked" && !todoGone.has(t.id)).map((t) => t.id), unpin = (TDO.unpin || []).filter((id) => order.includes(id));
       todoBar(true);
       try {
         if (!demo) {
-          const r = await fetch(API + "?k=" + encodeURIComponent(key), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reorder: order }) });
+          const r = await fetch(API + "?k=" + encodeURIComponent(key), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reorder: order, unpin }) });
           const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "");
         }
         // What's on screen is now his ranking.
@@ -3587,8 +3655,7 @@
   }
   function todoRow(t, where) {
     const row = el("div", "tdrow" + (todoGone.has(t.id) ? " off" : ""));
-    const day = (d) => new Date(d).toLocaleDateString("en-US", { timeZone: "America/Denver", month: "short", day: "numeric" });
-    const meta = [where, t.project, t.state === "set" && t.at ? "Set for " + day(t.at) : "", t.due ? "Due " + day(t.due) : "", t.minutes ? hm(t.minutes) : ""].filter(Boolean).join(" · ");
+    const meta = [where, t.project, t.state === "set" && t.at ? (t.pinned ? "Pinned to " : "Set for ") + todoDay(t.at) : "", t.due ? "Due " + todoDay(t.due) : "", t.minutes ? hm(t.minutes) : ""].filter(Boolean).join(" · ");
     const tx = el("span", "tdt"); tx.append(el("span", "tdn", t.title)); if (meta) tx.append(el("small", "", meta));
     const uncheck = () => { const tm = todoGone.get(t.id); if (tm == null) return; clearTimeout(tm); todoGone.delete(t.id); if (todoOn()) todoDraw(false); };
     const ck = ckBtn(todoGone.has(t.id), () => {
@@ -3598,31 +3665,41 @@
       undoToast("Done", uncheck);
     }, "Mark done: " + t.title);
     row.append(ck, tx, el("span", "mono tdr" + (t.state === "new" ? " new" : ""), t.state === "ranked" ? String(t.n) : t.state === "new" ? "New" : ""));
-    const g = el("span", "hd"); if (t.state !== "set") { row.dataset.id = t.id; g.innerHTML = I_GRIP; g.setAttribute("aria-hidden", "true"); } else g.style.visibility = "hidden";
+    const g = el("span", "hd"); if (t.state !== "set" || t.pinned) { row.dataset.id = t.id; g.innerHTML = I_GRIP; g.setAttribute("aria-hidden", "true"); } else g.style.visibility = "hidden";
     row.append(g); return row;
   }
-  // Every list of rows can be dragged; what's set to a day stays put underneath.
+  // Every list of rows can be dragged, pinned ones too (with a yes); meetings and calls stay put underneath.
   function todoList(tasks, where) { const l = el("div", "tdlist"); for (const t of tasks) l.append(todoRow(t, where ? t.client : "")); sortable(l, todoDrop); return l; }
   function todoDraw(fresh) {
-    const box = $("todomain"), all = store.get("sr:todoview") === "all"; box.innerHTML = ""; box.classList.toggle("still", !fresh);
+    const box = $("todomain"), all = store.get("sr:todoview") === "all";
+    if (!fresh && box.querySelector(".sorting")) return void setTimeout(() => { if (todoOn()) todoDraw(false); }, 300); // never under his finger mid-drag
+    const on = document.activeElement, typing = on && box.contains(on) && on.dataset.key; box.innerHTML = ""; box.classList.toggle("still", !fresh);
     const tasks = todoOrder().filter((t) => todoGone.get(t.id) !== null); todoBar();
     const top = el("div", "pdtop"), seg = el("div", "seg");
     for (const [v, l] of [["clients", "By client"], ["all", "One list"]]) { const b = el("button", (v === "all") === all ? "on" : "", l); b.onclick = () => { store.set("sr:todoview", v); todoDraw(true); }; seg.append(b); }
     top.append(el("h1", "", "To-do"), seg); box.append(top);
+    const refocus = () => { if (!typing) return; const f = [...box.querySelectorAll(".tdadd input")].find((x) => x.dataset.key === typing); if (f) { f.focus({ preventScroll: true }); f.setSelectionRange(f.value.length, f.value.length); } };
     if (!tasks.length) box.append(el("div", "empty lede", "All done."));
-    if (all) { if (tasks.length) { const c = el("section", "tdcard"); c.append(todoList(tasks, true)); box.append(c); } return; }
+    if (all) { const c = el("section", "tdcard"); c.append(todoAddRow(null), ...todoAddingRows(null), todoList(tasks, true)); box.append(c); return refocus(); }
     // Tasks arrive in order, so the first client seen is the one holding his highest task.
     const by = new Map(); for (const t of tasks) by.set(t.client, [...(by.get(t.client) || []), t]);
+    for (const c of [...todoShown, ...todoAdding.map((a) => a.client)]) if (!by.has(c)) by.set(c, []);
     const shut = new Set(store.get("sr:todoshut") || []); let i = 0;
     for (const [client, rows] of by) {
       const d = el("details", "tdcard"); d.open = !shut.has(client); d.style.animationDelay = Math.min(i++ * .03, .3) + "s";
       const h = el("summary", "tdh"); h.append(el("b", "", client), el("span", "mono", rows.length + " open")); d.append(h);
-      d.append(todoList(rows, false));
+      d.append(todoList(rows, false), ...todoAddingRows(client), todoAddRow(client));
       d.ontoggle = () => { const s2 = new Set(store.get("sr:todoshut") || []); if (d.open) s2.delete(client); else s2.add(client); store.set("sr:todoshut", [...s2]); };
       box.append(d);
     }
-    const none = (TD.clients || []).filter((c) => !by.has(c));
-    if (none.length) { const n = el("p", "tdnone"); n.append(el("span", "mono", "Nothing open"), el("span", "", none.join(", "))); box.append(n); }
+    // A client with nothing open: tap it to start its list.
+    const none = todoClients().filter((c) => !by.has(c));
+    if (none.length) {
+      const n = el("div", "tdnone"), l = el("div", "tdnames"); n.append(el("span", "mono", "Nothing open"), l);
+      for (const c of none) { const b = el("button", "", "+ " + c); b.onclick = () => { todoShown.add(c); todoDraw(false); const f = [...box.querySelectorAll(".tdadd input")].find((x) => x.dataset.key === c); if (f) { f.closest("details").open = true; f.focus(); } }; l.append(b); }
+      box.append(n);
+    }
+    refocus();
   }
 
   // ----- Settings: cards, cash costs, contractors, the numbers, the tax rate -----
