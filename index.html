@@ -1512,10 +1512,9 @@
     // first, the map of his head), then his own money (today's payday, what's ahead, how it's gone, what it's building).
     const T = [
       "3iM",
-      { name: "Bureau", k: "bureau comms team channels rooms messages sam bots approvals", mark: HM.bureau, st: "Preview", go: () => buOpen() },
+      { name: "Bureau", k: "bureau comms team channels rooms messages sam bots approvals", mark: HM.bureau, hot: !!H.approvals, st: H.approvals ? H.approvals + " to approve" : "Preview", go: () => { AP_WAITING = H.approvals || 0; buOpen(); } },
       { name: "Sol", k: "sol chat talk message ask solari", mark: HM.sol, go: () => solOpen() },
       { name: "Clients", k: "clients client roster accounts ads roas brief owed", mark: HM.clients, go: () => clOpen() },
-      { name: "Approvals", k: "approvals approve deny waiting yes invoices send", mark: '<path d="M22 52l18 18 38-42"/>', hot: !!H.approvals, st: H.approvals ? H.approvals + " waiting" : "", go: () => apOpen() },
       { name: "Build list", k: "build list to build roadmap unfinished todo bureau schematics", mark: '<path d="M26 28h48M26 50h48M26 72h30"/><path d="M68 66l6 6 10-12"/>', go: () => blOpen() },
       "Your time",
       { name: "Next 3 days", k: "next 3 days week schedule calendar soon", mark: HM.next, go: (t) => startScope("Next 3 days", t), off: H.next3 != null && H.next3 < 3 },
@@ -3418,8 +3417,12 @@
   // A tap arms the button, a second tap decides; Sol hands it to the bot that asked, which runs it exactly as his
   // "approve" in the Slack thread would and notes it there. Sample data in ?demo=approvals.
   const AP_DEMO = { items: [{ id: 1, from: "Teller", client: "Client A", action: "Send Client A invoice #1001: $1,250.00 to billing@example.com", details: "Client A, renewal Dec 17\n- Monthly service fee: $1,250.00\nTotal: $1,250.00", at: new Date().toISOString() }, { id: 2, from: "Dex", client: "Client B", action: "Send Client B's contract for signature", details: "Sample data.", at: new Date().toISOString() }] };
-  $("apback").onclick = () => { history.replaceState(null, "", location.pathname + location.search); home(); };
-  async function apOpen() {
+  // Approvals is a room in the Bureau (Zach, Dec 17: "it should be in the bureau section as a room"). It is the one
+  // live room there so far: the row and the Now card show the real count and open this screen; back returns there.
+  let AP_WAITING = 0, AP_FROM_BU = false;
+  $("apback").onclick = () => { history.replaceState(null, "", location.pathname + location.search); if (AP_FROM_BU) { AP_FROM_BU = false; buOpen(); } else home(); };
+  async function apOpen(fromBureau) {
+    AP_FROM_BU = !!fromBureau; $("apback").textContent = fromBureau ? "Bureau" : "3iM";
     $("scope").textContent = "Approvals"; history.replaceState(null, "", "#approvals");
     let j = AP_DEMO;
     if (!demo) {
@@ -3427,6 +3430,7 @@
       j = await r.json().catch(() => null); if (!r.ok || !j || !j.items) { toast((j && j.error) || "Couldn't load approvals."); return; }
     }
     const box = $("apmain"); box.innerHTML = "";
+    AP_WAITING = j.items.length;
     if (!j.items.length) box.append(el("div", "apnone", "Nothing is waiting on you."));
     for (const it of j.items) {
       const c = el("div", "apit"); c.append(el("div", "apfrom", it.from + (it.client ? " · " + it.client : "")), el("b", "", it.action));
@@ -4198,7 +4202,9 @@
     buHead(box, "Now", new Date().toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" }) + " · Preview", true);
     let any = false;
     const ap = BU_ROOMS["r:approvals"];
-    if (buSees(ap, BU.who)) for (const [w, , m, x] of ap.msgs) if (x && x.slip && !x.done) { any = true; box.append(buSlip(w, m, x)); }
+    if (!demo && BU.who === "zach") {
+      if (AP_WAITING) { any = true; const c = el("button", "nowc"); const o = orb(null, "✓"); o.append(el("span", "dot")); const wh = el("div", "wh"); wh.append(el("b", "", "Approvals"), el("span", "", "live")); c.append(o, wh, buText(AP_WAITING + (AP_WAITING === 1 ? " thing is" : " things are") + " waiting on your yes.")); c.onclick = () => apOpen(true); box.append(c); }
+    } else if (buSees(ap, BU.who)) for (const [w, , m, x] of ap.msgs) if (x && x.slip && !x.done) { any = true; box.append(buSlip(w, m, x)); }
     const cards = Object.entries(BU_ROOMS).filter(([id, r]) => id !== "r:approvals" && r.unread && buSees(r, BU.who)).sort((a, b) => (b[1].msgs.slice(-1)[0][2] < a[1].msgs.slice(-1)[0][2] ? 1 : -1));
     for (const [id, r] of cards) {
       any = true; const last = r.msgs[r.msgs.length - 1];
@@ -4225,8 +4231,11 @@
     for (const id of ["r:approvals", "r:alerts", "r:front", "r:kitchen", "r:bluehour", "r:reports", "r:playbook", "r:handoffs"]) {
       const r = BU_ROOMS[id]; if (!buSees(r, BU.who)) continue;
       const b = el("button", "rrow" + (r.muted ? " muted" : "")); b.append(orb(null, r.mark), el("b", "", r.name));
-      if (r.unread) b.append(el("span", "n", String(r.unread))); else b.append(el("span"));
-      b.append(el("span", "ln", r.line)); b.onclick = () => { r.unread = 0; buGo(id); }; l.append(b);
+      const liveAp = id === "r:approvals" && !demo; // the one live room: real count, opens the real inbox
+      const n = liveAp ? AP_WAITING : r.unread;
+      if (n) b.append(el("span", "n", String(n))); else b.append(el("span"));
+      b.append(el("span", "ln", liveAp ? (AP_WAITING ? AP_WAITING + " waiting · live" : "Nothing waiting · live") : r.line));
+      b.onclick = liveAp ? () => apOpen(true) : () => { r.unread = 0; buGo(id); }; l.append(b);
     }
     box.append(l);
   }
