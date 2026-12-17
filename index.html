@@ -650,6 +650,18 @@
   .hask { display: none; align-items: center; gap: 12px; background: var(--white); border-radius: 20px; padding: 16px 18px; font-size: 16px; }
   .hask.on { display: flex; } .hask i { width: 10px; height: 10px; background: var(--orange); transform: rotate(45deg); border-radius: 2px; flex: none; } .hask span { opacity: .7; }
   .hgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  /* Approvals inbox (Dec 17): everything waiting on his yes; two taps to decide. */
+  #apmain { display: grid; gap: 12px; max-width: 640px; margin: 0 auto; width: 100%; }
+  .apit { border: 1px solid color-mix(in srgb, currentColor 14%, transparent); border-radius: 16px; padding: 14px; display: grid; gap: 8px; text-align: left; }
+  .apit .apfrom { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; opacity: .5; }
+  .apit b { font-size: 17px; line-height: 1.3; }
+  .apit pre { margin: 0; font: inherit; font-size: 14px; opacity: .7; white-space: pre-wrap; word-break: break-word; }
+  .apbtns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
+  .apbtns button { font: inherit; font-weight: 600; font-size: 16px; padding: 14px 8px; border-radius: 12px; border: 1.5px solid color-mix(in srgb, currentColor 25%, transparent); background: transparent; color: inherit; }
+  .apbtns button.apyes { background: currentColor; } .apbtns button.apyes span { color: var(--bg, #fff); mix-blend-mode: difference; }
+  .apbtns button.aparmed { outline: 3px solid color-mix(in srgb, currentColor 35%, transparent); }
+  .apres { font-size: 14px; opacity: .8; white-space: pre-wrap; }
+  .apnone { opacity: .55; margin: 30px 2px; font-size: 16px; }
   /* Build list (Dec 16): what's left to build, read from the repo's one list. */
   #blmain { display: grid; gap: 10px; max-width: 640px; margin: 0 auto; width: 100%; }
   .blhd { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; opacity: .5; margin: 14px 2px 0; display: flex; justify-content: space-between; }
@@ -1096,6 +1108,7 @@
     <!-- CLIENTS (Zach, Dec 8): one page per client. -->
     <section class="screen" id="cl"><div class="fnav"><button class="home" id="clback" aria-label="Back">3iM</button></div><div id="clmain" style="display:grid;gap:12px;min-width:0"></div></section>
     <!-- Savings (Zach, Dec 3): buckets as glass vessels that fill. -->
+    <section class="screen" id="ap"><div class="fnav"><button class="home" id="apback" aria-label="Back to 3iM">3iM</button></div><div id="apmain"></div></section>
     <section class="screen" id="bl"><div class="fnav"><button class="home" id="blback" aria-label="Back to 3iM">3iM</button></div><div id="blmain"></div></section>
     <section class="screen" id="sav"><div class="fnav"><button class="home" id="svback" aria-label="Back to 3iM">3iM</button></div><div id="svmain" style="display:grid;gap:14px"></div></section>
     <section class="screen" id="ranks">
@@ -1202,7 +1215,7 @@
   const qs = new URLSearchParams(location.search), demo = qs.has("demo");
   let token = qs.get("t");
   const $ = (id) => document.getElementById(id);
-  const show = (id) => { document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("on", s.id === id)); document.body.classList.toggle("wide", id === "map"); document.body.classList.toggle("bu-dock", id === "bu" && !!BU && !BU.room); document.body.classList.toggle("fin", /^(payday|paydone|insights|paysettings|home|ranks|load|proj|sav|cl|sol|bu|todo|bl)$/.test(id)); document.body.classList.toggle("fab", /^(cl|proj|sav|ranks|payday|insights|todo)$/.test(id)); if (id !== "map" && document.body.classList.contains("full")) $("zfull").click(); window.scrollTo(0, 0); };
+  const show = (id) => { document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("on", s.id === id)); document.body.classList.toggle("wide", id === "map"); document.body.classList.toggle("bu-dock", id === "bu" && !!BU && !BU.room); document.body.classList.toggle("fin", /^(payday|paydone|insights|paysettings|home|ranks|load|proj|sav|cl|sol|bu|todo|bl|ap)$/.test(id)); document.body.classList.toggle("fab", /^(cl|proj|sav|ranks|payday|insights|todo)$/.test(id)); if (id !== "map" && document.body.classList.contains("full")) $("zfull").click(); window.scrollTo(0, 0); };
   const pad = (n) => String(n).padStart(2, "0");
   const store = { get: (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 
@@ -1502,6 +1515,7 @@
       { name: "Bureau", k: "bureau comms team channels rooms messages sam bots approvals", mark: HM.bureau, st: "Preview", go: () => buOpen() },
       { name: "Sol", k: "sol chat talk message ask solari", mark: HM.sol, go: () => solOpen() },
       { name: "Clients", k: "clients client roster accounts ads roas brief owed", mark: HM.clients, go: () => clOpen() },
+      { name: "Approvals", k: "approvals approve deny waiting yes invoices send", mark: '<path d="M22 52l18 18 38-42"/>', hot: !!H.approvals, st: H.approvals ? H.approvals + " waiting" : "", go: () => apOpen() },
       { name: "Build list", k: "build list to build roadmap unfinished todo bureau schematics", mark: '<path d="M26 28h48M26 50h48M26 72h30"/><path d="M68 66l6 6 10-12"/>', go: () => blOpen() },
       "Your time",
       { name: "Next 3 days", k: "next 3 days week schedule calendar soon", mark: HM.next, go: (t) => startScope("Next 3 days", t), off: H.next3 != null && H.next3 < 3 },
@@ -3400,6 +3414,41 @@
     { id: "h", name: "Life insurance", kind: "protection", balance: 0, color: "peach", note: "Planned for next year" }] };
   // BUILD LIST (Zach, Dec 16: "we should have the build list somewhere on the 3iM app so I can look at it"). Read only:
   // the list is schematics/build-list.json in the bureau repo, shipped inside Sol, so the screen can't drift from the work.
+  // APPROVALS (Dec 17; THE BUILD LIST, "Off Slack, into the 3iM app"): everything waiting on his yes, from any bot.
+  // A tap arms the button, a second tap decides; Sol hands it to the bot that asked, which runs it exactly as his
+  // "approve" in the Slack thread would and notes it there. Sample data in ?demo=approvals.
+  const AP_DEMO = { items: [{ id: 1, from: "Teller", client: "Client A", action: "Send Client A invoice #1001: $1,250.00 to billing@example.com", details: "Client A, renewal Dec 17\n- Monthly service fee: $1,250.00\nTotal: $1,250.00", at: new Date().toISOString() }, { id: 2, from: "Dex", client: "Client B", action: "Send Client B's contract for signature", details: "Sample data.", at: new Date().toISOString() }] };
+  $("apback").onclick = () => { history.replaceState(null, "", location.pathname + location.search); home(); };
+  async function apOpen() {
+    $("scope").textContent = "Approvals"; history.replaceState(null, "", "#approvals");
+    let j = AP_DEMO;
+    if (!demo) {
+      let r; try { r = await withLoader(fetch(API + "?approvals=1&k=" + encodeURIComponent(key))); } catch { return fail("Can't reach Sol.", "Check your connection and reload"); }
+      j = await r.json().catch(() => null); if (!r.ok || !j || !j.items) { toast((j && j.error) || "Couldn't load approvals."); return; }
+    }
+    const box = $("apmain"); box.innerHTML = "";
+    if (!j.items.length) box.append(el("div", "apnone", "Nothing is waiting on you."));
+    for (const it of j.items) {
+      const c = el("div", "apit"); c.append(el("div", "apfrom", it.from + (it.client ? " · " + it.client : "")), el("b", "", it.action));
+      if (it.details) c.append(el("pre", "", it.details));
+      const row = el("div", "apbtns"), no = el("button", "", "Deny"), yes = el("button", "apyes"); yes.append(el("span", "", "Approve")); row.append(no, yes); c.append(row);
+      const decide = async (btn, decision, label) => {
+        if (!btn.classList.contains("aparmed")) { for (const b of [no, yes]) b.classList.remove("aparmed"); no.textContent = "Deny"; yes.firstChild.textContent = "Approve"; btn.classList.add("aparmed"); (btn === yes ? yes.firstChild : btn).textContent = "Tap again to " + label; return; }
+        no.disabled = yes.disabled = true;
+        let out = { status: decision === "approve" ? "approved" : "denied", note: "Sample data: nothing was sent." };
+        if (!demo) {
+          try { const r = await withLoader(fetch(API + "?approvals=1&k=" + encodeURIComponent(key), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: it.id, decision }) })); out = await r.json().catch(() => ({ error: "No answer." })); }
+          catch { out = { error: "Can't reach Sol. Nothing was decided." }; }
+        }
+        row.remove();
+        c.append(el("div", "apres", out.error ? out.error : (out.status === "approved" ? "Approved. " : out.status === "denied" ? "Denied. " : "") + (out.note || "")));
+        if (out.error) { c.append(row); no.disabled = yes.disabled = false; for (const b of [no, yes]) b.classList.remove("aparmed"); no.textContent = "Deny"; yes.firstChild.textContent = "Approve"; }
+      };
+      no.onclick = () => decide(no, "deny", "deny"); yes.onclick = () => decide(yes, "approve", "approve");
+      box.append(c);
+    }
+    show("ap");
+  }
   const BL_DEMO = { updated: "2026-12-17", groups: [{ name: "Do first", items: [{ id: "a", title: "Sample item in progress", what: "What it is, in a sentence.", status: "doing", note: "Where it stands." }, { id: "b", title: "Sample open item", what: "Sample data.", status: "open" }] }, { name: "Done", items: [{ id: "c", title: "Sample finished item", what: "Sample data.", status: "done", note: "Dec 17" }] }] };
   $("blback").onclick = () => { history.replaceState(null, "", location.pathname + location.search); home(); };
   async function blOpen() {
@@ -4489,9 +4538,9 @@
 
   async function boot() {
     const fin = /^#(payday|insights|paysettings)$/.test(location.hash) ? location.hash.slice(1) : null;
-    if (demo) { const d = qs.get("demo"); return d === "home" ? home() : d === "map" ? openMap() : d === "practice" ? practiceStart() : d === "projections" ? projOpen() : d === "todo" ? todoOpen() : d === "clients" ? clOpen() : d === "sol" ? solOpen() : d === "bureau" ? buOpen() : d === "client" ? clPage("Client B") : d === "savings" ? savOpen() : d === "build" ? blOpen() : /^(payday|insights|paysettings)$/.test(d) ? finOpen(d) : loadSession(); }
+    if (demo) { const d = qs.get("demo"); return d === "home" ? home() : d === "map" ? openMap() : d === "practice" ? practiceStart() : d === "projections" ? projOpen() : d === "todo" ? todoOpen() : d === "clients" ? clOpen() : d === "sol" ? solOpen() : d === "bureau" ? buOpen() : d === "client" ? clPage("Client B") : d === "savings" ? savOpen() : d === "build" ? blOpen() : d === "approvals" ? apOpen() : /^(payday|insights|paysettings)$/.test(d) ? finOpen(d) : loadSession(); }
     if (token) return loadSession();
-    if (key) return location.hash === "#map" ? openMap() : location.hash === "#practice" ? practiceStart() : location.hash === "#projections" ? projOpen() : /^#(todo|projects)$/.test(location.hash) ? todoOpen() : location.hash === "#sol" ? solOpen() : location.hash === "#bureau" ? buOpen() : location.hash === "#clients" ? clOpen() : location.hash.startsWith("#client/") ? clPage(decodeURIComponent(location.hash.slice(8))) : location.hash === "#savings" ? savOpen() : location.hash === "#build" ? blOpen() : fin ? finOpen(fin) : home();
+    if (key) return location.hash === "#map" ? openMap() : location.hash === "#practice" ? practiceStart() : location.hash === "#projections" ? projOpen() : /^#(todo|projects)$/.test(location.hash) ? todoOpen() : location.hash === "#sol" ? solOpen() : location.hash === "#bureau" ? buOpen() : location.hash === "#clients" ? clOpen() : location.hash.startsWith("#client/") ? clPage(decodeURIComponent(location.hash.slice(8))) : location.hash === "#savings" ? savOpen() : location.hash === "#build" ? blOpen() : location.hash === "#approvals" ? apOpen() : fin ? finOpen(fin) : home();
     fail("No link.", "Ask Sol for a stack rank, or for your app link");
   }
 
