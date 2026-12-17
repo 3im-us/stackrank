@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>3iM</title>
+<link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="3iM">
@@ -1515,6 +1516,7 @@
       { name: "Bureau", k: "bureau comms team channels rooms messages sam bots approvals", mark: HM.bureau, hot: !!H.approvals, st: H.approvals ? H.approvals + " to approve" : "Preview", go: () => { AP_WAITING = H.approvals || 0; buOpen(); } },
       { name: "Sol", k: "sol chat talk message ask solari", mark: HM.sol, go: () => solOpen() },
       { name: "Clients", k: "clients client roster accounts ads roas brief owed", mark: HM.clients, go: () => clOpen() },
+      ...(pushCan() && !PUSH_ON ? [{ name: "Notifications", k: "notifications push alerts phone turn on", mark: '<path d="M50 22c-12 0-20 9-20 21v14l-7 11h54l-7-11V43c0-12-8-21-20-21z"/><path d="M43 76a7 7 0 0 0 14 0"/>', st: "Turn on", go: () => pushOn() }] : []),
       { name: "Build list", k: "build list to build roadmap unfinished todo bureau schematics", mark: '<path d="M26 28h48M26 50h48M26 72h30"/><path d="M68 66l6 6 10-12"/>', go: () => blOpen() },
       "Your time",
       { name: "Next 3 days", k: "next 3 days week schedule calendar soon", mark: HM.next, go: (t) => startScope("Next 3 days", t), off: H.next3 != null && H.next3 < 3 },
@@ -3413,6 +3415,31 @@
     { id: "h", name: "Life insurance", kind: "protection", balance: 0, color: "peach", note: "Planned for next year" }] };
   // BUILD LIST (Zach, Dec 16: "we should have the build list somewhere on the 3iM app so I can look at it"). Read only:
   // the list is schematics/build-list.json in the bureau repo, shipped inside Sol, so the screen can't drift from the work.
+  // NOTIFICATIONS (Dec 17; THE BUILD LIST, "Off Slack, into the 3iM app"): the app on his Home Screen can be sent a
+  // notification by the bots (a DM to him, an ALERT, something to approve). sw.js shows it and, when tapped, opens
+  // the screen it is about. Turning it on needs one tap from him; the tile goes away once it is on.
+  const pushCan = () => !demo && key && "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+  let PUSH_ON = pushCan() && Notification.permission === "granted" && store.get("sr:push") === "1";
+  if ("serviceWorker" in navigator && !demo) {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+    navigator.serviceWorker.addEventListener("message", (e) => { if (e.data && "open" in e.data) { history.replaceState(null, "", location.pathname + location.search + (e.data.open || "")); location.reload(); } });
+  }
+  async function pushOn() {
+    try {
+      const perm = await Notification.requestPermission();
+      if (perm !== "granted") { toast("Notifications are off for this app. Turn them on in Settings, then try again."); return; }
+      const reg = await navigator.serviceWorker.ready;
+      const r = await withLoader(fetch(API + "?push=1&k=" + encodeURIComponent(key))); const j = await r.json();
+      if (!r.ok || !j.publicKey) { toast((j && j.error) || "Couldn't set up notifications."); return; }
+      const raw = atob(j.publicKey.replace(/-/g, "+").replace(/_/g, "/")), keyBytes = Uint8Array.from(raw, (c) => c.charCodeAt(0));
+      const sub = (await reg.pushManager.getSubscription()) || (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes }));
+      const w = await withLoader(fetch(API + "?push=1&k=" + encodeURIComponent(key), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sub: sub.toJSON() }) }));
+      const out = await w.json().catch(() => ({}));
+      if (!w.ok) { toast(out.error || "Couldn't save this device."); return; }
+      store.set("sr:push", "1"); PUSH_ON = true; toast(out.sent ? "Notifications are on. A test is on its way." : "Saved, but the test didn't go out.");
+      home();
+    } catch (e) { toast("Notifications need the app opened from your Home Screen."); }
+  }
   // APPROVALS (Dec 17; THE BUILD LIST, "Off Slack, into the 3iM app"): everything waiting on his yes, from any bot.
   // A tap arms the button, a second tap decides; Sol hands it to the bot that asked, which runs it exactly as his
   // "approve" in the Slack thread would and notes it there. Sample data in ?demo=approvals.
