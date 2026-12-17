@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
-  :root { --lime:#DCEB4B; --tang:#FF8246; --blue:#819FD6; color-scheme: light dark; --ink-rgb: 29,29,27; --shadow-rgb: 29,29,27; --ink:#1D1D1B; --white:#FFFFFF; --fog:#E1DFE0; --orange:#E74B25; --pink:#FFC8DA;
+  :root { --glass: rgba(255,255,255,.42); --glass-line: rgba(255,255,255,.7); --lime:#DCEB4B; --tang:#FF8246; --blue:#819FD6; color-scheme: light dark; --ink-rgb: 29,29,27; --shadow-rgb: 29,29,27; --ink:#1D1D1B; --white:#FFFFFF; --fog:#E1DFE0; --orange:#E74B25; --pink:#FFC8DA;
     --serif:"Instrument Serif", "Times New Roman", serif; --sans:"Inter Tight", "Helvetica Neue", Arial, sans-serif; --mono:"Space Mono", ui-monospace, Menlo, monospace; }
   * { box-sizing: border-box; margin: 0; }
   html, body { height: 100%; }
@@ -498,9 +498,27 @@
   .dock .solb { flex: none; width: 58px; height: 58px; margin: -18px 4px 0; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #3a3a37, #121211 70%); box-shadow: 0 0 0 4px rgba(29,29,27,.86), 0 10px 24px -6px rgba(231,75,37,.55); display: grid; place-items: center; padding: 0; }
   .dock .solb i { width: 18px; height: 18px; border-radius: 4px; transform: rotate(45deg); animation: hbreathe 3.6s ease-in-out infinite, solc 32s ease-in-out infinite; }
   /* Sol floats over every screen (Zach, Dec 8). He can drag her anywhere and she stays there (Dec 17). */
-  .solfab { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: calc(84px + env(safe-area-inset-bottom)); width: 50px; height: 50px; border-radius: 50%; background: var(--ink); display: none; place-items: center; z-index: 40;
-    box-shadow: 0 12px 28px -12px rgba(0,0,0,.55); transition: transform .2s; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .glass { background: var(--glass); -webkit-backdrop-filter: blur(22px) saturate(190%); backdrop-filter: blur(22px) saturate(190%); box-shadow: inset 0 1px 0 var(--glass-line), inset 0 0 0 1px rgba(255,255,255,.14), inset 0 -10px 16px -12px rgba(var(--shadow-rgb),.22), 0 14px 30px -14px rgba(0,0,0,.45); }
+  .solfab { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: calc(24px + env(safe-area-inset-bottom)); width: 50px; height: 50px; border-radius: 50%; display: none; place-items: center; z-index: 40; transition: transform .2s; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
   .solfab.drag { transform: scale(1.1); transition: none; cursor: grabbing; }
+  body.solopen.fab .solfab { display: none; } body.bu-dock .solfab { bottom: calc(96px + env(safe-area-inset-bottom)); }
+  /* Tapping her button opens this bar where the button was sitting; he types here without leaving the screen he is on
+     (Zach, Dec 17). Her answer shows just above it. It folds back into the button, or opens out into the full chat. */
+  .solbar { position: fixed; left: 12px; right: 12px; bottom: calc(max(12px, env(safe-area-inset-bottom)) + var(--kb, 0px)); z-index: 45; display: none; flex-direction: column; gap: 8px; max-width: 640px; margin: 0 auto; }
+  .solbar.on { display: flex; } .solbar.on .sbrow { animation: sbopen .26s cubic-bezier(.2,.9,.2,1) both; transform-origin: var(--ox, 100%) 50%; } @keyframes sbopen { from { opacity: 0; transform: scale(.25); } }
+  .sbrow { display: flex; align-items: flex-end; gap: 4px; padding: 6px; border-radius: 29px; }
+  .sbrow textarea { flex: 1; min-width: 0; resize: none; font: inherit; font-size: 17px; line-height: 1.35; border: 0; outline: 0; background: transparent; color: var(--ink); padding: 11px 4px; max-height: 132px; }
+  .sbrow textarea::placeholder { color: rgba(var(--ink-rgb),.45); }
+  .sbrow button { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; color: var(--ink); transition: opacity .2s, transform .15s; } .sbrow button:active:not(:disabled) { transform: scale(.9); }
+  .sbmin i { width: 14px; height: 14px; border-radius: 3px; transform: rotate(45deg); background: var(--orange); animation: hbreathe 3.6s ease-in-out infinite, solc 32s ease-in-out infinite; }
+  .sbexp svg, .chmin svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; opacity: .6; }
+  .sbsend { background: var(--orange); color: #fff !important; font-size: 19px; } .sbsend:disabled { display: none; } .solbar:has(.sbsend:not(:disabled)) .sbexp { display: none; }
+  .sbpeek { display: none; text-align: left; border-radius: 22px; padding: 13px 16px; gap: 7px; max-height: 42dvh; overflow: hidden; color: var(--ink); animation: rise .3s cubic-bezier(.2,.85,.2,1) both; }
+  .sbpeek.on { display: grid; } .sbpeek .me { font-size: 13px; opacity: .5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .sbpeek .re { font-size: 16px; line-height: 1.42; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 9; overflow: hidden; } .sbpeek .re:empty { display: none; }
+  .sbpeek .chtype { padding: 6px 0 2px; background: none; } .sbpeek .more { font-family: var(--mono); font-size: 9.5px; opacity: .45; }
+  /* The full chat always has a way out: its top row stays put, with Minimize on the right. */
+  #sol .fnav { position: sticky; top: 0; z-index: 5; flex-wrap: nowrap; padding: max(8px, env(safe-area-inset-top)) 2px 12px; background: linear-gradient(var(--fog) 72%, transparent); }
+  .chmin { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: var(--ink); } .chmin:active { transform: scale(.92); }
   .solfab i { width: 14px; height: 14px; border-radius: 3px; transform: rotate(45deg); background: var(--orange); animation: hbreathe 3.6s ease-in-out infinite, solc 32s ease-in-out infinite; }
   .solfab:active { transform: scale(.92); } body.fab .solfab { display: grid; }
   /* Pull down to reload (Zach, Dec 17): a 3iM eye comes down from the top and opens as he pulls. */
@@ -1060,7 +1078,7 @@
      dark at sunset and light at sunrise. Same brand: the page goes near-black, cards go charcoal, text goes warm white;
      orange, pink and green stay themselves. Things that sit on pink or orange keep dark text. */
   @media (prefers-color-scheme: dark) {
-    :root { --ink-rgb: 237,235,232; --shadow-rgb: 0,0,0; --ink:#EDEBE8; --white:#232321; --fog:#121211; --green: #3DBA74; }
+    :root { --glass: rgba(255,255,255,.09); --glass-line: rgba(255,255,255,.16); --ink-rgb: 237,235,232; --shadow-rgb: 0,0,0; --ink:#EDEBE8; --white:#232321; --fog:#121211; --green: #3DBA74; }
     body { background: var(--fog); color: var(--ink); }
     .pink, .vs, .row select.set, .row .due.set, .maprow, .htile.hot, .orange, .finrow.go, .otile.win, .pill.hot, .cchip.apple { color: #1D1D1B; }
     .htile.hot .hg svg { animation-name: hcolhotd; } @keyframes hcolhotd { 0%, 30%, 100% { color: #1D1D1B; } 55% { color: #FFFFFF; } 75% { color: #FFC8DA; } }
@@ -1073,7 +1091,7 @@
     .dobox path, .ck2 path, .bigck path { stroke: #FFFFFF; } .ck2.on rect { fill: var(--orange); stroke: var(--orange); } .bigck.on rect { fill: var(--orange); stroke: var(--orange); }
     .loadov { background: #0A0A09; } .loader { background: #0A0A09; }
     /* The mind map is a light canvas with its own colors (Areas, lines, the grid); it stays light at night. */
-    body.wide { --ink-rgb: 29,29,27; --shadow-rgb: 29,29,27; --ink:#1D1D1B; --white:#FFFFFF; --fog:#E1DFE0; --green: #1C8A4E; background: var(--fog); color: var(--ink); color-scheme: light; }
+    body.wide { --glass: rgba(255,255,255,.42); --glass-line: rgba(255,255,255,.7); --ink-rgb: 29,29,27; --shadow-rgb: 29,29,27; --ink:#1D1D1B; --white:#FFFFFF; --fog:#E1DFE0; --green: #1C8A4E; background: var(--fog); color: var(--ink); color-scheme: light; }
     img, .cchip { filter: none; }
   }
 </style>
@@ -1098,8 +1116,6 @@
          orange only when it needs him; nothing else on the page talks. -->
     <section class="screen" id="home">
       <div class="hmark">3iM</div>
-      <div class="hdock"><label class="hbar" id="hbar"><span class="sol"></span><input id="hq" placeholder="Ask Sol, or go anywhere" autocomplete="off" enterkeyhint="go" aria-label="Ask Sol, or go anywhere"><kbd>/</kbd><button class="hgo" id="hgo" aria-label="Go">&#8594;</button></label></div>
-      <div class="hask" id="hask"></div>
       <div class="hgrid" id="hgrid"></div>
       <p class="mono err" id="homeerr"></p>
     </section>
@@ -1109,11 +1125,13 @@
     <section class="screen" id="proj"><div class="fnav"><button class="home" id="pjback" aria-label="Back to 3iM">3iM</button></div><div id="pjmain" style="display:grid;gap:12px"></div></section>
     <!-- THE BUREAU, preview (Zach, Dec 8). -->
     <section class="screen" id="bu"><div class="fnav"><button class="home" id="buback" aria-label="Back to 3iM">3iM</button><span class="bupre">Preview · sample data</span></div><div class="bugrid" id="bumain"></div></section>
-    <button class="solfab" id="solfab" aria-label="Ask Sol"><i></i></button>
+    <button class="solfab glass" id="solfab" aria-label="Ask Sol"><i></i></button>
+    <div class="solbar" id="solbar"><button class="sbpeek glass" id="sbpeek" type="button" aria-label="Open the full chat"><span class="me" id="sbme"></span><span class="re" id="sbre"></span><span class="chtype" id="sbtype"><i></i><i></i><i></i></span><span class="more">Tap for the full chat</span></button>
+      <form class="sbrow glass" id="sbrow"><button type="button" class="sbmin" id="sbmin" aria-label="Minimize Sol"><i></i></button><textarea id="sbin" rows="1" placeholder="Ask Sol" aria-label="Ask Sol" enterkeyhint="send"></textarea><button type="button" class="sbexp" id="sbexp" aria-label="Open the full chat"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button><button type="submit" class="sbsend" id="sbsend" aria-label="Send" disabled>&#8593;</button></form></div>
     <div class="ptr" id="ptr" aria-hidden="true"><svg viewBox="0 0 164 86"><ellipse class="lid" cx="82" cy="43" rx="81" ry="42"/><path class="pup" d="M82 25l18 18-18 18-18-18z"/></svg></div>
     <nav class="dock" id="dock"></nav><form class="bucomp" id="bucomp" style="display:none"><div class="in"><input id="buin" enterkeyhint="send"><button type="submit" aria-label="Send">&#8593;</button></div></form>
     <!-- SOL in the app (Zach, Dec 8). -->
-    <section class="screen" id="sol"><div class="fnav"><button class="home" id="chback" aria-label="Back to 3iM">3iM</button></div>
+    <section class="screen" id="sol"><div class="fnav"><button class="home" id="chback" aria-label="Back to 3iM">3iM</button><button class="chmin glass" id="chmin" aria-label="Minimize Sol"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></div>
       <div class="chlog" id="chlog"></div><div class="chtype" id="chtype"><i></i><i></i><i></i></div>
       <form class="chbar" id="chbar"><textarea id="chin" rows="1" placeholder="Ask Sol" aria-label="Ask Sol" enterkeyhint="send"></textarea><button id="chsend" type="submit" aria-label="Send" disabled>&#8593;</button></form></section>
     <!-- CLIENTS (Zach, Dec 8): one page per client. -->
@@ -1524,8 +1542,7 @@
     const f = H.fin || {}, resume = (H.resume || [])[0];
     // Grouped by what goes together (Zach, Dec 8): the business, his time (what goes first, his list, the map of his
     // head), then his own money (today's payday, what's ahead, how it's gone, what it's building).
-    // No Sol tile (she is the floating icon) and no Next 3 days tile (Zach, Dec 17); Next 3 days is still a list under
-    // Rank tasks.
+    // No Sol tile and no bar (she is the floating button), and no Next 3 days anywhere in the app (Zach, Dec 17).
     const T = [
       "3iM",
       { name: "Bureau", k: "bureau comms team channels rooms messages sam bots approvals", mark: HM.bureau, hot: !!H.approvals, st: H.approvals ? H.approvals + " to approve" : "Preview", go: () => { AP_WAITING = H.approvals || 0; buOpen(); } },
@@ -1550,32 +1567,16 @@
       if (t.soon) { b.disabled = true; b.title = "Coming soon"; } else if (t.off) { b.disabled = true; b.title = "Too few to rank"; } else b.onclick = () => t.go(b);
       g.append(b);
     }
-    $("hq").value = ""; hFilter();
     show("home");
   }
-  function hFilter() {
-    const q = $("hq").value.trim().toLowerCase(), tiles = [...document.querySelectorAll("#hgrid .htile")];
-    $("hbar").classList.toggle("typing", !!q);
-    let hit = null;
-    for (const t of tiles) { const m = !q || (t.dataset.k + " " + t.querySelector("b").textContent.toLowerCase()).includes(q); t.classList.toggle("dim", !m); t.classList.toggle("match", !!q && m); if (q && m && !hit && !t.disabled) hit = t; }
-    const a = $("hask"); a.innerHTML = "";
-    if (q.length > 2 && !hit) { a.append(el("i"), el("span", "", "Enter to ask Sol")); a.classList.add("on"); } else a.classList.remove("on");
-    return hit;
-  }
-  $("hq").oninput = hFilter;
-  const hGo = () => { const t = hFilter(), q = $("hq").value.trim(); if (t) { $("hq").blur(); t.click(); } else if (q.length > 2) { $("hq").blur(); solOpen(q); } };
-  $("hq").onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); hGo(); } if (e.key === "Escape") { $("hq").value = ""; hFilter(); $("hq").blur(); } };
-  $("hgo").onclick = (e) => { e.preventDefault(); hGo(); };
-  addEventListener("keydown", (e) => { if (e.key === "/" && $("home").classList.contains("on") && document.activeElement !== $("hq")) { e.preventDefault(); $("hq").focus(); } });
-  // Stack rank: which list to rank (everything, the next three days, or one client).
+  // Stack rank: which list to rank (everything, or one client). Next 3 days is not offered in the app (Zach, Dec 17).
   let fullRank = false;
   $("fullsw").onclick = () => { fullRank = !fullRank; $("fullsw").setAttribute("aria-checked", String(fullRank)); ranksOpen(); };
   function ranksOpen() {
     const H = HD || { total: 0, scopes: [] };
     $("hcount").textContent = pad(H.total) + " open tasks"; $("rankerr").textContent = "";
     const box = $("scopes"); box.innerHTML = "";
-    // Next 3 days is always decided fresh, so it only shows when the switch is off.
-    for (const sc of [{ name: "all", label: "Everything", count: H.total }, ...(H.next3 != null && !fullRank ? [{ name: "Next 3 days", label: "Next 3 days", count: H.next3 }] : []), ...H.scopes.map((x) => ({ ...x, label: x.name }))]) {
+    for (const sc of [{ name: "all", label: "Everything", count: H.total }, ...H.scopes.map((x) => ({ ...x, label: x.name }))]) {
       const b = document.createElement("button"); b.className = "scope"; b.disabled = sc.count < 3;
       const a = document.createElement("span"); a.textContent = sc.label;
       const going = (H.resume || []).find((x) => String(x.scope).toLowerCase() === sc.name.toLowerCase() && !!x.full === fullRank);
@@ -4372,9 +4373,10 @@
       const b = el("div", "bub " + (m.me ? "me" : "sol") + (m.wait ? " wait" : "")); b.innerHTML = chFmt(m.text);
       b.append(el("span", "t", d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }))); log.append(b);
     }
-    if (atBottom) requestAnimationFrame(() => scrollTo(0, document.body.scrollHeight));
+    if (atBottom && $("sol").classList.contains("on")) requestAnimationFrame(() => scrollTo(0, document.body.scrollHeight));
+    try { sbDraw(); } catch {}
   }
-  const chBusy = (on) => $("chtype").classList.toggle("on", !!on);
+  const chBusy = (on) => { $("chtype").classList.toggle("on", !!on); $("sbtype").classList.toggle("on", !!on); };
   async function chFetch(after) {
     const r = await fetch(API + "?chat=1" + (after ? "&after=" + after : "") + "&k=" + encodeURIComponent(key)); const j = await r.json().catch(() => null);
     if (!r.ok || !j || !j.messages) throw Object.assign(new Error("bad"), { j });
@@ -4382,7 +4384,7 @@
   }
   // While she's working (or right after he sends), check every 2 seconds; otherwise every 15, so her brief shows up.
   async function chTick() {
-    clearTimeout(chPoll); if (!chOpen || demo) return;
+    clearTimeout(chPoll); if ((!chOpen && !sbOpen) || demo) return;
     let busy = false;
     try {
       const j = await chFetch(chLast); busy = j.busy;
@@ -4396,32 +4398,50 @@
     chBusy(busy || Date.now() < chUntil);
     chPoll = setTimeout(chTick, busy || Date.now() < chUntil ? 2000 : 15000);
   }
-  $("chback").onclick = () => { chOpen = false; clearTimeout(chPoll); history.replaceState(null, "", location.pathname + location.search); home(); };
+  // Leaving the full chat. Minimize (and a swipe back) returns to the screen he opened her from, exactly as he left
+  // it; the 3iM button goes home.
+  let SOL_PREV = null;
+  function chLeave(toHome) {
+    chOpen = false; clearTimeout(chPoll); const p = SOL_PREV; SOL_PREV = null;
+    if (toHome || !p || p.id === "home" || !$(p.id)) { history.replaceState(null, "", location.pathname + location.search); return home(); }
+    show(p.id); $("scope").textContent = p.scope; history.replaceState(null, "", location.pathname + location.search + p.hash); scrollTo(0, p.y);
+  }
+  $("chback").onclick = () => chLeave(true); $("chmin").onclick = () => chLeave(false);
+  // Her messages, loaded without opening the chat, so the bar knows which answer is new.
+  let chPrimed = false;
+  async function chPrime() {
+    if (demo) { CH = CH.length ? CH : CH_DEMO.slice(); chPrimed = true; return; }
+    if (chPrimed) return;
+    try { const j = await chFetch(); CH = j.messages; chLast = CH.length ? CH[CH.length - 1].id : 0; chPrimed = true; try { localStorage.setItem("bureau.chat", JSON.stringify(CH.slice(-60))); } catch {} } catch {}
+  }
   async function solOpen(first) {
+    { const cur = (document.querySelector(".screen.on") || {}).id; if (cur && cur !== "sol" && cur !== "load") SOL_PREV = { id: cur, hash: location.hash, scope: $("scope").textContent, y: scrollY }; }
+    try { sbHide(true); } catch {}
     chOpen = true; $("scope").textContent = "Sol"; history.replaceState(null, "", "#sol");
     if (demo) { CH = CH.length ? CH : CH_DEMO.slice(); show("sol"); chDraw(true); if (first) chSend(first); return; }
     let cached = null; try { cached = JSON.parse(localStorage.getItem("bureau.chat") || "null"); } catch {}
     if (cached && cached.length) { CH = cached.filter((m) => !m.wait); chLast = 0; show("sol"); chDraw(true); }
     try {
       const j = cached && cached.length ? await chFetch() : await withLoader(chFetch());
-      CH = j.messages; chLast = CH.length ? CH[CH.length - 1].id : 0;
+      CH = j.messages; chLast = CH.length ? CH[CH.length - 1].id : 0; chPrimed = true;
       try { localStorage.setItem("bureau.chat", JSON.stringify(CH.slice(-60))); } catch {}
       show("sol"); chDraw(true); chBusy(j.busy);
     } catch (e) { if (!cached) { if (e && e.j) return fail("This link is done.", e.j.error || "Ask Sol for your app link again"); return fail("Can't reach Sol.", "Check your connection and reload"); } }
     chPoll = setTimeout(chTick, 2000);
     if (first) chSend(first);
   }
-  async function chSend(text) {
+  async function chSend(text, bar) {
     text = String(text || "").trim(); if (!text) return;
-    CH.push({ id: 0, me: true, wait: true, text, at: new Date().toISOString() }); chDraw(true);
-    $("chin").value = ""; chGrow();
+    const inp = $(bar ? "sbin" : "chin"), grow = bar ? sbGrow : chGrow;
+    CH.push({ id: 0, me: true, wait: true, text, at: new Date().toISOString() }); chDraw(!bar);
+    inp.value = ""; grow();
     chUntil = Date.now() + 4 * 60e3; chBusy(true);
-    if (demo) { setTimeout(() => { CH[CH.length - 1].wait = false; CH.push({ id: Date.now(), me: false, text: "Got it. (Sample answer: in the real app this is Sol.)", at: new Date().toISOString() }); chBusy(false); chDraw(true); }, 1400); return; }
+    if (demo) { setTimeout(() => { CH[CH.length - 1].wait = false; CH.push({ id: Date.now(), me: false, text: "Got it. (Sample answer: in the real app this is Sol.)", at: new Date().toISOString() }); chBusy(false); chDraw(!bar); }, 1400); return; }
     try {
       const r = await fetch(API + "?k=" + encodeURIComponent(key), { method: "POST", body: JSON.stringify({ chat: text }) });
       const j = await r.json().catch(() => null);
       if (!r.ok || !j || !j.ok) throw new Error((j && j.error) || "That didn't send.");
-    } catch (e) { CH = CH.filter((m) => !(m.wait && m.text === text)); chDraw(); $("chin").value = text; chGrow(); chUntil = 0; chBusy(false); toast(e.message || "That didn't send."); return; }
+    } catch (e) { CH = CH.filter((m) => !(m.wait && m.text === text)); chDraw(); inp.value = text; grow(); chUntil = 0; chBusy(false); toast(e.message || "That didn't send."); return; }
     clearTimeout(chPoll); chPoll = setTimeout(chTick, 1500);
   }
   function chGrow() { const t = $("chin"); t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 160) + "px"; $("chsend").disabled = !t.value.trim(); }
@@ -4429,7 +4449,59 @@
   // Enter sends on a computer; on a phone the return key makes a new line and the arrow sends.
   $("chin").onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey && matchMedia("(hover: hover)").matches) { e.preventDefault(); chSend($("chin").value); } };
   $("chbar").onsubmit = (e) => { e.preventDefault(); chSend($("chin").value); };
-  document.addEventListener("visibilitychange", () => { if (!document.hidden && chOpen) chTick(); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && (chOpen || sbOpen)) chTick(); });
+  // ---- Sol's bar (Zach, Dec 17): the button opens out into one line to type on, over whatever screen he is on. ----
+  // What he sends goes into the same conversation as the full chat; her answer to it shows just above the bar.
+  let sbOpen = false, sbAsk = null; // sbAsk: { text, after } for the thing he last asked from the bar
+  const SB = $("solbar");
+  function sbGrow() { const t = $("sbin"); t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 132) + "px"; $("sbsend").disabled = !t.value.trim(); }
+  // The phone's keyboard covers the bottom of the page without resizing it, so the bar is lifted by what it covers.
+  function sbKb() { const v = window.visualViewport; SB.style.setProperty("--kb", (v ? Math.max(0, innerHeight - v.height - v.offsetTop) : 0) + "px"); }
+  if (window.visualViewport) { visualViewport.addEventListener("resize", sbKb); visualViewport.addEventListener("scroll", sbKb); }
+  function sbDraw() {
+    const pk = $("sbpeek");
+    if (!sbOpen || !sbAsk) { pk.classList.remove("on"); return; }
+    const re = CH.filter((m) => !m.me && (sbAsk.after != null ? m.id > sbAsk.after : new Date(m.at).getTime() > sbAsk.at - 60e3));
+    $("sbme").textContent = sbAsk.text; $("sbre").innerHTML = re.map((m) => chFmt(m.text)).join("<br><br>");
+    sbAsk.answered = re.length > 0; pk.classList.add("on");
+  }
+  function sbShow() {
+    if (sbOpen) return; sbOpen = true;
+    const r = $("solfab").getBoundingClientRect(), w = Math.min(innerWidth - 24, 640), left = (innerWidth - w) / 2;
+    if (r.width) SB.style.setProperty("--ox", Math.round(100 * Math.min(1, Math.max(0, (r.left + r.width / 2 - left) / w))) + "%");
+    SB.classList.add("on"); document.body.classList.add("solopen"); sbKb(); sbGrow(); $("sbin").focus(); sbDraw();
+    chPrime().then(() => { if (sbOpen) { clearTimeout(chPoll); chPoll = setTimeout(chTick, sbAsk ? 1500 : 15000); } });
+  }
+  // Folding it away keeps anything he had typed, and keeps a question she hasn't answered yet so it is there when he
+  // opens the bar again. An answered one is cleared (it lives in the full chat).
+  function sbHide(forChat) {
+    if (!sbOpen) return; sbOpen = false; SB.classList.remove("on"); document.body.classList.remove("solopen"); $("sbin").blur();
+    if (sbAsk && (sbAsk.answered || forChat)) sbAsk = null;
+    if (!chOpen && !forChat) clearTimeout(chPoll);
+  }
+  async function sbSend() {
+    const text = $("sbin").value.trim(); if (!text) return;
+    await chPrime();
+    sbAsk = { text, at: Date.now(), after: chPrimed ? CH.reduce((a, m) => Math.max(a, m.id || 0), 0) : null };
+    chSend(text, true); sbDraw();
+  }
+  $("sbin").oninput = sbGrow;
+  $("sbin").onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey && matchMedia("(hover: hover)").matches) { e.preventDefault(); sbSend(); } };
+  $("sbrow").onsubmit = (e) => { e.preventDefault(); sbSend(); };
+  $("sbmin").onclick = () => sbHide();
+  // Opening out to the full chat carries along anything he had started typing.
+  const sbFull = () => { const t = $("sbin").value; $("sbin").value = ""; solOpen().then(() => { if (t.trim()) { $("chin").value = t; chGrow(); } }); };
+  $("sbexp").onclick = sbFull; $("sbpeek").onclick = sbFull;
+  // A tap anywhere else, a swipe down on the bar, or Escape folds it back into the button.
+  addEventListener("pointerdown", (e) => { if (sbOpen && !SB.contains(e.target)) sbHide(); }, true);
+  { let y0 = null; SB.addEventListener("touchstart", (e) => { y0 = e.touches.length === 1 ? e.touches[0].clientY : null; }, { passive: true });
+    SB.addEventListener("touchend", (e) => { if (y0 != null && e.changedTouches[0].clientY - y0 > 36) sbHide(); y0 = null; }); }
+  addEventListener("keydown", (e) => {
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || "") || (document.activeElement || {}).isContentEditable;
+    if (e.key === "Escape" && sbOpen) { e.preventDefault(); sbHide(); }
+    else if (e.key === "Escape" && $("sol").classList.contains("on") && !$("chin").value) chLeave(false);
+    else if (e.key === "/" && !typing && !sbOpen && document.body.classList.contains("fab")) { e.preventDefault(); sbShow(); }
+  });
 
   // ---------- CLIENTS (Zach, Dec 8: "the clients section where each client has their own page") ----------
   // The list: every client, what they're worth a month, how their ads did this week against last, and anything owed
@@ -4588,9 +4660,9 @@
   // The phone's safe areas, read once from CSS so Sol's icon never lands under the notch or the home bar.
   const safe = (() => { const d = el("div"); d.style.cssText = "position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom) 0"; document.body.append(d); const c = getComputedStyle(d), o = { top: parseFloat(c.paddingTop) || 0, bottom: parseFloat(c.paddingBottom) || 0 }; d.remove(); return o; })();
   // Sol's icon. Drag it anywhere and it stays where he leaves it (kept on this device as a share of the screen, so it
-  // holds through a rotation); a tap opens her chat.
+  // holds through a rotation); a tap opens her bar.
   const FAB = $("solfab"), FAB_W = 50, FAB_M = 8;
-  let fabD = null, fabDragged = false;
+  let fabD = null, fabDragged = false, fabTap = null;
   const fabClamp = (x, y) => [Math.min(Math.max(FAB_M, x), innerWidth - FAB_W - FAB_M), Math.min(Math.max(FAB_M + safe.top, y), innerHeight - FAB_W - FAB_M - safe.bottom)];
   const fabSet = (x, y) => { [x, y] = fabClamp(x, y); FAB.style.left = x + "px"; FAB.style.top = y + "px"; FAB.style.right = "auto"; FAB.style.bottom = "auto"; return [x, y]; };
   function fabPlace() { const p = store.get("bureau.solfab"); if (p && typeof p.x === "number" && typeof p.y === "number") fabSet(p.x * (innerWidth - FAB_W), p.y * (innerHeight - FAB_W)); }
@@ -4602,18 +4674,21 @@
   });
   const fabUp = (e) => {
     if (!fabD || e.pointerId !== fabD.id) return; const d = fabD; fabD = null; FAB.classList.remove("drag");
-    if (!d.moved) return;
+    // A tap. The browser's click opens the bar; if it never sends one (it can drop a tap that lands soon after a drag),
+    // the bar opens anyway.
+    if (!d.moved) { if (e.type === "pointerup") { clearTimeout(fabTap); fabTap = setTimeout(() => sbShow(), 380); } return; }
     fabDragged = true; const r = FAB.getBoundingClientRect();
     store.set("bureau.solfab", { x: r.left / Math.max(1, innerWidth - FAB_W), y: r.top / Math.max(1, innerHeight - FAB_W) });
   };
   FAB.addEventListener("pointerup", fabUp); FAB.addEventListener("pointercancel", fabUp);
-  FAB.onclick = () => { if (fabDragged) { fabDragged = false; return; } solOpen(); };
+  FAB.onclick = () => { clearTimeout(fabTap); if (fabDragged) { fabDragged = false; return; } sbShow(); };
   addEventListener("resize", fabPlace); fabPlace();
 
   // What "back" means on the screen that is showing: its own back button (a Bureau room's arrow, or the "3iM" button),
   // so a swipe always does exactly what that button does. The home screen and a ranking session have nowhere to go.
   function backFn() {
     const s = document.querySelector(".screen.on"); if (!s || /^(home|load|intro|rank|result|sent)$/.test(s.id)) return null;
+    if (s.id === "sol") return () => chLeave(false);
     const b = [...s.querySelectorAll(".burh .back, .fnav .home")].find((x) => x.offsetParent !== null && !x.disabled);
     if (b) return () => b.click();
     if (s.id === "map" && (key || demo)) return () => document.querySelector(".word").click();
