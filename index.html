@@ -727,9 +727,9 @@
   /* Home organizing (Zach, Dec 17): hold a tile to move it, drop it on another for a folder, rename, hide. */
   .htile, .hgap { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
   .hgrid.still .htile { animation: none; }
-  #home.hedit .htile { touch-action: none; animation: hjig .3s ease-in-out infinite alternate; } #home.hedit .htile:nth-child(2n) { animation-direction: alternate-reverse; animation-delay: -.12s; } #home.hedit .htile:nth-child(3n) { animation-duration: .34s; }
+  #home.hedit .htile, .hsheet.hedit .hfcard .htile { touch-action: none; animation: hjig .3s ease-in-out infinite alternate; } #home.hedit .htile:nth-child(2n), .hsheet.hedit .hfcard .htile:nth-child(2n) { animation-direction: alternate-reverse; animation-delay: -.12s; } #home.hedit .htile:nth-child(3n) { animation-duration: .34s; }
   @keyframes hjig { from { transform: rotate(-.8deg); } to { transform: rotate(.8deg); } }
-  @media (prefers-reduced-motion: reduce) { #home.hedit .htile { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { #home.hedit .htile, .hsheet.hedit .hfcard .htile { animation: none; } }
   #home.hedit .hgap[data-sec] { opacity: .9; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 4px; }
   .htile.hph { visibility: hidden; } .htile.hinto { box-shadow: 0 0 0 3px var(--orange); transform: scale(1.06); animation: none !important; }
   .htile.hghost { position: fixed; z-index: 60; margin: 0; pointer-events: none; animation: none !important; transform: scale(1.08); box-shadow: 0 28px 50px -22px rgba(0,0,0,.55); opacity: .97; transition: none; }
@@ -745,6 +745,12 @@
   .hform { display: grid; gap: 14px; } .hform input { font: inherit; font-size: 19px; border: 0; outline: 0; border-radius: 16px; padding: 15px 16px; background: var(--fog); color: var(--ink); min-width: 0; }
   .hbtns { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; } .hbtns .pill { padding: 12px 18px; border-radius: 999px; background: var(--fog); font-size: 15px; } .hbtns .pill.hot { background: var(--ink); color: var(--fog); }
   .hfcard { width: min(100%, 460px); background: var(--fog); } .hfcard .hgrid { grid-template-columns: repeat(3, 1fr); gap: 12px; } .hftop { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 6px; } .hftop b { font-weight: 500; font-size: 21px; letter-spacing: -.02em; } .hfren { font-size: 10px; opacity: .55; padding: 6px 2px; }
+  /* Signing in (app spec step 2), and the home of someone whose app is still being built. */
+  #signin.on { display: flex; flex-direction: column; gap: 28px; } .sgn { display: grid; gap: 14px; max-width: 420px; background: var(--white); border-radius: 28px; padding: 24px; } .sgn[hidden] { display: none; }
+  .sgn b { font-weight: 500; font-size: 26px; letter-spacing: -.025em; } .sgp { font-size: 15.5px; line-height: 1.45; opacity: .7; }
+  .sgn input { font: inherit; font-size: 19px; border: 0; outline: 0; border-radius: 16px; padding: 15px 16px; background: var(--fog); color: var(--ink); min-width: 0; } #sgcode { letter-spacing: .3em; font-family: var(--mono); }
+  .sgn .pill { background: var(--ink); color: var(--fog); } .sgalt { justify-self: start; font-size: 10px; opacity: .55; padding: 6px 2px; text-decoration: underline dotted; text-underline-offset: 4px; }
+  .samhi { grid-column: 1 / -1; display: grid; gap: 12px; background: var(--white); border-radius: 28px; padding: 24px; } .samhi b { font-weight: 500; font-size: 26px; letter-spacing: -.025em; } .samhi p { font-size: 16px; line-height: 1.5; opacity: .75; } .samhi .mono { justify-self: start; font-size: 10px; opacity: .55; padding: 6px 2px; text-decoration: underline dotted; text-underline-offset: 4px; }
   #ranks.on { display: grid; gap: 16px; align-content: start; }
   @media (min-width: 700px) { .hgrid { grid-template-columns: repeat(5, 1fr); gap: 16px; } .htile b { font-size: 16px; } #home.on { gap: 40px; } .hmark { font-size: 44px; padding-top: 28px; } }
   @media (max-width: 699px) {
@@ -1132,6 +1138,14 @@
       <div class="loader"><svg class="logo3" viewBox="0 0 164 250" aria-hidden="true"><rect class="card" width="164" height="250" rx="10" fill="#FFFFFF"/><g class="eyes"><ellipse class="e e1" cx="82" cy="53" rx="81" ry="42"/><ellipse class="e e2" cx="82" cy="125" rx="81" ry="42"/><ellipse class="e e3" cx="82" cy="197" rx="81" ry="42"/></g><g class="pp"><path class="p p1" d="M82 43l10 10-10 10-10-10z"/><path class="p p2" d="M82 115l10 10-10 10-10-10z"/><path class="p p3" d="M82 187l10 10-10 10-10-10z"/></g></svg><span class="mono" id="loadmsg"></span><h1 id="loadhead"></h1></div>
     </section>
 
+    <!-- Signing in: for anyone who is not Zach (he has his link). Email, then the code it was sent. -->
+    <section class="screen" id="signin">
+      <div class="hmark">3iM</div>
+      <form class="sgn" id="sgn1"><b>Sign in</b><span class="sgp">Enter your 3iM email and we'll send you a code.</span><input id="sgemail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" placeholder="you@3im.us" aria-label="Email"><button class="pill" id="sgsend">Send my code</button></form>
+      <form class="sgn" id="sgn2" hidden><b>Check your email</b><span class="sgp" id="sgto"></span><input id="sgcode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" aria-label="6-digit code"><button class="pill" id="sgin">Sign in</button><button type="button" class="mono sgalt" id="sgback">Use a different email</button></form>
+      <p class="mono err" id="sgerr"></p>
+    </section>
+
     <!-- Home (the permanent app) -->
     <!-- Home (Zach, Nov 30: the app grid, Quiet). One bar to ask Sol or go anywhere, and a tile per tool. A tile turns
          orange only when it needs him; nothing else on the page talks. -->
@@ -1267,13 +1281,44 @@
   const qs = new URLSearchParams(location.search), demo = qs.has("demo");
   let token = qs.get("t");
   const $ = (id) => document.getElementById(id);
-  const show = (id) => { document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("on", s.id === id)); document.body.classList.toggle("wide", id === "map"); document.body.classList.toggle("bu-dock", id === "bu" && !!BU && !BU.room); document.body.classList.toggle("fin", /^(payday|paydone|insights|paysettings|home|ranks|load|proj|sav|cl|sol|bu|todo|bl|ap)$/.test(id)); document.body.classList.toggle("fab", !!(key || demo) && !/^(load|sol|intro|rank|result|sent)$/.test(id)); try { fabPlace(); } catch {} if (id !== "map" && document.body.classList.contains("full")) $("zfull").click(); window.scrollTo(0, 0); };
+  const show = (id) => { document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("on", s.id === id)); document.body.classList.toggle("wide", id === "map"); document.body.classList.toggle("bu-dock", id === "bu" && !!BU && !BU.room); document.body.classList.toggle("fin", /^(payday|paydone|insights|paysettings|home|ranks|load|proj|sav|cl|sol|bu|todo|bl|ap|signin)$/.test(id)); document.body.classList.toggle("fab", !!(ME && ME.id === "zach") && !/^(load|sol|intro|rank|result|sent|signin)$/.test(id)); try { fabPlace(); } catch {} if (id !== "map" && document.body.classList.contains("full")) $("zfull").click(); window.scrollTo(0, 0); };
   const pad = (n) => String(n).padStart(2, "0");
   const store = { get: (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 
   // The permanent app: his private key rides in the link he saved to his Dock or home screen (and is remembered here).
   const key = qs.get("k") || store.get("sr:key");
   if (qs.get("k")) store.set("sr:key", qs.get("k"));
+  // WHO IS LOGGED IN (app spec step 2). Zach is whoever holds his private link. Anyone else signs in with their email
+  // and a code and gets a session for this device. ME is known the moment the page opens, with no waiting on Sol.
+  const sess = !key && !demo ? store.get("bureau.session") : null;
+  const ME = demo ? (qs.get("demo") === "signin" ? null : qs.get("demo") === "sam" ? { id: "sam", name: "Sam", admin: false } : { id: "zach", name: "Zach", admin: true })
+    : key ? { id: "zach", name: "Zach", admin: true } : sess && sess.token ? { id: sess.person, name: sess.name || "", admin: false } : null;
+  const AUTH = key ? "k=" + encodeURIComponent(key) : sess && sess.token ? "s=" + encodeURIComponent(sess.token) : "";
+  const signedOut = () => { try { localStorage.removeItem("bureau.session"); } catch {} location.replace(location.pathname); };
+  // EACH PERSON'S OWN STORE: what they arrange and set in the app (the home layout first). It is kept on the device
+  // under their name so screens draw at once, and with Sol under their name (/rank?store, solari/people.ts) so it
+  // follows them to their other devices. For each setting the newer copy wins. Sol decides whose store a request
+  // reaches from the link or the session, so one person's changes can never land in the other's.
+  const PS_KEY = "bureau.store." + (demo ? "demo." : "") + (ME ? ME.id : "none");
+  let PS = store.get(PS_KEY) || {};
+  if (ME && ME.id === "zach" && !demo && !PS.layout) { const old = store.get("bureau.layout"); if (old && old.secs) { PS.layout = { v: old, at: old.at || 1 }; store.set(PS_KEY, PS); } }
+  const psT = {};
+  const pstore = {
+    get: (k) => (PS[k] ? PS[k].v : null),
+    set(k, v) { PS[k] = { v, at: Date.now() }; store.set(PS_KEY, PS); clearTimeout(psT[k]); psT[k] = setTimeout(() => pstore.send(k), 700); },
+    send(k) { if (demo || !AUTH || !PS[k]) return; fetch(API + "?store=1&" + AUTH, { method: "POST", keepalive: true, body: JSON.stringify({ key: k, value: PS[k].v, at: PS[k].at }) }).then((r) => { if (r.status === 401 && sess) signedOut(); }).catch(() => {}); },
+    // Reads Sol's copy; returns the names of the settings that were newer there.
+    async pull() {
+      if (demo || !AUTH) return [];
+      try {
+        const r = await fetch(API + "?store=1&" + AUTH); if (r.status === 401 && sess) { signedOut(); return []; }
+        const j = await r.json(); if (!r.ok || !j.store) return [];
+        const newer = []; for (const k of Object.keys(j.store)) if (!PS[k] || j.store[k].at > PS[k].at) { PS[k] = j.store[k]; newer.push(k); }
+        for (const k of Object.keys(PS)) if (!j.store[k] || PS[k].at > j.store[k].at) pstore.send(k);
+        if (newer.length) store.set(PS_KEY, PS);
+        return newer;
+      } catch { return []; }
+    } };
   const SENT = "She's moving your calendar to match. Check Slack for what changed. You can close this.";
   const sent = (head, msg) => { $("senthead").textContent = head || "Sent to Sol."; $("sentmsg").textContent = msg || SENT; $("gohome").style.display = key || demo ? "" : "none"; show("sent"); };
   const ease = "cubic-bezier(.2,.85,.2,1)", calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1543,12 +1588,11 @@
   // ---- Home organizing (Zach, Dec 17; schematics/app-spec.md, "Home screen") ----
   // Organized like an iPhone home screen. Press and hold a tile to pick it up and move it anywhere; drop it on another
   // tile to make a folder. Tiles, folders and section names can be renamed, and a tile can be hidden and brought back.
-  // The layout is one small record per person: kept on the device so home draws at once, and with Sol
-  // (/rank?layout) so it follows him to his other devices. It only ever holds ids, names and order.
+  // The layout is one setting in the person's own store (pstore, "layout"), so Zach's and Sam's are separate and
+  // each follows its owner across devices. It only ever holds ids, names and order.
   const HDEF = [["s3im", "3iM"], ["stime", "Your time"], ["sfin", "Personal finances"]];
   const HIDS = { "Bureau": "bureau", "Clients": "clients", "Notifications": "push", "Build list": "build", "Rank tasks": "rank", "To-do": "todo", "Mind map": "map", "Pay Day": "payday", "Projections": "proj", "Insights": "insights", "Savings": "savings" };
-  const HL_KEY = demo ? "bureau.layout.demo" : "bureau.layout";
-  let HL = store.get(HL_KEY), HT = {}, hDrawn = false, hlT = null, hlPulled = false;
+  let HL = pstore.get("layout"), HT = {}, hDrawn = false, hlPulled = false;
   const HO = { edit: false, down: null, drag: null, lp: null, noClick: false };
   // The saved layout fitted to the tiles that exist right now: a tile it has never seen goes to the end of its own
   // section, a folder left with one tile becomes that tile again, and nothing is ever shown twice.
@@ -1569,17 +1613,12 @@
     for (const id of Object.keys(HT)) if (!seen.has(id)) { seen.add(id); (L.secs.find((s) => s.id === HT[id].sec) || L.secs[0]).items.push(id); }
     return L;
   }
-  const hlPush = () => { if (demo || !key || !HL) return; fetch(API + "?layout=1&k=" + encodeURIComponent(key), { method: "POST", keepalive: true, body: JSON.stringify({ layout: HL }) }).catch(() => {}); };
-  function hlSave(L) { HL = { v: 1, at: Date.now(), secs: L.secs, hidden: L.hidden, names: L.names }; store.set(HL_KEY, HL); clearTimeout(hlT); hlT = setTimeout(hlPush, 700); }
-  // The newer of this device's copy and Sol's wins, so a change made on his phone shows up on his Mac.
+  function hlSave(L) { HL = { v: 1, at: Date.now(), secs: L.secs, hidden: L.hidden, names: L.names }; pstore.set("layout", HL); }
+  if (location.protocol === "file:") window.pstoreForTest = (k, v) => { if (k === "layout") hlSave(v); else pstore.set(k, v); }; // tests only: a page opened from a file
+  // A change made on his phone shows up on his Mac: Sol's copy is read when the app opens and on a pull to reload.
   async function hlPull() {
-    if (demo || !key) return;
-    try {
-      const r = await fetch(API + "?layout=1&k=" + encodeURIComponent(key)); const j = await r.json(); if (!r.ok) return;
-      const theirs = j.layout && Array.isArray(j.layout.secs) ? j.layout : null;
-      if (theirs && (!HL || (theirs.at || 0) > (HL.at || 0))) { HL = theirs; store.set(HL_KEY, HL); if ($("home").classList.contains("on") && !HO.edit && !HO.drag) hDraw(); }
-      else if (HL && (!theirs || (HL.at || 0) > (theirs.at || 0))) hlPush();
-    } catch {}
+    const newer = await pstore.pull();
+    if (newer.includes("layout")) { HL = pstore.get("layout"); if ($("home").classList.contains("on") && !HO.edit && !HO.drag && ME && ME.id === "zach") hDraw(); }
   }
   const hName = (L, id) => L.names[id] || HT[id].name;
   const hSvg = (mark) => '<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2">' + mark + "</svg>";
@@ -1610,12 +1649,12 @@
     for (const s of L.secs) { const lab = el("span", "hgap mono", s.name); lab.dataset.sec = s.id; g.append(lab); for (const it of s.items) g.append(hTile(it, L)); }
     $("home").classList.toggle("hedit", HO.edit); hHid(L);
   }
-  function hEdit(on) { HO.edit = on; $("home").classList.toggle("hedit", on); $("hreset").textContent = "Reset"; hHid(hlNorm()); if (!on) hSheetClose(); }
+  function hEdit(on) { HO.edit = on; $("home").classList.toggle("hedit", on); document.querySelectorAll(".hsheet").forEach((x) => x.classList.toggle("hedit", on)); $("hreset").textContent = "Reset"; hHid(hlNorm()); if (!on) hSheetClose(); }
   $("hdone").onclick = () => hEdit(false);
   $("hreset").onclick = () => { const b = $("hreset"); if (b.textContent !== "Sure?") { b.textContent = "Sure?"; setTimeout(() => { b.textContent = "Reset"; }, 3000); return; } hlSave({ secs: HDEF.map(([id, name]) => ({ id, name, items: [] })), hidden: [], names: {} }); hDraw(); hEdit(true); };
   // One small card for everything that asks him something here: a tile's choices, a new name, a folder's tiles.
   const hSheetClose = () => document.querySelectorAll(".hsheet").forEach((x) => x.remove());
-  function hSheet(build) { hSheetClose(); const o = el("div", "hsheet"), c = el("div", "hcard"); o.append(c); const born = Date.now(); o.addEventListener("click", (e) => { if (e.target === o && Date.now() - born > 450) hSheetClose(); }); build(c); document.body.append(o); return c; }
+  function hSheet(build) { hSheetClose(); const o = el("div", "hsheet" + (HO.edit ? " hedit" : "")), c = el("div", "hcard"); o.append(c); const born = Date.now(); o.addEventListener("click", (e) => { if (e.target === o && Date.now() - born > 450) hSheetClose(); }); build(c); document.body.append(o); return c; }
   const hFind = (L, id) => { for (const s of L.secs) for (const it of s.items) { if (it === id) return { s, it }; if (typeof it !== "string") { if (it.f === id) return { s, it }; if (it.items.includes(id)) return { s, it: id, folder: it }; } } return null; };
   function hRename(title, now, was, save) {
     hSheet((c) => {
@@ -1651,31 +1690,50 @@
   function hFolder(f) {
     const L = hlNorm(), at = hFind(L, f); if (!at || typeof at.it === "string") return;
     hSheet((c) => {
-      c.classList.add("hfcard"); const top = el("div", "hftop"); top.append(el("b", "", at.it.name));
+      c.classList.add("hfcard"); c.dataset.f = f; const top = el("div", "hftop"); top.append(el("b", "", at.it.name));
       const rn = el("button", "mono hfren", "Rename"); rn.onclick = () => hRenameFolder(f); top.append(rn); c.append(top);
       const g = el("div", "hgrid still"); for (const id of at.it.items) g.append(hTile(id, L, true)); c.append(g);
-      if (HO.edit) c.append(el("span", "mono hcl", "Tap a tile to rename it, hide it, or move it out."));
+      c.append(el("span", "mono hcl hfhint", "Hold a tile to move it. Drag it out of this box to take it out of the folder."));
     });
   }
   // Picking up and moving. A pressed tile is lifted as a copy that follows the finger while the real one keeps its
   // place as an empty slot. Holding over the middle of another tile means "into a folder"; holding over its edge
   // means "move here". The pause before either is what keeps a tile from sliding away while he aims for its middle.
   function hFlip(change) {
-    const tiles = [...$("hgrid").children], was = new Map(tiles.map((t) => [t, t.getBoundingClientRect()])); change();
-    for (const t of tiles) { const a = was.get(t), b = t.getBoundingClientRect(); if (!a || t === (HO.drag && HO.drag.t) || (a.left === b.left && a.top === b.top)) continue; try { t.animate([{ transform: "translate(" + (a.left - b.left) + "px," + (a.top - b.top) + "px)" }, { transform: "none" }], { duration: 200, easing: "cubic-bezier(.2,.85,.2,1)" }); } catch {} }
+    const tiles = [...HO.drag.t.parentNode.children], was = new Map(tiles.map((t) => [t, t.getBoundingClientRect()])); change();
+    for (const t of tiles) { const a = was.get(t), b = t.getBoundingClientRect(); if (!a || t === (HO.drag && HO.drag.t) || (a.left === b.left && a.top === b.top)) continue; t._sliding = Date.now() + 215; try { t.animate([{ transform: "translate(" + (a.left - b.left) + "px," + (a.top - b.top) + "px)" }, { transform: "none" }], { duration: 200, easing: "cubic-bezier(.2,.85,.2,1)" }); } catch {} }
   }
   function hDragStart(x, y) {
     const t = HO.down.t, r = t.getBoundingClientRect(), g = t.cloneNode(true);
     g.classList.add("hghost"); g.style.cssText = "left:" + r.left + "px;top:" + r.top + "px;width:" + r.width + "px;height:" + r.height + "px"; document.body.append(g); t.classList.add("hph");
-    HO.drag = { t, g, ox: x - r.left, oy: y - r.top, x, y, moved: false, into: null, cand: null, zone: "", dwell: null, folder: t.classList.contains("hfold") };
+    const card = t.closest(".hfcard");
+    HO.drag = { t, g, ox: x - r.left, oy: y - r.top, x, y, moved: false, into: null, cand: null, zone: "", dwell: null, folder: t.classList.contains("hfold"), inF: card ? card.dataset.f : "" };
     const scroll = () => { const d = HO.drag; if (!d) return; if (d.y < 70) scrollBy(0, -9); else if (d.y > innerHeight - 70) scrollBy(0, 9); requestAnimationFrame(scroll); }; requestAnimationFrame(scroll);
   }
   const hAim = (d) => { clearTimeout(d.dwell); d.cand = null; d.zone = ""; if (d.into) { d.into.classList.remove("hinto"); d.into = null; } };
+  // After tiles shift, a finger that is resting is read again, since what is under it has changed.
+  const hAgain = (d) => setTimeout(() => { if (HO.drag === d) hDragMove(d.x, d.y); }, 230);
   function hDragMove(x, y) {
     const d = HO.drag; if (Math.hypot(x - d.x, y - d.y) > 4) d.moved = true; d.x = x; d.y = y;
     d.g.style.left = (x - d.ox) + "px"; d.g.style.top = (y - d.oy) + "px";
+    if (d.inF) {
+      const card = document.querySelector(".hfcard"), c = card && card.getBoundingClientRect();
+      if (c && x > c.left - 6 && x < c.right + 6 && y > c.top - 6 && y < c.bottom + 6) {
+        const u = document.elementFromPoint(x, y), o = u && u.closest(".hfcard .hgrid > .htile");
+        if (!o || o === d.t || o._sliding > Date.now()) return hAim(d); // a tile still sliding into place is not a target
+        if (d.cand === o) return; hAim(d); d.cand = o; d.zone = "move";
+        d.dwell = setTimeout(() => { if (HO.drag !== d) return; const after = d.t.compareDocumentPosition(o) & Node.DOCUMENT_POSITION_FOLLOWING; hFlip(() => { if (after) o.after(d.t); else o.before(d.t); }); d.cand = null; hAgain(d); }, 200);
+        return;
+      }
+      // Past the folder's edge: the tile leaves the folder and lands just after it on home, still in his hand.
+      hAim(d); const L = hlNorm(), id = d.t.dataset.item, at = hFind(L, id);
+      if (at && at.folder) { at.folder.items = at.folder.items.filter((v) => v !== id); at.s.items.splice(at.s.items.indexOf(at.folder) + 1, 0, id); hlSave(L); }
+      d.inF = ""; hSheetClose(); hDraw();
+      const nt = document.querySelector('#hgrid > .htile[data-item="' + id + '"]'); if (!nt) { d.g.remove(); HO.drag = null; return; }
+      nt.classList.add("hph"); d.t = nt; if (HO.down) HO.down.t = nt;
+    }
     const under = document.elementFromPoint(x, y), over = under && under.closest("#hgrid > .htile, #hgrid > .hgap");
-    if (!over || over === d.t) return hAim(d);
+    if (!over || over === d.t || over._sliding > Date.now()) return hAim(d);
     const r = over.getBoundingClientRect(), label = over.classList.contains("hgap");
     const zone = !label && !d.folder && Math.abs(x - (r.left + r.width / 2)) < r.width * .33 && Math.abs(y - (r.top + r.height / 2)) < r.height * .33 ? "in" : "move";
     if (d.cand === over && d.zone === zone) return;
@@ -1684,13 +1742,17 @@
       if (!HO.drag || HO.drag !== d) return;
       if (zone === "in") { d.into = over; over.classList.add("hinto"); return; }
       const after = label || (d.t.compareDocumentPosition(over) & Node.DOCUMENT_POSITION_FOLLOWING);
-      hFlip(() => { if (after) over.after(d.t); else over.before(d.t); }); d.cand = null; d.zone = "";
+      hFlip(() => { if (after) over.after(d.t); else over.before(d.t); }); d.cand = null; d.zone = ""; hAgain(d);
     }, zone === "in" ? 240 : 250);
   }
   function hDrop() {
     const d = HO.drag; HO.drag = null; clearTimeout(d.dwell); d.g.remove(); d.t.classList.remove("hph");
     const L = hlNorm(), id = d.t.dataset.item, into = d.into; if (into) into.classList.remove("hinto");
     if (!d.moved) return;
+    if (d.inF) { // let go inside the folder: its tiles keep the order they are in now
+      const at = hFind(L, d.inF); if (at && typeof at.it !== "string") { const now = [...d.t.parentNode.children].map((n) => n.dataset.item); at.it.items = now.filter((v) => at.it.items.includes(v)); hlSave(L); hDraw(); }
+      return;
+    }
     if (into && HT[id]) {
       for (const s of L.secs) s.items = s.items.filter((x) => x !== id);
       const at = hFind(L, into.dataset.item); if (!at) return hDraw();
@@ -1707,10 +1769,10 @@
     try { GES = null; } catch {} try { if (navigator.vibrate) navigator.vibrate(8); } catch {}
     hEdit(true); if (d.t.classList.contains("htile")) hDragStart(d.x, d.y);
   }
-  { const g = $("hgrid");
-    g.addEventListener("contextmenu", (e) => e.preventDefault());
-    g.addEventListener("pointerdown", (e) => {
-      if (e.button) return; const t = e.target.closest("#hgrid > .htile, #hgrid > .hgap"); if (!t) return;
+  { const mine = "#hgrid > .htile, #hgrid > .hgap, .hfcard .hgrid > .htile";
+    addEventListener("contextmenu", (e) => { if (e.target.closest && e.target.closest(mine)) e.preventDefault(); });
+    addEventListener("pointerdown", (e) => {
+      if (e.button || !e.target.closest) return; const t = e.target.closest(mine); if (!t) return;
       HO.noClick = false; HO.down = { t, x: e.clientX, y: e.clientY, id: e.pointerId, long: false };
       clearTimeout(HO.lp); if (!HO.edit) HO.lp = setTimeout(hLong, 450);
     });
@@ -1730,7 +1792,41 @@
     addEventListener("keydown", (e) => { if (e.key !== "Escape") return; if (document.querySelector(".hsheet")) hSheetClose(); else if (HO.edit && $("home").classList.contains("on")) hEdit(false); });
   }
   const homeGet = () => fetch(API + "?k=" + encodeURIComponent(key)).then(async (r) => { const j = await r.json().catch(() => null); if (!r.ok || !j) throw Object.assign(new Error("bad"), { j }); try { localStorage.setItem("bureau.home", JSON.stringify(j)); } catch {} return j; });
+  // SIGNING IN. The answer to an email is the same whether or not it has an app, so the screen gives nothing away.
+  let sgEmail = "";
+  function signinOpen() { $("scope").innerHTML = "&nbsp;"; $("sgn1").hidden = false; $("sgn2").hidden = true; $("sgerr").textContent = ""; show("signin"); }
+  const sgPost = async (what, body) => { const r = await fetch(API + "?" + what + "=1", { method: "POST", body: JSON.stringify(body) }); return (await r.json().catch(() => null)) || {}; };
+  $("sgn1").onsubmit = async (e) => {
+    e.preventDefault(); const email = $("sgemail").value.trim(); if (!email) return; $("sgerr").textContent = ""; $("sgsend").disabled = true;
+    try {
+      const j = demo ? { ok: true } : await sgPost("signin", { email });
+      if (!j.ok) $("sgerr").textContent = j.error || "That didn't work. Try again.";
+      else { sgEmail = email; $("sgto").textContent = "If " + email + " has a 3iM app, a 6-digit code is on its way. It works for 10 minutes."; $("sgn1").hidden = true; $("sgn2").hidden = false; $("sgcode").value = ""; $("sgcode").focus(); }
+    } catch { $("sgerr").textContent = "Can't reach 3iM. Check your connection."; }
+    $("sgsend").disabled = false;
+  };
+  $("sgn2").onsubmit = async (e) => {
+    e.preventDefault(); const code = $("sgcode").value.replace(/\D/g, ""); if (code.length !== 6) { $("sgerr").textContent = "The code is 6 digits."; return; } $("sgerr").textContent = ""; $("sgin").disabled = true;
+    try {
+      if (demo) { location.search = "?demo=sam"; return; }
+      const j = await sgPost("verify", { email: sgEmail, code });
+      if (j.token) { store.set("bureau.session", { token: j.token, person: j.person, name: j.name }); location.replace(location.pathname); return; }
+      $("sgerr").textContent = j.error || "That code didn't work.";
+    } catch { $("sgerr").textContent = "Can't reach 3iM. Check your connection."; }
+    $("sgin").disabled = false;
+  };
+  $("sgback").onclick = signinOpen;
+  // The home of a signed-in person who is not Zach. Their own tasks, clients, pay and rooms are built in later steps
+  // of the app spec; until then this says so plainly and shows nothing of Zach's.
+  function homeSam() {
+    $("scope").innerHTML = "&nbsp;"; $("homeerr").textContent = ""; HT = {}; HO.edit = false; $("home").classList.remove("hedit"); $("hhid").innerHTML = "";
+    const g = $("hgrid"); g.innerHTML = ""; const c = el("div", "samhi");
+    c.append(el("b", "", "Hi" + (ME && ME.name ? " " + ME.name : "") + "."), el("p", "", "You're signed in, and this app is yours. Nothing you arrange or set here touches Zach's, and nothing of his shows up in yours."), el("p", "", "Your tasks, clients, pay and rooms land here as they're built."));
+    const out = el("button", "mono", "Sign out"); out.onclick = async () => { if (!demo && AUTH) { try { await fetch(API + "?signout=1&" + AUTH, { method: "POST", body: "{}" }); } catch {} } if (demo) { location.search = "?demo=signin"; return; } signedOut(); };
+    c.append(out); g.append(c); show("home"); pstore.pull();
+  }
   async function home() {
+    if (ME && ME.id !== "zach") return homeSam();
     $("scope").innerHTML = "&nbsp;"; $("homeerr").textContent = "";
     let H;
     if (demo) H = { fin: { payday: new Date().toLocaleDateString("en-CA"), next: new Date(Date.now() + 15 * 864e5).toLocaleDateString("en-CA"), ready: true, status: "new" }, total: 29, next3: 11, unranked: 5, scopes: [{ name: "Clay", count: 13 }, { name: "3iM", count: 6 }, { name: "Casted Rings", count: 4 }, { name: "Trail Utility", count: 3 }, { name: "Adaygo", count: 2 }, { name: "Varaluz", count: 1 }], map: { at: new Date(Date.now() - 9 * 864e5).toISOString(), top: ["Casted Rings", "Clay", "Bureau"] } };
@@ -4895,7 +4991,7 @@
   let fabD = null, fabDragged = false, fabTap = null;
   const fabClamp = (x, y) => [Math.min(Math.max(FAB_M, x), innerWidth - FAB_W - FAB_M), Math.min(Math.max(FAB_M + safe.top, y), innerHeight - FAB_W - FAB_M - safe.bottom)];
   const fabSet = (x, y) => { [x, y] = fabClamp(x, y); FAB.style.left = x + "px"; FAB.style.top = y + "px"; FAB.style.right = "auto"; FAB.style.bottom = "auto"; return [x, y]; };
-  function fabPlace() { const p = store.get("bureau.solfab"); if (p && typeof p.x === "number" && typeof p.y === "number") fabSet(p.x * (innerWidth - FAB_W), p.y * (innerHeight - FAB_W)); }
+  function fabPlace() { const p = store.get("bureau.solfab." + (ME ? ME.id : "")) || store.get("bureau.solfab"); if (p && typeof p.x === "number" && typeof p.y === "number") fabSet(p.x * (innerWidth - FAB_W), p.y * (innerHeight - FAB_W)); }
   FAB.addEventListener("pointerdown", (e) => { fabDragged = false; const r = FAB.getBoundingClientRect(); fabD = { id: e.pointerId, x: e.clientX, y: e.clientY, ox: e.clientX - r.left, oy: e.clientY - r.top, moved: false }; try { FAB.setPointerCapture(e.pointerId); } catch {} });
   FAB.addEventListener("pointermove", (e) => {
     if (!fabD || e.pointerId !== fabD.id) return;
@@ -4908,7 +5004,7 @@
     // the bar opens anyway.
     if (!d.moved) { if (e.type === "pointerup") { clearTimeout(fabTap); fabTap = setTimeout(() => sbShow(), 380); } return; }
     fabDragged = true; const r = FAB.getBoundingClientRect();
-    store.set("bureau.solfab", { x: r.left / Math.max(1, innerWidth - FAB_W), y: r.top / Math.max(1, innerHeight - FAB_W) });
+    store.set("bureau.solfab." + (ME ? ME.id : ""), { x: r.left / Math.max(1, innerWidth - FAB_W), y: r.top / Math.max(1, innerHeight - FAB_W) });
   };
   FAB.addEventListener("pointerup", fabUp); FAB.addEventListener("pointercancel", fabUp);
   FAB.onclick = () => { clearTimeout(fabTap); if (fabDragged) { fabDragged = false; return; } sbShow(); };
@@ -4999,10 +5095,12 @@
 
   async function boot() {
     const fin = /^#(payday|insights|paysettings)$/.test(location.hash) ? location.hash.slice(1) : null;
-    if (demo) { const d = qs.get("demo"); return d === "home" ? home() : d === "map" ? openMap() : d === "practice" ? practiceStart() : d === "projections" ? projOpen() : d === "todo" ? todoOpen() : d === "clients" ? clOpen() : d === "sol" ? solOpen() : d === "bureau" ? buOpen() : d === "client" ? clPage("Client B") : d === "savings" ? savOpen() : d === "build" ? blOpen() : d === "approvals" ? apOpen() : /^(payday|insights|paysettings)$/.test(d) ? finOpen(d) : loadSession(); }
+    if (demo) { const d = qs.get("demo"); return d === "signin" ? signinOpen() : d === "sam" ? homeSam() : d === "home" ? home() : d === "map" ? openMap() : d === "practice" ? practiceStart() : d === "projections" ? projOpen() : d === "todo" ? todoOpen() : d === "clients" ? clOpen() : d === "sol" ? solOpen() : d === "bureau" ? buOpen() : d === "client" ? clPage("Client B") : d === "savings" ? savOpen() : d === "build" ? blOpen() : d === "approvals" ? apOpen() : /^(payday|insights|paysettings)$/.test(d) ? finOpen(d) : loadSession(); }
     if (token) return loadSession();
     if (key) return location.hash === "#map" ? openMap() : location.hash === "#practice" ? practiceStart() : location.hash === "#projections" ? projOpen() : /^#(todo|projects)$/.test(location.hash) ? todoOpen() : location.hash === "#sol" ? solOpen() : location.hash === "#bureau" ? buOpen() : location.hash === "#clients" ? clOpen() : location.hash.startsWith("#client/") ? clPage(decodeURIComponent(location.hash.slice(8))) : location.hash === "#savings" ? savOpen() : location.hash === "#build" ? blOpen() : location.hash === "#approvals" ? apOpen() : fin ? finOpen(fin) : home();
-    fail("No link.", "Ask Sol for a stack rank, or for your app link");
+    // No link and no ranking: this is someone arriving to sign in, or already signed in on this device.
+    if (ME) return homeSam();
+    signinOpen();
   }
 
   $("start").onclick = render;
