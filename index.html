@@ -455,6 +455,28 @@
   .bufiles .pend { display: inline-flex; align-items: center; gap: 8px; padding: 6px 6px 6px 12px; border-radius: 99px; background: rgba(29,29,27,.86); color: #EDEBE8; font-size: 13px; max-width: 100%; } .bufiles .pend .fn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 46vw; } .bufiles .pend .mono { font-size: 9px; opacity: .6; } .bufiles .pend.err .mono { color: var(--orange); opacity: 1; }
   .bufiles .pend button { width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,.12); color: #EDEBE8; font-size: 15px; }
   .bucomp .in .buatt { background: transparent; color: rgba(237,235,232,.7); } .bucomp .in .buatt svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; } .bucomp .in:has(.buatt) { padding-left: 4px; } .bucomp button:disabled { opacity: .4; }
+  .buprof { display: grid; justify-items: center; gap: 4px; padding: 0 2px 4px; } .buprof .orb { width: 44px; height: 44px; font-size: 21px; } .buprof .mono { font-size: 9px; opacity: .5; letter-spacing: .06em; text-transform: uppercase; }
+  .pftop { display: flex; align-items: center; gap: 14px; padding-bottom: 6px; } .pftop .orb { width: 56px; height: 56px; font-size: 27px; } .pftop b { display: block; font-weight: 500; font-size: 21px; letter-spacing: -.02em; }
+  /* Rooms you can peek into (app spec step 4). */
+  .rooms { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px; }
+  .room { position: relative; display: grid; gap: 8px; align-content: start; padding: 18px 18px 16px; min-height: 168px; background: var(--white); border-radius: 28px; text-align: left; min-width: 0; touch-action: manipulation; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; transition: transform .15s; overflow: hidden; }
+  .room:active { transform: scale(.985); } .room.new { box-shadow: inset 0 0 0 2px var(--orange); } .room.soon { opacity: .5; }
+  .room .rmtop { display: flex; align-items: center; justify-content: space-between; gap: 10px; } .room b { font-size: 24px; font-weight: 500; letter-spacing: -.025em; }
+  .room .cnt { min-width: 24px; height: 24px; padding: 0 7px; border-radius: 99px; background: var(--orange); color: #fff; font-family: var(--mono); font-size: 11px; display: grid; place-items: center; }
+  .room .rmb { font-family: var(--mono); font-size: 9.5px; letter-spacing: .04em; opacity: .5; text-transform: uppercase; margin-top: -4px; }
+  .rmfaces { display: flex; padding-left: 8px; } .rmfaces .orb { width: 26px; height: 26px; font-size: 13px; margin-left: -8px; box-shadow: 0 0 0 2.5px var(--white); } .burh .rmfaces .orb { box-shadow: 0 0 0 2.5px var(--fog); }
+  .rmpeek { display: grid; gap: 7px; margin-top: 2px; padding: 12px; border-radius: 18px; background: var(--fog); font-size: 14px; line-height: 1.35; }
+  .rml { display: flex; gap: 8px; align-items: flex-start; min-width: 0; } .rml .orb { width: 20px; height: 20px; font-size: 10px; } .rml span { min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; opacity: .8; } .rml.quiet { opacity: .5; }
+  .room.rmalert.new { background: linear-gradient(160deg, rgba(231,75,37,.12), var(--white) 60%); }
+  .rooms.org .room { touch-action: none; animation: hjig .3s ease-in-out infinite alternate; } .rooms.org .room:nth-child(2n) { animation-direction: alternate-reverse; animation-delay: -.12s; }
+  @media (prefers-reduced-motion: reduce) { .rooms.org .room { animation: none; } }
+  .room.hph { visibility: hidden; } .room.hghost { position: fixed; z-index: 60; margin: 0; pointer-events: none; animation: none !important; transform: scale(1.04); box-shadow: 0 28px 50px -22px rgba(0,0,0,.55); }
+  .tag { color: var(--orange); font-weight: 500; } .bm.me .tag { color: #FFB49E; }
+  .thrnote { font-size: 9px; opacity: .5; padding: 2px 0; } .bmw { display: grid; gap: 8px; } .bmw.me > .bm { justify-self: end; } .rmthr { margin: 0 0 4px 42px; padding-left: 12px; } .fchip.pdf { text-decoration: none; -webkit-user-drag: element; }
+  .buat { display: none; flex-wrap: wrap; gap: 6px; } .atpick { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; border-radius: 99px; background: rgba(29,29,27,.9); color: #EDEBE8; font-size: 15px; } .atpick .orb { width: 26px; height: 26px; font-size: 13px; }
+  .rmreply { display: none; align-items: center; gap: 8px; justify-self: start; padding: 6px 6px 6px 12px; border-radius: 99px; background: rgba(29,29,27,.86); color: #EDEBE8; font-size: 9.5px; } .rmreply button { width: 24px; height: 24px; border-radius: 50%; background: rgba(255,255,255,.12); color: #EDEBE8; font-size: 14px; }
+  .halert { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 16px 18px; border-radius: 22px; background: var(--orange); color: #fff; font-size: 16px; line-height: 1.35; animation: rise .4s cubic-bezier(.2,.85,.2,1) both; }
+  .halert[hidden] { display: none; } .halert .k { flex: none; font-size: 9.5px; letter-spacing: .08em; padding: 5px 8px; border-radius: 99px; background: rgba(255,255,255,.2); }
   .rlist { display: grid; gap: 8px; }
   .rrow { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 2px 14px; align-items: center; padding: 12px 16px; min-height: 72px; background: var(--white); border-radius: 22px; text-align: left; width: 100%; }
   .rrow:active { transform: scale(.985); } .rrow .orb { grid-row: span 2; }
@@ -1172,6 +1194,7 @@
     <section class="screen" id="home">
       <div class="hmark">3iM</div>
       <div class="hbarx glass" id="hbarx"><span>Drag to move. Drop on a tile to make a folder. Tap to rename or hide.</span><button class="mono" id="hreset">Reset</button><button class="pill" id="hdone">Done</button></div>
+      <button class="halert" id="halert" type="button" hidden></button>
       <div class="hgrid" id="hgrid"></div>
       <div id="hhid"></div>
       <p class="mono err" id="homeerr"></p>
@@ -1186,7 +1209,7 @@
     <div class="solbar" id="solbar"><button class="sbpeek glass" id="sbpeek" type="button" aria-label="Open the full chat"><span class="me" id="sbme"></span><span class="re" id="sbre"></span><span class="chtype" id="sbtype"><i></i><i></i><i></i></span><span class="more">Tap for the full chat</span></button>
       <form class="sbrow glass" id="sbrow"><button type="button" class="sbmin" id="sbmin" aria-label="Minimize Sol"><i></i></button><textarea id="sbin" rows="1" placeholder="Ask Sol" aria-label="Ask Sol" enterkeyhint="send"></textarea><button type="button" class="sbexp" id="sbexp" aria-label="Open the full chat"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button><button type="submit" class="sbsend" id="sbsend" aria-label="Send" disabled>&#8593;</button></form></div>
     <div class="ptr" id="ptr" aria-hidden="true"><svg viewBox="0 0 164 86"><ellipse class="lid" cx="82" cy="43" rx="81" ry="42"/><path class="pup" d="M82 25l18 18-18 18-18-18z"/></svg></div>
-    <nav class="dock" id="dock"></nav><form class="bucomp" id="bucomp" style="display:none"><div class="bcw"><div class="bufiles" id="bufiles"></div><div class="in"><button type="button" class="buatt" id="buatt" aria-label="Attach files"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><input id="buin" enterkeyhint="send" autocomplete="off"><input type="file" id="bufile" multiple hidden><button type="submit" id="busend" aria-label="Send">&#8593;</button></div></div></form>
+    <nav class="dock" id="dock"></nav><form class="bucomp" id="bucomp" style="display:none"><div class="bcw"><div class="buat" id="buat"></div><div class="rmreply mono" id="rmreply">Replying in a thread<button type="button" id="rmreplyx" aria-label="Stop replying in the thread">×</button></div><div class="bufiles" id="bufiles"></div><div class="in"><button type="button" class="buatt" id="buatt" aria-label="Attach files"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><input id="buin" enterkeyhint="send" autocomplete="off"><input type="file" id="bufile" multiple hidden><button type="submit" id="busend" aria-label="Send">&#8593;</button></div></div></form>
     <div class="hbarx glass" id="tmbar" style="display:none"><span>Drag to reorder. Tap a card to change its title or photo.</span><button class="pill" id="tmdone">Done</button></div>
     <!-- SOL in the app (Zach, Dec 8). -->
     <section class="screen" id="sol"><div class="fnav"><button class="home" id="chback" aria-label="Back to 3iM">3iM</button><button class="chmin glass" id="chmin" aria-label="Minimize Sol"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></div>
@@ -1890,6 +1913,9 @@
     // Each tile gets a fixed id and the section it starts in; where it is drawn is his layout's call (hDraw).
     HT = {}; { let sec = HDEF[0][0]; for (const t of T) { if (typeof t === "string") { sec = (HDEF.find((x) => x[1] === t) || HDEF[0])[0]; continue; } HT[HIDS[t.name] || t.name] = { ...t, sec }; } }
     HO.edit = false; hDrawn = false; hDraw();
+    // ALERTS on his own clients, on home, until they clear: the second place one can't be missed (app spec step 4).
+    { const al = demo ? (qs.has("alerts") ? [{ client: "Trail Utility", what: "is spending with 0 results" }] : []) : (H.alerts || []), b = $("halert"); b.hidden = !al.length; b.innerHTML = "";
+      if (al.length) { b.append(el("span", "mono k", "ALERT"), el("span", "", al[0].client + " " + al[0].what + (al.length > 1 ? ", and " + (al.length - 1) + " more" : "") + ".")); b.onclick = () => { buOpen(); BU.tab = "rooms"; BU.room = "room:alerts"; buDraw(); }; } }
     if (!hlPulled) { hlPulled = true; hlPull(); }
     show("home");
   }
@@ -4551,31 +4577,35 @@
     team: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="10" r="4"/><circle cx="16.5" cy="10" r="4"/><path d="M3 20c.6-3 2.6-4.6 5-4.6s4.4 1.6 5 4.6M11.5 20c.6-3 2.6-4.6 5-4.6s4.4 1.6 5 4.6"/></svg>',
     rooms: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="4"/><path d="M3 10h18"/></svg>',
     clients: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M7 7V4h6v3M7 12h10M7 16h6"/></svg>' };
-  $("tmdone").onclick = () => tmEditMode(false);
-  $("buback").onclick = () => { $("bucomp").style.display = "none"; BU.room = null; DK = null; clearTimeout(tdT); if (teamOrg) { teamOrg = false; $("tmbar").style.display = "none"; } history.replaceState(null, "", location.pathname + location.search); home(); };
+  $("tmdone").onclick = () => { if (roomsOrg) { roomsOrg = false; $("tmbar").style.display = "none"; $("tmbar").firstChild.textContent = "Drag to reorder. Tap a card to change its title or photo."; buDraw(); } else tmEditMode(false); };
+  $("buback").onclick = () => { $("bucomp").style.display = "none"; BU.room = null; DK = null; RM = null; clearTimeout(tdT); clearTimeout(rmT); if (roomsOrg) { roomsOrg = false; $("tmbar").style.display = "none"; } if (teamOrg) { teamOrg = false; $("tmbar").style.display = "none"; } history.replaceState(null, "", location.pathname + location.search); home(); };
   function buOpen() {
     BU = BU || { who: "zach", tab: "team", room: null };
     $("scope").textContent = "Bureau"; history.replaceState(null, "", "#bureau");
     buDraw(); show("bu");
-    teamLoad().then(() => { if (BU && !BU.room) buDraw(); teamTick(); }).catch(() => teamTick());
+    Promise.all([teamLoad().catch(() => null), roomsLoad().catch(() => null)]).then(() => { if (BU && !BU.room) buDraw(); teamTick(); });
   }
   const buUnread = (ids) => ids.reduce((n, id) => n + ((BU_ROOMS[id] && buSees(BU_ROOMS[id], BU.who) && BU_ROOMS[id].unread) || 0), 0);
   function buDraw() {
     const box = $("bumain"); box.innerHTML = ""; box.className = "bux";
     document.body.classList.toggle("bu-dock", !BU.room);
     $("bucomp").style.display = "none"; $("bu").classList.toggle("inroom", !!BU.room);
-    $("bupre").style.display = BU.room || BU.tab === "team" ? "none" : "";
+    $("bupre").style.display = BU.room || BU.tab !== "clients" ? "none" : "";
     $("bufiles").style.display = "none"; if (!BU.room || !BU.room.startsWith("desk:")) { DK = null; clearTimeout(tdT); }
     if (BU.tab !== "team" && teamOrg) { teamOrg = false; $("tmbar").style.display = "none"; }
+    if (!BU.room || !BU.room.startsWith("room:")) { RM = null; clearTimeout(rmT); }
+    if (BU.tab !== "rooms" && roomsOrg) { roomsOrg = false; $("tmbar").style.display = "none"; }
+    $("buat").style.display = "none"; $("rmreply").style.display = "none";
     if (BU.room && BU.room.startsWith("desk:")) buDesk(box, BU.room.slice(5));
-    else if (BU.room && BU_ROOMS[BU.room] && buSees(BU_ROOMS[BU.room], BU.who)) buRoom(box, BU.room); else { BU.room = null; ({ team: buTeamLive, rooms: buRooms, clients: buClients })[BU.tab] ? ({ team: buTeamLive, rooms: buRooms, clients: buClients })[BU.tab](box) : buTeamLive(box); }
-    buDock(); if (!BU.room && BU.tab === "team") teamTick();
+    else if (BU.room && BU.room.startsWith("room:")) buRoomLive(box, BU.room.slice(5));
+    else if (BU.room && BU_ROOMS[BU.room] && buSees(BU_ROOMS[BU.room], BU.who)) buRoom(box, BU.room); else { BU.room = null; ({ team: buTeamLive, rooms: buRoomsLive, clients: buClients })[BU.tab] ? ({ team: buTeamLive, rooms: buRoomsLive, clients: buClients })[BU.tab](box) : buTeamLive(box); }
+    buDock(); if (!BU.room && BU.tab === "team") teamTick(); if (!BU.room && BU.tab === "rooms") roomsTick();
     $("bu").classList.toggle("incomp", $("bucomp").style.display !== "none");
   }
   function buDock() {
     const d = $("dock"); d.innerHTML = "";
     const ids = Object.keys(BU_ROOMS);
-    const tabs = [["team", "Team", tmTotal()], ["rooms", "Rooms", 0], ["clients", "Clients", demo ? buUnread(ids.filter((i) => i.startsWith("c:"))) : 0]]; // Rooms and Clients are still sample data: no counts that look real
+    const tabs = [["team", "Team", tmTotal()], ["rooms", "Rooms", rmTotal() + (ME && ME.id === "zach" ? AP_WAITING : 0)], ["clients", "Clients", demo ? buUnread(ids.filter((i) => i.startsWith("c:"))) : 0]]; // Rooms and Clients are still sample data: no counts that look real
     for (const t of tabs) {
       const b = el("button", BU.tab === t[0] && !BU.room ? "on" : ""); b.innerHTML = DOCK_ICON[t[0]]; b.append(el("span", "", t[1]));
       if (t[2]) b.append(el("span", "n", String(t[2])));
@@ -4725,17 +4755,19 @@
   }
   const tmLine = (t) => {
     if (t.error) return "Can't reach " + t.name + " right now.";
-    if (!t.bot) return t.id === (ME && ME.id) ? "You" : t.id === "sam" ? "His desk opens when his app does." : "";
+    if (!t.bot) return t.id === "sam" ? "His desk opens when his app does." : "";
     const last = (t.recent || [])[0]; if (!last) return "Nothing yet.";
     const tx = deskPlain(last.text) || (last.files && last.files.length ? last.files.map((f) => f.name).join(", ") : "");
     return (last.me ? "You: " : "") + tx;
   };
   function buTeamLive(box) {
-    buHead(box, "Team", teamOrg ? "Drag to reorder · tap to edit" : "Your desks · private");
+    buHead(box, "Team", teamOrg ? "Drag to reorder \u00b7 tap to edit" : "Your desks \u00b7 private");
+    const mine = TEAM && tmById(ME ? ME.id : "zach");
+    if (mine) { const pb = el("button", "buprof"); pb.setAttribute("aria-label", "Your profile"); pb.append(tmAvatar(mine), el("span", "mono", "You")); pb.onclick = profMenu; box.lastChild.append(pb); }
     if (!TEAM) { box.append(el("div", "clear", "Loading the team...")); teamLoad().then(() => { if (BU && BU.tab === "team" && !BU.room) buDraw(); }).catch((e) => { box.lastChild.textContent = e.message; }); return; }
     const g = el("div", "team" + (teamOrg ? " org" : "")); g.id = "tmgrid";
     for (const id of tmOrder()) {
-      const t = tmById(id); if (!t) continue;
+      const t = tmById(id); if (!t || id === (ME ? ME.id : "zach")) continue; // no card for yourself: you can't message yourself
       const n = tmUnread(t), c = el("button", "tm" + (n ? " new" : "") + (!t.bot && id !== (ME && ME.id) ? " soon" : "")); c.dataset.id = id;
       const top = el("div", "tmt"); const av = tmAvatar(t); if (n) av.append(el("span", "cnt", n > 9 ? "9+" : String(n))); top.append(av);
       if (t.busy) top.append(el("span", "tmw mono", "Working"));
@@ -4751,11 +4783,10 @@
     const t = tmById(id); if (!t) return;
     if (id === "sol") return solOpen();
     if (t.bot) return buGo("desk:" + id);
-    if (id === (ME && ME.id)) { if (TEAM.canEdit) tmMenu(id); return; }
     toast(t.name + "'s desk opens when his app does.");
   }
   // Organizing the team works like home: hold to pick a card up, drag it, let go. In that mode a tap edits.
-  const TO = { down: null, drag: null, lp: null, noClick: false };
+  const TO = { down: null, drag: null, lp: null, noClick: false, cfg: null, grid: null };
   // Turning it on never redraws the cards: the finger that is holding one has to stay on the same card.
   function tmEditMode(on) {
     teamOrg = on; $("tmbar").style.display = on ? "flex" : "none"; const g = $("tmgrid");
@@ -4769,6 +4800,7 @@
       c.append(el("b", "", t.name));
       const add = (label, go) => { const b = el("button", "hopt", label); b.onclick = go; c.append(b); };
       if (TEAM.canEdit) {
+        c.append(el("span", "mono hcl", "Everyone sees the same title and photo."));
         add("Change job title", () => hRename("Job title for " + t.name, t.title, BU_ROLE[id], async (v) => { await tmSave(id, { title: v }); }));
         add(t.photo ? "Change photo" : "Add a photo", () => { hSheetClose(); tmPhoto(id); });
         if (t.photo) add("Remove photo", async () => { hSheetClose(); await tmSave(id, { photo: null }); });
@@ -4776,9 +4808,22 @@
       if (t.bot || id === "sol") add("Open", () => { hSheetClose(); tmEditMode(false); tmOpen(id); });
     });
   }
+  // Your profile: your name, job title and photo, the same for everyone who sees you.
+  function profMenu() {
+    const id = ME ? ME.id : "zach", t = tmById(id); if (!t) return;
+    hSheet((c) => {
+      const top = el("div", "pftop"); top.append(tmAvatar(t)); const nm = el("div"); nm.append(el("b", "", t.name), el("span", "mono hcl", t.title)); top.append(nm); c.append(top);
+      const add = (label, go) => { const b = el("button", "hopt", label); b.onclick = go; c.append(b); };
+      add("Change your name", () => hRename("Your name", t.name, BU_WHO[id], async (v) => { await tmSave(id, { name: v }); }));
+      add("Change your job title", () => hRename("Your job title", t.title, BU_ROLE[id], async (v) => { await tmSave(id, { title: v }); }));
+      add(t.photo ? "Change your photo" : "Add a photo", () => { hSheetClose(); tmPhoto(id); });
+      if (t.photo) add("Remove your photo", async () => { hSheetClose(); await tmSave(id, { photo: null }); });
+      c.append(el("span", "mono hcl", "Everyone on the team sees the same name, title and photo."));
+    });
+  }
   async function tmSave(id, change) {
     const t = tmById(id);
-    if (demo) { if ("title" in change) t.title = change.title || BU_ROLE[id]; if ("photo" in change) t.photo = change.photo; buDraw(); return; }
+    if (demo) { if ("name" in change) t.name = change.name || BU_WHO[id]; if ("title" in change) t.title = change.title || BU_ROLE[id]; if ("photo" in change) t.photo = change.photo; buDraw(); return; }
     try {
       const r = await fetch(API + "?team=1&" + AUTH, { method: "POST", body: JSON.stringify({ id, ...change }) }); const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || "Couldn't save that.");
@@ -4795,12 +4840,16 @@
     };
     inp.click();
   }
-  function tmBind(g) {
+  // Holding a card picks it up; drag it, let go, and the order is saved for this person. Used by Team and Rooms.
+  // cfg: { item: CSS for the cards, key: the store setting, org: is organize mode on, enter: turn it on without
+  // redrawing (the finger has to stay on the same card), menu(id): what a tap does in organize mode }.
+  function tmBind(g, cfg) {
+    cfg = cfg || { item: ".tm", key: "team.order", org: () => teamOrg, enter: () => tmEditMode(true), menu: (id) => tmMenu(id) };
     g.addEventListener("contextmenu", (e) => e.preventDefault());
     g.addEventListener("pointerdown", (e) => {
-      const t = e.target.closest(".tm"); if (!t || e.button) return;
-      TO.noClick = false; TO.down = { t, x: e.clientX, y: e.clientY, id: e.pointerId };
-      clearTimeout(TO.lp); if (!teamOrg) TO.lp = setTimeout(() => { if (!TO.down) return; TO.noClick = true; try { GES = null; } catch {} buzz(8); tmEditMode(true); tmLift(TO.down.x, TO.down.y); }, 450);
+      const t = e.target.closest(cfg.item); if (!t || e.button || !g.contains(t)) return;
+      TO.cfg = cfg; TO.grid = g; TO.noClick = false; TO.down = { t, x: e.clientX, y: e.clientY, id: e.pointerId };
+      clearTimeout(TO.lp); if (!cfg.org()) TO.lp = setTimeout(() => { if (!TO.down) return; TO.noClick = true; try { GES = null; } catch {} buzz(8); cfg.enter(); tmLift(TO.down.x, TO.down.y); }, 450);
     });
   }
   function tmLift(x, y) {
@@ -4809,31 +4858,31 @@
     TO.drag = { t, g: gh, ox: x - r.left, oy: y - r.top, x, y, moved: false, cand: null, dwell: null };
   }
   addEventListener("pointermove", (e) => {
-    const d = TO.down; if (!d || e.pointerId !== d.id) return;
+    const d = TO.down; if (!d || e.pointerId !== d.id || !TO.cfg) return;
     const far = Math.hypot(e.clientX - d.x, e.clientY - d.y);
-    if (!TO.drag) { if (!teamOrg && far > 9) { clearTimeout(TO.lp); TO.down = null; } else if (teamOrg && far > 6) { TO.noClick = true; tmLift(d.x, d.y); } if (!TO.drag) return; }
+    if (!TO.drag) { if (!TO.cfg.org() && far > 9) { clearTimeout(TO.lp); TO.down = null; } else if (TO.cfg.org() && far > 6) { TO.noClick = true; tmLift(d.x, d.y); } if (!TO.drag) return; }
     const g = TO.drag; if (far > 4) g.moved = true; g.x = e.clientX; g.y = e.clientY;
     g.g.style.left = (g.x - g.ox) + "px"; g.g.style.top = (g.y - g.oy) + "px";
-    const u = document.elementFromPoint(g.x, g.y), o = u && u.closest("#tmgrid .tm");
-    if (!o || o === g.t || o._sliding > Date.now()) { clearTimeout(g.dwell); g.cand = null; return; }
+    const u = document.elementFromPoint(g.x, g.y), o = u && u.closest(TO.cfg.item);
+    if (!o || o === g.t || !TO.grid.contains(o) || o._sliding > Date.now()) { clearTimeout(g.dwell); g.cand = null; return; }
     if (g.cand === o) return; clearTimeout(g.dwell); g.cand = o;
     g.dwell = setTimeout(() => {
       if (TO.drag !== g) return; const after = g.t.compareDocumentPosition(o) & Node.DOCUMENT_POSITION_FOLLOWING, kids = [...o.parentNode.children], was = new Map(kids.map((k) => [k, k.getBoundingClientRect()]));
       if (after) o.after(g.t); else o.before(g.t);
       for (const k of kids) { const a = was.get(k), b = k.getBoundingClientRect(); if (k === g.t || (a.left === b.left && a.top === b.top)) continue; k._sliding = Date.now() + 215; try { k.animate([{ transform: "translate(" + (a.left - b.left) + "px," + (a.top - b.top) + "px)" }, { transform: "none" }], { duration: 200, easing: "cubic-bezier(.2,.85,.2,1)" }); } catch {} }
-      g.cand = null; setTimeout(() => { if (TO.drag === g) { const x = g.x, y = g.y; g.cand = null; const ev = new PointerEvent("pointermove", { clientX: x, clientY: y, pointerId: TO.down ? TO.down.id : 1 }); dispatchEvent(ev); } }, 230);
+      g.cand = null; setTimeout(() => { if (TO.drag === g) dispatchEvent(new PointerEvent("pointermove", { clientX: g.x, clientY: g.y, pointerId: TO.down ? TO.down.id : 1 })); }, 230);
     }, 220);
   });
   const tmUp = (e) => {
     const d = TO.down; if (!d || e.pointerId !== d.id) return; clearTimeout(TO.lp); TO.down = null;
     const g = TO.drag; if (!g) return; TO.drag = null; clearTimeout(g.dwell); g.g.remove(); g.t.classList.remove("hph");
-    if (g.moved) pstore.set("team.order", [...document.querySelectorAll("#tmgrid .tm")].map((x) => x.dataset.id));
-    else tmMenu(g.t.dataset.id);
+    if (g.moved) pstore.set(TO.cfg.key, [...TO.grid.querySelectorAll(TO.cfg.item)].map((x) => x.dataset.id));
+    else TO.cfg.menu(g.t.dataset.id);
   };
   addEventListener("pointerup", tmUp); addEventListener("pointercancel", tmUp);
   addEventListener("touchmove", (e) => { if (TO.drag && e.cancelable) e.preventDefault(); }, { passive: false });
 
-  if (location.protocol === "file:") window.teamRefreshForTest = () => teamLoad().then(() => buDraw()); // tests only: a page opened from a file
+  if (location.protocol === "file:") { window.teamRefreshForTest = () => teamLoad().then(() => buDraw()); window.roomsRefreshForTest = () => roomsLoad().then(() => buDraw()); } // tests only: a page opened from a file
   // FILES. Straight to cloud storage at full quality (up to 50 MB), through a one-time link from Sol.
   const MAX_FILE = 50 * 1024 * 1024;
   async function fileUp(f, kind, onProgress) {
@@ -4959,6 +5008,194 @@
       DK.busy = true; deskTick();
     } catch (e) { DK.msgs = DK.msgs.filter((m) => m !== wait); inp.value = text; deskDraw(); toast(e.message); }
   }
+
+  // ---------- ROOMS, live (app spec step 4; Zach, Dec 17) ----------
+  // Rooms you can peek into, not a stack of rows: each one shows who is in it and its latest few lines, and holding a
+  // room lets him put them in his own order (pstore "rooms.order"). Front Office, Kitchen Table, Blue Hour and Alerts
+  // are the Slack channels underneath, read and written through the bots (solari/bureau.ts); Reports is Thursday's
+  // sent PDFs. Alerts and Reports show each person only their own clients. In a room: @ to tag anyone in it, reply in a
+  // thread, attach files. Who answers is worked out by Sol's /rank from the tags, the thread and the context; a bot
+  // never posts a referral line here.
+  const ROOM_DEMO = {
+    front: [{ who: "sam", text: "Tryst wants to push their launch a week. Fine by me if it's fine by you.", m: 300 }, { who: "zach", text: "Works for me. @Dex can you move their Renew event?", m: 290, replies: 1 }],
+    kitchen: [{ who: "teller", text: "Fieldnote is 6 days late on the December invoice. Want me to send the first reminder?", m: 200 }],
+    bluehour: [{ who: "sol", text: "Blue hour. Steady week overall: two clients up, one soft.", m: 4000 }],
+    alerts: [{ who: "sol", text: "Can you look at Trail Utility when you get a sec? It's spent $410 since Friday with zero purchases in Meta, but Shopify has orders coming in.", m: 45 }],
+    reports: [{ who: "thursday", text: "Trail Utility, week ending Dec 16", m: 600, files: [{ name: "Trail Utility Profit Intelligence December 10-16, 2026.pdf" }] }] };
+  const RM_META = { front: ["Front Office", "You, Sam and the team", ["sol", "teller", "dex", "thursday"], ["zach", "sam"]], kitchen: ["Kitchen Table", "You and the team. Sam never sees it.", ["sol", "teller", "dex", "thursday"], ["zach"]], bluehour: ["Blue Hour", "The Monday regroup", ["sol"], ["zach", "sam"]], alerts: ["Alerts", "Your clients' ALERTS", ["sol"], ["zach", "sam"]], reports: ["Reports", "Your clients' weekly reports", ["thursday"], ["zach", "sam"]] };
+  const rmDemoMsgs = (id) => (ROOM_DEMO[id] || []).map((x, i) => ({ ts: dts(x.m), who: x.who, label: x.who === "zach" || x.who === "sam", text: x.text, at: dAgo(x.m), files: x.files || [], replies: x.replies || 0 }));
+  const ROOMS_DEMO = () => ({ rooms: Object.keys(RM_META).map((id) => ({ id, name: RM_META[id][0], blurb: RM_META[id][1], bots: RM_META[id][2], people: RM_META[id][3], recent: rmDemoMsgs(id).slice().reverse(), busy: false })) });
+  let ROOMS = store.get("bureau.rooms." + (ME ? ME.id : "")) || null, roomsOrg = false, roomsT = null, RM = null, rmT = null;
+  const rmById = (id) => (ROOMS && ROOMS.rooms || []).find((r) => r.id === id);
+  function rmUnread(r) {
+    const read = pstore.get("read") || {}, k = "room:" + r.id, recent = r.recent || [], me = ME ? ME.id : "zach";
+    const mine = recent.filter((m) => m.who === me).reduce((a, m) => Math.max(a, +m.ts), 0), seen = Math.max(Number(read[k] || 0), mine);
+    return recent.filter((m) => m.who !== me && +m.ts > seen).length;
+  }
+  const rmTotal = () => (ROOMS && ROOMS.rooms || []).reduce((n, r) => n + rmUnread(r), 0);
+  async function roomsLoad() {
+    if (demo) { ROOMS = ROOMS || ROOMS_DEMO(); return ROOMS; }
+    const r = await fetch(API + "?rooms=1&" + AUTH); const j = await r.json().catch(() => null);
+    if (!r.ok || !j || !j.rooms) throw new Error((j && j.error) || "Couldn't load the rooms.");
+    const read = { ...(pstore.get("read") || {}) }; let fresh = false;
+    for (const x of j.rooms) if (read["room:" + x.id] == null) { read["room:" + x.id] = String((x.recent || []).reduce((a, m) => Math.max(a, +m.ts), 0)); fresh = true; }
+    if (fresh) pstore.set("read", read);
+    ROOMS = j; store.set("bureau.rooms." + (ME ? ME.id : ""), j); return j;
+  }
+  function roomsTick() {
+    clearTimeout(roomsT); if (!BU || BU.room || BU.tab !== "rooms" || !$("bu").classList.contains("on") || document.hidden) return;
+    roomsT = setTimeout(async () => { try { await roomsLoad(); if (BU && !BU.room && BU.tab === "rooms" && !roomsOrg) buDraw(); } catch {} roomsTick(); }, 20000);
+  }
+  const who2 = (w) => tmById(w) || { id: w, name: BU_WHO[w] || "Someone", bot: !!BU_MARK[w] };
+  function rmFaces(r) { const f = el("div", "rmfaces"); for (const w of [...(r.people || []), ...(r.bots || [])].slice(0, 6)) f.append(tmAvatar(who2(w))); return f; }
+  const roomsOrder = () => { const ids = ["approvals", ...(ROOMS ? ROOMS.rooms.map((r) => r.id) : []), "playbook", "clientrooms"], o = (pstore.get("rooms.order") || []).filter((x) => ids.includes(x)); return [...o, ...ids.filter((x) => !o.includes(x))]; };
+  function buRoomsLive(box) {
+    buHead(box, "Rooms", roomsOrg ? "Drag to rearrange" : "Shared with the team");
+    if (!ROOMS) { box.append(el("div", "clear", "Loading the rooms...")); roomsLoad().then(() => { if (BU && BU.tab === "rooms" && !BU.room) buDraw(); }).catch((e) => { box.lastChild.textContent = e.message; }); return; }
+    const g = el("div", "rooms" + (roomsOrg ? " org" : "")); g.id = "rmgrid";
+    for (const id of roomsOrder()) {
+      if (id === "approvals") {
+        if (ME && ME.id !== "zach") continue;
+        const c = el("button", "room rmap" + (AP_WAITING ? " new" : "")); c.dataset.id = id;
+        const top = el("div", "rmtop"); top.append(el("b", "", "Approvals")); if (AP_WAITING) top.append(el("span", "cnt", String(AP_WAITING)));
+        c.append(top, el("span", "rmb", "Only you"), el("div", "rmpeek", AP_WAITING ? AP_WAITING + (AP_WAITING === 1 ? " thing is" : " things are") + " waiting on your yes." : "Nothing waiting."));
+        c.onclick = () => { if (TO.noClick) { TO.noClick = false; return; } if (!roomsOrg) apOpen(true); }; g.append(c); continue;
+      }
+      if (id === "playbook" || id === "clientrooms") {
+        const c = el("div", "room soon"); c.dataset.id = id; c.append(el("b", "", id === "playbook" ? "Playbook" : "Client rooms"), el("span", "rmb", id === "playbook" ? "Ask about 3iM's best practices" : "One room per client"), el("div", "rmpeek", "Coming next.")); g.append(c); continue;
+      }
+      const r = rmById(id); if (!r) continue;
+      const n = rmUnread(r), c = el("button", "room" + (n ? " new" : "") + (id === "alerts" ? " rmalert" : "")); c.dataset.id = id;
+      const top = el("div", "rmtop"); top.append(el("b", "", r.name)); if (n) top.append(el("span", "cnt", n > 9 ? "9+" : String(n))); else if (r.busy) top.append(el("span", "tmw mono", "Working"));
+      const pk = el("div", "rmpeek");
+      for (const m of (r.recent || []).slice(0, 2).reverse()) { const ln = el("div", "rml"); ln.append(tmAvatar(who2(m.who)), el("span", "", deskPlain(m.text) || (m.files || []).map((x) => x.name).join(", "))); pk.append(ln); }
+      if (!(r.recent || []).length) pk.append(el("div", "rml quiet", r.error ? r.error : "Quiet."));
+      c.append(top, el("span", "rmb", r.blurb), rmFaces(r), pk);
+      c.onclick = () => { if (TO.noClick) { TO.noClick = false; return; } if (!roomsOrg) buGo("room:" + id); };
+      g.append(c);
+    }
+    box.append(g);
+    if (!roomsOrg) box.append(el("p", "mono tmhint", "Hold a room to rearrange them."));
+    tmBind(g, { item: ".room", key: "rooms.order", org: () => roomsOrg, enter: () => { roomsOrg = true; $("tmbar").firstChild.textContent = "Drag to rearrange your rooms."; $("tmbar").style.display = "flex"; g.classList.add("org"); const k = document.querySelector("#bumain .buh .k"); if (k) k.textContent = "Drag to rearrange"; const h = document.querySelector("#bumain .tmhint"); if (h) h.remove(); }, menu: () => {} });
+  }
+
+  // A ROOM: its conversation, with replies under their message, @ tags, files, and who answered.
+  async function rmLoad(id, ts) {
+    if (demo) return ts ? { messages: [{ ts: "1", who: "dex", label: false, text: "Moved. Their Renew event is now the 27th.", at: new Date().toISOString(), files: [], replies: 0 }] } : { messages: rmDemoMsgs(id), busy: false };
+    const r = await fetch(API + "?room=" + id + (ts ? "&ts=" + ts : "") + "&" + AUTH); const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.messages) throw new Error(j.error || "Couldn't open the room.");
+    return j;
+  }
+  function rmTick() {
+    clearTimeout(rmT); if (!RM || !BU || BU.room !== "room:" + RM.id || document.hidden) return;
+    rmT = setTimeout(async () => {
+      if (!RM) return; const id = RM.id;
+      try {
+        const j = await rmLoad(id); if (!RM || RM.id !== id) return;
+        RM.msgs = j.messages.concat(RM.msgs.filter((m) => m.wait && !j.messages.some((x) => x.label && x.text.startsWith(m.text.slice(0, 30))))); RM.busy = j.busy;
+        for (const ts of Object.keys(RM.open)) { try { RM.open[ts] = (await rmLoad(id, ts)).messages.slice(1); } catch {} }
+        rmDraw();
+      } catch {}
+      rmTick();
+    }, RM.busy || RM.msgs.some((m) => m.wait) ? 2500 : 12000);
+  }
+  function buRoomLive(box, id) {
+    const r = rmById(id) || { id, name: (RM_META[id] || [id])[0], blurb: "", bots: [], people: [] };
+    const h = el("div", "burh"), back = el("button", "back", "\u2190"); back.setAttribute("aria-label", "Back"); back.onclick = () => { RM = null; clearTimeout(rmT); BU.room = null; buDraw(); };
+    const tt = el("div", "tt"); tt.append(el("b", "", r.name), el("div", "sub", r.blurb)); h.append(back, tt, rmFaces(r)); box.append(h);
+    const ms = el("div", "bms"); ms.id = "rmlog"; box.append(ms);
+    if (!RM || RM.id !== id) { RM = { id, msgs: store.get("bureau.room." + id) || [], busy: false, open: {}, reply: null, ro: id === "reports" }; TD_FILES = []; }
+    rmDraw();
+    if (!RM.ro) {
+      const f = $("bucomp"), inp = $("buin"); f.style.display = "flex"; inp.value = ""; rmPlaceholder(); bcFiles();
+      f.onsubmit = (e) => { e.preventDefault(); rmSend(id); };
+      box.style.paddingBottom = "90px";
+    }
+    rmLoad(id).then((j) => { if (!RM || RM.id !== id) return; RM.msgs = j.messages; RM.busy = j.busy; store.set("bureau.room." + id, j.messages.slice(-40)); rmDraw(true); rmTick(); })
+      .catch((e) => { if (RM && RM.id === id && !RM.msgs.length) { ms.innerHTML = ""; ms.append(el("div", "clear", e.message)); } rmTick(); });
+  }
+  const rmPlaceholder = () => { const r = rmById(RM.id); $("buin").placeholder = RM.reply ? "Reply in thread" : "Message " + (r ? r.name : "the room") + " \u00b7 @ anyone"; $("rmreply").style.display = RM.reply ? "flex" : "none"; };
+  function rmBubble(m, prev, inThread) {
+    const me = m.who === (ME ? ME.id : "zach"), w = who2(m.who), row = el("div", "bm" + (me ? " me" : "") + (prev === m.who ? " cont" : "") + (m.wait ? " wait" : ""));
+    if (!me) row.append(tmAvatar(w));
+    const bb = el("div", "bb");
+    if (!me && prev !== m.who) { const wh = el("div", "who"); wh.append(el("b", "", w.name || "Someone"), el("span", "", new Date(m.at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }))); bb.append(wh); }
+    const files = deskFiles(m.text).concat(m.files || []), text = String(m.text || "").replace(FILE_RE, "").trim();
+    if (text) { const tx = el("div", "tx"); tx.innerHTML = rmFmt(text); if (RM.id === "alerts" && !me && !inThread) tx.prepend(el("span", "alert", "ALERT")); bb.append(tx); }
+    if (files.length) { const fl = el("div", "fls"); for (const x of files) fl.append(x.url ? pdfLink(x) : fileChip(x)); bb.append(fl); }
+    if (me) bb.append(el("span", "t", new Date(m.at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })));
+    if (!inThread && !RM.ro && !m.wait) {
+      const open = RM.open[m.ts], th = el("button", "thr mono", open ? "Hide replies" : m.replies ? m.replies + (m.replies === 1 ? " reply" : " replies") : "Reply"); th.type = "button";
+      th.onclick = async () => {
+        if (open) { delete RM.open[m.ts]; if (RM.reply === m.ts) { RM.reply = null; rmPlaceholder(); } return rmDraw(); }
+        RM.reply = m.ts; rmPlaceholder(); $("buin").focus();
+        if (m.replies) { th.textContent = "Loading..."; try { RM.open[m.ts] = (await rmLoad(RM.id, m.ts)).messages.slice(1); } catch { RM.open[m.ts] = []; } } else RM.open[m.ts] = [];
+        rmDraw();
+      };
+      bb.append(th);
+      if (open) { // the replies sit under the message, outside its bubble, indented
+        row.append(bb); const wrap = el("div", "bmw" + (me ? " me" : "")), tr = el("div", "thread rmthr"); let p = null;
+        for (const x of open) { tr.append(rmBubble(x, p, true)); p = x.who; }
+        if (RM.reply === m.ts) tr.append(el("div", "mono thrnote", "Replying in this thread")); wrap.append(row, tr); return wrap;
+      }
+    }
+    row.append(bb); return row;
+  }
+  // Names a message tags show as tags.
+  const rmFmt = (t) => chFmt(t).replace(/(^|[\s(>])@(Sol|Teller|Dex|Thursday|Sam|Zach)\b/g, '$1<span class="tag">@$2</span>');
+  // A report PDF: tap to open; drag it out of the app into a chat, an email, a text.
+  function pdfLink(f) {
+    const a = el("a", "fchip pdf"); a.href = f.url || "#"; a.target = "_blank"; a.rel = "noopener"; a.download = f.name; a.draggable = true;
+    a.append(el("span", "fx mono", "PDF"), el("span", "fn", f.name));
+    a.addEventListener("dragstart", (e) => { try { e.dataTransfer.setData("DownloadURL", "application/pdf:" + f.name + ":" + f.url); e.dataTransfer.setData("text/uri-list", f.url); } catch {} });
+    if (demo) a.onclick = (e) => { e.preventDefault(); toast("Sample report: nothing to open."); };
+    return a;
+  }
+  function rmDraw(stick) {
+    const ms = $("rmlog"); if (!ms || !RM) return;
+    const atBottom = stick || innerHeight + scrollY >= document.body.scrollHeight - 120;
+    ms.innerHTML = ""; let prev = null, day = "";
+    const list = RM.ro ? RM.msgs.slice().reverse() : RM.msgs; // Reports reads newest first
+    for (const m of list) {
+      const d = new Date(m.at), dk = d.toLocaleDateString("en-CA");
+      if (dk !== day) { day = dk; prev = null; ms.append(el("div", "chday", dk === new Date().toLocaleDateString("en-CA") ? "Today" : d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }))); }
+      ms.append(rmBubble(m, prev)); prev = m.who;
+    }
+    if (!list.length) ms.append(el("div", "clear", RM.ro ? "No reports yet." : "Quiet in here."));
+    if (RM.busy || RM.msgs.some((m) => m.wait)) { const ty = el("div", "chtype on"); ty.append(el("i"), el("i"), el("i")); ms.append(ty); }
+    const top = RM.msgs.reduce((a, m) => Math.max(a, +m.ts || 0), 0);
+    if (top) { const read = { ...(pstore.get("read") || {}) }; if (Number(read["room:" + RM.id] || 0) < top) { read["room:" + RM.id] = String(top); pstore.set("read", read); } }
+    if (atBottom && !RM.ro) requestAnimationFrame(() => scrollTo(0, document.body.scrollHeight));
+  }
+  async function rmSend(id) {
+    const inp = $("buin"), text = inp.value.trim(), files = TD_FILES.filter((f) => f.path).map((f) => ({ path: f.path, name: f.name }));
+    if (!text && !files.length) return; if (TD_FILES.some((f) => !f.path && !f.err)) return toast("Still uploading.");
+    const thread = RM.reply, me = ME ? ME.id : "zach", wait = { ts: String(Date.now() / 1000), who: me, label: true, wait: true, text, at: new Date().toISOString(), files: files.map((f) => ({ name: f.name, path: f.path })), replies: 0 };
+    if (thread) (RM.open[thread] = RM.open[thread] || []).push(wait); else RM.msgs.push(wait);
+    inp.value = ""; TD_FILES = []; bcFiles(); rmAt(false); rmDraw(true);
+    if (demo) { setTimeout(() => { wait.wait = false; const who = (/@(teller|dex|thursday|sol)\b/i.exec(text) || [, "sol"])[1].toLowerCase(); const ans = { ts: String(Date.now() / 1000), who, label: false, text: "On it. (Sample answer.)", at: new Date().toISOString(), files: [], replies: 0 }; if (thread) RM.open[thread].push(ans); else RM.msgs.push(ans); rmDraw(true); }, 1200); return; }
+    try {
+      const r = await fetch(API + "?room=" + id + "&" + AUTH, { method: "POST", body: JSON.stringify({ text, files, thread_ts: thread }) }); const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || "That didn't send.");
+      wait.wait = false; wait.ts = j.ts || wait.ts; if (!thread) RM.msgs = RM.msgs.filter((m) => m !== wait);
+      if (!thread) RM.msgs.push({ ...wait, wait: !!(j.answering && j.answering.length) });
+      RM.busy = !!(j.answering && j.answering.length); rmDraw(true); rmTick();
+    } catch (e) { if (thread) RM.open[thread] = RM.open[thread].filter((m) => m !== wait); else RM.msgs = RM.msgs.filter((m) => m !== wait); inp.value = text; rmDraw(); toast(e.message); }
+  }
+  // @ tags: typing @ offers the people and bots in the room (never yourself).
+  function rmAt(show) {
+    const box = $("buat"); if (!show || !RM || RM.ro) { box.style.display = "none"; return; }
+    const r = rmById(RM.id), v = $("buin").value, at = /(^|\s)@(\w*)$/.exec(v.slice(0, $("buin").selectionStart || v.length));
+    if (!at) { box.style.display = "none"; return; }
+    const q = at[2].toLowerCase(), me = ME ? ME.id : "zach", list = [...(r ? r.people : []), ...(r ? r.bots : [])].filter((w) => w !== me).map(who2).filter((w) => w.name.toLowerCase().startsWith(q));
+    box.innerHTML = ""; if (!list.length) { box.style.display = "none"; return; }
+    for (const w of list) { const b = el("button", "atpick"); b.type = "button"; b.append(tmAvatar(w), el("span", "", w.name)); b.onmousedown = (e) => e.preventDefault();
+      b.onclick = () => { const i = $("buin"), pos = i.selectionStart || i.value.length, before = i.value.slice(0, pos).replace(/@(\w*)$/, "@" + (BU_WHO[w.id] || w.name) + " "); i.value = before + i.value.slice(pos); i.focus(); i.setSelectionRange(before.length, before.length); rmAt(false); };
+      box.append(b); }
+    box.style.display = "flex";
+  }
+  $("buin").addEventListener("input", () => rmAt(true));
+  $("rmreplyx").onclick = () => { if (RM) { RM.reply = null; rmPlaceholder(); } };
 
   // ---------- SOL in the app (Zach, Dec 8: "build chat with Sol in app") ----------
   // His DM with her, read and written here: what he types, what he said to her by voice, and everything she sent him
@@ -5314,7 +5551,7 @@
     todo: () => todoOpen(), proj: () => projOpen(), sav: () => savOpen(), bl: () => blOpen(), ap: () => apOpen(AP_FROM_BU),
     cl: () => CL_AT === "list" ? clOpen() : clPage(CL_AT),
     sol: () => { if (demo) return null; clearTimeout(chPoll); return chTick(); },
-    bu: () => BU && BU.room && BU.room.startsWith("desk:") ? deskLoad(BU.room.slice(5)).then((j) => { if (DK) { DK.msgs = j.messages; DK.busy = j.busy; deskDraw(); } }) : teamLoad().then(() => buDraw()),
+    bu: () => BU && BU.room && BU.room.startsWith("room:") ? rmLoad(BU.room.slice(5)).then((j) => { if (RM) { RM.msgs = j.messages; RM.busy = j.busy; rmDraw(); } }) : !BU.room && BU.tab === "rooms" ? roomsLoad().then(() => buDraw()) : BU && BU.room && BU.room.startsWith("desk:") ? deskLoad(BU.room.slice(5)).then((j) => { if (DK) { DK.msgs = j.messages; DK.busy = j.busy; deskDraw(); } }) : teamLoad().then(() => buDraw()),
     insights: () => { if (!demo) F = null; return finOpen("insights"); } };
   const activeId = () => (document.querySelector(".screen.on") || {}).id;
   // A touch that starts on something fixed over the page (a sheet, a toast, the dock, Sol's icon), on a drag handle, or
