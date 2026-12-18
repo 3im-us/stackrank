@@ -1241,6 +1241,9 @@
   .crop .ring img { position: absolute; left: 0; top: 0; transform-origin: 0 0; max-width: none; user-select: none; -webkit-user-drag: none; pointer-events: none; }
   .crop input[type=range] { width: 100%; accent-color: var(--orange); } .crop .crow { display: flex; gap: 10px; width: 100%; } .crop .crow .pill { flex: 1; }
   .crop .hint { font-family: var(--mono); font-size: 10px; opacity: .55; }
+  .clgrp { font-size: 10px; letter-spacing: .04em; opacity: .55; margin: 6px 2px -4px; }
+  .room.rmsam { background-image: repeating-linear-gradient(135deg, rgba(var(--ink-rgb),.03) 0 10px, transparent 10px 20px); }
+  .burh .sub.edsub { cursor: pointer; text-decoration: underline dotted rgba(var(--ink-rgb),.3); text-underline-offset: 3px; }
 </style>
 </head>
 <body>
@@ -1781,13 +1784,14 @@
   const hSheetClose = () => document.querySelectorAll(".hsheet").forEach((x) => x.remove());
   function hSheet(build) { hSheetClose(); const o = el("div", "hsheet" + (HO.edit ? " hedit" : "")), c = el("div", "hcard"); o.append(c); const born = Date.now(); o.addEventListener("click", (e) => { if (e.target === o && Date.now() - born > 450) hSheetClose(); }); build(c); document.body.append(o); return c; }
   const hFind = (L, id) => { for (const s of L.secs) for (const it of s.items) { if (it === id) return { s, it }; if (typeof it !== "string") { if (it.f === id) return { s, it }; if (it.items.includes(id)) return { s, it: id, folder: it }; } } return null; };
-  function hRename(title, now, was, save) {
+  function hRename(title, now, was, save, max) {
+    max = max || 40;
     hSheet((c) => {
       c.append(el("span", "mono hcl", title));
-      const f = el("form", "hform"), i = el("input"); i.value = now; i.maxLength = 40; i.setAttribute("aria-label", title); i.enterKeyHint = "done"; i.autocomplete = "off";
+      const f = el("form", "hform"), i = el("input"); i.value = now; i.maxLength = max; i.setAttribute("aria-label", title); i.enterKeyHint = "done"; i.autocomplete = "off";
       const row = el("div", "hbtns"), cancel = el("button", "pill", "Cancel"), ok = el("button", "pill hot", "Save"); cancel.type = "button"; cancel.onclick = hSheetClose;
       if (was && was !== now) { const o = el("button", "pill", "Use \u201c" + was + "\u201d"); o.type = "button"; o.onclick = () => { save(""); hSheetClose(); hDraw(); }; row.append(o); }
-      row.append(cancel, ok); f.append(i, row); f.onsubmit = (e) => { e.preventDefault(); save(i.value.trim().slice(0, 40)); hSheetClose(); hDraw(); }; c.append(f);
+      row.append(cancel, ok); f.append(i, row); f.onsubmit = (e) => { e.preventDefault(); save(i.value.trim().slice(0, max)); hSheetClose(); hDraw(); }; c.append(f);
       setTimeout(() => { i.focus(); i.select(); }, 30);
     });
   }
@@ -4679,14 +4683,14 @@
     $("buat").style.display = "none"; $("rmreply").style.display = "none"; if (!BU.room) { lvStop(); RP = null; }
     if (BU.room && BU.room.startsWith("desk:")) buDesk(box, BU.room.slice(5));
     else if (BU.room && BU.room.startsWith("room:")) buRoomLive(box, BU.room.slice(5));
-    else if (BU.room && BU_ROOMS[BU.room] && buSees(BU_ROOMS[BU.room], BU.who)) buRoom(box, BU.room); else { BU.room = null; ({ team: buTeamLive, rooms: buRoomsLive, clients: buClients })[BU.tab] ? ({ team: buTeamLive, rooms: buRoomsLive, clients: buClients })[BU.tab](box) : buTeamLive(box); }
-    buDock(); if (!BU.room && BU.tab === "team") teamTick(); if (!BU.room && BU.tab === "rooms") roomsTick();
+    else if (BU.room && BU_ROOMS[BU.room] && buSees(BU_ROOMS[BU.room], BU.who)) buRoom(box, BU.room); else { BU.room = null; ({ team: buTeamLive, rooms: buRoomsLive, clients: demo && qs.get("demo") !== "clients" ? buClients : buClientsLive })[BU.tab] ? ({ team: buTeamLive, rooms: buRoomsLive, clients: demo && qs.get("demo") !== "clients" ? buClients : buClientsLive })[BU.tab](box) : buTeamLive(box); }
+    buDock(); if (!BU.room && BU.tab === "team") teamTick(); if (!BU.room && BU.tab === "rooms") roomsTick(); if (!BU.room && BU.tab === "clients") clrTick();
     $("bu").classList.toggle("incomp", $("bucomp").style.display !== "none");
   }
   function buDock() {
     const d = $("dock"); d.innerHTML = "";
     const ids = Object.keys(BU_ROOMS);
-    const tabs = [["team", "Team", tmTotal()], ["rooms", "Rooms", rmTotal() + (ME && ME.id === "zach" ? AP_WAITING : 0)], ["clients", "Clients", demo ? buUnread(ids.filter((i) => i.startsWith("c:"))) : 0]]; // Rooms and Clients are still sample data: no counts that look real
+    const tabs = [["team", "Team", tmTotal()], ["rooms", "Rooms", rmTotal() + (ME && ME.id === "zach" ? AP_WAITING : 0)], ["clients", "Clients", demo && qs.get("demo") !== "clients" ? buUnread(ids.filter((i) => i.startsWith("c:"))) : clrTotal()]];
     for (const t of tabs) {
       const b = el("button", BU.tab === t[0] && !BU.room ? "on" : ""); b.innerHTML = DOCK_ICON[t[0]]; b.append(el("span", "", t[1]));
       if (t[2]) b.append(el("span", "n", String(t[2])));
@@ -5162,7 +5166,38 @@
   const rmDemoMsgs = (id) => (ROOM_DEMO[id] || []).map((x, i) => ({ ts: dts(x.m), who: x.who, label: x.who === "zach" || x.who === "sam", text: x.text, at: dAgo(x.m), files: x.files || [], replies: x.replies || 0 }));
   const ROOMS_DEMO = () => ({ rooms: Object.keys(RM_META).map((id) => ({ id, name: RM_META[id][0], blurb: RM_META[id][1], bots: RM_META[id][2], people: RM_META[id][3], recent: rmDemoMsgs(id).slice().reverse(), busy: false })) });
   let ROOMS = store.get("bureau.rooms." + (ME ? ME.id : "")) || null, roomsOrg = false, roomsT = null, RM = null, rmT = null;
-  const rmById = (id) => (ROOMS && ROOMS.rooms || []).find((r) => r.id === id);
+  // CLIENT ROOMS (Zach, Dec 18): one room per client, on the Clients tab, made from the contracts; Sam is in his own.
+  let CLR = store.get("bureau.clientrooms." + (ME ? ME.id : "")) || null, clrT = null, CLR_FRESH = false;
+  const CLR_DEMO = () => ({ rooms: [{ id: "c-juniper-supply", name: "Juniper Supply", owner: "zach", blurb: "Your client. You and the team.", bots: ["sol", "teller", "dex", "thursday"], people: ["zach"], recent: [{ ts: dts(90), who: "thursday", text: "Juniper's report is out: cost per purchase $31 against a $35 target.", at: dAgo(90), files: [], replies: 0 }] },
+    { id: "c-wildwood-pet", name: "Wildwood Pet", owner: "sam", blurb: "Sam's client. Sam, you and the team.", bots: ["sol", "teller", "dex", "thursday"], people: ["sam", "zach"], recent: [{ ts: dts(30), who: "sam", text: "New creative is live.", at: dAgo(30), files: [], replies: 0 }] }] });
+  async function clrLoad() {
+    if (demo) { CLR = CLR || CLR_DEMO(); return CLR; }
+    const r = await fetch(API + "?clientrooms=1&" + AUTH); const j = await r.json().catch(() => null);
+    if (!r.ok || !j || !j.rooms) throw new Error((j && j.error) || "Couldn't load the client rooms.");
+    const read = { ...(pstore.get("read") || {}) }; let fresh = false;
+    for (const x of j.rooms) if (read["room:" + x.id] == null) { read["room:" + x.id] = String((x.recent || []).reduce((a, m) => Math.max(a, +m.ts), 0)); fresh = true; }
+    if (fresh) pstore.set("read", read);
+    CLR = j; store.set("bureau.clientrooms." + (ME ? ME.id : ""), j); return j;
+  }
+  const clrTotal = () => (CLR && CLR.rooms || []).reduce((n, r) => n + rmUnread(r), 0);
+  function clrTick() {
+    clearTimeout(clrT); if (!BU || BU.room || BU.tab !== "clients" || !$("bu").classList.contains("on") || document.hidden) return;
+    clrT = setTimeout(async () => { try { await clrLoad(); if (BU && !BU.room && BU.tab === "clients") buDraw(); } catch {} clrTick(); }, 20000);
+  }
+  function buClientsLive(box) {
+    buHead(box, "Clients", "One room per client");
+    if (!CLR) { box.append(el("div", "clear", "Loading your clients...")); clrLoad().then(() => { CLR_FRESH = true; if (BU && BU.tab === "clients" && !BU.room) buDraw(); }).catch((e) => { box.lastChild.textContent = e.message; }); return; }
+    // The last copy draws at once; a fresh read replaces it the first time this tab opens.
+    if (!CLR_FRESH) { CLR_FRESH = true; clrLoad().then(() => { if (BU && BU.tab === "clients" && !BU.room) buDraw(); }).catch(() => {}); }
+    const me = ME ? ME.id : "zach", mine = CLR.rooms.filter((r) => r.owner === me), other = CLR.rooms.filter((r) => r.owner !== me);
+    for (const [label, list] of [["Your clients", mine], [me === "zach" ? "Sam's clients" : "Zach's clients", other]]) {
+      if (!list.length) continue;
+      box.append(el("div", "mono clgrp", label));
+      const g = el("div", "rooms"); for (const r of list) { const c = rmCard(r); c.onclick = () => buGo("room:" + r.id); g.append(c); } box.append(g);
+    }
+    if (!CLR.rooms.length) box.append(el("div", "clear", "No clients yet."));
+  }
+  const rmById = (id) => (ROOMS && ROOMS.rooms || []).find((r) => r.id === id) || (CLR && CLR.rooms || []).find((r) => r.id === id);
   function rmUnread(r) {
     const read = pstore.get("read") || {}, k = "room:" + r.id, recent = r.recent || [], me = ME ? ME.id : "zach";
     const mine = recent.filter((m) => m.who === me).reduce((a, m) => Math.max(a, +m.ts), 0), seen = Math.max(Number(read[k] || 0), mine);
@@ -5185,6 +5220,16 @@
   const who2 = (w) => tmById(w) || { id: w, name: BU_WHO[w] || "Someone", bot: !!BU_MARK[w] };
   function rmFaces(r) { const f = el("div", "rmfaces"); for (const w of [...(r.people || []), ...(r.bots || [])].slice(0, 6)) f.append(tmAvatar(who2(w))); return f; }
   const roomsOrder = () => { const ids = ["approvals", ...(ROOMS ? ROOMS.rooms.map((r) => r.id) : []), "playbook", "clientrooms"], o = (pstore.get("rooms.order") || []).filter((x) => ids.includes(x)); return [...o, ...ids.filter((x) => !o.includes(x))]; };
+  // A room as a card you can peek into: who's in it and its latest lines.
+  function rmCard(r) {
+    const n = rmUnread(r), c = el("button", "room" + (n ? " new" : "") + (r.id === "alerts" ? " rmalert" : "") + (r.owner === "sam" ? " rmsam" : "")); c.dataset.id = r.id;
+    const top = el("div", "rmtop"); top.append(el("b", "", r.name)); if (n) top.append(el("span", "cnt", n > 9 ? "9+" : String(n))); else if (r.busy) top.append(el("span", "tmw mono", "Working"));
+    const pk = el("div", "rmpeek");
+    for (const m of (r.recent || []).slice(0, 2).reverse()) { const ln = el("div", "rml"); ln.append(tmAvatar(who2(m.who)), el("span", "", deskPlain(m.text) || (m.files || []).map((x) => x.name).join(", "))); pk.append(ln); }
+    if (!(r.recent || []).length) pk.append(el("div", "rml quiet", r.error ? r.error : "Quiet."));
+    c.append(top, el("span", "rmb", r.blurb), rmFaces(r), pk);
+    return c;
+  }
   function buRoomsLive(box) {
     buHead(box, "Rooms", roomsOrg ? "Drag to rearrange" : "Shared with the team");
     if (!ROOMS) { box.append(el("div", "clear", "Loading the rooms...")); roomsLoad().then(() => { if (BU && BU.tab === "rooms" && !BU.room) buDraw(); }).catch((e) => { box.lastChild.textContent = e.message; }); return; }
@@ -5201,13 +5246,7 @@
         const c = el("div", "room soon"); c.dataset.id = id; c.append(el("b", "", id === "playbook" ? "Playbook" : "Client rooms"), el("span", "rmb", id === "playbook" ? "Ask about 3iM's best practices" : "One room per client"), el("div", "rmpeek", "Coming next.")); g.append(c); continue;
       }
       const r = rmById(id); if (!r) continue;
-      const n = rmUnread(r), c = el("button", "room" + (n ? " new" : "") + (id === "alerts" ? " rmalert" : "")); c.dataset.id = id;
-      const top = el("div", "rmtop"); top.append(el("b", "", r.name)); if (n) top.append(el("span", "cnt", n > 9 ? "9+" : String(n))); else if (r.busy) top.append(el("span", "tmw mono", "Working"));
-      const pk = el("div", "rmpeek");
-      for (const m of (r.recent || []).slice(0, 2).reverse()) { const ln = el("div", "rml"); ln.append(tmAvatar(who2(m.who)), el("span", "", deskPlain(m.text) || (m.files || []).map((x) => x.name).join(", "))); pk.append(ln); }
-      if (!(r.recent || []).length) pk.append(el("div", "rml quiet", r.error ? r.error : "Quiet."));
-      c.append(top, el("span", "rmb", r.blurb), rmFaces(r), pk);
-      c.onclick = () => { if (TO.noClick) { TO.noClick = false; return; } if (!roomsOrg) buGo("room:" + id); };
+      const c = rmCard(r); c.onclick = () => { if (TO.noClick) { TO.noClick = false; return; } if (!roomsOrg) buGo("room:" + id); };
       g.append(c);
     }
     box.append(g);
@@ -5238,7 +5277,9 @@
   function buRoomLive(box, id) {
     const r = rmById(id) || { id, name: (RM_META[id] || [id])[0], blurb: "", bots: [], people: [] };
     const h = el("div", "burh"), back = el("button", "back", "\u2190"); back.setAttribute("aria-label", "Back"); back.onclick = () => { RM = null; clearTimeout(rmT); lvStop(); rpSet(null); BU.room = null; buDraw(); };
-    const tt = el("div", "tt"); tt.append(el("b", "", r.name), el("div", "sub", r.blurb)); h.append(back, tt, rmFaces(r)); box.append(h);
+    const tt = el("div", "tt"), sub = el("div", "sub", r.blurb); tt.append(el("b", "", r.name), sub); h.append(back, tt, rmFaces(r)); box.append(h);
+    // Zach can change any room's description (Dec 18): tap it.
+    if (!ME || ME.id === "zach") { sub.classList.add("edsub"); sub.setAttribute("role", "button"); sub.title = "Change the description"; sub.onclick = () => rmBlurbEdit(id); }
     const ms = el("div", "bms"); ms.id = "rmlog"; box.append(ms);
     if (!RM || RM.id !== id) { RM = { id, msgs: store.get("bureau.room." + id) || [], busy: false, open: {}, reply: null, ro: id === "reports" }; TD_FILES = []; }
     rmDraw(); lvStart("room:" + id, () => rmDraw());
@@ -5249,6 +5290,16 @@
     }
     rmLoad(id).then((j) => { if (!RM || RM.id !== id) return; RM.msgs = j.messages; RM.busy = j.busy; store.set("bureau.room." + id, j.messages.slice(-40)); rmDraw(true); rmTick(); })
       .catch((e) => { if (RM && RM.id === id && !RM.msgs.length) { ms.innerHTML = ""; ms.append(el("div", "clear", e.message)); } rmTick(); });
+  }
+  function rmBlurbEdit(id) {
+    const r = rmById(id) || { blurb: "" };
+    hRename("Description for " + (r.name || "this room"), r.blurb || "", "", async (v) => {
+      try {
+        let blurb = v;
+        if (!demo) { const res = await fetch(API + "?rooms=1&" + AUTH, { method: "POST", body: JSON.stringify({ id, blurb: v }) }); const j = await res.json().catch(() => ({})); if (!res.ok) throw new Error(j.error || "That didn't save."); blurb = j.blurb; }
+        const x = rmById(id); if (x) x.blurb = blurb || x.blurb; buDraw();
+      } catch (e) { toast(e.message); }
+    }, 120);
   }
   const rmPlaceholder = () => { const r = rmById(RM.id); $("buin").placeholder = "Message " + (r ? r.name : "the room") + " \u00b7 @ anyone"; };
   function rmBubble(m, prev, inThread) {
