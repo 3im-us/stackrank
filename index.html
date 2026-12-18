@@ -471,9 +471,14 @@
   .rooms.org .room { touch-action: none; animation: hjig .3s ease-in-out infinite alternate; } .rooms.org .room:nth-child(2n) { animation-direction: alternate-reverse; animation-delay: -.12s; }
   @media (prefers-reduced-motion: reduce) { .rooms.org .room { animation: none; } }
   .room.hph { visibility: hidden; } .room.hghost { position: fixed; z-index: 60; margin: 0; pointer-events: none; animation: none !important; transform: scale(1.04); box-shadow: 0 28px 50px -22px rgba(0,0,0,.55); }
+  .pdfrow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } .pdfsh { padding: 9px 14px; border-radius: 99px; background: var(--ink); color: var(--fog); font-size: 13px; }
   .tag { color: var(--orange); font-weight: 500; } .bm.me .tag { color: #FFB49E; }
   .thrnote { font-size: 9px; opacity: .5; padding: 2px 0; } .bmw { display: grid; gap: 8px; } .bmw.me > .bm { justify-self: end; } .rmthr { margin: 0 0 4px 42px; padding-left: 12px; } .fchip.pdf { text-decoration: none; -webkit-user-drag: element; }
-  .buat { display: none; flex-wrap: wrap; gap: 6px; } .atpick { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; border-radius: 99px; background: rgba(29,29,27,.9); color: #EDEBE8; font-size: 15px; } .atpick .orb { width: 26px; height: 26px; font-size: 13px; }
+  .buat { display: none; gap: 2px; padding: 8px; border-radius: 22px; background: var(--white); color: var(--ink); box-shadow: 0 18px 40px -18px rgba(0,0,0,.45), 0 0 0 1px rgba(var(--ink-rgb),.06); max-height: 46dvh; overflow: auto; }
+  .athd { font-size: 9.5px; letter-spacing: .06em; text-transform: uppercase; opacity: .5; padding: 4px 8px 6px; }
+  .atpick { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px; border-radius: 14px; text-align: left; color: var(--ink); background: transparent; }
+  .atpick.on, .atpick:hover { background: var(--fog); } .atpick .orb { width: 34px; height: 34px; font-size: 16px; flex: none; }
+  .atpick .att { display: grid; min-width: 0; } .atpick b { font-weight: 500; font-size: 16px; } .atpick b u { text-decoration: none; color: var(--orange); } .atpick .atr { font-size: 13px; opacity: .55; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .rmreply { display: none; align-items: center; gap: 8px; justify-self: start; padding: 6px 6px 6px 12px; border-radius: 99px; background: rgba(29,29,27,.86); color: #EDEBE8; font-size: 9.5px; } .rmreply button { width: 24px; height: 24px; border-radius: 50%; background: rgba(255,255,255,.12); color: #EDEBE8; font-size: 14px; }
   .halert { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 16px 18px; border-radius: 22px; background: var(--orange); color: #fff; font-size: 16px; line-height: 1.35; animation: rise .4s cubic-bezier(.2,.85,.2,1) both; }
   .halert[hidden] { display: none; } .halert .k { flex: none; font-size: 9.5px; letter-spacing: .08em; padding: 5px 8px; border-radius: 99px; background: rgba(255,255,255,.2); }
@@ -525,7 +530,7 @@
   .bucc { display: inline-flex; align-items: center; gap: 6px; padding: 1px 10px 1px 8px; border-radius: 99px; background: var(--fog); font-size: 15.5px; font-weight: 500; cursor: pointer; }
   .bm.me .bucc { background: rgba(255,255,255,.14); color: inherit; }
   .bucc::before { content: ""; width: 6px; height: 6px; transform: rotate(45deg); border-radius: 1px; background: var(--orange); }
-  .bucomp { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: flex; gap: 10px; align-items: flex-end; padding: 10px max(14px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  .bucomp { position: fixed; left: 0; right: 0; bottom: var(--kb, 0px); z-index: 30; display: flex; gap: 10px; align-items: flex-end; padding: 10px max(14px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
     background: rgba(var(--shadow-rgb),.0); }
   .bucomp .in { flex: 1; display: flex; align-items: center; gap: 8px; max-width: 1040px; margin: 0 auto; background: rgba(29,29,27,.86); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); border-radius: 30px; padding: 6px 6px 6px 18px; box-shadow: 0 18px 40px -18px rgba(0,0,0,.6); }
   .bucomp input { flex: 1; min-width: 0; font: inherit; font-size: 17px; border: 0; outline: 0; background: transparent; color: #EDEBE8; padding: 12px 0; } .bucomp input::placeholder { color: rgba(237,235,232,.45); }
@@ -542,7 +547,7 @@
   /* Sol floats over every screen (Zach, Dec 8). He can drag her anywhere and she stays there (Dec 17). */
   .glass { background: var(--glass); -webkit-backdrop-filter: blur(22px) saturate(190%); backdrop-filter: blur(22px) saturate(190%); box-shadow: inset 0 1px 0 var(--glass-line), inset 0 0 0 1px rgba(255,255,255,.14), inset 0 -10px 16px -12px rgba(var(--shadow-rgb),.22), 0 14px 30px -14px rgba(0,0,0,.45); }
   .solfab { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: calc(24px + env(safe-area-inset-bottom)); width: 50px; height: 50px; border-radius: 50%; display: none; place-items: center; z-index: 40; transition: transform .2s; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-  .solfab.drag { transform: scale(1.1); transition: none; cursor: grabbing; }
+  .solfab.drag { transform: scale(1.1); transition: none; cursor: grabbing; } .solfab.snap { transition: left .38s cubic-bezier(.2,.9,.25,1.15), top .38s cubic-bezier(.2,.9,.25,1.15), transform .2s; }
   body.solopen.fab .solfab { display: none; } body.bu-dock .solfab { bottom: calc(96px + env(safe-area-inset-bottom)); } #bu.on.incomp ~ .solfab { bottom: calc(92px + env(safe-area-inset-bottom)); } /* above a desk's message box, not on its send button */
   /* Tapping her button opens this bar where the button was sitting; he types here without leaving the screen he is on
      (Zach, Dec 17). Her answer shows just above it. It folds back into the button, or opens out into the full chat. */
@@ -559,7 +564,7 @@
   .sbpeek.on { display: grid; } .sbpeek .me { font-size: 13px; opacity: .5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .sbpeek .re { font-size: 16px; line-height: 1.42; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 9; overflow: hidden; } .sbpeek .re:empty { display: none; }
   .sbpeek .chtype { padding: 6px 0 2px; background: none; } .sbpeek .more { font-family: var(--mono); font-size: 9.5px; opacity: .45; }
   /* The full chat always has a way out: its top row stays put, with Minimize on the right. */
-  #sol .fnav { position: sticky; top: 0; z-index: 5; flex-wrap: nowrap; padding: max(8px, env(safe-area-inset-top)) 2px 12px; background: linear-gradient(var(--fog) 72%, transparent); }
+  #sol .fnav { position: sticky; top: var(--vvt, 0px); z-index: 5; flex-wrap: nowrap; padding: max(8px, env(safe-area-inset-top)) 2px 12px; background: linear-gradient(var(--fog) 72%, transparent); }
   .chmin { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: var(--ink); } .chmin:active { transform: scale(.92); }
   .solfab i { width: 14px; height: 14px; border-radius: 3px; transform: rotate(45deg); background: var(--orange); animation: hbreathe 3.6s ease-in-out infinite, solc 32s ease-in-out infinite; }
   .solfab:active { transform: scale(.92); } body.fab .solfab { display: grid; }
@@ -581,10 +586,16 @@
   .bub.me.wait { opacity: .55; }
   .bub a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
   .bub .t { display: block; font-family: var(--mono); font-size: 8.5px; opacity: .45; margin-top: 4px; }
+  .eta { align-self: flex-start; display: grid; gap: 8px; width: min(260px, 72%); padding: 12px 14px; background: var(--white); border-radius: 18px; border-bottom-left-radius: 6px; }
+  .eta .etl { font-size: 10px; letter-spacing: .03em; opacity: .6; } .eta i { display: block; height: 4px; border-radius: 99px; background: rgba(var(--ink-rgb),.1); overflow: hidden; }
+  .eta i b { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--orange); transition: width .5s linear; } .eta.long i b { animation: etap 1.6s ease-in-out infinite; } @keyframes etap { 50% { opacity: .45; } }
+  .sbpeek .eta { background: none; padding: 6px 0 2px; width: 100%; }
   .chtype { align-self: flex-start; display: none; gap: 6px; padding: 16px 16px; background: var(--white); border-radius: 20px; border-bottom-left-radius: 6px; }
-  .chtype.on { display: flex; } .chtype i { width: 7px; height: 7px; border-radius: 1.5px; transform: rotate(45deg); background: var(--orange); animation: chdot 1.2s ease-in-out infinite; }
+  .chtype.on { display: flex; } .chtype:has(.eta) { padding: 0; background: none; } .chtype .eta { width: min(260px, 72vw); } .chtype i { width: 7px; height: 7px; border-radius: 1.5px; transform: rotate(45deg); background: var(--orange); animation: chdot 1.2s ease-in-out infinite; }
   .chtype i:nth-child(2) { animation-delay: .15s; } .chtype i:nth-child(3) { animation-delay: .3s; }
   @keyframes chdot { 0%, 100% { opacity: .25; transform: rotate(45deg) scale(.8); } 50% { opacity: 1; transform: rotate(45deg) scale(1.1); } }
+  body.kbopen .bucomp { padding-bottom: 8px; } body.kbopen .chbar { position: fixed; left: 0; right: 0; bottom: var(--kb, 0px); z-index: 30; padding: 8px max(14px, env(safe-area-inset-right)) 8px max(14px, env(safe-area-inset-left)); max-width: 1068px; margin: 0 auto; }
+  #bu .burh { position: sticky; top: var(--vvt, 0px); z-index: 6; background: var(--fog); }
   .chbar { position: sticky; bottom: 0; display: flex; align-items: flex-end; gap: 10px; padding: 10px 0 calc(10px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--fog) 30%); }
   .chbar textarea { flex: 1; min-width: 0; resize: none; font: inherit; font-size: 17px; line-height: 1.35; border: 0; outline: 0; border-radius: 24px; padding: 13px 18px; background: var(--white); color: var(--ink); max-height: 160px; box-shadow: 0 18px 40px -24px rgba(var(--shadow-rgb),.35); }
   .chbar button { flex: none; width: 50px; height: 50px; border-radius: 50%; background: var(--orange); color: #fff; font-size: 20px; display: grid; place-items: center; transition: opacity .2s, transform .15s; }
@@ -767,7 +778,9 @@
   .bob { animation: hbob 3s ease-in-out infinite; } @keyframes hbob { 50% { transform: translateY(-4px); } }
   .hpulse { animation: hpulse 2.4s ease-in-out infinite; transform-origin: 50px 50px; } @keyframes hpulse { 50% { transform: scale(1.08); } }
   /* Home organizing (Zach, Dec 17): hold a tile to move it, drop it on another for a folder, rename, hide. */
-  .htile, .hgap { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+  html { -webkit-tap-highlight-color: transparent; }
+  .htile, .hgap, .htile *, .tm, .tm *, .room, .room *, .solfab, .hopt, .dock, .dock *, .burh, .bm .bb { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+  .bm .bb .tx { -webkit-user-select: text; user-select: text; }
   .hgrid.still .htile { animation: none; }
   #home.hedit .htile, .hsheet.hedit .hfcard .htile { touch-action: none; animation: hjig .3s ease-in-out infinite alternate; } #home.hedit .htile:nth-child(2n), .hsheet.hedit .hfcard .htile:nth-child(2n) { animation-direction: alternate-reverse; animation-delay: -.12s; } #home.hedit .htile:nth-child(3n) { animation-duration: .34s; }
   @keyframes hjig { from { transform: rotate(-.8deg); } to { transform: rotate(.8deg); } }
@@ -4970,7 +4983,7 @@
       ms.append(deskBubble(m, prev, DK.id)); prev = m.me;
     }
     if (!DK.msgs.length) ms.append(el("div", "clear", "Nothing here yet. Say hi."));
-    if (DK.busy || DK.msgs.some((m) => m.wait)) { const ty = el("div", "chtype on"); ty.append(el("i"), el("i"), el("i")); ms.append(ty); }
+    { const last = DK.msgs[DK.msgs.length - 1]; if ((DK.busy || DK.msgs.some((m) => m.wait)) && last && last.me) ms.append(etaEl(DK.id, Date.parse(last.at) || Date.now(), etaGuess(DK.msgs, (m) => m.me, (m) => !m.me))); }
     tmSeen(DK.id, DK.msgs);
     if (atBottom) requestAnimationFrame(() => scrollTo(0, document.body.scrollHeight));
   }
@@ -5122,7 +5135,7 @@
     if (!me && prev !== m.who) { const wh = el("div", "who"); wh.append(el("b", "", w.name || "Someone"), el("span", "", new Date(m.at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }))); bb.append(wh); }
     const files = deskFiles(m.text).concat(m.files || []), text = String(m.text || "").replace(FILE_RE, "").trim();
     if (text) { const tx = el("div", "tx"); tx.innerHTML = rmFmt(text); if (RM.id === "alerts" && !me && !inThread) tx.prepend(el("span", "alert", "ALERT")); bb.append(tx); }
-    if (files.length) { const fl = el("div", "fls"); for (const x of files) fl.append(x.url ? pdfLink(x) : fileChip(x)); bb.append(fl); }
+    if (files.length) { const fl = el("div", "fls"); for (const x of files) fl.append(x.url ? pdfRow(x) : fileChip(x)); bb.append(fl); }
     if (me) bb.append(el("span", "t", new Date(m.at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })));
     if (!inThread && !RM.ro && !m.wait) {
       const open = RM.open[m.ts], th = el("button", "thr mono", open ? "Hide replies" : m.replies ? m.replies + (m.replies === 1 ? " reply" : " replies") : "Reply"); th.type = "button";
@@ -5144,6 +5157,20 @@
   // Names a message tags show as tags.
   const rmFmt = (t) => chFmt(t).replace(/(^|[\s(>])@(Sol|Teller|Dex|Thursday|Sam|Zach)\b/g, '$1<span class="tag">@$2</span>');
   // A report PDF: tap to open; drag it out of the app into a chat, an email, a text.
+  // Browsers can only hand another app a link when something is dragged, never the file itself (Zach, Dec 18: dragging
+  // pasted a link into Claude). Share sends the PDF file itself to Claude, Messages, Mail or AirDrop where the device
+  // can; Save downloads it.
+  async function pdfBlob(f) { const r = await fetch(f.url); if (!r.ok) throw new Error("That report is gone."); return new File([await r.blob()], f.name, { type: "application/pdf" }); }
+  function pdfRow(f) {
+    const row = el("div", "pdfrow"); row.append(pdfLink(f));
+    const sh = el("button", "pill pdfsh", "Share"); sh.type = "button";
+    sh.onclick = async () => {
+      if (demo) return toast("Sample report: nothing to share.");
+      try { const file = await pdfBlob(f); if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: f.name }); else { const u = URL.createObjectURL(file), a = el("a"); a.href = u; a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 4000); toast("Saved to your downloads."); } }
+      catch (e) { if (e && e.name !== "AbortError") toast(e.message || "Couldn't share that."); }
+    };
+    row.append(sh); return row;
+  }
   function pdfLink(f) {
     const a = el("a", "fchip pdf"); a.href = f.url || "#"; a.target = "_blank"; a.rel = "noopener"; a.download = f.name; a.draggable = true;
     a.append(el("span", "fx mono", "PDF"), el("span", "fn", f.name));
@@ -5162,7 +5189,9 @@
       ms.append(rmBubble(m, prev)); prev = m.who;
     }
     if (!list.length) ms.append(el("div", "clear", RM.ro ? "No reports yet." : "Quiet in here."));
-    if (RM.busy || RM.msgs.some((m) => m.wait)) { const ty = el("div", "chtype on"); ty.append(el("i"), el("i"), el("i")); ms.append(ty); }
+    // A bot that is answering shows its bar; people talking to each other show nothing until someone types.
+    { const me = ME ? ME.id : "zach", who = (RM.answering || [])[0], last = RM.msgs[RM.msgs.length - 1];
+      if (who && (RM.busy || RM.msgs.some((m) => m.wait)) && last && last.who === me) ms.append(etaEl(who, Date.parse(last.at) || Date.now(), etaGuess(RM.msgs, (m) => m.who === me, (m) => m.who === who))); }
     const top = RM.msgs.reduce((a, m) => Math.max(a, +m.ts || 0), 0);
     if (top) { const read = { ...(pstore.get("read") || {}) }; if (Number(read["room:" + RM.id] || 0) < top) { read["room:" + RM.id] = String(top); pstore.set("read", read); } }
     if (atBottom && !RM.ro) requestAnimationFrame(() => scrollTo(0, document.body.scrollHeight));
@@ -5179,23 +5208,63 @@
       if (!r.ok) throw new Error(j.error || "That didn't send.");
       wait.wait = false; wait.ts = j.ts || wait.ts; if (!thread) RM.msgs = RM.msgs.filter((m) => m !== wait);
       if (!thread) RM.msgs.push({ ...wait, wait: !!(j.answering && j.answering.length) });
-      RM.busy = !!(j.answering && j.answering.length); rmDraw(true); rmTick();
+      RM.answering = j.answering || []; RM.busy = !!RM.answering.length; rmDraw(true); rmTick();
     } catch (e) { if (thread) RM.open[thread] = RM.open[thread].filter((m) => m !== wait); else RM.msgs = RM.msgs.filter((m) => m !== wait); inp.value = text; rmDraw(); toast(e.message); }
   }
   // @ tags: typing @ offers the people and bots in the room (never yourself).
+  // @ TAGS: typing @ opens a short list of everyone in the room but you, narrowed as you type. Tap one, or on a
+  // computer use the arrow keys and Enter or Tab.
+  let AT = { list: [], i: 0 };
   function rmAt(show) {
-    const box = $("buat"); if (!show || !RM || RM.ro) { box.style.display = "none"; return; }
+    const box = $("buat"); if (!show || !RM || RM.ro) { box.style.display = "none"; AT.list = []; return; }
     const r = rmById(RM.id), v = $("buin").value, at = /(^|\s)@(\w*)$/.exec(v.slice(0, $("buin").selectionStart || v.length));
-    if (!at) { box.style.display = "none"; return; }
-    const q = at[2].toLowerCase(), me = ME ? ME.id : "zach", list = [...(r ? r.people : []), ...(r ? r.bots : [])].filter((w) => w !== me).map(who2).filter((w) => w.name.toLowerCase().startsWith(q));
-    box.innerHTML = ""; if (!list.length) { box.style.display = "none"; return; }
-    for (const w of list) { const b = el("button", "atpick"); b.type = "button"; b.append(tmAvatar(w), el("span", "", w.name)); b.onmousedown = (e) => e.preventDefault();
-      b.onclick = () => { const i = $("buin"), pos = i.selectionStart || i.value.length, before = i.value.slice(0, pos).replace(/@(\w*)$/, "@" + (BU_WHO[w.id] || w.name) + " "); i.value = before + i.value.slice(pos); i.focus(); i.setSelectionRange(before.length, before.length); rmAt(false); };
-      box.append(b); }
-    box.style.display = "flex";
+    if (!at) { box.style.display = "none"; AT.list = []; return; }
+    const q = at[2].toLowerCase(), me = ME ? ME.id : "zach";
+    const list = [...(r ? r.people : []), ...(r ? r.bots : [])].filter((w) => w !== me).map(who2).filter((w) => !q || w.name.toLowerCase().startsWith(q) || (BU_WHO[w.id] || "").toLowerCase().startsWith(q));
+    if (!list.length) { box.style.display = "none"; AT.list = []; return; }
+    if (AT.q !== q) AT.i = 0; AT = { list, i: Math.min(AT.i, list.length - 1), q };
+    box.innerHTML = ""; box.append(el("div", "athd mono", "Tag someone in " + (r ? r.name : "this room")));
+    list.forEach((w, k) => {
+      const b = el("button", "atpick" + (k === AT.i ? " on" : "")); b.type = "button"; b.setAttribute("role", "option");
+      const nm = el("b"), full = w.name; nm.append(el("u", "", full.slice(0, q.length)), document.createTextNode(full.slice(q.length)));
+      const tx = el("span", "att"); tx.append(nm, el("span", "atr", w.title || (w.bot ? "Bot" : "")));
+      b.append(tmAvatar(w), tx); b.onmousedown = (e) => e.preventDefault(); b.onclick = () => atPick(w);
+      box.append(b);
+    });
+    box.style.display = "grid";
   }
+  function atPick(w) {
+    const i = $("buin"), pos = i.selectionStart || i.value.length, before = i.value.slice(0, pos).replace(/@(\w*)$/, "@" + (BU_WHO[w.id] || w.name) + " ");
+    i.value = before + i.value.slice(pos); i.focus(); i.setSelectionRange(before.length, before.length); rmAt(false);
+  }
+  $("buin").addEventListener("keydown", (e) => {
+    if (!AT.list.length || $("buat").style.display === "none") return;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); AT.i = (AT.i + (e.key === "ArrowDown" ? 1 : -1) + AT.list.length) % AT.list.length; rmAt(true); }
+    else if (e.key === "Enter" || e.key === "Tab") { e.preventDefault(); atPick(AT.list[AT.i]); }
+    else if (e.key === "Escape") { e.preventDefault(); rmAt(false); }
+  });
   $("buin").addEventListener("input", () => rmAt(true));
   $("rmreplyx").onclick = () => { if (RM) { RM.reply = null; rmPlaceholder(); } };
+
+  // How long a bot usually takes to answer him, from the conversation itself: the time between his message and the
+  // bot's next one, the middle of the last eight (an answer that took over ten minutes doesn't count).
+  function etaGuess(msgs, mine, from) {
+    const gaps = [];
+    for (let i = 1; i < msgs.length; i++) if (from(msgs[i]) && mine(msgs[i - 1]) && !msgs[i - 1].wait) { const g = Date.parse(msgs[i].at) - Date.parse(msgs[i - 1].at); if (g > 1500 && g < 10 * 60e3) gaps.push(g); }
+    const last = gaps.slice(-8).sort((a, b) => a - b); return last.length ? last[last.length >> 1] : 20000;
+  }
+  const etaSay = (ms) => ms < 60e3 ? "about " + Math.max(5, Math.round(ms / 5000) * 5) + "s" : "about " + Math.round(ms / 60e3) + " min";
+  /** The bar a bot shows while it works on his message: who, roughly how long, filling as it goes. */
+  function etaEl(who, since, est) {
+    const e = el("div", "eta"); e.dataset.since = String(since); e.dataset.est = String(est); e.dataset.who = (tmById(who) || {}).name || BU_WHO[who] || "Sol";
+    e.append(el("span", "etl mono", ""), el("i")); e.lastChild.append(el("b")); etaTick(e); return e;
+  }
+  function etaTick(e) {
+    const t = Date.now() - Number(e.dataset.since), est = Number(e.dataset.est), over = t > est * 1.15;
+    e.firstChild.textContent = e.dataset.who + (over ? " is taking a little longer" : " is writing \u00b7 " + etaSay(Math.max(0, est - t)).replace("about", "about"));
+    e.classList.toggle("long", over); e.lastChild.firstChild.style.width = Math.min(94, (t / est) * 100) + "%";
+  }
+  setInterval(() => document.querySelectorAll(".eta").forEach(etaTick), 500);
 
   // ---------- SOL in the app (Zach, Dec 8: "build chat with Sol in app") ----------
   // His DM with her, read and written here: what he types, what he said to her by voice, and everything she sent him
@@ -5214,6 +5283,7 @@
     return x.replace(/\u0000(\d+)\u0000/g, (_, i) => '<a href="' + chEsc(links[i][0]) + '" target="_blank" rel="noopener">' + chEsc(links[i][1]) + "</a>");
   }
   function chDraw(stick) {
+    if ($("sol").classList.contains("on")) try { tmSeen("sol", [{ ts: String(Date.now() / 1000) }]); } catch {} // read on the Team card too
     const log = $("chlog"), atBottom = stick || innerHeight + scrollY >= document.body.scrollHeight - 80;
     log.innerHTML = ""; let day = "";
     for (const m of CH) {
@@ -5225,7 +5295,14 @@
     if (atBottom && $("sol").classList.contains("on")) requestAnimationFrame(() => scrollTo(0, document.body.scrollHeight));
     try { sbDraw(); } catch {}
   }
-  const chBusy = (on) => { $("chtype").classList.toggle("on", !!on); $("sbtype").classList.toggle("on", !!on); };
+  // The bar shows only while she is working on his last message: once her answer is in, it goes.
+  const chBusy = (on) => {
+    const last = CH[CH.length - 1], show = !!on && !!last && last.me;
+    for (const id of ["chtype", "sbtype"]) {
+      const box = $(id); box.classList.toggle("on", show); box.innerHTML = "";
+      if (show) box.append(etaEl("sol", Date.parse(last.at) || Date.now(), etaGuess(CH, (m) => m.me, (m) => !m.me)));
+    }
+  };
   async function chFetch(after) {
     const r = await fetch(API + "?chat=1" + (after ? "&after=" + after : "") + "&k=" + encodeURIComponent(key)); const j = await r.json().catch(() => null);
     if (!r.ok || !j || !j.messages) throw Object.assign(new Error("bad"), { j });
@@ -5508,26 +5585,35 @@
   // ---- Getting around (Zach, Dec 17; schematics/app-spec.md, "Sol, floating" and "Getting around") ----
   // The phone's safe areas, read once from CSS so Sol's icon never lands under the notch or the home bar.
   const safe = (() => { const d = el("div"); d.style.cssText = "position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom) 0"; document.body.append(d); const c = getComputedStyle(d), o = { top: parseFloat(c.paddingTop) || 0, bottom: parseFloat(c.paddingBottom) || 0 }; d.remove(); return o; })();
-  // Sol's icon. Drag it anywhere and it stays where he leaves it (kept on this device as a share of the screen, so it
-  // holds through a rotation); a tap opens her bar.
-  const FAB = $("solfab"), FAB_W = 50, FAB_M = 8;
+  // Sol's button. Drag it and let go: it settles into the nearest of eight spots, the way an iPhone's picture-in-picture
+  // video does (Zach, Dec 18): top left, middle or right, either side halfway down, bottom left, middle or right.
+  // The spot is kept per person on this device and holds through a rotation; a tap opens her bar.
+  const FAB = $("solfab"), FAB_W = 50, FAB_M = 14;
   let fabD = null, fabDragged = false, fabTap = null;
-  const fabClamp = (x, y) => [Math.min(Math.max(FAB_M, x), innerWidth - FAB_W - FAB_M), Math.min(Math.max(FAB_M + safe.top, y), innerHeight - FAB_W - FAB_M - safe.bottom)];
-  const fabSet = (x, y) => { [x, y] = fabClamp(x, y); FAB.style.left = x + "px"; FAB.style.top = y + "px"; FAB.style.right = "auto"; FAB.style.bottom = "auto"; return [x, y]; };
-  function fabPlace() { const p = store.get("bureau.solfab." + (ME ? ME.id : "")) || store.get("bureau.solfab"); if (p && typeof p.x === "number" && typeof p.y === "number") fabSet(p.x * (innerWidth - FAB_W), p.y * (innerHeight - FAB_W)); }
+  const FAB_SPOTS = ["tl", "tm", "tr", "ml", "mr", "bl", "bm", "br"];
+  function fabXY(spot) {
+    const top = FAB_M + safe.top + (document.body.classList.contains("bu-dock") ? 0 : 0), bottom = innerHeight - FAB_W - FAB_M - safe.bottom - (document.body.classList.contains("bu-dock") ? 76 : 10);
+    const x = { l: FAB_M, m: (innerWidth - FAB_W) / 2, r: innerWidth - FAB_W - FAB_M }, y = { t: top + 46, m: (innerHeight - FAB_W) / 2, b: bottom };
+    return [x[spot[1]], y[spot[0]]];
+  }
+  const fabSet = (x, y) => { FAB.style.left = x + "px"; FAB.style.top = y + "px"; FAB.style.right = "auto"; FAB.style.bottom = "auto"; };
+  const fabSpot = () => { const s = store.get("bureau.solfab.spot." + (ME ? ME.id : "")); return FAB_SPOTS.includes(s) ? s : "br"; };
+  function fabPlace() { const [x, y] = fabXY(fabSpot()); fabSet(x, y); }
   FAB.addEventListener("pointerdown", (e) => { fabDragged = false; const r = FAB.getBoundingClientRect(); fabD = { id: e.pointerId, x: e.clientX, y: e.clientY, ox: e.clientX - r.left, oy: e.clientY - r.top, moved: false }; try { FAB.setPointerCapture(e.pointerId); } catch {} });
   FAB.addEventListener("pointermove", (e) => {
     if (!fabD || e.pointerId !== fabD.id) return;
     if (!fabD.moved && Math.hypot(e.clientX - fabD.x, e.clientY - fabD.y) < 7) return;
-    fabD.moved = true; FAB.classList.add("drag"); fabSet(e.clientX - fabD.ox, e.clientY - fabD.oy);
+    fabD.moved = true; FAB.classList.add("drag"); FAB.classList.remove("snap");
+    fabSet(Math.min(Math.max(4, e.clientX - fabD.ox), innerWidth - FAB_W - 4), Math.min(Math.max(4, e.clientY - fabD.oy), innerHeight - FAB_W - 4));
   });
   const fabUp = (e) => {
     if (!fabD || e.pointerId !== fabD.id) return; const d = fabD; fabD = null; FAB.classList.remove("drag");
     // A tap. The browser's click opens the bar; if it never sends one (it can drop a tap that lands soon after a drag),
     // the bar opens anyway.
     if (!d.moved) { if (e.type === "pointerup") { clearTimeout(fabTap); fabTap = setTimeout(() => sbShow(), 380); } return; }
-    fabDragged = true; const r = FAB.getBoundingClientRect();
-    store.set("bureau.solfab." + (ME ? ME.id : ""), { x: r.left / Math.max(1, innerWidth - FAB_W), y: r.top / Math.max(1, innerHeight - FAB_W) });
+    fabDragged = true; const r = FAB.getBoundingClientRect(), cx = r.left, cy = r.top;
+    let best = "br", bd = Infinity; for (const sp of FAB_SPOTS) { const [x, y] = fabXY(sp), dd = (x - cx) ** 2 + (y - cy) ** 2; if (dd < bd) { bd = dd; best = sp; } }
+    store.set("bureau.solfab.spot." + (ME ? ME.id : ""), best); FAB.classList.add("snap"); fabPlace(); setTimeout(() => FAB.classList.remove("snap"), 420);
   };
   FAB.addEventListener("pointerup", fabUp); FAB.addEventListener("pointercancel", fabUp);
   FAB.onclick = () => { clearTimeout(fabTap); if (fabDragged) { fabDragged = false; return; } sbShow(); };
@@ -5617,6 +5703,19 @@
   };
   addEventListener("touchend", touchDone); addEventListener("touchcancel", touchDone);
 
+  // A press and hold never starts the phone's text selection on the app's own controls (Zach, Dec 18).
+  document.addEventListener("selectstart", (e) => { const t = e.target && e.target.nodeType === 1 ? e.target : e.target && e.target.parentElement; if (t && t.closest && t.closest(".htile, .hgap, .tm, .room, .solfab, .dock, .burh, .hopt")) e.preventDefault(); });
+  // THE KEYBOARD (Zach, Dec 18: it "pushes the whole screen up"). The phone moves the page when the keyboard opens; the
+  // app follows what the phone actually shows, so the header stays at the top and the message box sits right on the
+  // keyboard. (The bar with the arrows and the checkmark is the phone's own; a web app can't remove it.)
+  function vvSync() {
+    const v = window.visualViewport; if (!v) return;
+    const kb = Math.max(0, innerHeight - v.height - v.offsetTop), r = document.documentElement.style;
+    r.setProperty("--vvt", Math.max(0, v.offsetTop) + "px"); r.setProperty("--kb", kb + "px");
+    const open = kb > 80, was = document.body.classList.contains("kbopen"); document.body.classList.toggle("kbopen", open);
+    if (open && !was && /^(sol|bu)$/.test((document.querySelector(".screen.on") || {}).id)) requestAnimationFrame(() => scrollTo(0, document.body.scrollHeight));
+  }
+  if (window.visualViewport) { visualViewport.addEventListener("resize", vvSync); visualViewport.addEventListener("scroll", vvSync); }
   async function boot() {
     const fin = /^#(payday|insights|paysettings)$/.test(location.hash) ? location.hash.slice(1) : null;
     if (demo) { const d = qs.get("demo"); return d === "signin" ? signinOpen() : d === "sam" ? homeSam() : d === "home" ? home() : d === "map" ? openMap() : d === "practice" ? practiceStart() : d === "projections" ? projOpen() : d === "todo" ? todoOpen() : d === "clients" ? clOpen() : d === "sol" ? solOpen() : d === "bureau" ? buOpen() : d === "client" ? clPage("Client B") : d === "savings" ? savOpen() : d === "build" ? blOpen() : d === "approvals" ? apOpen() : /^(payday|insights|paysettings)$/.test(d) ? finOpen(d) : loadSession(); }
