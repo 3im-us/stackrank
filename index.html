@@ -724,6 +724,27 @@
   .hspin { animation: hspin 40s linear infinite; transform-origin: 50px 50px; } @keyframes hspin { to { transform: rotate(360deg); } }
   .bob { animation: hbob 3s ease-in-out infinite; } @keyframes hbob { 50% { transform: translateY(-4px); } }
   .hpulse { animation: hpulse 2.4s ease-in-out infinite; transform-origin: 50px 50px; } @keyframes hpulse { 50% { transform: scale(1.08); } }
+  /* Home organizing (Zach, Dec 17): hold a tile to move it, drop it on another for a folder, rename, hide. */
+  .htile, .hgap { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+  .hgrid.still .htile { animation: none; }
+  #home.hedit .htile { touch-action: none; animation: hjig .3s ease-in-out infinite alternate; } #home.hedit .htile:nth-child(2n) { animation-direction: alternate-reverse; animation-delay: -.12s; } #home.hedit .htile:nth-child(3n) { animation-duration: .34s; }
+  @keyframes hjig { from { transform: rotate(-.8deg); } to { transform: rotate(.8deg); } }
+  @media (prefers-reduced-motion: reduce) { #home.hedit .htile { animation: none; } }
+  #home.hedit .hgap[data-sec] { opacity: .9; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 4px; }
+  .htile.hph { visibility: hidden; } .htile.hinto { box-shadow: 0 0 0 3px var(--orange); transform: scale(1.06); animation: none !important; }
+  .htile.hghost { position: fixed; z-index: 60; margin: 0; pointer-events: none; animation: none !important; transform: scale(1.08); box-shadow: 0 28px 50px -22px rgba(0,0,0,.55); opacity: .97; transition: none; }
+  .htile .hg.hfg { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 9%; padding: 8%; width: 60%; max-width: 98px; border-radius: 26%; background: rgba(var(--ink-rgb),.07); } .hfg i { display: block; min-width: 0; min-height: 0; } .hfg i svg { display: block; width: 100%; height: 100%; animation: none !important; } .htile .hg.hfg svg * { stroke-width: 1.4; }
+  .hbarx { display: none; position: fixed; top: max(10px, env(safe-area-inset-top)); left: 12px; right: 12px; max-width: 640px; margin: 0 auto; z-index: 30; align-items: center; gap: 10px; padding: 8px 8px 8px 18px; border-radius: 999px; font-size: 13.5px; line-height: 1.25; color: var(--ink); }
+  #home.hedit .hbarx { display: flex; } .hbarx span { flex: 1; min-width: 0; opacity: .75; } .hbarx .mono { font-size: 10px; opacity: .6; padding: 10px 6px; } .hbarx .pill { background: var(--ink); color: var(--fog); padding: 11px 18px; border-radius: 999px; font-size: 14px; }
+  #hhid { display: grid; gap: 14px; } #hhid:empty { display: none; } .hhidb { justify-self: start; font-size: 10px; opacity: .5; padding: 8px 4px; text-decoration: underline dotted; text-underline-offset: 4px; }
+  .htile.hhidt { opacity: .5; animation: none !important; box-shadow: inset 0 0 0 1.5px rgba(var(--ink-rgb),.18); background: transparent; }
+  .hsheet { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 20px; background: rgba(0,0,0,.3); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); animation: hfade .18s ease-out both; } @keyframes hfade { from { opacity: 0; } }
+  .hcard { width: min(100%, 400px); max-height: 84dvh; overflow: auto; border-radius: 28px; padding: 22px; background: var(--white); color: var(--ink); display: grid; gap: 10px; animation: rise .3s cubic-bezier(.2,.85,.2,1) both; }
+  .hcard > b { font-weight: 500; font-size: 21px; letter-spacing: -.02em; padding-bottom: 4px; } .hcl { font-size: 10px; opacity: .55; }
+  .hopt { text-align: left; font-size: 17px; padding: 15px 16px; border-radius: 16px; background: var(--fog); } .hopt:active { transform: scale(.98); }
+  .hform { display: grid; gap: 14px; } .hform input { font: inherit; font-size: 19px; border: 0; outline: 0; border-radius: 16px; padding: 15px 16px; background: var(--fog); color: var(--ink); min-width: 0; }
+  .hbtns { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; } .hbtns .pill { padding: 12px 18px; border-radius: 999px; background: var(--fog); font-size: 15px; } .hbtns .pill.hot { background: var(--ink); color: var(--fog); }
+  .hfcard { width: min(100%, 460px); background: var(--fog); } .hfcard .hgrid { grid-template-columns: repeat(3, 1fr); gap: 12px; } .hftop { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 6px; } .hftop b { font-weight: 500; font-size: 21px; letter-spacing: -.02em; } .hfren { font-size: 10px; opacity: .55; padding: 6px 2px; }
   #ranks.on { display: grid; gap: 16px; align-content: start; }
   @media (min-width: 700px) { .hgrid { grid-template-columns: repeat(5, 1fr); gap: 16px; } .htile b { font-size: 16px; } #home.on { gap: 40px; } .hmark { font-size: 44px; padding-top: 28px; } }
   @media (max-width: 699px) {
@@ -1116,7 +1137,9 @@
          orange only when it needs him; nothing else on the page talks. -->
     <section class="screen" id="home">
       <div class="hmark">3iM</div>
+      <div class="hbarx glass" id="hbarx"><span>Drag to move. Drop on a tile to make a folder. Tap to rename or hide.</span><button class="mono" id="hreset">Reset</button><button class="pill" id="hdone">Done</button></div>
       <div class="hgrid" id="hgrid"></div>
+      <div id="hhid"></div>
       <p class="mono err" id="homeerr"></p>
     </section>
     <!-- Projections (Zach, Dec 1): the Totals tab of the 3iM Clients sheet, read live every time it opens. -->
@@ -1517,6 +1540,195 @@
     const done = () => { loadN = Math.max(0, loadN - 1); if (!loadN) { clearTimeout(loadT); const o = $("loadov"); if (o) { o.classList.remove("on"); setTimeout(() => o.remove(), 350); } } };
     return Promise.resolve(p).finally(done);
   }
+  // ---- Home organizing (Zach, Dec 17; schematics/app-spec.md, "Home screen") ----
+  // Organized like an iPhone home screen. Press and hold a tile to pick it up and move it anywhere; drop it on another
+  // tile to make a folder. Tiles, folders and section names can be renamed, and a tile can be hidden and brought back.
+  // The layout is one small record per person: kept on the device so home draws at once, and with Sol
+  // (/rank?layout) so it follows him to his other devices. It only ever holds ids, names and order.
+  const HDEF = [["s3im", "3iM"], ["stime", "Your time"], ["sfin", "Personal finances"]];
+  const HIDS = { "Bureau": "bureau", "Clients": "clients", "Notifications": "push", "Build list": "build", "Rank tasks": "rank", "To-do": "todo", "Mind map": "map", "Pay Day": "payday", "Projections": "proj", "Insights": "insights", "Savings": "savings" };
+  const HL_KEY = demo ? "bureau.layout.demo" : "bureau.layout";
+  let HL = store.get(HL_KEY), HT = {}, hDrawn = false, hlT = null, hlPulled = false;
+  const HO = { edit: false, down: null, drag: null, lp: null, noClick: false };
+  // The saved layout fitted to the tiles that exist right now: a tile it has never seen goes to the end of its own
+  // section, a folder left with one tile becomes that tile again, and nothing is ever shown twice.
+  function hlNorm() {
+    const src = HL && Array.isArray(HL.secs) && HL.secs.length ? HL : { secs: HDEF.map(([id, name]) => ({ id, name, items: [] })) };
+    const L = { secs: [], hidden: (HL && Array.isArray(HL.hidden) ? HL.hidden : []).filter((x, i, a) => typeof x === "string" && a.indexOf(x) === i), names: { ...((HL && HL.names) || {}) } };
+    const seen = new Set(L.hidden), ok = (id) => typeof id === "string" && HT[id] && !seen.has(id) && (seen.add(id), true);
+    for (const s of src.secs) {
+      const items = [];
+      for (const it of s.items || []) {
+        if (typeof it === "string") { if (ok(it)) items.push(it); continue; }
+        if (!it || !Array.isArray(it.items)) continue;
+        const inside = it.items.filter(ok);
+        if (inside.length > 1) items.push({ f: String(it.f), name: String(it.name || "Folder").slice(0, 40), items: inside }); else items.push(...inside);
+      }
+      L.secs.push({ id: String(s.id), name: String(s.name || "").slice(0, 40) || "Section", items });
+    }
+    for (const id of Object.keys(HT)) if (!seen.has(id)) { seen.add(id); (L.secs.find((s) => s.id === HT[id].sec) || L.secs[0]).items.push(id); }
+    return L;
+  }
+  const hlPush = () => { if (demo || !key || !HL) return; fetch(API + "?layout=1&k=" + encodeURIComponent(key), { method: "POST", keepalive: true, body: JSON.stringify({ layout: HL }) }).catch(() => {}); };
+  function hlSave(L) { HL = { v: 1, at: Date.now(), secs: L.secs, hidden: L.hidden, names: L.names }; store.set(HL_KEY, HL); clearTimeout(hlT); hlT = setTimeout(hlPush, 700); }
+  // The newer of this device's copy and Sol's wins, so a change made on his phone shows up on his Mac.
+  async function hlPull() {
+    if (demo || !key) return;
+    try {
+      const r = await fetch(API + "?layout=1&k=" + encodeURIComponent(key)); const j = await r.json(); if (!r.ok) return;
+      const theirs = j.layout && Array.isArray(j.layout.secs) ? j.layout : null;
+      if (theirs && (!HL || (theirs.at || 0) > (HL.at || 0))) { HL = theirs; store.set(HL_KEY, HL); if ($("home").classList.contains("on") && !HO.edit && !HO.drag) hDraw(); }
+      else if (HL && (!theirs || (HL.at || 0) > (theirs.at || 0))) hlPush();
+    } catch {}
+  }
+  const hName = (L, id) => L.names[id] || HT[id].name;
+  const hSvg = (mark) => '<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2">' + mark + "</svg>";
+  function hTile(it, L, inFolder) {
+    if (typeof it === "string") {
+      const t = HT[it], b = el("button", "htile" + (t.hot ? " hot" : "")); b.dataset.item = it;
+      if (t.st) b.append(el("span", "hst", t.st));
+      const mk = el("span", "hg"); mk.innerHTML = hSvg(t.mark); b.append(mk, el("b", "", hName(L, it)));
+      b.onclick = () => { if (HO.noClick) { HO.noClick = false; return; } if (HO.edit) return hMenu(it); hSheetClose(); t.go(b); };
+      return b;
+    }
+    const hot = it.items.filter((id) => HT[id].hot), b = el("button", "htile hfold" + (hot.length ? " hot" : "")); b.dataset.item = it.f;
+    if (hot.length) b.append(el("span", "hst", HT[hot[0]].st || hot.length + " need you"));
+    const mk = el("span", "hg hfg"); for (const id of it.items.slice(0, 4)) { const m = el("i"); m.innerHTML = hSvg(HT[id].mark); mk.append(m); }
+    b.append(mk, el("b", "", it.name));
+    b.onclick = () => { if (HO.noClick) { HO.noClick = false; return; } hFolder(it.f); };
+    return b;
+  }
+  function hHid(L) {
+    const h = $("hhid"); h.innerHTML = ""; const ids = L.hidden.filter((id) => HT[id]); if (!ids.length) return;
+    if (!HO.edit) { const b = el("button", "hhidb mono", ids.length + " hidden"); b.onclick = () => { hEdit(true); requestAnimationFrame(() => $("hhid").scrollIntoView({ block: "center", behavior: "smooth" })); }; h.append(b); return; }
+    h.append(el("span", "hgap mono", "Hidden \u00b7 tap one to bring it back")); const row = el("div", "hgrid still");
+    for (const id of ids) { const t = HT[id], b = el("button", "htile hhidt"); const mk = el("span", "hg"); mk.innerHTML = hSvg(t.mark); b.append(mk, el("b", "", hName(L, id))); b.onclick = () => { const M = hlNorm(); M.hidden = M.hidden.filter((x) => x !== id); hlSave(M); hDraw(); }; row.append(b); }
+    h.append(row);
+  }
+  function hDraw() {
+    const L = hlNorm(), g = $("hgrid"); g.innerHTML = ""; g.classList.toggle("still", hDrawn); hDrawn = true;
+    for (const s of L.secs) { const lab = el("span", "hgap mono", s.name); lab.dataset.sec = s.id; g.append(lab); for (const it of s.items) g.append(hTile(it, L)); }
+    $("home").classList.toggle("hedit", HO.edit); hHid(L);
+  }
+  function hEdit(on) { HO.edit = on; $("home").classList.toggle("hedit", on); $("hreset").textContent = "Reset"; hHid(hlNorm()); if (!on) hSheetClose(); }
+  $("hdone").onclick = () => hEdit(false);
+  $("hreset").onclick = () => { const b = $("hreset"); if (b.textContent !== "Sure?") { b.textContent = "Sure?"; setTimeout(() => { b.textContent = "Reset"; }, 3000); return; } hlSave({ secs: HDEF.map(([id, name]) => ({ id, name, items: [] })), hidden: [], names: {} }); hDraw(); hEdit(true); };
+  // One small card for everything that asks him something here: a tile's choices, a new name, a folder's tiles.
+  const hSheetClose = () => document.querySelectorAll(".hsheet").forEach((x) => x.remove());
+  function hSheet(build) { hSheetClose(); const o = el("div", "hsheet"), c = el("div", "hcard"); o.append(c); const born = Date.now(); o.addEventListener("click", (e) => { if (e.target === o && Date.now() - born > 450) hSheetClose(); }); build(c); document.body.append(o); return c; }
+  const hFind = (L, id) => { for (const s of L.secs) for (const it of s.items) { if (it === id) return { s, it }; if (typeof it !== "string") { if (it.f === id) return { s, it }; if (it.items.includes(id)) return { s, it: id, folder: it }; } } return null; };
+  function hRename(title, now, was, save) {
+    hSheet((c) => {
+      c.append(el("span", "mono hcl", title));
+      const f = el("form", "hform"), i = el("input"); i.value = now; i.maxLength = 40; i.setAttribute("aria-label", title); i.enterKeyHint = "done"; i.autocomplete = "off";
+      const row = el("div", "hbtns"), cancel = el("button", "pill", "Cancel"), ok = el("button", "pill hot", "Save"); cancel.type = "button"; cancel.onclick = hSheetClose;
+      if (was && was !== now) { const o = el("button", "pill", "Use \u201c" + was + "\u201d"); o.type = "button"; o.onclick = () => { save(""); hSheetClose(); hDraw(); }; row.append(o); }
+      row.append(cancel, ok); f.append(i, row); f.onsubmit = (e) => { e.preventDefault(); save(i.value.trim().slice(0, 40)); hSheetClose(); hDraw(); }; c.append(f);
+      setTimeout(() => { i.focus(); i.select(); }, 30);
+    });
+  }
+  const hRenameTile = (id) => { const L = hlNorm(); hRename("Rename this tile", hName(L, id), HT[id].name, (v) => { if (!v || v === HT[id].name) delete L.names[id]; else L.names[id] = v; hlSave(L); }); };
+  const hRenameFolder = (f) => { const L = hlNorm(), at = hFind(L, f); if (at) hRename("Rename this folder", at.it.name, "", (v) => { if (v) { at.it.name = v; hlSave(L); } }); };
+  const hRenameSec = (id) => { const L = hlNorm(), s = L.secs.find((x) => x.id === id), d = (HDEF.find((x) => x[0] === id) || [])[1] || ""; if (s) hRename("Rename this section", s.name, d, (v) => { s.name = v || d || s.name; hlSave(L); }); };
+  function hMenu(id) {
+    const L = hlNorm(), at = hFind(L, id); if (!at) return;
+    const folder = typeof at.it !== "string";
+    hSheet((c) => {
+      c.append(el("b", "", folder ? at.it.name : hName(L, id)));
+      const add = (label, go) => { const b = el("button", "hopt", label); b.onclick = go; c.append(b); };
+      if (folder) {
+        add("Rename", () => hRenameFolder(id));
+        add("Split up the folder", () => { at.s.items.splice(at.s.items.indexOf(at.it), 1, ...at.it.items); hlSave(L); hSheetClose(); hDraw(); });
+        add("Open", () => hFolder(id));
+      } else {
+        add("Rename", () => hRenameTile(id));
+        if (at.folder) add("Move out of \u201c" + at.folder.name + "\u201d", () => { at.folder.items = at.folder.items.filter((x) => x !== id); at.s.items.splice(at.s.items.indexOf(at.folder) + 1, 0, id); hlSave(L); hSheetClose(); hDraw(); });
+        add("Hide", () => { L.hidden.push(id); hlSave(L); hSheetClose(); hDraw(); toast("Hidden. It's at the bottom of this screen.", { label: "Undo", go: () => { const M = hlNorm(); M.hidden = M.hidden.filter((x) => x !== id); hlSave(M); hDraw(); } }); });
+        add("Open", () => { hSheetClose(); hEdit(false); HT[id].go(c); });
+      }
+    });
+  }
+  function hFolder(f) {
+    const L = hlNorm(), at = hFind(L, f); if (!at || typeof at.it === "string") return;
+    hSheet((c) => {
+      c.classList.add("hfcard"); const top = el("div", "hftop"); top.append(el("b", "", at.it.name));
+      const rn = el("button", "mono hfren", "Rename"); rn.onclick = () => hRenameFolder(f); top.append(rn); c.append(top);
+      const g = el("div", "hgrid still"); for (const id of at.it.items) g.append(hTile(id, L, true)); c.append(g);
+      if (HO.edit) c.append(el("span", "mono hcl", "Tap a tile to rename it, hide it, or move it out."));
+    });
+  }
+  // Picking up and moving. A pressed tile is lifted as a copy that follows the finger while the real one keeps its
+  // place as an empty slot. Holding over the middle of another tile means "into a folder"; holding over its edge
+  // means "move here". The pause before either is what keeps a tile from sliding away while he aims for its middle.
+  function hFlip(change) {
+    const tiles = [...$("hgrid").children], was = new Map(tiles.map((t) => [t, t.getBoundingClientRect()])); change();
+    for (const t of tiles) { const a = was.get(t), b = t.getBoundingClientRect(); if (!a || t === (HO.drag && HO.drag.t) || (a.left === b.left && a.top === b.top)) continue; try { t.animate([{ transform: "translate(" + (a.left - b.left) + "px," + (a.top - b.top) + "px)" }, { transform: "none" }], { duration: 200, easing: "cubic-bezier(.2,.85,.2,1)" }); } catch {} }
+  }
+  function hDragStart(x, y) {
+    const t = HO.down.t, r = t.getBoundingClientRect(), g = t.cloneNode(true);
+    g.classList.add("hghost"); g.style.cssText = "left:" + r.left + "px;top:" + r.top + "px;width:" + r.width + "px;height:" + r.height + "px"; document.body.append(g); t.classList.add("hph");
+    HO.drag = { t, g, ox: x - r.left, oy: y - r.top, x, y, moved: false, into: null, cand: null, zone: "", dwell: null, folder: t.classList.contains("hfold") };
+    const scroll = () => { const d = HO.drag; if (!d) return; if (d.y < 70) scrollBy(0, -9); else if (d.y > innerHeight - 70) scrollBy(0, 9); requestAnimationFrame(scroll); }; requestAnimationFrame(scroll);
+  }
+  const hAim = (d) => { clearTimeout(d.dwell); d.cand = null; d.zone = ""; if (d.into) { d.into.classList.remove("hinto"); d.into = null; } };
+  function hDragMove(x, y) {
+    const d = HO.drag; if (Math.hypot(x - d.x, y - d.y) > 4) d.moved = true; d.x = x; d.y = y;
+    d.g.style.left = (x - d.ox) + "px"; d.g.style.top = (y - d.oy) + "px";
+    const under = document.elementFromPoint(x, y), over = under && under.closest("#hgrid > .htile, #hgrid > .hgap");
+    if (!over || over === d.t) return hAim(d);
+    const r = over.getBoundingClientRect(), label = over.classList.contains("hgap");
+    const zone = !label && !d.folder && Math.abs(x - (r.left + r.width / 2)) < r.width * .33 && Math.abs(y - (r.top + r.height / 2)) < r.height * .33 ? "in" : "move";
+    if (d.cand === over && d.zone === zone) return;
+    hAim(d); d.cand = over; d.zone = zone;
+    d.dwell = setTimeout(() => {
+      if (!HO.drag || HO.drag !== d) return;
+      if (zone === "in") { d.into = over; over.classList.add("hinto"); return; }
+      const after = label || (d.t.compareDocumentPosition(over) & Node.DOCUMENT_POSITION_FOLLOWING);
+      hFlip(() => { if (after) over.after(d.t); else over.before(d.t); }); d.cand = null; d.zone = "";
+    }, zone === "in" ? 240 : 250);
+  }
+  function hDrop() {
+    const d = HO.drag; HO.drag = null; clearTimeout(d.dwell); d.g.remove(); d.t.classList.remove("hph");
+    const L = hlNorm(), id = d.t.dataset.item, into = d.into; if (into) into.classList.remove("hinto");
+    if (!d.moved) return;
+    if (into && HT[id]) {
+      for (const s of L.secs) s.items = s.items.filter((x) => x !== id);
+      const at = hFind(L, into.dataset.item); if (!at) return hDraw();
+      if (typeof at.it === "string") at.s.items.splice(at.s.items.indexOf(at.it), 1, { f: "f" + Date.now().toString(36), name: "Folder", items: [at.it, id] }); else at.it.items.push(id);
+    } else {
+      const by = new Map(); for (const s of L.secs) for (const it of s.items) by.set(typeof it === "string" ? it : it.f, it);
+      let cur = null; for (const s of L.secs) s.items = [];
+      for (const n of $("hgrid").children) { if (n.dataset.sec) cur = L.secs.find((s) => s.id === n.dataset.sec); else if (cur && by.has(n.dataset.item)) cur.items.push(by.get(n.dataset.item)); }
+    }
+    hlSave(L); hDraw();
+  }
+  function hLong() {
+    const d = HO.down; if (!d || !d.t.isConnected) return; d.long = true; HO.noClick = true;
+    try { GES = null; } catch {} try { if (navigator.vibrate) navigator.vibrate(8); } catch {}
+    hEdit(true); if (d.t.classList.contains("htile")) hDragStart(d.x, d.y);
+  }
+  { const g = $("hgrid");
+    g.addEventListener("contextmenu", (e) => e.preventDefault());
+    g.addEventListener("pointerdown", (e) => {
+      if (e.button) return; const t = e.target.closest("#hgrid > .htile, #hgrid > .hgap"); if (!t) return;
+      HO.noClick = false; HO.down = { t, x: e.clientX, y: e.clientY, id: e.pointerId, long: false };
+      clearTimeout(HO.lp); if (!HO.edit) HO.lp = setTimeout(hLong, 450);
+    });
+    addEventListener("pointermove", (e) => {
+      const d = HO.down; if (!d || e.pointerId !== d.id) return;
+      if (HO.drag) return hDragMove(e.clientX, e.clientY);
+      const far = Math.hypot(e.clientX - d.x, e.clientY - d.y);
+      if (!HO.edit) { if (far > 9) { clearTimeout(HO.lp); HO.down = null; } return; }
+      if (far > 6 && d.t.classList.contains("htile") && d.t.isConnected) { HO.noClick = true; hDragStart(d.x, d.y); hDragMove(e.clientX, e.clientY); }
+    });
+    const up = (e) => {
+      const d = HO.down; if (!d || e.pointerId !== d.id) return; clearTimeout(HO.lp); HO.down = null;
+      if (HO.drag) { const moved = HO.drag.moved; hDrop(); if (d.long && !moved) hMenu(d.t.dataset.item); return; }
+      if (d.t.classList.contains("hgap") && d.t.dataset.sec && (d.long || (HO.edit && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 7 && e.type === "pointerup"))) hRenameSec(d.t.dataset.sec);
+    };
+    addEventListener("pointerup", up); addEventListener("pointercancel", up);
+    addEventListener("keydown", (e) => { if (e.key !== "Escape") return; if (document.querySelector(".hsheet")) hSheetClose(); else if (HO.edit && $("home").classList.contains("on")) hEdit(false); });
+  }
   const homeGet = () => fetch(API + "?k=" + encodeURIComponent(key)).then(async (r) => { const j = await r.json().catch(() => null); if (!r.ok || !j) throw Object.assign(new Error("bad"), { j }); try { localStorage.setItem("bureau.home", JSON.stringify(j)); } catch {} return j; });
   async function home() {
     $("scope").innerHTML = "&nbsp;"; $("homeerr").textContent = "";
@@ -1530,7 +1742,7 @@
       if (homeNext) { H = homeNext; homeNext = null; }
       else if (cached) {
         H = cached;
-        getFresh().then((j) => { if ($("home").classList.contains("on")) { homeNext = j; home(); } else HD = j; })
+        getFresh().then((j) => { if ($("home").classList.contains("on") && !HO.edit && !HO.drag) { homeNext = j; home(); } else HD = j; })
           .catch((e) => { if (e && e.j) { try { localStorage.removeItem("bureau.home"); } catch {} fail("This link is done.", e.j.error || "Ask Sol for your app link again"); } });
       } else {
         try { H = await withLoader(getFresh()); }
@@ -1558,15 +1770,10 @@
       { name: "Projections", k: "projections forecast future totals monthly family earnings", mark: HM.proj, go: projOpen },
       { name: "Insights", k: "insights money history compare net cards saved", mark: HM.ins, go: () => finOpen("insights") },
       { name: "Savings", k: "savings goals save emergency retirement 401k stocks", mark: HM.save, go: savOpen }];
-    const g = $("hgrid"); g.innerHTML = "";
-    for (const t of T) {
-      if (typeof t === "string") { g.append(el("span", "hgap mono", t)); continue; }
-      const b = el("button", "htile" + (t.hot ? " hot" : "") + (t.soon ? " soon" : "")); b.dataset.k = t.k;
-      if (t.st) b.append(el("span", "hst", t.st));
-      const mk = el("span", "hg"); mk.innerHTML = '<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2">' + t.mark + "</svg>"; b.append(mk, el("b", "", t.name));
-      if (t.soon) { b.disabled = true; b.title = "Coming soon"; } else if (t.off) { b.disabled = true; b.title = "Too few to rank"; } else b.onclick = () => t.go(b);
-      g.append(b);
-    }
+    // Each tile gets a fixed id and the section it starts in; where it is drawn is his layout's call (hDraw).
+    HT = {}; { let sec = HDEF[0][0]; for (const t of T) { if (typeof t === "string") { sec = (HDEF.find((x) => x[1] === t) || HDEF[0])[0]; continue; } HT[HIDS[t.name] || t.name] = { ...t, sec }; } }
+    HO.edit = false; hDrawn = false; hDraw();
+    if (!hlPulled) { hlPulled = true; hlPull(); }
     show("home");
   }
   // Stack rank: which list to rank (everything, or one client). Next 3 days is not offered in the app (Zach, Dec 17).
@@ -3450,10 +3657,33 @@
       const w = await withLoader(fetch(API + "?push=1&k=" + encodeURIComponent(key), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sub: sub.toJSON() }) }));
       const out = await w.json().catch(() => ({}));
       if (!w.ok) { toast(out.error || "Couldn't save this device."); return; }
-      store.set("sr:push", "1"); PUSH_ON = true; toast(out.sent ? "Notifications are on. A test is on its way." : "Saved, but the test didn't go out.");
+      store.set("sr:push", "1"); PUSH_ON = true; hereLoop(); toast(out.sent ? "Notifications are on. A test is on its way." : "Saved, but the test didn't go out.");
       home();
     } catch (e) { toast("Notifications need the app opened from your Home Screen."); }
   }
+  // IN THE APP (Zach, Dec 17: "I don't want notifications when I'm already in the app"). While this device is showing
+  // the app it tells Sol so every 15 seconds, and tells her the moment it is put away; she sends this device nothing
+  // in between and hands back what she would have sent, which shows here as a quiet line instead (_shared/push.ts).
+  let hereT = null, hereEp = null;
+  const hereOn = () => !document.hidden && document.hasFocus();
+  function hereShow(notes) {
+    notes.forEach((n, i) => setTimeout(() => {
+      const text = (n.title && n.title !== "3iM" ? n.title + ": " : "") + (n.body || "");
+      toast(text.length > 140 ? text.slice(0, 137) + "\u2026" : text, n.hash ? { label: "Open", go: () => { history.replaceState(null, "", location.pathname + location.search + n.hash); location.reload(); } } : undefined);
+    }, i * 4500));
+  }
+  async function herePing(on) {
+    if (!PUSH_ON || demo) return;
+    try {
+      if (!hereEp) { const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription(); hereEp = sub && sub.endpoint; }
+      if (!hereEp) return;
+      const r = await fetch(API + "?here=1&k=" + encodeURIComponent(key), { method: "POST", keepalive: true, body: JSON.stringify({ endpoint: hereEp, on }) });
+      const j = on ? await r.json().catch(() => null) : null; if (j && j.notes && j.notes.length && hereOn()) hereShow(j.notes);
+    } catch {}
+  }
+  function hereLoop() { clearInterval(hereT); if (!hereOn()) { herePing(false); return; } herePing(true); hereT = setInterval(() => { if (hereOn()) herePing(true); else hereLoop(); }, 15000); }
+  document.addEventListener("visibilitychange", hereLoop); addEventListener("focus", hereLoop); addEventListener("blur", hereLoop); addEventListener("pagehide", () => herePing(false));
+  hereLoop();
   // APPROVALS (Dec 17; THE BUILD LIST, "Off Slack, into the 3iM app"): everything waiting on his yes, from any bot.
   // A tap arms the button, a second tap decides; Sol hands it to the bot that asked, which runs it exactly as his
   // "approve" in the Slack thread would and notes it there. Sample data in ?demo=approvals.
@@ -4697,7 +4927,7 @@
   // What a pull reloads on each screen. Screens where he is in the middle of typing (Pay Day, its settings) and the
   // MIND MAP (dragging there moves the map) are left out.
   const RELOAD = {
-    home: () => demo ? home() : homeGet().then((j) => { homeNext = j; return home(); }),
+    home: () => demo ? home() : Promise.all([homeGet(), hlPull()]).then(([j]) => { homeNext = j; return home(); }),
     ranks: () => demo ? ranksOpen() : homeGet().then((j) => { HD = j; ranksOpen(); }),
     todo: () => todoOpen(), proj: () => projOpen(), sav: () => savOpen(), bl: () => blOpen(), ap: () => apOpen(AP_FROM_BU),
     cl: () => CL_AT === "list" ? clOpen() : clPage(CL_AT),
@@ -4743,11 +4973,12 @@
     if (e.touches.length !== 1 || ptrBusy || swipeBusy) return;
     const t = e.touches[0];
     if (t.clientX <= 24) { const back = backFn(); if (back && touchFree(e.target, false)) GES = { want: "back", x0: t.clientX, y0: t.clientY, x: t.clientX, t: e.timeStamp, back, sc: document.querySelector(".screen.on") }; return; }
-    if (scrollY <= 0 && RELOAD[activeId()] && !document.body.classList.contains("wide") && touchFree(e.target, true)) GES = { want: "pull", x0: t.clientX, y0: t.clientY, pull: 0 };
+    if (scrollY <= 0 && RELOAD[activeId()] && !HO.edit && !document.querySelector(".hsheet") && !document.body.classList.contains("wide") && touchFree(e.target, true)) GES = { want: "pull", x0: t.clientX, y0: t.clientY, pull: 0 };
   }, { passive: true });
   // On the MIND MAP a touch moves the map, so a swipe that starts at the left edge is kept from the map underneath.
   addEventListener("pointerdown", (e) => { if (e.pointerType === "touch" && e.clientX <= 24 && document.body.classList.contains("wide") && backFn() && touchFree(e.target, false)) e.stopPropagation(); }, true);
   addEventListener("touchmove", (e) => {
+    if (HO.drag) { if (e.cancelable) e.preventDefault(); return; } // a tile is in his hand: the page holds still
     if (!GES) return; const t = e.touches[0], dx = t.clientX - GES.x0, dy = t.clientY - GES.y0;
     if (!GES.on) {
       if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
