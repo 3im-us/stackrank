@@ -780,7 +780,6 @@
   /* Home organizing (Zach, Dec 17): hold a tile to move it, drop it on another for a folder, rename, hide. */
   html { -webkit-tap-highlight-color: transparent; }
   .htile, .hgap, .htile *, .tm, .tm *, .room, .room *, .solfab, .hopt, .dock, .dock *, .burh, .bm .bb { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
-  .bm .bb .tx { -webkit-user-select: text; user-select: text; }
   .hgrid.still .htile { animation: none; }
   #home.hedit .htile, .hsheet.hedit .hfcard .htile { touch-action: none; animation: hjig .3s ease-in-out infinite alternate; } #home.hedit .htile:nth-child(2n), .hsheet.hedit .hfcard .htile:nth-child(2n) { animation-direction: alternate-reverse; animation-delay: -.12s; } #home.hedit .htile:nth-child(3n) { animation-duration: .34s; }
   @keyframes hjig { from { transform: rotate(-.8deg); } to { transform: rotate(.8deg); } }
@@ -1176,6 +1175,63 @@
     body.wide { --glass: rgba(255,255,255,.42); --glass-line: rgba(255,255,255,.7); --ink-rgb: 29,29,27; --shadow-rgb: 29,29,27; --ink:#1D1D1B; --white:#FFFFFF; --fog:#E1DFE0; --green: #1C8A4E; background: var(--fog); color: var(--ink); color-scheme: light; }
     img, .cchip { filter: none; }
   }
+
+  /* NOTHING SELECTS BLUE (Zach, Dec 18, screenshot of a tile's menu): the app is an app, not a page. Only the boxes
+     he types in select text; a message is copied from its hold menu. */
+  body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+  /* No Sol button over a conversation. */
+  body:has(#bu.on .burh) .solfab, body:has(#crop.on) .solfab, body:has(#mhold.on) .solfab { display: none !important; }
+  /* @ suggestions: a strip of full names right above the box, like the phone's own suggestions. */
+  .buat { display: none; flex-wrap: nowrap; gap: 8px; overflow-x: auto; padding: 2px 2px 8px; max-height: none; background: none; box-shadow: none; border-radius: 0; scrollbar-width: none; }
+  .buat::-webkit-scrollbar { display: none; }
+  .buat .atpick { flex: none; width: auto; display: flex; align-items: center; gap: 8px; padding: 5px 16px 5px 5px; border-radius: 99px; background: var(--white); color: var(--ink); box-shadow: 0 10px 26px -16px rgba(0,0,0,.5), 0 0 0 1px rgba(var(--ink-rgb),.06); }
+  .buat .atpick.on { box-shadow: 0 0 0 2px var(--orange); } .buat .atpick .orb { width: 28px; height: 28px; font-size: 13px; } .buat .atpick b { font-weight: 500; font-size: 15px; white-space: nowrap; }
+  /* A quoted reply, above the words it answers. */
+  .bq { display: grid; gap: 2px; margin: -2px 0 8px; padding: 7px 10px; border-radius: 12px; background: rgba(var(--ink-rgb),.06); font-size: 13.5px; line-height: 1.3; cursor: pointer; text-align: left; color: inherit; width: 100%; }
+  .bm.me .bq, .bub.me .bq { background: rgba(255,255,255,.12); } .bq b { font-weight: 500; font-size: 12px; opacity: .7; } .bq span { opacity: .8; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .flash { animation: flash 1.1s ease; } @keyframes flash { 30% { transform: scale(1.03); filter: drop-shadow(0 0 10px rgba(232,93,59,.55)); } }
+  /* Reactions: 3iM's own marks, in a small badge on the bubble's corner. */
+  .bb, .bub { position: relative; } .rxb { position: absolute; top: -12px; display: flex; gap: 2px; padding: 3px 6px; border-radius: 99px; background: var(--white); box-shadow: 0 4px 14px -6px rgba(0,0,0,.4), 0 0 0 2px var(--fog); }
+  .bm:not(.me) .rxb, .bub.sol .rxb { right: -8px; } .bm.me .rxb, .bub.me .rxb { left: -8px; } .rxb .n { font-family: var(--mono); font-size: 10px; color: var(--ink); align-self: center; padding-left: 2px; }
+  .bm.rx, .bub.rx { margin-top: 10px; }
+  .rxg { display: inline-grid; place-items: center; width: 18px; height: 18px; color: var(--orange); font: 700 10.5px/1 var(--mono); letter-spacing: -.02em; } .rxg svg { width: 15px; height: 15px; fill: currentColor; }
+  .rxg.rx-mark svg { width: 12px; height: 12px; } .rxb .mine { color: #fff; background: var(--orange); border-radius: 50%; }
+  /* Hold a message: the bubble lifts, reactions above, Reply and Copy below. */
+  .mhold { position: fixed; inset: 0; z-index: 80; display: none; } .mhold.on { display: block; }
+  .mhold .mhbg { position: absolute; inset: 0; background: rgba(20,20,18,.35); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); animation: fade .18s ease; }
+  .mhold .mhbox { position: absolute; left: 16px; right: 16px; display: grid; gap: 10px; animation: rise .22s cubic-bezier(.2,.85,.2,1) both; }
+  .mhold .mhbox.me { justify-items: end; } .mhold .mhbox:not(.me) { justify-items: start; }
+  .rxbar { display: flex; gap: 4px; padding: 6px; border-radius: 99px; background: var(--white); box-shadow: 0 18px 40px -18px rgba(0,0,0,.5); }
+  .rxbar button { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; } .rxbar button.on { background: var(--orange); } .rxbar button.on .rxg { color: #fff; }
+  .rxbar .rxg { width: 26px; height: 26px; font-size: 14px; } .rxbar .rxg svg { width: 22px; height: 22px; } .rxbar .rxg.rx-mark svg { width: 17px; height: 17px; }
+  .mhprev { max-width: min(560px, 88vw); pointer-events: none; } .mhprev .bb, .mhprev .bub { box-shadow: 0 24px 50px -20px rgba(0,0,0,.55); max-width: 100%; }
+  .mhmenu { display: grid; min-width: 220px; border-radius: 18px; overflow: hidden; background: var(--white); box-shadow: 0 18px 40px -18px rgba(0,0,0,.5); }
+  .mhmenu button { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; font-size: 16px; color: var(--ink); text-align: left; } .mhmenu button + button { border-top: 1px solid rgba(var(--ink-rgb),.08); }
+  .mhmenu svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; opacity: .7; }
+  /* Typing dots and read receipts, between people only. */
+  .ptype { display: flex; gap: 10px; align-items: flex-end; } .ptype .chtype { display: flex; } .ptype .orb { width: 30px; height: 30px; font-size: 13px; }
+  .rcpt { align-self: flex-end; margin: -2px 4px 0 0; font-family: var(--mono); font-size: 10px; opacity: .5; }
+  /* Replying: what you are answering, above the box. */
+  .rmreply { display: none; max-width: 100%; } .rmreply .rq { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .chreply { display: none; align-items: center; gap: 8px; margin: 0 0 6px; padding: 6px 6px 6px 12px; border-radius: 99px; background: rgba(29,29,27,.86); color: #EDEBE8; font: 9.5px var(--mono); max-width: 100%; justify-self: start; }
+  .chreply .rq { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; } .chreply button { flex: none; width: 24px; height: 24px; border-radius: 50%; background: rgba(255,255,255,.12); color: inherit; }
+  /* Sol's chat takes files too. */
+  .chbar .chatt { width: 50px; height: 50px; border-radius: 50%; background: var(--white); color: var(--ink); box-shadow: 0 18px 40px -24px rgba(var(--shadow-rgb),.35); }
+  .chbar .chatt svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+  .chfiles { display: none; flex-wrap: wrap; gap: 6px; margin: 0 0 6px; } .chfiles .pend { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 12px; border-radius: 99px; background: var(--white); font-size: 13px; }
+  .chfiles .pend .mono { font-size: 9.5px; opacity: .55; } .chfiles .pend button { width: 22px; height: 22px; border-radius: 50%; background: rgba(var(--ink-rgb),.08); }
+  .bub .fls { display: grid; gap: 6px; margin-top: 8px; } .bub.me .fchip { background: rgba(255,255,255,.12); color: inherit; }
+  /* A new photo: drop it or pick it, then move and zoom it inside the circle. */
+  .crop { position: fixed; inset: 0; z-index: 90; display: none; place-items: center; background: rgba(20,20,18,.55); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+  .crop.on { display: grid; } .crop .cbox { width: min(380px, 92vw); display: grid; gap: 16px; justify-items: center; padding: 22px; border-radius: 30px; background: var(--white); box-shadow: 0 30px 60px -24px rgba(0,0,0,.6); }
+  .crop h3 { margin: 0; font-size: 18px; font-weight: 500; justify-self: start; }
+  .crop .drop { width: 100%; aspect-ratio: 1; border-radius: 50%; border: 2px dashed rgba(var(--ink-rgb),.25); display: grid; place-items: center; text-align: center; padding: 30px; font-size: 15px; line-height: 1.4; color: rgba(var(--ink-rgb),.65); }
+  .crop .drop.over { border-color: var(--orange); background: rgba(232,93,59,.06); color: var(--ink); }
+  .crop .ring { position: relative; width: 100%; aspect-ratio: 1; border-radius: 50%; overflow: hidden; touch-action: none; cursor: grab; background: #1D1D1B; box-shadow: 0 0 0 3px var(--orange); }
+  .crop .ring img { position: absolute; left: 0; top: 0; transform-origin: 0 0; max-width: none; user-select: none; -webkit-user-drag: none; pointer-events: none; }
+  .crop input[type=range] { width: 100%; accent-color: var(--orange); } .crop .crow { display: flex; gap: 10px; width: 100%; } .crop .crow .pill { flex: 1; }
+  .crop .hint { font-family: var(--mono); font-size: 10px; opacity: .55; }
 </style>
 </head>
 <body>
@@ -1219,15 +1275,18 @@
     <!-- THE BUREAU, preview (Zach, Dec 8). -->
     <section class="screen" id="bu"><div class="fnav"><button class="home" id="buback" aria-label="Back to 3iM">3iM</button><span class="bupre" id="bupre">Preview · sample data</span></div><div class="bugrid" id="bumain"></div></section>
     <button class="solfab glass" id="solfab" aria-label="Ask Sol"><i></i></button>
+    <div class="mhold" id="mhold"><div class="mhbg"></div></div>
+    <div class="crop" id="crop"><div class="cbox"></div></div>
     <div class="solbar" id="solbar"><button class="sbpeek glass" id="sbpeek" type="button" aria-label="Open the full chat"><span class="me" id="sbme"></span><span class="re" id="sbre"></span><span class="chtype" id="sbtype"><i></i><i></i><i></i></span><span class="more">Tap for the full chat</span></button>
       <form class="sbrow glass" id="sbrow"><button type="button" class="sbmin" id="sbmin" aria-label="Minimize Sol"><i></i></button><textarea id="sbin" rows="1" placeholder="Ask Sol" aria-label="Ask Sol" enterkeyhint="send"></textarea><button type="button" class="sbexp" id="sbexp" aria-label="Open the full chat"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button><button type="submit" class="sbsend" id="sbsend" aria-label="Send" disabled>&#8593;</button></form></div>
     <div class="ptr" id="ptr" aria-hidden="true"><svg viewBox="0 0 164 86"><ellipse class="lid" cx="82" cy="43" rx="81" ry="42"/><path class="pup" d="M82 25l18 18-18 18-18-18z"/></svg></div>
-    <nav class="dock" id="dock"></nav><form class="bucomp" id="bucomp" style="display:none"><div class="bcw"><div class="buat" id="buat"></div><div class="rmreply mono" id="rmreply">Replying in a thread<button type="button" id="rmreplyx" aria-label="Stop replying in the thread">×</button></div><div class="bufiles" id="bufiles"></div><div class="in"><button type="button" class="buatt" id="buatt" aria-label="Attach files"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><input id="buin" enterkeyhint="send" autocomplete="off"><input type="file" id="bufile" multiple hidden><button type="submit" id="busend" aria-label="Send">&#8593;</button></div></div></form>
+    <nav class="dock" id="dock"></nav><form class="bucomp" id="bucomp" style="display:none"><div class="bcw"><div class="buat" id="buat"></div><div class="rmreply mono" id="rmreply"><span class="rq" id="rmreplyq">Replying</span><button type="button" id="rmreplyx" aria-label="Stop replying">×</button></div><div class="bufiles" id="bufiles"></div><div class="in"><button type="button" class="buatt" id="buatt" aria-label="Attach files"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><input id="buin" enterkeyhint="send" autocomplete="off"><input type="file" id="bufile" multiple hidden><button type="submit" id="busend" aria-label="Send">&#8593;</button></div></div></form>
     <div class="hbarx glass" id="tmbar" style="display:none"><span>Drag to reorder. Tap a card to change its title or photo.</span><button class="pill" id="tmdone">Done</button></div>
     <!-- SOL in the app (Zach, Dec 8). -->
     <section class="screen" id="sol"><div class="fnav"><button class="home" id="chback" aria-label="Back to 3iM">3iM</button><button class="chmin glass" id="chmin" aria-label="Minimize Sol"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></div>
       <div class="chlog" id="chlog"></div><div class="chtype" id="chtype"><i></i><i></i><i></i></div>
-      <form class="chbar" id="chbar"><textarea id="chin" rows="1" placeholder="Ask Sol" aria-label="Ask Sol" enterkeyhint="send"></textarea><button id="chsend" type="submit" aria-label="Send" disabled>&#8593;</button></form></section>
+      <div class="chreply" id="chreply"><span class="rq" id="chreplyq"></span><button type="button" id="chreplyx" aria-label="Stop replying">×</button></div><div class="chfiles" id="chfiles"></div>
+      <form class="chbar" id="chbar"><button type="button" class="chatt" id="chatt" aria-label="Attach files"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><input type="file" id="chfile" multiple hidden><textarea id="chin" rows="1" placeholder="Ask Sol" aria-label="Ask Sol" enterkeyhint="send"></textarea><button id="chsend" type="submit" aria-label="Send" disabled>&#8593;</button></form></section>
     <!-- CLIENTS (Zach, Dec 8): one page per client. -->
     <section class="screen" id="cl"><div class="fnav"><button class="home" id="clback" aria-label="Back">3iM</button></div><div id="clmain" style="display:grid;gap:12px;min-width:0"></div></section>
     <!-- Savings (Zach, Dec 3): buckets as glass vessels that fill. -->
@@ -4608,7 +4667,7 @@
     if (BU.tab !== "team" && teamOrg) { teamOrg = false; $("tmbar").style.display = "none"; }
     if (!BU.room || !BU.room.startsWith("room:")) { RM = null; clearTimeout(rmT); }
     if (BU.tab !== "rooms" && roomsOrg) { roomsOrg = false; $("tmbar").style.display = "none"; }
-    $("buat").style.display = "none"; $("rmreply").style.display = "none";
+    $("buat").style.display = "none"; $("rmreply").style.display = "none"; if (!BU.room) { lvStop(); RP = null; }
     if (BU.room && BU.room.startsWith("desk:")) buDesk(box, BU.room.slice(5));
     else if (BU.room && BU.room.startsWith("room:")) buRoomLive(box, BU.room.slice(5));
     else if (BU.room && BU_ROOMS[BU.room] && buSees(BU_ROOMS[BU.room], BU.who)) buRoom(box, BU.room); else { BU.room = null; ({ team: buTeamLive, rooms: buRoomsLive, clients: buClients })[BU.tab] ? ({ team: buTeamLive, rooms: buRoomsLive, clients: buClients })[BU.tab](box) : buTeamLive(box); }
@@ -4727,7 +4786,8 @@
     sol: [{ me: false, text: "Morning. Nothing needs you. Meetings: Trail at 2. Casted build first.", m: 300 }],
     teller: [{ me: false, text: "Fieldnote's December invoice is drafted: $2,310 commission plus the $1,500 retainer. It's in Approvals.", m: 95 }, { me: false, text: "Payday is the 31st. Sam's payout is $1,840.", m: 90 }],
     dex: [{ me: true, text: "Did Wildwood sign?", m: 220 }, { me: false, text: "They did, this morning. Their Renew event is on the 20th.", m: 200 }],
-    thursday: [{ me: false, text: "All four reports are reconciled. They go out Thursday at 9:07.", m: 400, files: [{ name: "Juniper-Supply-Dec-11.pdf" }], replies: 2 }] };
+    thursday: [{ me: false, text: "All four reports are reconciled. They go out Thursday at 9:07.", m: 400, files: [{ name: "Juniper-Supply-Dec-11.pdf" }], replies: 2 }],
+    sam: [{ me: false, text: "Can you look at Wildwood's ad sets when you get a sec?", m: 30 }, { me: true, text: "> Replying to Sam: \"Can you look at Wildwood's ad sets when you get a sec?\"\nYep, after lunch.", m: 25 }] };
   for (const id in DESK_DEMO) DESK_DEMO[id] = DESK_DEMO[id].map((x) => ({ ts: dts(x.m), me: x.me, text: x.text, at: dAgo(x.m), files: x.files || [], replies: x.replies || 0 }));
   const TEAM_DEMO = () => ({ canEdit: true, team: TEAM_IDS.map((id) => ({ id, name: BU_WHO[id], title: BU_ROLE[id], bot: !!BU_MARK[id], photo: null, recent: (DESK_DEMO[id] || []).slice().reverse(), busy: false })) });
   let TEAM = store.get("bureau.team." + (ME ? ME.id : "")) || null, teamT = null, teamOrg = false;
@@ -4768,7 +4828,6 @@
   }
   const tmLine = (t) => {
     if (t.error) return "Can't reach " + t.name + " right now.";
-    if (!t.bot) return t.id === "sam" ? "His desk opens when his app does." : "";
     const last = (t.recent || [])[0]; if (!last) return "Nothing yet.";
     const tx = deskPlain(last.text) || (last.files && last.files.length ? last.files.map((f) => f.name).join(", ") : "");
     return (last.me ? "You: " : "") + tx;
@@ -4781,7 +4840,7 @@
     const g = el("div", "team" + (teamOrg ? " org" : "")); g.id = "tmgrid";
     for (const id of tmOrder()) {
       const t = tmById(id); if (!t || id === (ME ? ME.id : "zach")) continue; // no card for yourself: you can't message yourself
-      const n = tmUnread(t), c = el("button", "tm" + (n ? " new" : "") + (!t.bot && id !== (ME && ME.id) ? " soon" : "")); c.dataset.id = id;
+      const n = tmUnread(t), c = el("button", "tm" + (n ? " new" : "")); c.dataset.id = id;
       const top = el("div", "tmt"); const av = tmAvatar(t); if (n) av.append(el("span", "cnt", n > 9 ? "9+" : String(n))); top.append(av);
       if (t.busy) top.append(el("span", "tmw mono", "Working"));
       c.append(top, el("b", "", t.name), el("span", "role", t.title), el("span", "ln", tmLine(t)));
@@ -4795,8 +4854,7 @@
   function tmOpen(id) {
     const t = tmById(id); if (!t) return;
     if (id === "sol") return solOpen();
-    if (t.bot) return buGo("desk:" + id);
-    toast(t.name + "'s desk opens when his app does.");
+    if (t.bot || id === "sam" || id === "zach") return buGo("desk:" + id);
   }
   // Organizing the team works like home: hold to pick a card up, drag it, let go. In that mode a tap edits.
   const TO = { down: null, drag: null, lp: null, noClick: false, cfg: null, grid: null };
@@ -4843,15 +4901,61 @@
       await teamLoad(); buDraw();
     } catch (e) { toast(e.message); }
   }
+  // A NEW PHOTO (Zach, Dec 18): drop one in or pick one, then move and zoom it inside the circle and save. What is
+  // saved is the circle's square, 640 pixels, so it looks the same on every card.
   function tmPhoto(id) {
-    const inp = el("input"); inp.type = "file"; inp.accept = "image/*";
-    inp.onchange = async () => {
-      const f = inp.files && inp.files[0]; if (!f) return;
-      if (demo) { const t = tmById(id); t.photo = URL.createObjectURL(f); buDraw(); return; }
-      toast("Uploading the photo...");
-      try { const up = await fileUp(f, "photo"); await tmSave(id, { photo: up.path }); toast("Photo saved."); } catch (e) { toast(e.message); }
-    };
-    inp.click();
+    const C = $("crop"), box = C.querySelector(".cbox"), close = () => { C.classList.remove("on"); box.innerHTML = ""; };
+    let img = null, S = { x: 0, y: 0, z: 1, min: 1 }, D = null, P = new Map(), pinch = null;
+    const pick = el("input"); pick.type = "file"; pick.accept = "image/*";
+    const title = el("h3", "", "New photo for " + ((tmById(id) || {}).name || "you"));
+    function cropChoose() {
+      box.innerHTML = ""; const dz = el("button", "drop", "Drop a photo here, or tap to cropChoose one."); dz.type = "button";
+      dz.onclick = () => pick.click();
+      dz.ondragover = (e) => { e.preventDefault(); dz.classList.add("over"); }; dz.ondragleave = () => dz.classList.remove("over");
+      dz.ondrop = (e) => { e.preventDefault(); dz.classList.remove("over"); const f = [...(e.dataTransfer.files || [])].find((x) => /^image\//.test(x.type)); if (f) cropLoad(f); else toast("That isn't a photo."); };
+      const cancel = el("button", "pill", "Cancel"); cancel.type = "button"; cancel.onclick = close;
+      box.append(title, dz, cancel);
+    }
+    pick.onchange = () => { const f = pick.files && pick.files[0]; pick.value = ""; if (f) cropLoad(f); };
+    function cropLoad(f) {
+      const u = URL.createObjectURL(f), im = new Image();
+      im.onload = () => { img = im; cropEdit(); }; im.onerror = () => toast("That photo couldn't be opened."); im.src = u;
+    }
+    function cropEdit() {
+      box.innerHTML = ""; const ring = el("div", "ring"), shown = img.cloneNode(); ring.append(shown);
+      const zoom = el("input"); zoom.type = "range"; zoom.min = "1"; zoom.max = "4"; zoom.step = "0.01"; zoom.value = "1"; zoom.setAttribute("aria-label", "Zoom");
+      const row = el("div", "crow"), back = el("button", "pill", "Another photo"), save = el("button", "pill go", "Save"); back.type = save.type = "button";
+      row.append(back, save); box.append(title, ring, zoom, el("span", "hint", "Drag to move \u00b7 pinch or slide to zoom"), row);
+      const R = () => ring.clientWidth;
+      S.min = Math.max(R() / img.naturalWidth, R() / img.naturalHeight); S.z = 1;
+      S.x = (R() - img.naturalWidth * S.min) / 2; S.y = (R() - img.naturalHeight * S.min) / 2;
+      const clamp = () => { const k = S.min * S.z, w = img.naturalWidth * k, h = img.naturalHeight * k; S.x = Math.min(0, Math.max(R() - w, S.x)); S.y = Math.min(0, Math.max(R() - h, S.y)); };
+      const draw = () => { clamp(); shown.style.transform = "translate(" + S.x + "px," + S.y + "px) scale(" + S.min * S.z + ")"; };
+      const zoomTo = (z, cx, cy) => { const k0 = S.min * S.z; z = Math.min(4, Math.max(1, z)); const k1 = S.min * z; S.x = cx - (cx - S.x) * k1 / k0; S.y = cy - (cy - S.y) * k1 / k0; S.z = z; zoom.value = String(z); draw(); };
+      draw();
+      zoom.oninput = () => zoomTo(Number(zoom.value), R() / 2, R() / 2);
+      ring.onwheel = (e) => { e.preventDefault(); const r = ring.getBoundingClientRect(); zoomTo(S.z * (e.deltaY < 0 ? 1.06 : 1 / 1.06), e.clientX - r.left, e.clientY - r.top); };
+      ring.onpointerdown = (e) => { ring.setPointerCapture(e.pointerId); P.set(e.pointerId, [e.clientX, e.clientY]); D = { x: e.clientX, y: e.clientY, sx: S.x, sy: S.y }; if (P.size === 2) { const [a, b] = [...P.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), z: S.z }; } };
+      ring.onpointermove = (e) => {
+        if (!P.has(e.pointerId)) return; P.set(e.pointerId, [e.clientX, e.clientY]);
+        if (P.size === 2 && pinch) { const [a, b] = [...P.values()], r = ring.getBoundingClientRect(); zoomTo(pinch.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch.d, (a[0] + b[0]) / 2 - r.left, (a[1] + b[1]) / 2 - r.top); return; }
+        if (D) { S.x = D.sx + e.clientX - D.x; S.y = D.sy + e.clientY - D.y; draw(); }
+      };
+      ring.onpointerup = ring.onpointercancel = (e) => { P.delete(e.pointerId); pinch = null; if (P.size === 1) { const [p] = [...P.values()]; D = { x: p[0], y: p[1], sx: S.x, sy: S.y }; } else D = null; };
+      back.onclick = cropChoose;
+      save.onclick = async () => {
+        const out = 640, cv = document.createElement("canvas"); cv.width = cv.height = out; const k = S.min * S.z, f = out / R();
+        cv.getContext("2d").drawImage(img, -S.x / k, -S.y / k, R() / k, R() / k, 0, 0, out, out);
+        save.disabled = true; save.textContent = "Saving...";
+        try {
+          const blob = await new Promise((res) => cv.toBlob(res, "image/jpeg", 0.92)); void f;
+          if (demo) { const t = tmById(id); if (t) t.photo = URL.createObjectURL(blob); close(); buDraw(); return; }
+          const up = await fileUp(new File([blob], "photo.jpg", { type: "image/jpeg" }), "photo"); await tmSave(id, { photo: up.path }); close(); toast("Photo saved.");
+        } catch (e) { save.disabled = false; save.textContent = "Save"; toast(e.message || "That didn't save."); }
+      };
+    }
+    cropChoose(); C.classList.add("on");
+    C.onclick = (e) => { if (e.target === C) close(); };
   }
   // Holding a card picks it up; drag it, let go, and the order is saved for this person. Used by Team and Rooms.
   // cfg: { item: CSS for the cards, key: the store setting, org: is organize mode on, enter: turn it on without
@@ -4947,12 +5051,12 @@
   }
   function buDesk(box, id) {
     const t = tmById(id) || { id, name: BU_WHO[id], title: BU_ROLE[id], bot: true };
-    const h = el("div", "burh"), back = el("button", "back", "\u2190"); back.setAttribute("aria-label", "Back"); back.onclick = () => { DK = null; clearTimeout(tdT); BU.room = null; buDraw(); };
+    const h = el("div", "burh"), back = el("button", "back", "\u2190"); back.setAttribute("aria-label", "Back"); back.onclick = () => { DK = null; clearTimeout(tdT); lvStop(); rpSet(null); BU.room = null; buDraw(); };
     const tt = el("div", "tt"); tt.append(el("b", "", t.name), el("div", "sub", "Private \u00b7 " + t.title)); h.append(back, tt, tmAvatar(t)); box.append(h);
     const ms = el("div", "bms"); ms.id = "tdlog"; box.append(ms);
     if (!DK || DK.id !== id) { DK = { id, msgs: store.get("bureau.desk." + id) || [], busy: false, open: {} }; TD_FILES = []; }
-    deskDraw();
-    const f = $("bucomp"), inp = $("buin"); f.style.display = "flex"; inp.value = ""; inp.placeholder = "Message " + t.name; bcFiles();
+    deskDraw(); lvStart(dkConv(id), () => deskDraw());
+    const f = $("bucomp"), inp = $("buin"); f.style.display = "flex"; inp.value = ""; inp.placeholder = "Message " + t.name; bcFiles(); rpSet(null);
     f.onsubmit = (e) => { e.preventDefault(); deskSend(id); };
     box.style.paddingBottom = "90px";
     deskLoad(id).then((j) => { if (!DK || DK.id !== id) return; DK.msgs = j.messages; DK.busy = j.busy; store.set("bureau.desk." + id, j.messages.slice(-40)); deskDraw(true); deskTick(); })
@@ -4961,15 +5065,22 @@
   function deskBubble(m, prevMe, who) {
     const row = el("div", "bm" + (m.me ? " me" : "") + (prevMe === m.me ? " cont" : "") + (m.wait ? " wait" : ""));
     if (!m.me) row.append(tmAvatar(tmById(who) || { id: who }));
-    const bb = el("div", "bb"), files = deskFiles(m.text).concat(m.files || []), text = String(m.text || "").replace(FILE_RE, "").trim();
+    const bb = el("div", "bb"), files = deskFiles(m.text).concat(m.files || []), qp = qParse(String(m.text || "").replace(FILE_RE, "").trim()), text = qp.body;
+    if (qp.quote) bb.append(qEl(qp.quote));
     if (text) { const tx = el("div", "tx"); tx.innerHTML = chFmt(text); bb.append(tx); }
+    const conv = dkConv(DK.id); rxOn(row, bb, conv, m.ts);
+    if (!m.wait) msgHold(bb, { conv, ts: m.ts, me: m.me, who: m.me ? "you" : (tmById(who) || {}).name || BU_WHO[who] || "them", text, redraw: () => deskDraw() });
     if (files.length) { const fl = el("div", "fls"); for (const x of files) fl.append(fileChip(x)); bb.append(fl); }
     bb.append(el("span", "t", new Date(m.at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })));
     if (m.replies) {
       const th = el("button", "thr mono", DK.open[m.ts] ? "Hide replies" : m.replies + (m.replies === 1 ? " reply" : " replies")); th.type = "button";
       th.onclick = async () => { if (DK.open[m.ts]) { delete DK.open[m.ts]; return deskDraw(); } th.textContent = "Loading..."; try { DK.open[m.ts] = demo ? [{ ts: "1", me: true, text: "Can you send me the PDF?", at: m.at, files: [], replies: 0 }, { ts: "2", me: false, text: "It's attached above.", at: m.at, files: [], replies: 0 }] : (await (await fetch(API + "?desk=" + DK.id + "&ts=" + m.ts + "&" + AUTH)).json()).messages || []; } catch { DK.open[m.ts] = []; } deskDraw(); };
       bb.append(th);
-      if (DK.open[m.ts]) { const tr = el("div", "thread"); let p = null; for (const r of DK.open[m.ts]) { tr.append(deskBubble({ ...r, replies: 0 }, p, who)); p = r.me; } bb.append(tr); }
+      if (DK.open[m.ts]) { // older Slack threads: their replies read as replies to this message, in the conversation
+        row.append(bb); const wrap = el("div", "bmw" + (m.me ? " me" : "")); wrap.append(row); let p = m.me;
+        for (const r of DK.open[m.ts]) { wrap.append(deskBubble({ ...r, replies: 0, text: qLine(m.me ? "you" : (tmById(who) || {}).name || "them", deskPlain(text)) + r.text }, p, who)); p = r.me; }
+        return wrap;
+      }
     }
     row.append(bb); return row;
   }
@@ -4983,8 +5094,9 @@
       ms.append(deskBubble(m, prev, DK.id)); prev = m.me;
     }
     if (!DK.msgs.length) ms.append(el("div", "clear", "Nothing here yet. Say hi."));
+    lvExtras(ms, DK.msgs.filter((m) => !m.wait), (m) => m.me);
     { const last = DK.msgs[DK.msgs.length - 1]; if ((DK.busy || DK.msgs.some((m) => m.wait)) && last && last.me) ms.append(etaEl(DK.id, Date.parse(last.at) || Date.now(), etaGuess(DK.msgs, (m) => m.me, (m) => !m.me))); }
-    tmSeen(DK.id, DK.msgs);
+    tmSeen(DK.id, DK.msgs); lvSeen(DK.msgs);
     if (atBottom) requestAnimationFrame(() => scrollTo(0, document.body.scrollHeight));
   }
   // Attachments wait under the box until sent.
@@ -5010,14 +5122,16 @@
     bcFiles();
   };
   async function deskSend(id) {
-    const inp = $("buin"), text = inp.value.trim(), files = TD_FILES.filter((f) => f.path).map((f) => ({ path: f.path, name: f.name }));
+    const inp = $("buin"), text = rpWrap(inp.value.trim()), files = TD_FILES.filter((f) => f.path).map((f) => ({ path: f.path, name: f.name }));
     if (!text && !files.length) return; if (TD_FILES.some((f) => !f.path && !f.err)) return toast("Still uploading.");
     const wait = { ts: String(Date.now() / 1000), me: true, wait: true, text, at: new Date().toISOString(), files: files.map((f) => ({ name: f.name, path: f.path })), replies: 0 };
-    DK.msgs.push(wait); inp.value = ""; TD_FILES = []; bcFiles(); deskDraw(true);
+    DK.msgs.push(wait); inp.value = ""; TD_FILES = []; bcFiles(); rpSet(null); lvTyping(false); deskDraw(true);
+    if (demo && !tmBot(id)) { wait.wait = false; deskDraw(true); return; }
     if (demo) { setTimeout(() => { wait.wait = false; DK.msgs.push({ ts: String(Date.now() / 1000), me: false, text: "Got it. (Sample answer.)", at: new Date().toISOString(), files: [], replies: 0 }); deskDraw(true); }, 1200); return; }
     try {
       const r = await fetch(API + "?desk=" + id + "&" + AUTH, { method: "POST", body: JSON.stringify({ text, files }) }); const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || "That didn't send.");
+      if (!tmBot(id)) { wait.wait = false; wait.ts = j.ts || wait.ts; deskDraw(true); return deskTick(); } // a person: no one is "working"
       DK.busy = true; deskTick();
     } catch (e) { DK.msgs = DK.msgs.filter((m) => m !== wait); inp.value = text; deskDraw(); toast(e.message); }
   }
@@ -5114,42 +5228,47 @@
   }
   function buRoomLive(box, id) {
     const r = rmById(id) || { id, name: (RM_META[id] || [id])[0], blurb: "", bots: [], people: [] };
-    const h = el("div", "burh"), back = el("button", "back", "\u2190"); back.setAttribute("aria-label", "Back"); back.onclick = () => { RM = null; clearTimeout(rmT); BU.room = null; buDraw(); };
+    const h = el("div", "burh"), back = el("button", "back", "\u2190"); back.setAttribute("aria-label", "Back"); back.onclick = () => { RM = null; clearTimeout(rmT); lvStop(); rpSet(null); BU.room = null; buDraw(); };
     const tt = el("div", "tt"); tt.append(el("b", "", r.name), el("div", "sub", r.blurb)); h.append(back, tt, rmFaces(r)); box.append(h);
     const ms = el("div", "bms"); ms.id = "rmlog"; box.append(ms);
     if (!RM || RM.id !== id) { RM = { id, msgs: store.get("bureau.room." + id) || [], busy: false, open: {}, reply: null, ro: id === "reports" }; TD_FILES = []; }
-    rmDraw();
+    rmDraw(); lvStart("room:" + id, () => rmDraw());
     if (!RM.ro) {
-      const f = $("bucomp"), inp = $("buin"); f.style.display = "flex"; inp.value = ""; rmPlaceholder(); bcFiles();
+      const f = $("bucomp"), inp = $("buin"); f.style.display = "flex"; inp.value = ""; rpSet(null); rmPlaceholder(); bcFiles();
       f.onsubmit = (e) => { e.preventDefault(); rmSend(id); };
       box.style.paddingBottom = "90px";
     }
     rmLoad(id).then((j) => { if (!RM || RM.id !== id) return; RM.msgs = j.messages; RM.busy = j.busy; store.set("bureau.room." + id, j.messages.slice(-40)); rmDraw(true); rmTick(); })
       .catch((e) => { if (RM && RM.id === id && !RM.msgs.length) { ms.innerHTML = ""; ms.append(el("div", "clear", e.message)); } rmTick(); });
   }
-  const rmPlaceholder = () => { const r = rmById(RM.id); $("buin").placeholder = RM.reply ? "Reply in thread" : "Message " + (r ? r.name : "the room") + " \u00b7 @ anyone"; $("rmreply").style.display = RM.reply ? "flex" : "none"; };
+  const rmPlaceholder = () => { const r = rmById(RM.id); $("buin").placeholder = "Message " + (r ? r.name : "the room") + " \u00b7 @ anyone"; };
   function rmBubble(m, prev, inThread) {
     const me = m.who === (ME ? ME.id : "zach"), w = who2(m.who), row = el("div", "bm" + (me ? " me" : "") + (prev === m.who ? " cont" : "") + (m.wait ? " wait" : ""));
     if (!me) row.append(tmAvatar(w));
     const bb = el("div", "bb");
     if (!me && prev !== m.who) { const wh = el("div", "who"); wh.append(el("b", "", w.name || "Someone"), el("span", "", new Date(m.at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }))); bb.append(wh); }
-    const files = deskFiles(m.text).concat(m.files || []), text = String(m.text || "").replace(FILE_RE, "").trim();
+    const files = deskFiles(m.text).concat(m.files || []), qp = qParse(String(m.text || "").replace(FILE_RE, "").trim()), text = qp.body;
+    if (qp.quote) bb.append(qEl(qp.quote));
     if (text) { const tx = el("div", "tx"); tx.innerHTML = rmFmt(text); if (RM.id === "alerts" && !me && !inThread) tx.prepend(el("span", "alert", "ALERT")); bb.append(tx); }
+    rxOn(row, bb, "room:" + RM.id, m.ts);
+    if (!m.wait && !RM.ro) msgHold(bb, { conv: "room:" + RM.id, ts: m.ts, me, who: me ? "you" : w.name || "them", text, redraw: () => rmDraw() });
+    else if (!m.wait) msgHold(bb, { conv: "room:" + RM.id, ts: m.ts, me, who: w.name, text, noReply: true, redraw: () => rmDraw() });
     if (files.length) { const fl = el("div", "fls"); for (const x of files) fl.append(x.url ? pdfRow(x) : fileChip(x)); bb.append(fl); }
     if (me) bb.append(el("span", "t", new Date(m.at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })));
-    if (!inThread && !RM.ro && !m.wait) {
-      const open = RM.open[m.ts], th = el("button", "thr mono", open ? "Hide replies" : m.replies ? m.replies + (m.replies === 1 ? " reply" : " replies") : "Reply"); th.type = "button";
+    // Older Slack threads: "2 replies" shows them in the conversation as replies to this message. New replies are
+    // made by holding a message (Reply), the way iMessage does.
+    if (!inThread && !RM.ro && !m.wait && m.replies) {
+      const open = RM.open[m.ts], th = el("button", "thr mono", open ? "Hide replies" : m.replies + (m.replies === 1 ? " reply" : " replies")); th.type = "button";
       th.onclick = async () => {
-        if (open) { delete RM.open[m.ts]; if (RM.reply === m.ts) { RM.reply = null; rmPlaceholder(); } return rmDraw(); }
-        RM.reply = m.ts; rmPlaceholder(); $("buin").focus();
-        if (m.replies) { th.textContent = "Loading..."; try { RM.open[m.ts] = (await rmLoad(RM.id, m.ts)).messages.slice(1); } catch { RM.open[m.ts] = []; } } else RM.open[m.ts] = [];
+        if (open) { delete RM.open[m.ts]; return rmDraw(); }
+        th.textContent = "Loading..."; try { RM.open[m.ts] = (await rmLoad(RM.id, m.ts)).messages.slice(1); } catch { RM.open[m.ts] = []; }
         rmDraw();
       };
       bb.append(th);
-      if (open) { // the replies sit under the message, outside its bubble, indented
-        row.append(bb); const wrap = el("div", "bmw" + (me ? " me" : "")), tr = el("div", "thread rmthr"); let p = null;
-        for (const x of open) { tr.append(rmBubble(x, p, true)); p = x.who; }
-        if (RM.reply === m.ts) tr.append(el("div", "mono thrnote", "Replying in this thread")); wrap.append(row, tr); return wrap;
+      if (open) {
+        row.append(bb); const wrap = el("div", "bmw" + (me ? " me" : "")); wrap.append(row); let p = m.who;
+        for (const x of open) { wrap.append(rmBubble({ ...x, replies: 0, text: qLine(me ? "you" : w.name || "them", deskPlain(text)) + x.text }, p, true)); p = x.who; }
+        return wrap;
       }
     }
     row.append(bb); return row;
@@ -5189,6 +5308,8 @@
       ms.append(rmBubble(m, prev)); prev = m.who;
     }
     if (!list.length) ms.append(el("div", "clear", RM.ro ? "No reports yet." : "Quiet in here."));
+    if (!RM.ro) lvExtras(ms, RM.msgs.filter((m) => !m.wait), (m) => m.who === (ME ? ME.id : "zach"));
+    lvSeen(RM.msgs);
     // A bot that is answering shows its bar; people talking to each other show nothing until someone types.
     { const me = ME ? ME.id : "zach", who = (RM.answering || [])[0], last = RM.msgs[RM.msgs.length - 1];
       if (who && (RM.busy || RM.msgs.some((m) => m.wait)) && last && last.who === me) ms.append(etaEl(who, Date.parse(last.at) || Date.now(), etaGuess(RM.msgs, (m) => m.who === me, (m) => m.who === who))); }
@@ -5197,12 +5318,12 @@
     if (atBottom && !RM.ro) requestAnimationFrame(() => scrollTo(0, document.body.scrollHeight));
   }
   async function rmSend(id) {
-    const inp = $("buin"), text = inp.value.trim(), files = TD_FILES.filter((f) => f.path).map((f) => ({ path: f.path, name: f.name }));
+    const inp = $("buin"), text = rpWrap(inp.value.trim()), files = TD_FILES.filter((f) => f.path).map((f) => ({ path: f.path, name: f.name }));
     if (!text && !files.length) return; if (TD_FILES.some((f) => !f.path && !f.err)) return toast("Still uploading.");
-    const thread = RM.reply, me = ME ? ME.id : "zach", wait = { ts: String(Date.now() / 1000), who: me, label: true, wait: true, text, at: new Date().toISOString(), files: files.map((f) => ({ name: f.name, path: f.path })), replies: 0 };
+    const thread = null, me = ME ? ME.id : "zach", wait = { ts: String(Date.now() / 1000), who: me, label: true, wait: true, text, at: new Date().toISOString(), files: files.map((f) => ({ name: f.name, path: f.path })), replies: 0 };
     if (thread) (RM.open[thread] = RM.open[thread] || []).push(wait); else RM.msgs.push(wait);
-    inp.value = ""; TD_FILES = []; bcFiles(); rmAt(false); rmDraw(true);
-    if (demo) { setTimeout(() => { wait.wait = false; const who = (/@(teller|dex|thursday|sol)\b/i.exec(text) || [, "sol"])[1].toLowerCase(); const ans = { ts: String(Date.now() / 1000), who, label: false, text: "On it. (Sample answer.)", at: new Date().toISOString(), files: [], replies: 0 }; if (thread) RM.open[thread].push(ans); else RM.msgs.push(ans); rmDraw(true); }, 1200); return; }
+    inp.value = ""; TD_FILES = []; bcFiles(); rmAt(false); rpSet(null); lvTyping(false); rmDraw(true);
+    if (demo) { setTimeout(() => { wait.wait = false; const who = (/^> Replying to (Teller|Dex|Thursday|Sol):/.exec(text) || /@(teller|dex|thursday|sol)\b/i.exec(text) || [, "sol"])[1].toLowerCase(); const ans = { ts: String(Date.now() / 1000), who, label: false, text: "On it. (Sample answer.)", at: new Date().toISOString(), files: [], replies: 0 }; if (thread) RM.open[thread].push(ans); else RM.msgs.push(ans); rmDraw(true); }, 1200); return; }
     try {
       const r = await fetch(API + "?room=" + id + "&" + AUTH, { method: "POST", body: JSON.stringify({ text, files, thread_ts: thread }) }); const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || "That didn't send.");
@@ -5215,6 +5336,7 @@
   // @ TAGS: typing @ opens a short list of everyone in the room but you, narrowed as you type. Tap one, or on a
   // computer use the arrow keys and Enter or Tab.
   let AT = { list: [], i: 0 };
+  const FULL_NAME = { zach: "Zach Knell", sam: "Sam Egan" };
   function rmAt(show) {
     const box = $("buat"); if (!show || !RM || RM.ro) { box.style.display = "none"; AT.list = []; return; }
     const r = rmById(RM.id), v = $("buin").value, at = /(^|\s)@(\w*)$/.exec(v.slice(0, $("buin").selectionStart || v.length));
@@ -5223,15 +5345,14 @@
     const list = [...(r ? r.people : []), ...(r ? r.bots : [])].filter((w) => w !== me).map(who2).filter((w) => !q || w.name.toLowerCase().startsWith(q) || (BU_WHO[w.id] || "").toLowerCase().startsWith(q));
     if (!list.length) { box.style.display = "none"; AT.list = []; return; }
     if (AT.q !== q) AT.i = 0; AT = { list, i: Math.min(AT.i, list.length - 1), q };
-    box.innerHTML = ""; box.append(el("div", "athd mono", "Tag someone in " + (r ? r.name : "this room")));
+    // A strip of suggestions right above the box: each one's full name, as a suggestion, not an echo of the typing.
+    box.innerHTML = ""; box.setAttribute("aria-label", "Tag someone in " + (r ? r.name : "this room"));
     list.forEach((w, k) => {
       const b = el("button", "atpick" + (k === AT.i ? " on" : "")); b.type = "button"; b.setAttribute("role", "option");
-      const nm = el("b"), full = w.name; nm.append(el("u", "", full.slice(0, q.length)), document.createTextNode(full.slice(q.length)));
-      const tx = el("span", "att"); tx.append(nm, el("span", "atr", w.title || (w.bot ? "Bot" : "")));
-      b.append(tmAvatar(w), tx); b.onmousedown = (e) => e.preventDefault(); b.onclick = () => atPick(w);
+      b.append(tmAvatar(w), el("b", "", FULL_NAME[w.id] || w.name)); b.onmousedown = (e) => e.preventDefault(); b.onclick = () => atPick(w);
       box.append(b);
     });
-    box.style.display = "grid";
+    box.style.display = "flex";
   }
   function atPick(w) {
     const i = $("buin"), pos = i.selectionStart || i.value.length, before = i.value.slice(0, pos).replace(/@(\w*)$/, "@" + (BU_WHO[w.id] || w.name) + " ");
@@ -5239,12 +5360,142 @@
   }
   $("buin").addEventListener("keydown", (e) => {
     if (!AT.list.length || $("buat").style.display === "none") return;
-    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); AT.i = (AT.i + (e.key === "ArrowDown" ? 1 : -1) + AT.list.length) % AT.list.length; rmAt(true); }
+    if (/^Arrow(Down|Up|Left|Right)$/.test(e.key)) { e.preventDefault(); AT.i = (AT.i + (/Down|Right/.test(e.key) ? 1 : -1) + AT.list.length) % AT.list.length; rmAt(true); }
     else if (e.key === "Enter" || e.key === "Tab") { e.preventDefault(); atPick(AT.list[AT.i]); }
     else if (e.key === "Escape") { e.preventDefault(); rmAt(false); }
   });
   $("buin").addEventListener("input", () => rmAt(true));
-  $("rmreplyx").onclick = () => { if (RM) { RM.reply = null; rmPlaceholder(); } };
+  $("rmreplyx").onclick = () => rpSet(null);
+  $("chreplyx").onclick = () => rpSet(null);
+
+  // ---------- TALKING LIKE iMESSAGE (Zach, Dec 18; solari/talk.ts) ----------
+  // A reply starts with one quote line: > Replying to Teller: "what they said". It shows as a quote above the words;
+  // a bot reads the same line, and in a room the bot it quotes answers.
+  const Q_RE = /^> Replying to ([^:\n]{1,40}): "([^\n]*)"\n?/;
+  const qParse = (t) => { const m = Q_RE.exec(String(t || "")); return m ? { quote: { who: m[1], snip: m[2] }, body: String(t).slice(m[0].length).trim() } : { quote: null, body: String(t || "").trim() }; };
+  const qSnip = (t) => { const x = deskPlain(qParse(t).body).replace(/"/g, "'"); return x.length > 90 ? x.slice(0, 88).trim() + "..." : x; };
+  const qLine = (who, text) => '> Replying to ' + who + ': "' + qSnip(text) + '"\n';
+  function qEl(q) {
+    const b = el("button", "bq"); b.type = "button"; b.append(el("b", "", q.who === "you" ? "You" : q.who), el("span", "", q.snip));
+    b.onclick = (e) => { // tap the quote: go to the message it quotes
+      e.stopPropagation(); const want = q.snip.replace(/\.\.\.$/, "").slice(0, 40); if (!want) return;
+      const hit = [...document.querySelectorAll(".screen.on .bb .tx, .screen.on .bub .tx")].find((x) => x.textContent.replace(/"/g, "'").replace(/\s+/g, " ").trim().startsWith(want));
+      if (hit) { const bub = hit.closest(".bb, .bub"); bub.scrollIntoView({ block: "center", behavior: "smooth" }); bub.classList.remove("flash"); void bub.offsetWidth; bub.classList.add("flash"); }
+    };
+    return b;
+  }
+  // What he is answering: shown above the box until he sends or taps the x.
+  let RP = null;
+  function rpSet(r) {
+    RP = r; const where = r && r.conv === "sol" ? "ch" : "rm";
+    for (const k of ["rm", "ch"]) { $(k + "reply").style.display = r && where === k ? "flex" : "none"; }
+    if (r) { $(where + "replyq").textContent = "Replying to " + (r.who === "you" ? "yourself" : r.who) + ": " + r.snip; $(where === "ch" ? "chin" : "buin").focus(); }
+  }
+  const rpWrap = (text) => RP && text ? '> Replying to ' + RP.who + ': "' + RP.snip + '"\n' + text : text;
+
+  // Reactions: 3iM's own marks. One per person per message; tapping the same one again takes it off.
+  const RXS = ["mark", "heart", "up", "ha", "bang", "q"];
+  const RX_SVG = { mark: '<svg viewBox="0 0 24 24"><path d="M12 2.5 21.5 12 12 21.5 2.5 12z"/></svg>', heart: '<svg viewBox="0 0 24 24"><path d="M12 20.5s-8-4.9-8-11A4.5 4.5 0 0 1 12 6.6a4.5 4.5 0 0 1 8 2.9c0 6.1-8 11-8 11z"/></svg>',
+    up: '<svg viewBox="0 0 24 24"><path d="M3 10.5h3.5V21H3zM8.5 21h8.2a2.3 2.3 0 0 0 2.2-1.8l1.5-6.4A2.2 2.2 0 0 0 18.2 10H14l.8-3.9A2 2 0 0 0 12.9 3.6L8.5 10z"/></svg>' };
+  const RX_TXT = { ha: "HA", bang: "!!", q: "?" }, RX_SAY = { mark: "3iM", heart: "Love", up: "Like", ha: "Ha", bang: "Wow", q: "Question" };
+  function rxGlyph(k) { const g = el("span", "rxg rx-" + k); if (RX_TXT[k]) g.textContent = RX_TXT[k]; else g.innerHTML = RX_SVG[k]; return g; }
+  let REACT = store.get("bureau.react." + (ME ? ME.id : "")) || {};
+  function rxOn(row, bb, conv, ts) {
+    const on = (REACT[conv] || {})[ts]; if (!on || !Object.keys(on).length) return;
+    const me = ME ? ME.id : "zach", by = {}; for (const [p, k] of Object.entries(on)) (by[k] = by[k] || []).push(p);
+    const b = el("span", "rxb"); b.setAttribute("aria-label", Object.entries(by).map(([k, ps]) => RX_SAY[k] + " from " + ps.map((p) => p === me ? "you" : BU_WHO[p] || p).join(" and ")).join(", "));
+    for (const [k, ps] of Object.entries(by)) { const g = rxGlyph(k); if (ps.includes(me)) g.classList.add("mine"); b.append(g); if (ps.length > 1) b.append(el("span", "n", String(ps.length))); }
+    bb.append(b); row.classList.add("rx");
+  }
+  async function rxSet(conv, ts, kind, redraw) {
+    const me = ME ? ME.id : "zach", all = REACT[conv] = REACT[conv] || {}, on = all[ts] = all[ts] || {};
+    if (on[me] === kind) delete on[me]; else on[me] = kind; redraw();
+    store.set("bureau.react." + me, REACT);
+    if (demo) return;
+    try { const r = await fetch(API + "?react=1&" + AUTH, { method: "POST", body: JSON.stringify({ conv, ts, kind }) }); const j = await r.json(); if (r.ok && j.reactions) { REACT[conv] = j.reactions; redraw(); } else throw new Error(j.error); }
+    catch (e) { toast((e && e.message) || "That reaction didn't save."); }
+  }
+
+  // HOLD A MESSAGE: it lifts, with the reactions above and Reply and Copy below. On a computer, right-click.
+  function msgHold(node, info) {
+    let t = null, x0 = 0, y0 = 0;
+    const cancel = () => { clearTimeout(t); t = null; };
+    node.addEventListener("pointerdown", (e) => { if (e.button > 0 || e.target.closest("a, .fchip, .bq, .thr, .pdfsh")) return; x0 = e.clientX; y0 = e.clientY; cancel(); t = setTimeout(() => { t = null; holdOpen(node, info); }, 430); });
+    node.addEventListener("pointermove", (e) => { if (t && Math.hypot(e.clientX - x0, e.clientY - y0) > 9) cancel(); });
+    for (const k of ["pointerup", "pointercancel", "pointerleave"]) node.addEventListener(k, cancel);
+    node.addEventListener("contextmenu", (e) => { e.preventDefault(); cancel(); holdOpen(node, info); });
+  }
+  function holdOpen(node, info) {
+    if (navigator.vibrate) try { navigator.vibrate(8); } catch {}
+    const H = $("mhold"), r = node.getBoundingClientRect(), me = ME ? ME.id : "zach", mine = ((REACT[info.conv] || {})[info.ts] || {})[me];
+    H.querySelectorAll(".mhbox").forEach((x) => x.remove());
+    const box = el("div", "mhbox" + (info.me ? " me" : "")), bar = el("div", "rxbar"), prev = el("div", "mhprev"), menu = el("div", "mhmenu");
+    for (const k of RXS) { const b = el("button", k === mine ? "on" : ""); b.type = "button"; b.setAttribute("aria-label", RX_SAY[k]); b.append(rxGlyph(k)); b.onclick = () => { close(); rxSet(info.conv, info.ts, k, info.redraw); }; bar.append(b); }
+    const clone = node.cloneNode(true); clone.querySelectorAll(".rxb").forEach((x) => x.remove()); clone.style.width = r.width + "px";
+    if (node.classList.contains("bb")) { const w = el("div", "bm" + (info.me ? " me" : "")); w.style.maxWidth = "100%"; w.append(clone); prev.append(w); } else prev.append(clone);
+    const IC = { reply: '<svg viewBox="0 0 24 24"><path d="M9 7 4 12l5 5M4 12h10a6 6 0 0 1 6 6"/></svg>', copy: '<svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>' };
+    const item = (label, icon, fn) => { const b = el("button"); b.type = "button"; b.append(el("span", "", label)); const i = el("span"); i.innerHTML = icon; b.append(i); b.onclick = () => { close(); fn(); }; menu.append(b); };
+    if (!info.noReply) item("Reply", IC.reply, () => rpSet({ conv: info.conv, who: info.who, snip: qSnip(info.text) || "a file" }));
+    item("Copy", IC.copy, async () => { try { await navigator.clipboard.writeText(deskPlain(info.text)); toast("Copied."); } catch { toast("Couldn't copy that."); } });
+    box.append(bar, prev, menu); H.append(box);
+    const hgt = 62 + r.height + 20 + menu.childElementCount * 50, top = Math.max(safe.top + 12, Math.min(innerHeight - hgt - 16 - safe.bottom, r.top - 62));
+    box.style.top = top + "px";
+    function close() { H.classList.remove("on"); H.onclick = null; }
+    // The finger that opened it lifts here too, and that lift must not close it.
+    let armed = false; const arm = () => { armed = true; };
+    addEventListener("pointerup", () => setTimeout(arm, 90), { once: true, capture: true }); setTimeout(arm, 2500);
+    H.classList.add("on");
+    H.onclick = (e) => { if (!armed) return; if (e.target === H || e.target.classList.contains("mhbg") || e.target === box) close(); };
+  }
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("mhold").classList.contains("on")) $("mhold").classList.remove("on"); });
+
+  // TYPING AND READ RECEIPTS, between people only (Zach and Sam). Each open conversation asks every few seconds who is
+  // typing and how far the others have read; reactions come with it.
+  const dkConv = (id) => id === "sam" || id === "zach" ? "pdm" : "desk:" + id;
+  const tmBot = (id) => !!BU_MARK[id] && id !== "sam" && id !== "zach";
+  const lvPeople = (conv) => { const me = ME ? ME.id : "zach"; if (conv === "pdm") return [me === "zach" ? "sam" : "zach"]; if (conv.startsWith("room:")) { const r = rmById(conv.slice(5)); return ((r && r.people) || []).filter((p) => p !== me); } return []; };
+  let LV = { conv: null, typing: [], seen: {}, t: null, sentSeen: 0, sentType: 0, redraw: null };
+  function lvStop() { clearTimeout(LV.t); LV = { conv: null, typing: [], seen: {}, t: null, sentSeen: 0, sentType: 0, redraw: null }; }
+  async function lvPoll() {
+    clearTimeout(LV.t); const conv = LV.conv; if (!conv) return;
+    if (!demo && !document.hidden) try {
+      const r = await fetch(API + "?live=" + encodeURIComponent(conv) + "&" + AUTH); const j = await r.json();
+      if (r.ok && LV.conv === conv) {
+        const was = JSON.stringify([LV.typing, LV.seen, REACT[conv] || {}]);
+        LV.typing = j.typing || []; LV.seen = j.seen || {}; REACT[conv] = j.reactions || {};
+        if (JSON.stringify([LV.typing, LV.seen, REACT[conv]]) !== was && LV.redraw) LV.redraw();
+      }
+    } catch {}
+    if (LV.conv === conv) LV.t = setTimeout(lvPoll, lvPeople(conv).length ? 2500 : 15000);
+  }
+  function lvStart(conv, redraw) { if (LV.conv === conv) { LV.redraw = redraw; return; } lvStop(); LV.conv = conv; LV.redraw = redraw; lvPoll(); }
+  const lvPost = (b) => { if (demo || !LV.conv) return; fetch(API + "?live=" + encodeURIComponent(LV.conv) + "&" + AUTH, { method: "POST", body: JSON.stringify(b) }).catch(() => {}); };
+  function lvTyping(on) {
+    if (!LV.conv || !lvPeople(LV.conv).length) return;
+    if (on && Date.now() - LV.sentType < 2500) return; if (!on && !LV.sentType) return;
+    LV.sentType = on ? Date.now() : 0; lvPost({ typing: !!on });
+  }
+  function lvSeen(msgs) {
+    if (!LV.conv || !lvPeople(LV.conv).length || document.hidden) return;
+    const top = msgs.filter((m) => !m.wait).reduce((a, m) => Math.max(a, +m.ts || 0), 0);
+    if (top > LV.sentSeen) { LV.sentSeen = top; lvPost({ seen: String(top) }); }
+  }
+  // Under your last message: Read (a direct conversation) or Seen by (a room), once the other person has seen it.
+  // Then anyone typing, as dots with their face.
+  function lvExtras(ms, msgs, isMine) {
+    const ppl = lvPeople(LV.conv || ""); if (!ppl.length) return;
+    const last = msgs[msgs.length - 1];
+    if (last && isMine(last)) {
+      const saw = ppl.filter((p) => LV.seen[p] && +LV.seen[p].ts >= +last.ts);
+      if (LV.conv === "pdm") ms.append(el("div", "rcpt", saw.length ? "Read " + new Date(LV.seen[saw[0]].at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) : "Delivered"));
+      else if (saw.length) ms.append(el("div", "rcpt", "Seen by " + saw.map((p) => BU_WHO[p] || p).join(" and ")));
+    }
+    for (const p of LV.typing.filter((x) => ppl.includes(x))) {
+      const row = el("div", "ptype"), d = el("div", "chtype on"); d.setAttribute("aria-label", (BU_WHO[p] || p) + " is typing"); d.append(el("i"), el("i"), el("i"));
+      row.append(tmAvatar(who2(p)), d); ms.append(row);
+    }
+  }
+  $("buin").addEventListener("input", () => { if ($("buin").value.trim()) lvTyping(true); else lvTyping(false); });
 
   // How long a bot usually takes to answer him, from the conversation itself: the time between his message and the
   // bot's next one, the middle of the last eight (an answer that took over ten minutes doesn't count).
@@ -5289,8 +5540,12 @@
     for (const m of CH) {
       const d = new Date(m.at), dk = d.toLocaleDateString("en-CA");
       if (dk !== day) { day = dk; log.append(el("div", "chday", dk === new Date().toLocaleDateString("en-CA") ? "Today" : d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }))); }
-      const b = el("div", "bub " + (m.me ? "me" : "sol") + (m.wait ? " wait" : "")); b.innerHTML = chFmt(m.text);
+      const b = el("div", "bub " + (m.me ? "me" : "sol") + (m.wait ? " wait" : "")), files = deskFiles(m.text).concat(m.files || []), qp = qParse(String(m.text || "").replace(FILE_RE, "").trim());
+      if (qp.quote) b.append(qEl(qp.quote));
+      if (qp.body) { const tx = el("span", "tx"); tx.innerHTML = chFmt(qp.body); b.append(tx); }
+      if (files.length) { const fl = el("div", "fls"); for (const x of files) fl.append(fileChip(x)); b.append(fl); }
       b.append(el("span", "t", d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }))); log.append(b);
+      if (m.id && !m.wait) { rxOn(b, b, "sol", String(m.id)); msgHold(b, { conv: "sol", ts: String(m.id), me: m.me, who: m.me ? "you" : "Sol", text: qp.body, redraw: () => chDraw() }); }
     }
     if (atBottom && $("sol").classList.contains("on")) requestAnimationFrame(() => scrollTo(0, document.body.scrollHeight));
     try { sbDraw(); } catch {}
@@ -5341,6 +5596,7 @@
     try { const j = await chFetch(); CH = j.messages; chLast = CH.length ? CH[CH.length - 1].id : 0; chPrimed = true; try { localStorage.setItem("bureau.chat", JSON.stringify(CH.slice(-60))); } catch {} } catch {}
   }
   async function solOpen(first) {
+    if (!demo) fetch(API + "?live=sol&" + AUTH).then((r) => r.json()).then((j) => { if (j && j.reactions) { REACT.sol = j.reactions; chDraw(); } }).catch(() => {});
     { const cur = (document.querySelector(".screen.on") || {}).id; if (cur && cur !== "sol" && cur !== "load") SOL_PREV = { id: cur, hash: location.hash, scope: $("scope").textContent, y: scrollY }; }
     try { sbHide(true); } catch {}
     chOpen = true; $("scope").textContent = "Sol"; history.replaceState(null, "", "#sol");
@@ -5357,20 +5613,46 @@
     if (first) chSend(first);
   }
   async function chSend(text, bar) {
-    text = String(text || "").trim(); if (!text) return;
+    const files = bar ? [] : CH_FILES.filter((f) => f.path).map((f) => ({ path: f.path, name: f.name }));
+    text = String(text || "").trim(); if (!text && !files.length) return;
+    if (!bar && CH_FILES.some((f) => !f.path && !f.err)) return toast("Still uploading.");
+    if (!bar) text = rpWrap(text);
     const inp = $(bar ? "sbin" : "chin"), grow = bar ? sbGrow : chGrow;
-    CH.push({ id: 0, me: true, wait: true, text, at: new Date().toISOString() }); chDraw(!bar);
-    inp.value = ""; grow();
+    CH.push({ id: 0, me: true, wait: true, text, files, at: new Date().toISOString() }); chDraw(!bar);
+    inp.value = ""; grow(); if (!bar) { CH_FILES = []; chFilesDraw(); rpSet(null); }
     chUntil = Date.now() + 4 * 60e3; chBusy(true);
     if (demo) { setTimeout(() => { CH[CH.length - 1].wait = false; CH.push({ id: Date.now(), me: false, text: "Got it. (Sample answer: in the real app this is Sol.)", at: new Date().toISOString() }); chBusy(false); chDraw(!bar); }, 1400); return; }
     try {
-      const r = await fetch(API + "?k=" + encodeURIComponent(key), { method: "POST", body: JSON.stringify({ chat: text }) });
+      const r = await fetch(API + "?k=" + encodeURIComponent(key), { method: "POST", body: JSON.stringify({ chat: text, files }) });
       const j = await r.json().catch(() => null);
       if (!r.ok || !j || !j.ok) throw new Error((j && j.error) || "That didn't send.");
     } catch (e) { CH = CH.filter((m) => !(m.wait && m.text === text)); chDraw(); inp.value = text; grow(); chUntil = 0; chBusy(false); toast(e.message || "That didn't send."); return; }
     clearTimeout(chPoll); chPoll = setTimeout(chTick, 1500);
   }
-  function chGrow() { const t = $("chin"); t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 160) + "px"; $("chsend").disabled = !t.value.trim(); }
+  function chGrow() { const t = $("chin"); t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 160) + "px"; $("chsend").disabled = !t.value.trim() && !CH_FILES.some((f) => f.path); }
+  // Files for Sol (Zach, Dec 18: her chat had no way to attach). They upload as soon as they are picked, wait above
+  // the box, and go with the next message; she reads them (_shared/brain.ts).
+  let CH_FILES = [];
+  function chFilesDraw() {
+    const box = $("chfiles"); box.innerHTML = "";
+    for (const f of CH_FILES) {
+      const c = el("span", "pend"), x = el("button", "", "\u00d7"); x.type = "button"; x.setAttribute("aria-label", "Remove " + f.name);
+      x.onclick = () => { CH_FILES = CH_FILES.filter((y) => y !== f); chFilesDraw(); };
+      c.append(el("span", "fn", f.name), el("span", "mono", f.err ? "Failed" : f.path ? "Ready" : Math.round((f.p || 0) * 100) + "%"), x); box.append(c);
+    }
+    box.style.display = CH_FILES.length ? "flex" : "none"; chGrow();
+  }
+  $("chatt").onclick = () => $("chfile").click();
+  $("chfile").onchange = () => {
+    const list = [...($("chfile").files || [])]; $("chfile").value = "";
+    for (const file of list) {
+      const f = { name: file.name, p: 0 }; CH_FILES.push(f);
+      if (file.size > MAX_FILE) { f.err = true; toast(file.name + " is over 50 MB."); continue; }
+      if (demo) { f.path = "files/demo/" + file.name; continue; }
+      fileUp(file, "file", (p) => { f.p = p; chFilesDraw(); }).then((up) => { f.path = up.path; chFilesDraw(); }).catch((e) => { f.err = true; toast(e.message); chFilesDraw(); });
+    }
+    chFilesDraw();
+  };
   $("chin").oninput = chGrow;
   // Enter sends on a computer; on a phone the return key makes a new line and the arrow sends.
   $("chin").onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey && matchMedia("(hover: hover)").matches) { e.preventDefault(); chSend($("chin").value); } };
@@ -5597,7 +5879,7 @@
     return [x[spot[1]], y[spot[0]]];
   }
   const fabSet = (x, y) => { FAB.style.left = x + "px"; FAB.style.top = y + "px"; FAB.style.right = "auto"; FAB.style.bottom = "auto"; };
-  const fabSpot = () => { const s = store.get("bureau.solfab.spot." + (ME ? ME.id : "")); return FAB_SPOTS.includes(s) ? s : "br"; };
+  const fabSpot = () => { const s = store.get("bureau.solfab.spot." + (ME ? ME.id : "")); return FAB_SPOTS.includes(s) ? s : "bm"; };
   function fabPlace() { const [x, y] = fabXY(fabSpot()); fabSet(x, y); }
   FAB.addEventListener("pointerdown", (e) => { fabDragged = false; const r = FAB.getBoundingClientRect(); fabD = { id: e.pointerId, x: e.clientX, y: e.clientY, ox: e.clientX - r.left, oy: e.clientY - r.top, moved: false }; try { FAB.setPointerCapture(e.pointerId); } catch {} });
   FAB.addEventListener("pointermove", (e) => {
@@ -5704,7 +5986,7 @@
   addEventListener("touchend", touchDone); addEventListener("touchcancel", touchDone);
 
   // A press and hold never starts the phone's text selection on the app's own controls (Zach, Dec 18).
-  document.addEventListener("selectstart", (e) => { const t = e.target && e.target.nodeType === 1 ? e.target : e.target && e.target.parentElement; if (t && t.closest && t.closest(".htile, .hgap, .tm, .room, .solfab, .dock, .burh, .hopt")) e.preventDefault(); });
+  document.addEventListener("selectstart", (e) => { const t = e.target && e.target.nodeType === 1 ? e.target : e.target && e.target.parentElement; if (!(t && t.closest && t.closest("input, textarea, [contenteditable=true]"))) e.preventDefault(); });
   // THE KEYBOARD (Zach, Dec 18: it "pushes the whole screen up"). The phone moves the page when the keyboard opens; the
   // app follows what the phone actually shows, so the header stays at the top and the message box sits right on the
   // keyboard. (The bar with the arrows and the checkmark is the phone's own; a web app can't remove it.)
