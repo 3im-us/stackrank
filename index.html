@@ -1213,9 +1213,18 @@
   .ptype { display: flex; gap: 10px; align-items: flex-end; } .ptype .chtype { display: flex; } .ptype .orb { width: 30px; height: 30px; font-size: 13px; }
   .rcpt { align-self: flex-end; margin: -2px 4px 0 0; font-family: var(--mono); font-size: 10px; opacity: .5; }
   /* Replying: what you are answering, above the box. */
-  .rmreply { display: none; max-width: 100%; } .rmreply .rq { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-  .chreply { display: none; align-items: center; gap: 8px; margin: 0 0 6px; padding: 6px 6px 6px 12px; border-radius: 99px; background: rgba(29,29,27,.86); color: #EDEBE8; font: 9.5px var(--mono); max-width: 100%; justify-self: start; }
-  .chreply .rq { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; } .chreply button { flex: none; width: 24px; height: 24px; border-radius: 50%; background: rgba(255,255,255,.12); color: inherit; }
+  /* What he is answering: a small card the width of the box, who and one line of what they said. Tap it to see the
+     message, tap the x or swipe it down to drop it. */
+  .bcw { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+  .rmreply, .chreply { display: none; align-items: center; gap: 10px; width: 100%; max-width: 100%; justify-self: stretch; box-sizing: border-box; padding: 8px 6px 8px 14px; border-radius: 18px;
+    background: var(--white); color: var(--ink); font: inherit; letter-spacing: 0; text-transform: none; box-shadow: 0 14px 32px -18px rgba(0,0,0,.45), 0 0 0 1px rgba(var(--ink-rgb),.06);
+    border-left: 3px solid var(--orange); animation: rpin .2s cubic-bezier(.2,.85,.2,1) both; touch-action: pan-x; }
+  .chreply { margin: 0 0 8px; }
+  @keyframes rpin { from { opacity: 0; transform: translateY(10px) scale(.98); } }
+  .rmreply .rq, .chreply .rq { flex: 1; min-width: 0; display: grid; gap: 1px; cursor: pointer; text-align: left; }
+  .rmreply .rq b, .chreply .rq b { font-size: 13px; font-weight: 500; color: var(--orange); }
+  .rmreply .rq span, .chreply .rq span { font-size: 14px; opacity: .7; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rmreply button, .chreply button { flex: none; width: 36px; height: 36px; border-radius: 50%; background: rgba(var(--ink-rgb),.07); color: var(--ink); font-size: 18px; display: grid; place-items: center; }
   /* Sol's chat takes files too. */
   .chbar .chatt { width: 50px; height: 50px; border-radius: 50%; background: var(--white); color: var(--ink); box-shadow: 0 18px 40px -24px rgba(var(--shadow-rgb),.35); }
   .chbar .chatt svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
@@ -1280,7 +1289,7 @@
     <div class="solbar" id="solbar"><button class="sbpeek glass" id="sbpeek" type="button" aria-label="Open the full chat"><span class="me" id="sbme"></span><span class="re" id="sbre"></span><span class="chtype" id="sbtype"><i></i><i></i><i></i></span><span class="more">Tap for the full chat</span></button>
       <form class="sbrow glass" id="sbrow"><button type="button" class="sbmin" id="sbmin" aria-label="Minimize Sol"><i></i></button><textarea id="sbin" rows="1" placeholder="Ask Sol" aria-label="Ask Sol" enterkeyhint="send"></textarea><button type="button" class="sbexp" id="sbexp" aria-label="Open the full chat"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button><button type="submit" class="sbsend" id="sbsend" aria-label="Send" disabled>&#8593;</button></form></div>
     <div class="ptr" id="ptr" aria-hidden="true"><svg viewBox="0 0 164 86"><ellipse class="lid" cx="82" cy="43" rx="81" ry="42"/><path class="pup" d="M82 25l18 18-18 18-18-18z"/></svg></div>
-    <nav class="dock" id="dock"></nav><form class="bucomp" id="bucomp" style="display:none"><div class="bcw"><div class="buat" id="buat"></div><div class="rmreply mono" id="rmreply"><span class="rq" id="rmreplyq">Replying</span><button type="button" id="rmreplyx" aria-label="Stop replying">×</button></div><div class="bufiles" id="bufiles"></div><div class="in"><button type="button" class="buatt" id="buatt" aria-label="Attach files"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><input id="buin" enterkeyhint="send" autocomplete="off"><input type="file" id="bufile" multiple hidden><button type="submit" id="busend" aria-label="Send">&#8593;</button></div></div></form>
+    <nav class="dock" id="dock"></nav><form class="bucomp" id="bucomp" style="display:none"><div class="bcw"><div class="buat" id="buat"></div><div class="rmreply mono" id="rmreply"><span class="rq" id="rmreplyq"></span><button type="button" id="rmreplyx" aria-label="Stop replying">×</button></div><div class="bufiles" id="bufiles"></div><div class="in"><button type="button" class="buatt" id="buatt" aria-label="Attach files"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><input id="buin" enterkeyhint="send" autocomplete="off"><input type="file" id="bufile" multiple hidden><button type="submit" id="busend" aria-label="Send">&#8593;</button></div></div></form>
     <div class="hbarx glass" id="tmbar" style="display:none"><span>Drag to reorder. Tap a card to change its title or photo.</span><button class="pill" id="tmdone">Done</button></div>
     <!-- SOL in the app (Zach, Dec 8). -->
     <section class="screen" id="sol"><div class="fnav"><button class="home" id="chback" aria-label="Back to 3iM">3iM</button><button class="chmin glass" id="chmin" aria-label="Minimize Sol"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></div>
@@ -5388,9 +5397,21 @@
   let RP = null;
   function rpSet(r) {
     RP = r; const where = r && r.conv === "sol" ? "ch" : "rm";
-    for (const k of ["rm", "ch"]) { $(k + "reply").style.display = r && where === k ? "flex" : "none"; }
-    if (r) { $(where + "replyq").textContent = "Replying to " + (r.who === "you" ? "yourself" : r.who) + ": " + r.snip; $(where === "ch" ? "chin" : "buin").focus(); }
+    for (const k of ["rm", "ch"]) { const b = $(k + "reply"); b.style.display = r && where === k ? "flex" : "none"; b.style.transform = ""; b.style.opacity = ""; }
+    if (r) {
+      const q = $(where + "replyq"); q.innerHTML = ""; q.append(el("b", "", r.who === "you" ? "You" : r.who), el("span", "", r.snip));
+      q.onclick = () => { const want = r.snip.replace(/\.\.\.$/, "").slice(0, 40); const hit = [...document.querySelectorAll(".screen.on .bb .tx, .screen.on .bub .tx")].find((x) => x.textContent.replace(/"/g, "'").replace(/\s+/g, " ").trim().startsWith(want)); if (hit) { const bub = hit.closest(".bb, .bub"); bub.scrollIntoView({ block: "center", behavior: "smooth" }); bub.classList.remove("flash"); void bub.offsetWidth; bub.classList.add("flash"); } };
+      $(where === "ch" ? "chin" : "buin").focus({ preventScroll: true });
+    }
   }
+  // Swipe the card down (or press Escape) to stop replying.
+  for (const k of ["rm", "ch"]) {
+    const b = $(k + "reply"); let y0 = null;
+    b.addEventListener("touchstart", (e) => { y0 = e.touches[0].clientY; }, { passive: true });
+    b.addEventListener("touchmove", (e) => { if (y0 == null) return; const d = Math.max(0, e.touches[0].clientY - y0); b.style.transform = "translateY(" + d + "px)"; b.style.opacity = String(Math.max(.2, 1 - d / 90)); }, { passive: true });
+    b.addEventListener("touchend", (e) => { if (y0 == null) return; const d = e.changedTouches[0].clientY - y0; y0 = null; if (d > 40) rpSet(null); else { b.style.transform = ""; b.style.opacity = ""; } });
+  }
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && RP && !$("mhold").classList.contains("on")) rpSet(null); });
   const rpWrap = (text) => RP && text ? '> Replying to ' + RP.who + ': "' + RP.snip + '"\n' + text : text;
 
   // Reactions: 3iM's own marks. One per person per message; tapping the same one again takes it off.
