@@ -1244,6 +1244,11 @@
   .clgrp { font-size: 10px; letter-spacing: .04em; opacity: .55; margin: 6px 2px -4px; }
   .room.rmsam { background-image: repeating-linear-gradient(135deg, rgba(var(--ink-rgb),.03) 0 10px, transparent 10px 20px); }
   .burh .sub.edsub { cursor: pointer; text-decoration: underline dotted rgba(var(--ink-rgb),.3); text-underline-offset: 3px; }
+  #nf.on { display: grid; gap: 10px; align-content: start; } .nfh { margin: 6px 0 0; font-size: 30px; font-weight: 500; } .nfp { margin: 0; font-size: 15px; line-height: 1.45; opacity: .7; }
+  .nfg { font-size: 10px; letter-spacing: .04em; opacity: .55; margin: 14px 2px 0; } .nfon { justify-self: start; }
+  .nfrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 18px; background: var(--white); }
+  .nfl { font-size: 16px; min-width: 0; } .nfseg { display: flex; flex: none; padding: 3px; border-radius: 99px; background: rgba(var(--ink-rgb),.06); }
+  .nfseg button { padding: 7px 11px; border-radius: 99px; font-size: 13px; color: var(--ink); opacity: .6; } .nfseg button.on { background: var(--ink); color: var(--fog); opacity: 1; }
 </style>
 </head>
 <body>
@@ -1303,6 +1308,7 @@
     <section class="screen" id="cl"><div class="fnav"><button class="home" id="clback" aria-label="Back">3iM</button></div><div id="clmain" style="display:grid;gap:12px;min-width:0"></div></section>
     <!-- Savings (Zach, Dec 3): buckets as glass vessels that fill. -->
     <section class="screen" id="ap"><div class="fnav"><button class="home" id="apback" aria-label="Back to 3iM">3iM</button></div><div id="apmain"></div></section>
+    <section class="screen" id="nf"><div class="fnav"><button class="home" id="nfback" aria-label="Back to 3iM">3iM</button></div><div id="nfmain"></div></section>
     <section class="screen" id="bl"><div class="fnav"><button class="home" id="blback" aria-label="Back to 3iM">3iM</button></div><div id="blmain"></div></section>
     <section class="screen" id="sav"><div class="fnav"><button class="home" id="svback" aria-label="Back to 3iM">3iM</button></div><div id="svmain" style="display:grid;gap:14px"></div></section>
     <section class="screen" id="ranks">
@@ -1984,7 +1990,7 @@
       "3iM",
       { name: "Bureau", k: "bureau comms team channels rooms messages sam bots approvals", mark: HM.bureau, hot: !!H.approvals || tmTotal() > 0, st: H.approvals ? H.approvals + " to approve" : tmTotal() ? tmTotal() + " new" : "", go: () => { AP_WAITING = H.approvals || 0; buOpen(); } },
       { name: "Clients", k: "clients client roster accounts ads roas brief owed", mark: HM.clients, go: () => clOpen() },
-      ...(pushCan() && !PUSH_ON ? [{ name: "Notifications", k: "notifications push alerts phone turn on", mark: '<path d="M50 22c-12 0-20 9-20 21v14l-7 11h54l-7-11V43c0-12-8-21-20-21z"/><path d="M43 76a7 7 0 0 0 14 0"/>', st: "Turn on", go: () => pushOn() }] : []),
+      { name: "Notifications", k: "notifications push alerts phone settings quiet hours", mark: '<path d="M50 22c-12 0-20 9-20 21v14l-7 11h54l-7-11V43c0-12-8-21-20-21z"/><path d="M43 76a7 7 0 0 0 14 0"/>', hot: pushCan() && !PUSH_ON, st: pushCan() && !PUSH_ON ? "Turn on" : "", go: () => nfOpen() },
       { name: "Build list", k: "build list to build roadmap unfinished todo bureau schematics", mark: '<path d="M26 28h48M26 50h48M26 72h30"/><path d="M68 66l6 6 10-12"/>', go: () => blOpen() },
       "Your time",
       { name: "Rank tasks", k: "stack rank rank tasks everything priorities clients", mark: HM.rank, hot: !!(H.unranked || resume), st: resume ? "Resume" : H.unranked ? H.unranked + " new" : "", go: ranksOpen },
@@ -3873,6 +3879,44 @@
     navigator.serviceWorker.register("sw.js").catch(() => {});
     navigator.serviceWorker.addEventListener("message", (e) => { if (e.data && "open" in e.data) { history.replaceState(null, "", location.pathname + location.search + (e.data.open || "")); location.reload(); } });
   }
+  // THE NOTIFICATIONS CENTER (app spec step 5; Zach, Dec 18): for each person and room, whether it reaches his phone
+  // any time, only in work hours, or not at all (it's still in the app). Kept on the server per person (push.ts).
+  const NF_DEMO = { kinds: [["dm:sol", "Sol", "People", "on"], ["dm:teller", "Teller", "People", "on"], ["dm:dex", "Dex", "People", "on"], ["dm:thursday", "Thursday", "People", "on"], ["dm:sam", "Sam", "People", "on"],
+    ["alerts", "ALERTS", "Rooms", "on"], ["approvals", "Approvals", "Rooms", "on"], ["room:kitchen", "Kitchen Table", "Rooms", "work"], ["room:front", "Front Office", "Rooms", "work"], ["room:bluehour", "Blue Hour", "Rooms", "on"], ["clients", "Client rooms", "Rooms", "work"], ["reports", "Weekly reports ready", "Rooms", "on"], ["meetings", "Meeting pings (5 minutes before)", "From Sol", "on"]].map(([kind, label, group, def]) => ({ kind, label, group, def })) };
+  let NF = null;
+  async function nfOpen() {
+    $("scope").textContent = "Notifications"; history.replaceState(null, "", "#notifications");
+    let j = null;
+    if (demo) j = NF || { ...NF_DEMO, prefs: Object.fromEntries(NF_DEMO.kinds.map((k) => [k.kind, k.def])) };
+    else { try { const r = await withLoader(fetch(API + "?notify=1&" + AUTH)); j = await r.json(); if (!r.ok || !j.kinds) throw new Error(j.error); } catch (e) { return toast((e && e.message) || "Couldn't load your notifications."); } }
+    NF = j; nfDraw(); show("nf");
+  }
+  function nfDraw() {
+    const box = $("nfmain"); box.innerHTML = "";
+    box.append(el("h1", "nfh", "Notifications"));
+    if (pushCan() && !PUSH_ON) { const on = el("button", "pill hot nfon", "Turn on notifications for this phone"); on.onclick = () => pushOn(); box.append(on); }
+    box.append(el("p", "nfp", "What reaches your phone, and when. Anything you turn off is still in the app."));
+    const SAY = { on: "Any time", work: "Work hours", off: "Off" };
+    let grp = "";
+    for (const k of NF.kinds) {
+      if (k.group !== grp) { grp = k.group; box.append(el("div", "mono nfg", grp)); }
+      const row = el("div", "nfrow"), seg = el("div", "nfseg");
+      for (const v of ["on", "work", "off"]) {
+        const b = el("button", NF.prefs[k.kind] === v ? "on" : "", SAY[v]); b.type = "button"; b.dataset.v = v;
+        b.onclick = async () => {
+          const was = NF.prefs[k.kind]; NF.prefs[k.kind] = v; nfDraw();
+          if (demo) return;
+          try { const r = await fetch(API + "?notify=1&" + AUTH, { method: "POST", body: JSON.stringify({ kind: k.kind, value: v }) }); const j = await r.json(); if (!r.ok) throw new Error(j.error); NF.prefs = j.prefs; }
+          catch (e) { NF.prefs[k.kind] = was; nfDraw(); toast((e && e.message) || "That didn't save."); }
+        };
+        seg.append(b);
+      }
+      row.dataset.kind = k.kind; row.append(el("span", "nfl", k.label), seg); box.append(row);
+    }
+    box.append(el("div", "mono nfg", "Quiet hours"),
+      el("p", "nfp", "Outside your work hours (and on weekends, holidays and days off) a DM waits until your next workday starts, and only what you set to Any time reaches you. Your hours come from your schedule with Sol: tell her when they change."));
+  }
+  $("nfback").onclick = () => { history.replaceState(null, "", location.pathname + location.search); home(); };
   async function pushOn() {
     try {
       const perm = await Notification.requestPermission();
@@ -3886,7 +3930,7 @@
       const out = await w.json().catch(() => ({}));
       if (!w.ok) { toast(out.error || "Couldn't save this device."); return; }
       store.set("sr:push", "1"); PUSH_ON = true; hereLoop(); toast(out.sent ? "Notifications are on. A test is on its way." : "Saved, but the test didn't go out.");
-      home();
+      if ($("nf").classList.contains("on")) nfDraw(); else home();
     } catch (e) { toast("Notifications need the app opened from your Home Screen."); }
   }
   // IN THE APP (Zach, Dec 17: "I don't want notifications when I'm already in the app"). While this device is showing
@@ -6074,7 +6118,7 @@
     const fin = /^#(payday|insights|paysettings)$/.test(location.hash) ? location.hash.slice(1) : null;
     if (demo) { const d = qs.get("demo"); return d === "signin" ? signinOpen() : d === "sam" ? homeSam() : d === "home" ? home() : d === "map" ? openMap() : d === "practice" ? practiceStart() : d === "projections" ? projOpen() : d === "todo" ? todoOpen() : d === "clients" ? clOpen() : d === "sol" ? solOpen() : d === "bureau" ? buOpen() : d === "client" ? clPage("Client B") : d === "savings" ? savOpen() : d === "build" ? blOpen() : d === "approvals" ? apOpen() : /^(payday|insights|paysettings)$/.test(d) ? finOpen(d) : loadSession(); }
     if (token) return loadSession();
-    if (key) return location.hash === "#map" ? openMap() : location.hash === "#practice" ? practiceStart() : location.hash === "#projections" ? projOpen() : /^#(todo|projects)$/.test(location.hash) ? todoOpen() : location.hash === "#sol" ? solOpen() : location.hash === "#bureau" ? buOpen() : location.hash === "#clients" ? clOpen() : location.hash.startsWith("#client/") ? clPage(decodeURIComponent(location.hash.slice(8))) : location.hash === "#savings" ? savOpen() : location.hash === "#build" ? blOpen() : location.hash === "#approvals" ? apOpen() : fin ? finOpen(fin) : home();
+    if (key) return location.hash === "#map" ? openMap() : location.hash === "#practice" ? practiceStart() : location.hash === "#projections" ? projOpen() : /^#(todo|projects)$/.test(location.hash) ? todoOpen() : location.hash === "#sol" ? solOpen() : location.hash === "#bureau" ? buOpen() : location.hash === "#clients" ? clOpen() : location.hash.startsWith("#client/") ? clPage(decodeURIComponent(location.hash.slice(8))) : location.hash === "#savings" ? savOpen() : location.hash === "#build" ? blOpen() : location.hash === "#notifications" ? nfOpen() : location.hash === "#approvals" ? apOpen() : fin ? finOpen(fin) : home();
     // No link and no ranking: this is someone arriving to sign in, or already signed in on this device.
     if (ME) return homeSam();
     signinOpen();
