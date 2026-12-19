@@ -1244,6 +1244,22 @@
   .clgrp { font-size: 10px; letter-spacing: .04em; opacity: .55; margin: 6px 2px -4px; }
   .room.rmsam { background-image: repeating-linear-gradient(135deg, rgba(var(--ink-rgb),.03) 0 10px, transparent 10px 20px); }
   .burh .sub.edsub { cursor: pointer; text-decoration: underline dotted rgba(var(--ink-rgb),.3); text-underline-offset: 3px; }
+  /* 3iM Expenses (Zach only). */
+  #ex.on { display: grid; gap: 10px; align-content: start; }
+  .exhero { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .exhero > div { padding: 14px; border-radius: 18px; background: var(--white); display: grid; gap: 4px; }
+  .exhero b { font-size: 26px; font-weight: 500; } .exhero span { font-size: 12px; opacity: .6; line-height: 1.35; }
+  .exbars { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; align-items: end; height: 96px; padding: 12px 14px 8px; border-radius: 18px; background: var(--white); }
+  .exbar { display: grid; gap: 4px; justify-items: center; align-self: stretch; align-content: end; } .exbar i { display: block; width: 100%; max-width: 34px; border-radius: 6px 6px 2px 2px; background: rgba(var(--ink-rgb),.18); }
+  .exbar.now i { background: var(--orange); } .exbar.part i { background: repeating-linear-gradient(135deg, rgba(var(--ink-rgb),.18) 0 4px, transparent 4px 8px); }
+  .exbar span { font-family: var(--mono); font-size: 9px; opacity: .55; }
+  .exg { display: flex; justify-content: space-between; align-items: baseline; margin: 14px 2px 0; } .exg .mono { font-size: 10px; letter-spacing: .04em; opacity: .55; } .exg b { font-weight: 500; font-size: 14px; }
+  .exrow { display: grid; grid-template-columns: 1fr auto auto; gap: 4px 12px; align-items: baseline; padding: 11px 14px; border-radius: 16px; background: var(--white); cursor: pointer; }
+  .exrow .n { font-size: 15px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .exrow .s { font-size: 11px; opacity: .55; grid-column: 1; }
+  .exrow .v { font-size: 15px; text-align: right; } .exrow .u { font-size: 12px; opacity: .55; text-align: right; min-width: 64px; }
+  .exrow.info { background: transparent; border: 1px dashed rgba(var(--ink-rgb),.2); cursor: default; }
+  .exmo { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin-top: 6px; } .exmo div { display: grid; gap: 2px; font-size: 11px; text-align: center; }
+  .exmo div span { font-family: var(--mono); font-size: 9px; opacity: .5; }
+  .exed { display: grid; grid-template-columns: 1fr 90px 96px 28px; gap: 6px; align-items: center; } .exed input, .exed select { min-width: 0; padding: 9px 10px; border-radius: 12px; border: 1px solid rgba(var(--ink-rgb),.15); background: var(--white); font: inherit; font-size: 14px; color: var(--ink); }
   #nf.on { display: grid; gap: 10px; align-content: start; } .nfh { margin: 6px 0 0; font-size: 30px; font-weight: 500; } .nfp { margin: 0; font-size: 15px; line-height: 1.45; opacity: .7; }
   .nfg { font-size: 10px; letter-spacing: .04em; opacity: .55; margin: 14px 2px 0; } .nfon { justify-self: start; }
   .nfrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 18px; background: var(--white); }
@@ -1308,6 +1324,7 @@
     <section class="screen" id="cl"><div class="fnav"><button class="home" id="clback" aria-label="Back">3iM</button></div><div id="clmain" style="display:grid;gap:12px;min-width:0"></div></section>
     <!-- Savings (Zach, Dec 3): buckets as glass vessels that fill. -->
     <section class="screen" id="ap"><div class="fnav"><button class="home" id="apback" aria-label="Back to 3iM">3iM</button></div><div id="apmain"></div></section>
+    <section class="screen" id="ex"><div class="fnav"><button class="home" id="exback" aria-label="Back to 3iM">3iM</button></div><div id="exmain"></div></section>
     <section class="screen" id="nf"><div class="fnav"><button class="home" id="nfback" aria-label="Back to 3iM">3iM</button></div><div id="nfmain"></div></section>
     <section class="screen" id="bl"><div class="fnav"><button class="home" id="blback" aria-label="Back to 3iM">3iM</button></div><div id="blmain"></div></section>
     <section class="screen" id="sav"><div class="fnav"><button class="home" id="svback" aria-label="Back to 3iM">3iM</button></div><div id="svmain" style="display:grid;gap:14px"></div></section>
@@ -1725,7 +1742,7 @@
   // The layout is one setting in the person's own store (pstore, "layout"), so Zach's and Sam's are separate and
   // each follows its owner across devices. It only ever holds ids, names and order.
   const HDEF = [["s3im", "3iM"], ["stime", "Your time"], ["sfin", "Personal finances"]];
-  const HIDS = { "Bureau": "bureau", "Clients": "clients", "Notifications": "push", "Build list": "build", "Rank tasks": "rank", "To-do": "todo", "Mind map": "map", "Pay Day": "payday", "Projections": "proj", "Insights": "insights", "Savings": "savings" };
+  const HIDS = { "Bureau": "bureau", "Clients": "clients", "Notifications": "push", "Expenses": "expenses", "Build list": "build", "Rank tasks": "rank", "To-do": "todo", "Mind map": "map", "Pay Day": "payday", "Projections": "proj", "Insights": "insights", "Savings": "savings" };
   let HL = pstore.get("layout"), HT = {}, hDrawn = false, hlPulled = false;
   const HO = { edit: false, down: null, drag: null, lp: null, noClick: false };
   // The saved layout fitted to the tiles that exist right now: a tile it has never seen goes to the end of its own
@@ -1991,6 +2008,7 @@
       { name: "Bureau", k: "bureau comms team channels rooms messages sam bots approvals", mark: HM.bureau, hot: !!H.approvals || tmTotal() > 0, st: H.approvals ? H.approvals + " to approve" : tmTotal() ? tmTotal() + " new" : "", go: () => { AP_WAITING = H.approvals || 0; buOpen(); } },
       { name: "Clients", k: "clients client roster accounts ads roas brief owed", mark: HM.clients, go: () => clOpen() },
       { name: "Notifications", k: "notifications push alerts phone settings quiet hours", mark: '<path d="M50 22c-12 0-20 9-20 21v14l-7 11h54l-7-11V43c0-12-8-21-20-21z"/><path d="M43 76a7 7 0 0 0 14 0"/>', hot: pushCan() && !PUSH_ON, st: pushCan() && !PUSH_ON ? "Turn on" : "", go: () => nfOpen() },
+      { name: "Expenses", k: "expenses costs bills spending subscriptions software ai tokens settings money 3im", mark: '<path d="M30 20h40v62l-7-5-6 5-7-5-6 5-7-5-7 5z"/><path d="M40 38h20M40 50h20M40 62h12"/>', go: () => exOpen() },
       { name: "Build list", k: "build list to build roadmap unfinished todo bureau schematics", mark: '<path d="M26 28h48M26 50h48M26 72h30"/><path d="M68 66l6 6 10-12"/>', go: () => blOpen() },
       "Your time",
       { name: "Rank tasks", k: "stack rank rank tasks everything priorities clients", mark: HM.rank, hot: !!(H.unranked || resume), st: resume ? "Resume" : H.unranked ? H.unranked + " new" : "", go: ranksOpen },
@@ -3879,6 +3897,86 @@
     navigator.serviceWorker.register("sw.js").catch(() => {});
     navigator.serviceWorker.addEventListener("message", (e) => { if (e.data && "open" in e.data) { history.replaceState(null, "", location.pathname + location.search + (e.data.open || "")); location.reload(); } });
   }
+  // 3iM EXPENSES (build list item "cost"; Zach only, his key): every bill by vendor and month from the bank feed, the
+  // typical month from Teller's QuickBooks average (the Totals tab's number), AI on its own with the bots' token use
+  // beside it, and bills paid from elsewhere that he adds himself. Transfers, card payments and contractor Zelles aren't bills.
+  const EX_DEMO = (() => {
+    const months = ["2026-07", "2026-08", "2026-09", "2026-10", "2026-11", "2026-12"];
+    const r = (name, group, account, ms, usual) => ({ name, group, account, months: ms, thisMonth: ms[5], usual, pending: false });
+    const groups = [
+      { name: "AI", rows: [r("Sample AI tool", "AI", "Card", [0, 0, 0, 40, 80, 40], 40)], extra: [{ id: "e1", name: "Sample subscription", monthly: 20, group: "AI" }] },
+      { name: "Software", rows: [r("Sample software", "Software", "Card", [0, 0, 30, 30, 30, 30], 30), r("Sample website", "Software", "Card", [0, 0, 25, 25, 25, 0], 25)], extra: [] },
+      { name: "People", rows: [r("Sample helper", "People", "Checking", [0, 0, 500, 0, 500, 500], 333.33)], extra: [] },
+      { name: "Fees", rows: [r("Sample payment fees", "Fees", "Checking", [0, 0, 120, 300, 500, 250], 306.67)], extra: [] },
+    ];
+    for (const g of groups) { g.months = months.map((_, i) => g.rows.reduce((a, x) => a + x.months[i], 0)); g.thisMonth = g.months[5]; g.extraMonthly = g.extra.reduce((a, e) => a + e.monthly, 0); }
+    const totals = months.map((_, i) => groups.reduce((a, g) => a + g.months[i], 0));
+    return { months, now: "2026-12", partial: "2026-09", avgMonths: ["2026-10", "2026-11"], thisMonth: totals[5], totals, groups, extraMonthly: 20,
+      typical: { amount: 900, months: ["2026-09", "2026-10", "2026-11"] }, tokens: { thisMonth: 12.5, months: [0, 0, 0, 0, 30, 12.5] }, pulledAt: new Date().toISOString() };
+  })();
+  let EX = null;
+  const exMon = (m) => new Date(m + "-15T12:00:00Z").toLocaleDateString("en-US", { month: "short", timeZone: "UTC" });
+  async function exOpen() {
+    $("scope").textContent = "Expenses"; history.replaceState(null, "", "#expenses");
+    if (demo) EX = EX || structuredClone(EX_DEMO);
+    else { try { const r = await withLoader(fetch(API + "?expenses=1&k=" + encodeURIComponent(key))); const j = await r.json(); if (!r.ok || !j.months) throw new Error(j.error); EX = j; } catch (e) { return toast((e && e.message) || "Couldn't load expenses."); } }
+    exDraw(); show("ex");
+  }
+  function exDraw() {
+    const box = $("exmain"), X = EX; box.innerHTML = "";
+    box.append(el("h1", "nfh", "3iM Expenses"));
+    const hero = el("div", "exhero");
+    const a = el("div"); a.append(el("span", "mono", "This month so far"), el("b", "", money(X.thisMonth, false)),
+      el("span", "", "From the bank" + (X.pulledAt ? ", checked " + new Date(X.pulledAt).toLocaleString("en-US", { weekday: "short", hour: "numeric", minute: "2-digit" }) : "") + (X.extraMonthly ? ". Plus " + money(X.extraMonthly, false) + " paid elsewhere" : "")));
+    const b = el("div"); b.append(el("span", "mono", "Typical month"), el("b", "", X.typical ? money(X.typical.amount, false) : "Not yet"),
+      el("span", "", X.typical ? "QuickBooks average of " + X.typical.months.map(exMon).join(", ") + ". The same number as the Totals tab" : "Teller saves it after his next morning run"));
+    hero.append(a, b); box.append(hero);
+    const max = Math.max(1, ...X.totals), bars = el("div", "exbars");
+    X.months.forEach((m, i) => { const c = el("div", "exbar" + (m === X.now ? " now" : "") + (m === X.partial ? " part" : "")); const bar = el("i"); bar.style.height = Math.max(2, Math.round(X.totals[i] / max * 60)) + "px"; c.title = money(X.totals[i]); c.append(bar, el("span", "", exMon(m))); bars.append(c); });
+    box.append(bars);
+    box.append(el("p", "nfp", "Every bill on 3iM Checking and the 3iM card. Transfers, paying the card and contractor Zelles aren't counted." + (X.partial ? " The bank feed starts partway through " + exMon(X.partial) + ", so that month is short." : "") + " Tap a line to see it by month."));
+    for (const g of X.groups) {
+      const h = el("div", "exg"); h.append(el("span", "mono", g.name === "AI" ? "AI" : g.name.toUpperCase()), el("b", "", money(g.thisMonth + (g.extraMonthly || 0), false) + " this month")); box.append(h);
+      for (const r of g.rows) {
+        const row = el("div", "exrow");
+        row.append(el("span", "n", r.name), el("span", "v", r.thisMonth ? money(r.thisMonth) : "$0"), el("span", "u", r.usual == null ? "" : "usually " + money(r.usual, false)),
+          el("span", "s", r.account + (r.pending ? " · pending" : "")));
+        row.onclick = () => { const open = row.querySelector(".exmo"); if (open) return open.remove(); const mo = el("div", "exmo"); X.months.forEach((m, i) => { const c = el("div"); c.append(el("span", "", exMon(m)), document.createTextNode(r.months[i] ? money(r.months[i], false) : "-")); mo.append(c); }); row.append(mo); };
+        box.append(row);
+      }
+      for (const e of g.extra || []) { const row = el("div", "exrow"); row.append(el("span", "n", e.name || "Unnamed"), el("span", "v", money(e.monthly)), el("span", "u", "a month"), el("span", "s", "Paid elsewhere")); box.append(row); }
+      if (g.name === "AI") {
+        const row = el("div", "exrow info");
+        row.append(el("span", "n", "Bots' token use"), el("span", "v", money(X.tokens.thisMonth)), el("span", "u", "estimate"), el("span", "s", "From THE BUREAU's own log. Not added: it's what the bots used, not a bill"));
+        box.append(row);
+      }
+    }
+    box.append(el("div", "mono nfg", "Paid elsewhere"), el("p", "nfp", "Bills that don't go through 3iM Checking or the 3iM card. Added to the group you pick."));
+    const ex = X.groups.flatMap((g) => g.extra || []);
+    const save = async () => {
+      const list = ex.map((e) => ({ ...e }));
+      if (demo) return;
+      try { const r = await fetch(API + "?expenses=1&k=" + encodeURIComponent(key), { method: "POST", body: JSON.stringify({ extra: list }) }); const j = await r.json(); if (!r.ok) throw new Error(j.error); }
+      catch (e) { toast((e && e.message) || "That didn't save."); }
+    };
+    let saveT = null; const later = () => { clearTimeout(saveT); saveT = setTimeout(save, 600); };
+    const regroup = () => { for (const e of ex) if (!X.groups.some((g) => g.name === e.group)) X.groups.push({ name: e.group, rows: [], extra: [], months: X.months.map(() => 0), thisMonth: 0, extraMonthly: 0 }); for (const g of X.groups) { g.extra = ex.filter((e) => e.group === g.name); g.extraMonthly = g.extra.reduce((a, e) => a + (Number(e.monthly) || 0), 0); } X.extraMonthly = ex.reduce((a, e) => a + (Number(e.monthly) || 0), 0); };
+    for (const e of ex) {
+      const r = el("div", "exed");
+      const n = el("input"); n.value = e.name; n.placeholder = "What"; n.oninput = () => { e.name = n.value; later(); };
+      const m = el("input"); m.inputMode = "decimal"; m.value = e.monthly || ""; m.placeholder = "$ a month"; m.oninput = () => { e.monthly = parseMoney(m.value) || 0; later(); };
+      const sel = el("select"); for (const gname of ["AI", "Software", "People", "Fees", "Other"]) sel.append(new Option(gname, gname)); sel.value = e.group;
+      sel.onchange = () => { e.group = sel.value; regroup(); save(); exDraw(); };
+      const d = el("button", "del", "\u00d7"); d.setAttribute("aria-label", "Delete"); d.onclick = () => { ex.splice(ex.indexOf(e), 1); regroup(); save(); exDraw(); };
+      // Totals catch up when he leaves the list, not between its boxes (a redraw there would drop the box he tapped).
+      r.addEventListener("focusout", (ev) => { if (!ev.relatedTarget || !ev.relatedTarget.closest(".exed")) { regroup(); exDraw(); } });
+      r.append(n, m, sel, d); box.append(r);
+    }
+    const add = el("button", "sadd", "+ Add a bill paid elsewhere");
+    add.onclick = () => { const e = { id: Math.random().toString(36).slice(2, 9), name: "", monthly: 0, group: "AI" }; const g = X.groups.find((x) => x.name === "AI"); (g.extra = g.extra || []).push(e); exDraw(); const ins = $("exmain").querySelectorAll(".exed input"); if (ins.length) ins[ins.length - 2].focus(); };
+    box.append(add);
+  }
+  $("exback").onclick = () => { history.replaceState(null, "", location.pathname + location.search); home(); };
   // THE NOTIFICATIONS CENTER (app spec step 5; Zach, Dec 18): for each person and room, whether it reaches his phone
   // any time, only in work hours, or not at all (it's still in the app). Kept on the server per person (push.ts).
   const NF_DEMO = { kinds: [["dm:sol", "Sol", "People", "on"], ["dm:teller", "Teller", "People", "on"], ["dm:dex", "Dex", "People", "on"], ["dm:thursday", "Thursday", "People", "on"], ["dm:sam", "Sam", "People", "on"],
@@ -6116,9 +6214,9 @@
   if (window.visualViewport) { visualViewport.addEventListener("resize", vvSync); visualViewport.addEventListener("scroll", vvSync); }
   async function boot() {
     const fin = /^#(payday|insights|paysettings)$/.test(location.hash) ? location.hash.slice(1) : null;
-    if (demo) { const d = qs.get("demo"); return d === "signin" ? signinOpen() : d === "sam" ? homeSam() : d === "home" ? home() : d === "map" ? openMap() : d === "practice" ? practiceStart() : d === "projections" ? projOpen() : d === "todo" ? todoOpen() : d === "clients" ? clOpen() : d === "sol" ? solOpen() : d === "bureau" ? buOpen() : d === "client" ? clPage("Client B") : d === "savings" ? savOpen() : d === "build" ? blOpen() : d === "approvals" ? apOpen() : /^(payday|insights|paysettings)$/.test(d) ? finOpen(d) : loadSession(); }
+    if (demo) { const d = qs.get("demo"); return d === "signin" ? signinOpen() : d === "sam" ? homeSam() : d === "home" ? home() : d === "map" ? openMap() : d === "practice" ? practiceStart() : d === "projections" ? projOpen() : d === "todo" ? todoOpen() : d === "clients" ? clOpen() : d === "sol" ? solOpen() : d === "bureau" ? buOpen() : d === "client" ? clPage("Client B") : d === "savings" ? savOpen() : d === "build" ? blOpen() : d === "expenses" ? exOpen() : d === "approvals" ? apOpen() : /^(payday|insights|paysettings)$/.test(d) ? finOpen(d) : loadSession(); }
     if (token) return loadSession();
-    if (key) return location.hash === "#map" ? openMap() : location.hash === "#practice" ? practiceStart() : location.hash === "#projections" ? projOpen() : /^#(todo|projects)$/.test(location.hash) ? todoOpen() : location.hash === "#sol" ? solOpen() : location.hash === "#bureau" ? buOpen() : location.hash === "#clients" ? clOpen() : location.hash.startsWith("#client/") ? clPage(decodeURIComponent(location.hash.slice(8))) : location.hash === "#savings" ? savOpen() : location.hash === "#build" ? blOpen() : location.hash === "#notifications" ? nfOpen() : location.hash === "#approvals" ? apOpen() : fin ? finOpen(fin) : home();
+    if (key) return location.hash === "#map" ? openMap() : location.hash === "#practice" ? practiceStart() : location.hash === "#projections" ? projOpen() : /^#(todo|projects)$/.test(location.hash) ? todoOpen() : location.hash === "#sol" ? solOpen() : location.hash === "#bureau" ? buOpen() : location.hash === "#clients" ? clOpen() : location.hash.startsWith("#client/") ? clPage(decodeURIComponent(location.hash.slice(8))) : location.hash === "#savings" ? savOpen() : location.hash === "#build" ? blOpen() : location.hash === "#notifications" ? nfOpen() : location.hash === "#expenses" ? exOpen() : location.hash === "#approvals" ? apOpen() : fin ? finOpen(fin) : home();
     // No link and no ranking: this is someone arriving to sign in, or already signed in on this device.
     if (ME) return homeSam();
     signinOpen();
