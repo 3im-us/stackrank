@@ -3758,10 +3758,11 @@
   }
   // Monthly, or the year at this pace (each monthly number times 12). The sheet's own figures are shown for monthly.
   // Paydays first (Zach, Dec 8), then the sheet's Monthly and Annually views, unchanged.
-  let PJ_YEAR = false, PJ_LAST = null, PJ_MODE = "pay";
+  // Monthly opens first, then Annually, then Paydays (Zach, Dec 19).
+  let PJ_YEAR = false, PJ_LAST = null, PJ_MODE = "month";
   const pjVal = (it) => (PJ_YEAR ? (it.n != null ? money(it.n * 12, false) : "·") : it.value || (it.n != null ? money(it.n, false) : "·"));
   // The next two paydays (Zach, Dec 8: "what I expect to get paid", tied to paydays): what lands in 3iM checking
-  // before each one, then the Pay Day math on it, down to what's left for the cards and savings, against what the cards
+  // before each one, then the Pay Day math on it, down to what it saves or how short it comes up, against what the cards
   // needed last payday. Sol works it out (projections.ts); these are estimates, and Pay Day is still the real count.
   const pjDay = (d) => new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
   function pjPaydays(P, box) {
@@ -3781,9 +3782,11 @@
       const cls = f.outcome === "green" ? "green" : f.outcome === "red" ? "red" : "";
       const card = el("details", "pjfc " + cls); card.style.animationDelay = (i * 0.06) + "s"; if (i === 0) card.open = true;
       const sm = el("summary"), h = el("div", "pjfh");
-      h.append(el("span", "mono", "Payday · " + pjDay(f.payday)),
-        el("span", "pjpill", f.cards_last == null ? "No card history yet" : f.outcome === "green" ? "Covers the cards" : "Short " + money(-f.margin, false)));
-      const n = el("div", "pjfn"); n.append(el("b", "", money(f.available, false)), el("span", "", "for the cards and savings"));
+      // The answer first (Zach, Dec 19): what this payday saves, or how short it comes up, after everything.
+      h.append(el("span", "mono", "Payday · " + pjDay(f.payday)), el("span", "pjpill", f.margin == null ? "No card history yet" : f.margin >= 0 ? "Saving" : "Short"));
+      const n = el("div", "pjfn");
+      if (f.margin == null) n.append(el("b", "", money(f.available, false)), el("span", "", "left after bills (no card history to plan against yet)"));
+      else n.append(el("b", "", money(Math.abs(f.margin), false)), el("span", "", f.margin >= 0 ? "to savings, after the cards" : "short of covering the cards"));
       sm.append(h, n, el("span", "pjchev", "▾")); card.append(sm);
       const body = el("div", "pjbody");
       // Four numbers at a glance.
@@ -3791,10 +3794,9 @@
       const tile = (k, v, c) => { const t = el("div", "pjtile " + (c || "")); t.append(el("span", "mono", k), el("b", "", v)); tiles.append(t); };
       tile("Coming in to 3iM", money(f.biz, false));
       tile("Your take-home", money(f.take, false));
+      tile("Left after bills", money(f.available, false));
       const basis = (b) => b ? (b.kind === "any" ? "avg of " + b.n + " payday" + (b.n === 1 ? "" : "s") : "avg, " + b.n + (b.kind === "mid" ? " mid-month" : " month-end")) : "last payday";
       tile("Cards usually need · " + basis(f.cards_basis), f.cards_last == null ? "·" : money(f.cards_last, false));
-      if (f.margin == null) tile("To savings", "·");
-      else if (f.margin >= 0) tile("To savings", money(f.margin, false), "good"); else tile("Short", money(-f.margin, false), "bad");
       body.append(tiles);
       const folds = el("div", "pjlist"); folds.style.animation = "none"; folds.style.padding = "4px";
       // Coming in, client by client, with where each one stands.
@@ -3814,12 +3816,18 @@
       const hh = [line("Your take-home", f.take), line("Sierra's Thread pay", f.thread)];
       if (f.sierra3im.gross) hh.push(line("Sierra's Clay pay, after tax", f.sierra3im.gross - f.sierra3im.tax));
       for (const o of f.other) hh.push(line(o.label, o.amount));
-      hh.push(line("Held for bills (half the month)", -f.holding, { neg: true }), line("For the cards and savings", f.available, { tot: true }));
+      hh.push(line("Held for bills (half the month)", -f.holding, { neg: true }), line("Left after bills", f.available, { tot: true }));
       folds.append(fold("Household", money(f.available, false), PJ_ACC[1], hh));
+      // The last step, so the answer up top adds up on the page.
+      if (f.margin != null) {
+        const cs = [line("Left after bills", f.available), line("The cards usually need", -f.cards_last, { neg: true, sub: [el("span", "", basis(f.cards_basis))] }),
+          line(f.margin >= 0 ? "To savings" : "Short", Math.abs(f.margin), { tot: true })];
+        folds.append(fold(f.margin >= 0 ? "Savings" : "Short", money(Math.abs(f.margin), false), PJ_ACC[3] || PJ_ACC[0], cs, true));
+      }
       body.append(folds); card.append(body); box.append(card);
     });
     const foot = el("div", "mono pjfoot");
-    foot.append("Estimates. Each client is timed by how many days after the due date they usually pay; anything unpaid carries to the next payday. Pay Day is the real count.");
+    foot.append("Estimates. A payment already in the bank counts on the day it landed; anything unpaid is timed by how many days that client usually takes, and carries to the next payday if it's late. The safety net and the 3iM buffer stay put between paydays, so they aren't taken out again here. Pay Day is the real count.");
     box.append(foot);
   }
   function renderProj(P) {
@@ -3827,7 +3835,7 @@
     for (const sec of P.sections) for (const it of sec.items) if (it.n == null) it.n = parseMoney(it.value);
     const box = $("pjmain"); box.innerHTML = "";
     const top = el("div", "pdtop"), seg = el("div", "seg");
-    for (const [m, l] of [["pay", "Paydays"], ["month", "Monthly"], ["year", "Annually"]]) { const b = el("button", PJ_MODE === m ? "on" : "", l); b.onclick = () => { PJ_MODE = m; PJ_YEAR = m === "year"; renderProj(PJ_LAST); }; seg.append(b); }
+    for (const [m, l] of [["month", "Monthly"], ["year", "Annually"], ["pay", "Paydays"]]) { const b = el("button", PJ_MODE === m ? "on" : "", l); b.onclick = () => { PJ_MODE = m; PJ_YEAR = m === "year"; renderProj(PJ_LAST); }; seg.append(b); }
     top.append(el("h1", "", "Projections"), seg); box.append(top);
     if (PJ_MODE === "pay" && P.forecast && !P.forecast.error) { pjPaydays(P, box); return; }
     if (PJ_MODE === "pay") box.append(el("div", "empty lede", "Couldn't work out the next paydays right now. Monthly and Annually still read the sheet."));
