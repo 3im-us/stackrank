@@ -539,6 +539,7 @@
   .dock { position: fixed; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 30; display: none; align-items: center; gap: 2px; padding: 7px; border-radius: 34px;
     background: rgba(29,29,27,.86); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); box-shadow: 0 20px 44px -18px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.08); width: min(420px, calc(100vw - 24px)); justify-content: space-between; }
   body.bu-dock .dock { display: flex; }
+  body.kbopen .dock, body:not(:has(#bu.on)) .dock { display: none !important; } /* never over a message box or another screen */
   .dock button { flex: 1; display: grid; justify-items: center; gap: 3px; padding: 8px 0 6px; border-radius: 26px; color: rgba(237,235,232,.5); font-family: var(--mono); font-size: 8.5px; letter-spacing: .06em; text-transform: uppercase; position: relative; transition: color .2s, background .2s; }
   .dock button svg { width: 22px; height: 22px; } .dock button.on { color: #EDEBE8; background: rgba(255,255,255,.08); }
   .dock button .n { position: absolute; top: 5px; right: calc(50% - 18px); min-width: 16px; height: 16px; padding: 0 4px; border-radius: 99px; background: var(--orange); color: #fff; font-size: 9px; display: grid; place-items: center; letter-spacing: 0; }
@@ -4815,7 +4816,8 @@
   const buUnread = (ids) => ids.reduce((n, id) => n + ((BU_ROOMS[id] && buSees(BU_ROOMS[id], BU.who) && BU_ROOMS[id].unread) || 0), 0);
   function buDraw() {
     const box = $("bumain"); box.innerHTML = ""; box.className = "bux";
-    document.body.classList.toggle("bu-dock", !BU.room);
+    // Only while the Bureau is the screen on: a background refresh must not bring its tab bar over Sol's chat (Dec 19).
+    document.body.classList.toggle("bu-dock", !BU.room && !!document.querySelector("#bu.on"));
     $("bucomp").style.display = "none"; $("bu").classList.toggle("inroom", !!BU.room);
     $("bupre").style.display = BU.room || BU.tab !== "clients" ? "none" : "";
     $("bufiles").style.display = "none"; if (!BU.room || !BU.room.startsWith("desk:")) { DK = null; clearTimeout(tdT); }
