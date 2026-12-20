@@ -2043,7 +2043,7 @@
     // What Sam has (Dec 20). The rest of Zach's screens aren't his: Pay Day, Projections, Insights, Savings, Expenses,
     // Roster, Build list, View as Sam. Bureau, Rank tasks, Mind map, Clients and Notifications join as each is built on
     // his data.
-    const SAM_TILES = new Set(["To-do", "My pay"]);
+    const SAM_TILES = new Set(["Rank tasks", "To-do", "My pay"]);
     for (let i = T.length - 1; i >= 0; i--) { const t = T[i]; if (typeof t === "string") continue; if (SAM ? !SAM_TILES.has(t.name) : t.sam) T.splice(i, 1); }
     for (let i = T.length - 1; i >= 0; i--) if (typeof T[i] === "string" && (i === T.length - 1 || typeof T[i + 1] === "string")) T.splice(i, 1); // no empty sections
     // Each tile gets a fixed id and the section it starts in; where it is drawn is his layout's call (hDraw).
@@ -2079,7 +2079,7 @@
     if (demo) { token = "demo"; return loadSession(); }
     btn.classList.add("busy"); $("homeerr").textContent = ""; $("rankerr").textContent = "";
     try {
-      const r = await fetch(API + "?k=" + encodeURIComponent(key), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ start: name, full: fullRank }) });
+      const r = await fetch(API + "?" + AUTH, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ start: name, full: fullRank }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.token) throw new Error(j.error || "Couldn't start that one");
       token = j.token; await loadSession();
