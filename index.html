@@ -2043,7 +2043,7 @@
     // What Sam has (Dec 20). The rest of Zach's screens aren't his: Pay Day, Projections, Insights, Savings, Expenses,
     // Roster, Build list, View as Sam. Bureau, Rank tasks, Mind map, Clients and Notifications join as each is built on
     // his data.
-    const SAM_TILES = new Set(["Rank tasks", "To-do", "My pay"]);
+    const SAM_TILES = new Set(["Bureau", "Rank tasks", "To-do", "My pay"]);
     for (let i = T.length - 1; i >= 0; i--) { const t = T[i]; if (typeof t === "string") continue; if (SAM ? !SAM_TILES.has(t.name) : t.sam) T.splice(i, 1); }
     for (let i = T.length - 1; i >= 0; i--) if (typeof T[i] === "string" && (i === T.length - 1 || typeof T[i + 1] === "string")) T.splice(i, 1); // no empty sections
     // Each tile gets a fixed id and the section it starts in; where it is drawn is his layout's call (hDraw).
@@ -4876,7 +4876,7 @@
   $("tmdone").onclick = () => { if (roomsOrg) { roomsOrg = false; $("tmbar").style.display = "none"; $("tmbar").firstChild.textContent = "Drag to reorder. Tap a card to change its title or photo."; buDraw(); } else tmEditMode(false); };
   $("buback").onclick = () => { $("bucomp").style.display = "none"; BU.room = null; DK = null; RM = null; clearTimeout(tdT); clearTimeout(rmT); if (roomsOrg) { roomsOrg = false; $("tmbar").style.display = "none"; } if (teamOrg) { teamOrg = false; $("tmbar").style.display = "none"; } history.replaceState(null, "", location.pathname + location.search); home(); };
   function buOpen() {
-    BU = BU || { who: "zach", tab: "team", room: null };
+    BU = BU || { who: ME && ME.id === "sam" ? "sam" : "zach", tab: "team", room: null }; // Sam's Bureau is his own view (Dec 20)
     $("scope").textContent = "Bureau"; history.replaceState(null, "", "#bureau");
     buDraw(); show("bu");
     Promise.all([teamLoad().catch(() => null), roomsLoad().catch(() => null)]).then(() => { if (BU && !BU.room) buDraw(); teamTick(); });
@@ -4913,7 +4913,7 @@
   const buGo = (id) => { BU.room = id; buDraw(); scrollTo(0, 0); };
   function buHead(box, title, k, withAs) {
     const h = el("div", "buh"), l = el("div"); l.append(el("div", "k", k), el("h1", "", title)); h.append(l);
-    if (withAs) { const as = el("button", "buas" + (BU.who === "sam" ? " sam" : "")); as.append(el("i"), el("span", "", "As " + BU_WHO[BU.who])); as.onclick = () => { BU.who = BU.who === "zach" ? "sam" : "zach"; buDraw(); }; h.append(as); }
+    if (withAs && !(ME && ME.id === "sam")) { const as = el("button", "buas" + (BU.who === "sam" ? " sam" : "")); as.append(el("i"), el("span", "", "As " + BU_WHO[BU.who])); as.onclick = () => { BU.who = BU.who === "zach" ? "sam" : "zach"; buDraw(); }; h.append(as); }
     box.append(h);
   }
   function buRooms(box) {
