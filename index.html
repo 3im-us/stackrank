@@ -1277,6 +1277,17 @@
   .nfrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 18px; background: var(--white); }
   .nfl { font-size: 16px; min-width: 0; } .nfseg { display: flex; flex: none; padding: 3px; border-radius: 99px; background: rgba(var(--ink-rgb),.06); }
   .nfseg button { padding: 7px 11px; border-radius: 99px; font-size: 13px; color: var(--ink); opacity: .6; } .nfseg button.on { background: var(--ink); color: var(--fog); opacity: 1; }
+
+  /* SAM'S FIRST-LOGIN TOUR (Dec 20): a few cards over his home, once per person (pstore "tour"). */
+  #tour { position: fixed; inset: 0; z-index: 90; display: flex; align-items: flex-end; justify-content: center; background: rgba(var(--shadow-rgb, 29,29,27), .38); padding: 18px; }
+  #tour .tcard { width: min(440px, 100%); background: var(--bg, #F6F4F1); color: var(--ink, #1D1D1B); border-radius: 22px; padding: 22px 20px 16px; box-shadow: 0 18px 50px rgba(0,0,0,.25); margin-bottom: env(safe-area-inset-bottom); }
+  #tour .tstep { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; opacity: .55; }
+  #tour h3 { margin: 8px 0 6px; font-size: 22px; } #tour p { margin: 0 0 16px; line-height: 1.45; font-size: 15px; opacity: .85; }
+  #tour .tbtns { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  #tour .tbtns button { border: 0; border-radius: 999px; padding: 11px 18px; font: inherit; font-size: 14px; background: transparent; color: inherit; opacity: .6; }
+  #tour .tbtns button.go { background: var(--ink, #1D1D1B); color: var(--bg, #F6F4F1); opacity: 1; }
+  #tour .tdots { display: flex; gap: 5px; } #tour .tdots i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .2; } #tour .tdots i.on { opacity: .8; }
+  .htile.tourhi { outline: 3px solid var(--tang); outline-offset: 3px; border-radius: 18px; position: relative; z-index: 91; }
 </style>
 </head>
 <body>
@@ -1785,6 +1796,7 @@
   // A change made on his phone shows up on his Mac: Sol's copy is read when the app opens and on a pull to reload.
   async function hlPull() {
     const newer = await pstore.pull();
+    TOUR_READY = true; if (ME && ME.id === "sam" && $("home").classList.contains("on")) setTimeout(() => tour(false), 400);
     if (newer.includes("layout")) { HL = pstore.get("layout"); if ($("home").classList.contains("on") && !HO.edit && !HO.drag) hDraw(); }
   }
   const hName = (L, id) => L.names[id] || HT[id].name;
@@ -1989,10 +2001,42 @@
   // Signing out (Sam), or leaving View as Sam (Zach): one quiet line under his home.
   function samFoot() {
     let f = $("samfoot"); if (!f) { f = el("div"); f.id = "samfoot"; f.style.cssText = "display:flex;justify-content:center;padding:18px 0 40px"; $("home").append(f); }
-    f.innerHTML = ""; const out = el("button", "mono", VIEW_AS ? "Stop viewing as Sam" : "Sign out");
+    f.innerHTML = ""; const out = el("button", "mono", VIEW_AS ? "Stop viewing as Sam" : "Sign out"), again = el("button", "mono", "Show the tour");
+    again.style.marginRight = "18px"; again.onclick = () => tour(true); f.append(again);
+    if (TOUR_READY) setTimeout(() => tour(false), 400);
     out.onclick = async () => { if (VIEW_AS) { location.replace(location.pathname + "?k=" + encodeURIComponent(key)); return; } if (!demo && AUTH) { try { await fetch(API + "?signout=1&" + AUTH, { method: "POST" }); } catch {} } try { localStorage.removeItem("bureau.session"); } catch {} location.replace(location.pathname); };
     f.append(out);
   }
+  // SAM'S FIRST-LOGIN TOUR (Zach, Dec 17 app spec: "A first-login tour that walks Sam through the app"). Shown once
+  // per person, after his store is read (so a second device doesn't show it again); "Show the tour" replays it.
+  const TOUR = [
+    { tile: null, h: "Welcome to 3iM, Sam", p: "This is the app Zach runs 3iM from, set up for you. Everything here is yours: your tasks, your calendar, your clients. Nothing you do here changes Zach's." },
+    { tile: "To-do", h: "Your To-do", p: "Every open task, by client. Add one here or just tell Sol. Sol puts your tasks on your sam@3im.us calendar inside your hours, in the order you rank them." },
+    { tile: "Rank tasks", h: "Rank tasks", p: "Pick between two tasks at a time and Sol builds your order. She'll nudge you when a few new ones are waiting. Each morning anything you didn't finish moves to today; delete a block from your calendar and it counts as done." },
+    { tile: "Mind map", h: "Your MIND MAP", p: "Your clients and projects as cards. Drag what's most on your mind to the top, drop tasks under the card they belong to, then seal it." },
+    { tile: "Bureau", h: "THE BUREAU", p: "Sol, Teller, Dex and Thursday each have a desk you can DM, plus your talk with Zach, the Front Office, Blue Hour, ALERTS on your clients and a room for each of your clients. Asking for a change to how things work goes to Zach to approve." },
+    { tile: "Clients", h: "Clients and My pay", p: "Each of your clients: how the ads are doing, what's going on, and what it pays you a month. My pay shows what's coming on each payday." },
+    { tile: "Notifications", h: "Notifications", p: "Turn these on so the team can reach your phone, and pick what comes through and when. Work hours means your hours." },
+  ];
+  let TOUR_READY = false;
+  function tour(force) {
+    if (!ME || ME.id !== "sam" || $("tour")) return;
+    if (!force && (pstore.get("tour") || VIEW_AS)) return;
+    let i = 0; const wrap = el("div"); wrap.id = "tour"; document.body.append(wrap);
+    const end = () => { wrap.remove(); document.querySelectorAll(".htile.tourhi").forEach((b) => b.classList.remove("tourhi")); if (!VIEW_AS) pstore.set("tour", { done: true }); };
+    const draw = () => {
+      const T = TOUR[i]; wrap.innerHTML = ""; document.querySelectorAll(".htile.tourhi").forEach((b) => b.classList.remove("tourhi"));
+      const tile = T.tile && [...document.querySelectorAll("#hgrid .htile")].find((b) => new RegExp("^\\s*" + T.tile).test(b.textContent) || b.textContent.includes(T.tile));
+      if (tile) { tile.classList.add("tourhi"); tile.scrollIntoView({ block: "center", behavior: calm ? "auto" : "smooth" }); }
+      const c = el("div", "tcard"), dots = el("div", "tdots"); TOUR.forEach((_, k) => dots.append(el("i", k === i ? "on" : "")));
+      c.append(el("div", "tstep mono", (i + 1) + " of " + TOUR.length), el("h3", "", T.h), el("p", "", T.p));
+      const btns = el("div", "tbtns"), skip = el("button", "", i ? "Back" : "Skip"), go = el("button", "go", i === TOUR.length - 1 ? "Done" : "Next");
+      skip.onclick = () => { if (!i) return end(); i--; draw(); }; go.onclick = () => { if (i === TOUR.length - 1) return end(); i++; draw(); };
+      btns.append(skip, dots, go); c.append(btns); wrap.append(c);
+    };
+    draw();
+  }
+  if (location.protocol === "file:") window.tourForTest = tour;
   async function home() {
     // Sam's app is Zach's app on his own data (Zach, Dec 20: "should look exactly like mine, just missing the things I
     // have that he shouldn't"): the same home, only the tiles that are his (SAM_TILES), each reading his own data.
@@ -2043,7 +2087,7 @@
     // What Sam has (Dec 20). The rest of Zach's screens aren't his: Pay Day, Projections, Insights, Savings, Expenses,
     // Roster, Build list, View as Sam. Bureau, Rank tasks, Mind map, Clients and Notifications join as each is built on
     // his data.
-    const SAM_TILES = new Set(["Bureau", "Rank tasks", "To-do", "My pay"]);
+    const SAM_TILES = new Set(["Bureau", "Clients", "Notifications", "Rank tasks", "To-do", "Mind map", "My pay"]);
     for (let i = T.length - 1; i >= 0; i--) { const t = T[i]; if (typeof t === "string") continue; if (SAM ? !SAM_TILES.has(t.name) : t.sam) T.splice(i, 1); }
     for (let i = T.length - 1; i >= 0; i--) if (typeof T[i] === "string" && (i === T.length - 1 || typeof T[i + 1] === "string")) T.splice(i, 1); // no empty sections
     // Each tile gets a fixed id and the section it starts in; where it is drawn is his layout's call (hDraw).
@@ -2287,7 +2331,7 @@
     draftTimer = setTimeout(async () => {
       const gs = groups(), pos = {}, tasks = {};
       for (const g of gs) { if (!g.classList.contains("new")) pos[g.dataset.name] = { x: Math.round(gx(g)), y: Math.round(gy(g)) }; tasks[g.dataset.name] = [...g.querySelectorAll(".chip")].map((c) => +c.dataset.id); }
-      try { const r = await fetch(API + "?k=" + encodeURIComponent(key), { method: "POST", headers: { "Content-Type": "application/json" }, keepalive: true, body: JSON.stringify({ draft: { buckets: gs.map((g) => g.dataset.name), pos, parkY, midX, groups: G, groupOf, tasks, areaPos } }) }); saveNote = r.ok ? "Saved" : "Not saved"; }
+      try { const r = await fetch(API + "?" + AUTH, { method: "POST", headers: { "Content-Type": "application/json" }, keepalive: true, body: JSON.stringify({ draft: { buckets: gs.map((g) => g.dataset.name), pos, parkY, midX, groups: G, groupOf, tasks, areaPos } }) }); saveNote = r.ok ? "Saved" : "Not saved"; }
       catch { saveNote = "Not saved"; }
       if ($("map").classList.contains("on")) rerank();
     }, 700);
@@ -2314,7 +2358,7 @@
       if (op.op === "calendar_item") return { note: "This is a demo, so nothing was added.", on_calendar: "Demo" };
       return { ok: true };
     }
-    let r; try { r = await fetch(API + "?k=" + encodeURIComponent(key), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ space: op }) }); } catch { throw new Error("Can't reach Sol. Check your connection."); }
+    let r; try { r = await fetch(API + "?" + AUTH, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ space: op }) }); } catch { throw new Error("Can't reach Sol. Check your connection."); }
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.error || "That didn't save. Try again.");
     return j;
@@ -2369,7 +2413,7 @@
     const fitb = el("button", "sp-btn", "Fit"); fitb.onclick = sFit;
     const zo = el("button", "sp-btn", "\u2212"), zi = el("button", "sp-btn", "+"); zo.setAttribute("aria-label", "Zoom out"); zi.setAttribute("aria-label", "Zoom in"); zo.onclick = () => sZoomBy(.8); zi.onclick = () => sZoomBy(1.25);
     const zs = el("span", "sp-zoom"); zs.append(zo, fitb, zi);
-    bar.append(back, h2, ar, np, zs);
+    bar.append(back, h2, ar, ...(ME.id === "sam" ? [] : [np]), zs);
     const info = el("div", "sp-info"); info.append(el("p", "sp-note", tracked() ? "Tasks here are real: adding one puts it on your Business calendar and this board in Monday. Higher Projects go first; in a Project, top goes first." : "These live on the map only. Open one to send it to your calendar."), el("p", "sp-err", spErr));
     const sb = el("div", "sboard"), sw = el("div", "sworld"); sb.appendChild(sw);
     // The Space's board has the map's two axes (Zach, Nov 20): higher Projects go first, right of the line he enjoys.
@@ -2481,15 +2525,15 @@
       di = document.createElement("input"); di.type = "date"; di.value = t.dueDay || ""; two.append(field("Minutes", mi), field("Due by", di)); sheet.appendChild(two); }
     // Happens on this day (Zach, Nov 20): pinned. It stays on that day, is never ranked and never moved. Clear it to unpin.
     let pi = null;
-    if (t.kind !== "item") { pi = document.createElement("input"); pi.type = "date"; pi.value = t.pinDay || ""; sheet.appendChild(field("Happens on this day (pinned, never ranked or moved)", pi)); }
+    if (t.kind !== "item" && ME.id !== "sam") { pi = document.createElement("input"); pi.type = "date"; pi.value = t.pinDay || ""; sheet.appendChild(field("Happens on this day (pinned, never ranked or moved)", pi)); }
     const ps = document.createElement("select"); for (const p of [null, ...projects]) { const o = document.createElement("option"); o.value = p ? p.id : ""; o.textContent = p ? p.name : "No project"; ps.appendChild(o); }
-    ps.value = projects.some((p) => p.id === t.project_id) ? t.project_id : ""; sheet.appendChild(field("Project", ps));
+    ps.value = projects.some((p) => p.id === t.project_id) ? t.project_id : ""; if (ME.id !== "sam") sheet.appendChild(field("Project", ps));
     // Move to another Space. A map-only thing can only go to a Space that isn't 3iM work.
     const ms = document.createElement("select"); for (const g of groups().filter((g) => t.kind !== "item" || t.repeat_uid || g.dataset.kind !== "client").sort((x, y) => x.dataset.name.localeCompare(y.dataset.name))) { const o = document.createElement("option"); o.value = o.textContent = g.dataset.name; ms.appendChild(o); }
     ms.value = name; sheet.appendChild(field("Move to Space", ms));
     // Repeats: a 3iM task can be made repeating (its calendar event becomes a series; it leaves Monday and the ranking).
     let rs = null;
-    if (t.kind !== "item") { rs = document.createElement("select"); for (const [v, l] of [["", "Never"], ["daily", "Daily"], ["weekly", "Weekly"], ["biweekly", "Every 2 weeks"], ["monthly", "Monthly"]]) { const o = document.createElement("option"); o.value = v; o.textContent = l; rs.appendChild(o); } sheet.appendChild(field("Repeats", rs)); }
+    if (t.kind !== "item" && ME.id !== "sam") { rs = document.createElement("select"); for (const [v, l] of [["", "Never"], ["daily", "Daily"], ["weekly", "Weekly"], ["biweekly", "Every 2 weeks"], ["monthly", "Monthly"]]) { const o = document.createElement("option"); o.value = v; o.textContent = l; rs.appendChild(o); } sheet.appendChild(field("Repeats", rs)); }
     else if (t.repeat_uid) { const p0 = document.createElement("p"); p0.className = "sp-note"; p0.textContent = (t.rule || "Repeats") + (t.next ? ". Next: " + t.next : "") + ". Not ranked, not on Monday."; sheet.appendChild(p0); }
     const acts = document.createElement("div"); acts.className = "acts";
     const act = (label, fn, twice) => { const b = document.createElement("button"); b.className = "did"; b.textContent = label; let armed = !twice;
@@ -2785,7 +2829,7 @@
       projects: [{ id: 1, space: "Clay", name: "Black Friday", pos: 0, x: 360, y: 20 }, { id: 2, space: "Clay", name: "New Member Flow", pos: 1, x: 200, y: 260 }], items: [], sams: ["GRLSWIRL"] };
     else {
       show("load");
-      let r; try { r = await fetch(API + "?map=1&k=" + encodeURIComponent(key)); } catch { return fail("Can't reach Sol.", "Check your connection and reload"); }
+      let r; try { r = await fetch(API + "?map=1&" + AUTH); } catch { return fail("Can't reach Sol.", "Check your connection and reload"); }
       M = await r.json().catch(() => null);
       if (!r.ok || !M || !M.tasks) return fail("Couldn't open the map.", (M && M.error) || "Try again in a minute");
     }
@@ -2834,7 +2878,7 @@
     for (const g of gs) { pos[g.dataset.name] = { x: Math.round(gx(g)), y: Math.round(gy(g)) }; tasks[g.dataset.name] = [...g.querySelectorAll(".chip")].map((c) => +c.dataset.id); }
     try {
       if (!demo) {
-        const r = await fetch(API + "?k=" + encodeURIComponent(key), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ map: { order: live.map((g) => g.dataset.name), parked: parked.map((g) => g.dataset.name), levels, enjoy, pos, parkY, midX, tasks, groups: G, groupOf, areaPos, reorganize: !!reorganize } }) });
+        const r = await fetch(API + "?" + AUTH, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ map: { order: live.map((g) => g.dataset.name), parked: parked.map((g) => g.dataset.name), levels, enjoy, pos, parkY, midX, tasks, groups: G, groupOf, areaPos, reorganize: !!reorganize } }) });
         if (!r.ok) throw new Error(((await r.json().catch(() => ({}))).error) || "It didn't save. Try again.");
       }
       sent("Sealed.", demo ? "This was a demo, so nothing was saved." : reorganize ? "Sol has your map and is reorganizing your next 5 work days to match. Check Slack for what changed." : "Sol has your map. Your task priorities lean this way for the next week, then it fades until you redo it. The board stays as you left it.");
@@ -4089,11 +4133,11 @@
       const perm = await Notification.requestPermission();
       if (perm !== "granted") { toast("Notifications are off for this app. Turn them on in Settings, then try again."); return; }
       const reg = await navigator.serviceWorker.ready;
-      const r = await withLoader(fetch(API + "?push=1&k=" + encodeURIComponent(key))); const j = await r.json();
+      const r = await withLoader(fetch(API + "?push=1&" + AUTH)); const j = await r.json();
       if (!r.ok || !j.publicKey) { toast((j && j.error) || "Couldn't set up notifications."); return; }
       const raw = atob(j.publicKey.replace(/-/g, "+").replace(/_/g, "/")), keyBytes = Uint8Array.from(raw, (c) => c.charCodeAt(0));
       const sub = (await reg.pushManager.getSubscription()) || (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes }));
-      const w = await withLoader(fetch(API + "?push=1&k=" + encodeURIComponent(key), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sub: sub.toJSON() }) }));
+      const w = await withLoader(fetch(API + "?push=1&" + AUTH, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sub: sub.toJSON() }) }));
       const out = await w.json().catch(() => ({}));
       if (!w.ok) { toast(out.error || "Couldn't save this device."); return; }
       store.set("sr:push", "1"); PUSH_ON = true; hereLoop(); toast(out.sent ? "Notifications are on. A test is on its way." : "Saved, but the test didn't go out.");
@@ -4116,7 +4160,7 @@
     try {
       if (!hereEp) { const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription(); hereEp = sub && sub.endpoint; }
       if (!hereEp) return;
-      const r = await fetch(API + "?here=1&k=" + encodeURIComponent(key), { method: "POST", keepalive: true, body: JSON.stringify({ endpoint: hereEp, on }) });
+      const r = await fetch(API + "?here=1&" + AUTH, { method: "POST", keepalive: true, body: JSON.stringify({ endpoint: hereEp, on }) });
       const j = on ? await r.json().catch(() => null) : null; if (j && j.notes && j.notes.length && hereOn()) hereShow(j.notes);
     } catch {}
   }
@@ -6020,13 +6064,14 @@
       links: [{ label: "Ads Manager", url: "#" }], at: new Date().toISOString() };
   }
   const clGet = async (q, cacheKey) => {
-    const r = await fetch(API + "?" + q + "&k=" + encodeURIComponent(key)); const j = await r.json().catch(() => null);
+    const r = await fetch(API + "?" + q + "&" + AUTH); const j = await r.json().catch(() => null);
     if (!r.ok || !j || j.error) throw Object.assign(new Error("bad"), { j });
     try { localStorage.setItem(cacheKey, JSON.stringify(j)); } catch {}
     return j;
   };
   // Draw from the last copy at once when there is one, then redraw with Sol's fresh read while the screen is still open.
   async function clLoad(q, cacheKey, draw, still) {
+    if (ME && ME.id === "sam") cacheKey = "sam." + cacheKey;
     let cached = null; try { cached = JSON.parse(localStorage.getItem(cacheKey) || "null"); } catch {}
     if (cached) { draw(cached); show("cl"); clGet(q, cacheKey).then((j) => { if ($("cl").classList.contains("on") && still()) draw(j); }).catch(() => {}); return; }
     try { draw(await withLoader(clGet(q, cacheKey))); show("cl"); }
@@ -6049,11 +6094,11 @@
     let grp = null;
     const rows = [...D.clients].sort((x, y) => (x.owner === "sam") - (y.owner === "sam"));
     rows.forEach((c, i) => {
-      const g = c.owner === "sam" ? "Sam's" : "Yours";
+      const g = c.owner === "sam" && ME.id !== "sam" ? "Sam's" : "Yours";
       if (g !== grp) { grp = g; list.append(el("div", "clgrp", g)); }
       const b = el("button", "clrow"); b.style.animationDelay = Math.min(i * 0.03, .3) + "s";
-      const month = (c.retainer || 0) + (c.est || 0);
-      b.append(el("span", "clnm", c.client), el("span", "clv", month ? money(month, false) + "/mo" : ""));
+      const month = c.pay ? c.pay.sam : (c.retainer || 0) + (c.est || 0);
+      b.append(el("span", "clnm", c.client), el("span", "clv", month ? money(month, false) + "/mo" + (c.pay ? " to you" : "") : ""));
       const sub = el("div", "clsub");
       if (c.status === "ended") sub.append(el("span", "clchip bad", "Leaving " + pjDay(c.next_renewal)));
       else if (c.status === "paused") sub.append(el("span", "clchip", "Paused"));
@@ -6090,24 +6135,27 @@
     // Header: name, whose, status, next renewal.
     const head = el("section", "clhead"); head.append(el("h1", "", d.client));
     const chips = el("div", "clsub");
-    chips.append(el("span", "clchip", d.owner === "sam" ? "Sam's client" : "Your client"));
+    chips.append(el("span", "clchip", d.owner === "sam" && ME.id !== "sam" ? "Sam's client" : "Your client"));
     if (d.status === "ended") chips.append(el("span", "clchip bad", "Leaving · last invoice " + pjDay(d.final_renewal)));
     else if (d.status === "paused") chips.append(el("span", "clchip", "Paused"));
     else if (c.next_renewal) chips.append(el("span", "clchip", "Renews " + pjDay(c.next_renewal)));
-    if (pay.open.some((o) => o.due < new Date().toLocaleDateString("en-CA"))) chips.append(el("span", "clchip bad", "Overdue"));
+    if (pay && pay.open.some((o) => o.due < new Date().toLocaleDateString("en-CA"))) chips.append(el("span", "clchip bad", "Overdue"));
     head.append(chips); box.append(head);
     // Four numbers.
     const card = el("section", "pjfc"); card.style.padding = "12px"; card.style.display = "grid"; card.style.gap = "10px";
     const tiles = el("div", "pjtiles");
     const tile = (k, v, cls) => { const t = el("div", "pjtile " + (cls || "")); t.append(el("span", "mono", k), el("b", "", v)); tiles.append(t); };
+    if (d.pay) { tile("A month to you", money(d.pay.sam, false)); tile("Zach's cut", money(d.pay.zach, false)); }
+    else {
     tile("A month to 3iM", money((c.retainer || 0) + (c.est || 0), false));
     const owed = pay.open.reduce((s, o) => s + (Number(o.amount) || 0), 0);
     tile("Owed now", owed ? money(owed, false) : "Nothing", owed && pay.open.some((o) => o.due < new Date().toLocaleDateString("en-CA")) ? "bad" : "");
+    }
     if (a.has) {
       const p7 = pctCh(a.last7.roas, a.prev7.roas);
       tile("ROAS · 7 days", roasTxt(a.last7.roas), p7 == null ? "" : p7 >= 0 ? "good" : "bad");
       tile("Spend · 30 days", money(a.last30.spend, false));
-    } else { tile("Ads", "None"); tile("Pays", pay.usual_days == null ? "·" : pay.usual_days <= 0 ? "On time" : "~" + pay.usual_days + " days late"); }
+    } else if (d.pay) { tile("Ads", "None"); tile("Renews", c.next_renewal ? pjDay(c.next_renewal) : "·"); } else { tile("Ads", "None"); tile("Pays", pay.usual_days == null ? "·" : pay.usual_days <= 0 ? "On time" : "~" + pay.usual_days + " days late"); }
     card.append(tiles);
     if (a.has && a.daily.length) { const k = el("div", "mono"); k.style.cssText = "font-size:9px;opacity:.55;padding:0 4px"; k.textContent = "Last 30 days · revenue (solid) vs spend (dashed)"; card.append(clSpark(a.daily), k); }
     box.append(card);
@@ -6121,6 +6169,12 @@
     const line = (name, val, opt = {}) => { const x = el("div", (opt.bad ? "neg " : "") + (opt.wrap ? "clwrap" : "")); x.append(el("span", "nm", name), el("b", "", val)); if (opt.sub) { const sb = el("div", "sub"); for (const p of [].concat(opt.sub)) sb.append(typeof p === "string" ? el("span", "", p) : p); x.append(sb); } return x; };
     const ago = (iso) => { const h = (Date.now() - new Date(iso)) / 36e5; return h < 1 ? "just now" : h < 24 ? Math.round(h) + "h ago" : Math.round(h / 24) + "d ago"; };
     // Money (Zach only; Sam's version will leave this fold out).
+    if (d.pay) {
+      const pl = [line("The client pays", money(d.pay.month, false) + "/mo"), line("Your share", money(d.pay.sam, false), { sub: Math.round(d.pay.split * 100) + "%" }), line("Zach's cut", money(d.pay.zach, false)),
+        line(c.commission || "No commission", "", { wrap: true, sub: "Commission" })];
+      for (const u of d.pay.upcoming) pl.push(line("Payday " + pjDay(u.payday), money(u.sam, false), { sub: "Client pays " + money(u.pays, false) + " · Zach " + money(u.zach, false) }));
+      fold("Your pay", money(d.pay.sam, false) + "/mo", PJ_ACC[0], pl, true);
+    } else {
     const mon = [line("Retainer", money(c.retainer || 0, false)), line(c.commission || "No commission", "", { wrap: true, sub: "Commission" })];
     if (c.est != null) mon.push(line("Next commission, estimated", money(c.est, false)));
     if (c.sam_split) mon.push(line("Sam's split", Math.round(c.sam_split * 100) + "%"));
@@ -6129,6 +6183,7 @@
     for (const o of pay.open) mon.push(line("Open " + (o.ref || "invoice"), money(o.amount, false), { bad: o.due < new Date().toLocaleDateString("en-CA"), sub: "Due " + pjDay(o.due) }));
     for (const m of d.earned) mon.push(line("To you, " + new Date(m.month + "-15T12:00:00Z").toLocaleDateString("en-US", { month: "long", timeZone: "UTC" }), money(m.to_zach, false), { sub: m.estimated ? "Commission estimated" : "" }));
     fold("Money", money((c.retainer || 0) + (c.est || 0), false) + "/mo", PJ_ACC[0], mon, false);
+    }
     if (a.has) {
       const row = (k, w, pw) => { const ch = clChange(w.roas, pw.roas, "vs before"); return line(k, money(w.spend, false) + " · " + roasTxt(w.roas), { sub: [w.purchases + " purchases · " + money(w.value, false) + " revenue"].concat(ch ? [ch] : []) }); };
       const ads = [row("Last 7 days", a.last7, a.prev7), row("Last 30 days", a.last30, a.prev30)];
