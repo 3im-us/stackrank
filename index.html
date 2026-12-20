@@ -1245,6 +1245,13 @@
   .clgrp { font-size: 10px; letter-spacing: .04em; opacity: .55; margin: 6px 2px -4px; }
   .room.rmsam { background-image: repeating-linear-gradient(135deg, rgba(var(--ink-rgb),.03) 0 10px, transparent 10px 20px); }
   .burh .sub.edsub { cursor: pointer; text-decoration: underline dotted rgba(var(--ink-rgb),.3); text-underline-offset: 3px; }
+  /* Sam's pay. */
+  #sp.on { display: grid; gap: 10px; align-content: start; }
+  .spday { padding: 16px; border-radius: 20px; background: var(--white); display: grid; gap: 10px; } .spday .h { display: flex; justify-content: space-between; align-items: baseline; }
+  .spday .h b { font-size: 26px; font-weight: 500; } .spday .h span { font-size: 13px; opacity: .6; }
+  .spit { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding-top: 10px; border-top: 1px solid rgba(var(--ink-rgb),.08); }
+  .spit .n { font-size: 15px; } .spit .v { font-size: 15px; text-align: right; } .spit .s { font-size: 12px; opacity: .55; grid-column: 1 / -1; }
+  .samgo { justify-self: start; padding: 12px 18px; border-radius: 99px; background: var(--ink); color: var(--fog); font-size: 15px; }
   /* 3iM Expenses (Zach only). */
   #ex.on { display: grid; gap: 10px; align-content: start; }
   .exhero { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .exhero > div { padding: 14px; border-radius: 18px; background: var(--white); display: grid; gap: 4px; }
@@ -1325,6 +1332,7 @@
     <section class="screen" id="cl"><div class="fnav"><button class="home" id="clback" aria-label="Back">3iM</button></div><div id="clmain" style="display:grid;gap:12px;min-width:0"></div></section>
     <!-- Savings (Zach, Dec 3): buckets as glass vessels that fill. -->
     <section class="screen" id="ap"><div class="fnav"><button class="home" id="apback" aria-label="Back to 3iM">3iM</button></div><div id="apmain"></div></section>
+    <section class="screen" id="sp"><div class="fnav"><button class="home" id="spback" aria-label="Back to 3iM">3iM</button></div><div id="spmain"></div></section>
     <section class="screen" id="ex"><div class="fnav"><button class="home" id="exback" aria-label="Back to 3iM">3iM</button></div><div id="exmain"></div></section>
     <section class="screen" id="nf"><div class="fnav"><button class="home" id="nfback" aria-label="Back to 3iM">3iM</button></div><div id="nfmain"></div></section>
     <section class="screen" id="bl"><div class="fnav"><button class="home" id="blback" aria-label="Back to 3iM">3iM</button></div><div id="blmain"></div></section>
@@ -1976,7 +1984,8 @@
     const g = $("hgrid"); g.innerHTML = ""; const c = el("div", "samhi");
     c.append(el("b", "", "Hi" + (ME && ME.name ? " " + ME.name : "") + "."), el("p", "", "You're signed in, and this app is yours. Nothing you arrange or set here touches Zach's, and nothing of his shows up in yours."), el("p", "", "Your tasks, clients, pay and rooms land here as they're built."));
     const out = el("button", "mono", "Sign out"); out.onclick = async () => { if (!demo && AUTH) { try { await fetch(API + "?signout=1&" + AUTH, { method: "POST", body: "{}" }); } catch {} } if (demo) { location.search = "?demo=signin"; return; } signedOut(); };
-    c.append(out); g.append(c); show("home"); pstore.pull();
+    const pay = el("button", "samgo", "My pay"); pay.onclick = () => spOpen();
+    c.append(pay, out); g.append(c); show("home"); pstore.pull();
   }
   async function home() {
     if (ME && ME.id !== "zach") return homeSam();
@@ -3898,6 +3907,33 @@
     navigator.serviceWorker.register("sw.js").catch(() => {});
     navigator.serviceWorker.addEventListener("message", (e) => { if (e.data && "open" in e.data) { history.replaceState(null, "", location.pathname + location.search + (e.data.open || "")); location.reload(); } });
   }
+  // SAM'S PAY (Dec 19): each payday ahead, what lands from his clients, his share and Zach's cut on each. His clients
+  // only; nothing of Zach's own pay ever comes here (the server sends nothing else).
+  const SP_DEMO = { paydays: [
+    { payday: "2026-12-31", total: 1875, items: [{ client: "Sample Client A", lands: "2026-12-22", status: "invoiced", pays: 2000, sam: 1500, zach: 500 }, { client: "Sample Client B", lands: "2026-12-29", status: "estimate", pays: 500, sam: 375, zach: 125, note: "commission, estimated" }] },
+    { payday: "2027-01-15", total: 1500, items: [{ client: "Sample Client A", lands: "2027-01-08", status: "estimate", pays: 2000, sam: 1500, zach: 500 }] }] };
+  const SP_STATUS = { paid: "Landed", invoiced: "Invoiced", overdue: "Late", estimate: "Expected" };
+  async function spOpen() {
+    $("scope").textContent = "My pay";
+    let P;
+    if (demo) P = SP_DEMO;
+    else { try { const r = await withLoader(fetch(API + "?mypay=1&" + AUTH)); P = await r.json(); if (!r.ok || !P.paydays) throw new Error(P.error); } catch (e) { return toast((e && e.message) || "Couldn't load your pay."); } }
+    const box = $("spmain"); box.innerHTML = ""; box.append(el("h1", "nfh", "My pay"));
+    const day = (d) => new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
+    for (const p of P.paydays) {
+      const c = el("div", "spday"), h = el("div", "h"); h.append(el("b", "", money(p.total, false)), el("span", "", "Payday " + day(p.payday))); c.append(h);
+      if (!p.items.length) c.append(el("span", "s", "Nothing expected from your clients in this one yet."));
+      for (const i of p.items) {
+        const r = el("div", "spit"); r.append(el("span", "n", i.client), el("span", "v", money(i.sam)),
+          el("span", "s", `${SP_STATUS[i.status] || i.status}, lands ${day(i.lands)}. They pay ${money(i.pays)}; Zach's cut ${money(i.zach)}${i.note ? ". " + i.note : ""}`));
+        c.append(r);
+      }
+      box.append(c);
+    }
+    box.append(el("p", "nfp", "From Teller's numbers: what's invoiced, what's expected, and when each client usually pays. A late payment moves to the next payday."));
+    show("sp");
+  }
+  $("spback").onclick = () => home();
   // 3iM EXPENSES (build list item "cost"; Zach only, his key): every bill by vendor and month from the bank feed, the
   // typical month from Teller's QuickBooks average (the Totals tab's number), AI on its own with the bots' token use
   // beside it, and bills paid from elsewhere that he adds himself. Transfers, card payments and contractor Zelles aren't bills.
