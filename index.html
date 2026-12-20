@@ -1249,6 +1249,15 @@
   .viewas { position: fixed; top: 0; left: 0; right: 0; z-index: 90; padding: calc(4px + env(safe-area-inset-top)) 12px 5px; background: var(--orange); color: #fff;
     font-family: var(--mono); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; display: flex; justify-content: space-between; align-items: center; }
   .viewas button { color: #fff; font: inherit; text-decoration: underline; }
+  /* Sam's work: his own ranked list, laid on his own calendar. */
+  #sw.on { display: grid; gap: 8px; align-content: start; }
+  .swadd { display: grid; grid-template-columns: 1fr 64px auto; gap: 6px; } .swadd .samgo { padding: 0 16px; } .swadd input { min-width: 0; padding: 12px 14px; border-radius: 14px; border: 1px solid rgba(var(--ink-rgb),.15); background: var(--white); font: inherit; font-size: 15px; color: var(--ink); }
+  .swrow { display: grid; grid-template-columns: 26px 1fr auto 28px; gap: 2px 10px; align-items: center; padding: 11px 12px; border-radius: 16px; background: var(--white); touch-action: pan-y; }
+  .swrow.drag { position: relative; z-index: 3; box-shadow: 0 10px 30px rgba(0,0,0,.18); }
+  .swrow .k { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid rgba(var(--ink-rgb),.35); background: none; }
+  .swrow .n { font-size: 15px; min-width: 0; } .swrow .w { font-size: 12px; opacity: .6; text-align: right; white-space: nowrap; }
+  .swrow .s { grid-column: 2 / 4; font-size: 11px; opacity: .55; } .swrow .h { font-size: 18px; opacity: .35; cursor: grab; touch-action: none; text-align: center; }
+  .swrow.late .w { color: var(--orange); opacity: 1; } .swdone { opacity: .5; text-decoration: line-through; padding: 6px 14px; font-size: 14px; }
   /* Sam's pay. */
   #sp.on { display: grid; gap: 10px; align-content: start; }
   .spday { padding: 16px; border-radius: 20px; background: var(--white); display: grid; gap: 10px; } .spday .h { display: flex; justify-content: space-between; align-items: baseline; }
@@ -1336,6 +1345,7 @@
     <section class="screen" id="cl"><div class="fnav"><button class="home" id="clback" aria-label="Back">3iM</button></div><div id="clmain" style="display:grid;gap:12px;min-width:0"></div></section>
     <!-- Savings (Zach, Dec 3): buckets as glass vessels that fill. -->
     <section class="screen" id="ap"><div class="fnav"><button class="home" id="apback" aria-label="Back to 3iM">3iM</button></div><div id="apmain"></div></section>
+    <section class="screen" id="sw"><div class="fnav"><button class="home" id="swback" aria-label="Back to 3iM">3iM</button></div><div id="swmain"></div></section>
     <section class="screen" id="sp"><div class="fnav"><button class="home" id="spback" aria-label="Back to 3iM">3iM</button></div><div id="spmain"></div></section>
     <section class="screen" id="ex"><div class="fnav"><button class="home" id="exback" aria-label="Back to 3iM">3iM</button></div><div id="exmain"></div></section>
     <section class="screen" id="nf"><div class="fnav"><button class="home" id="nfback" aria-label="Back to 3iM">3iM</button></div><div id="nfmain"></div></section>
@@ -1992,7 +2002,9 @@
     c.append(el("b", "", "Hi" + (ME && ME.name ? " " + ME.name : "") + "."), el("p", "", "You're signed in, and this app is yours. Nothing you arrange or set here touches Zach's, and nothing of his shows up in yours."), el("p", "", "Your tasks, clients, pay and rooms land here as they're built."));
     const out = el("button", "mono", VIEW_AS ? "Stop viewing as Sam" : "Sign out"); out.onclick = async () => { if (VIEW_AS) { location.replace(location.pathname + "?k=" + encodeURIComponent(key)); return; } if (!demo && AUTH) { try { await fetch(API + "?signout=1&" + AUTH, { method: "POST", body: "{}" }); } catch {} } if (demo) { location.search = "?demo=signin"; return; } signedOut(); };
     const pay = el("button", "samgo", "My pay"); pay.onclick = () => spOpen();
-    c.append(pay, out); g.append(c); show("home"); pstore.pull();
+    const work = el("button", "samgo", "My work"); work.onclick = () => swOpen();
+    const row = el("div"); row.style.cssText = "display:flex;gap:8px;flex-wrap:wrap"; row.append(work, pay);
+    c.append(row, out); g.append(c); show("home"); pstore.pull();
   }
   async function home() {
     if (ME && ME.id !== "zach") return homeSam();
@@ -3929,6 +3941,72 @@
     navigator.serviceWorker.register("sw.js").catch(() => {});
     navigator.serviceWorker.addEventListener("message", (e) => { if (e.data && "open" in e.data) { history.replaceState(null, "", location.pathname + location.search + (e.data.open || "")); location.reload(); } });
   }
+  // SAM'S WORK (Dec 20): his own ranked list, in its own table, laid on his own Google calendar inside his hours by Sol.
+  // He adds, ranks (drag), finishes. Nothing of Zach's is here, and nothing here touches Zach's.
+  const SW_DEMO = { open: [
+    { id: 1, title: "Sample: audit ad sets", client: "Sample Client", est_minutes: 60, rank: 1, start_at: "2026-12-21T16:00:00Z", end_at: "2026-12-21T17:00:00Z" },
+    { id: 2, title: "Sample: write new hooks", client: null, est_minutes: 90, rank: 2, start_at: "2026-12-21T18:00:00Z", end_at: "2026-12-21T19:30:00Z", deadline: "2026-12-20" },
+    { id: 3, title: "Sample: a task with no room yet", client: null, est_minutes: 600, rank: 3 }], done: [{ id: 9, title: "Sample: finished thing" }] };
+  let SW = null;
+  const swWhen = (t) => t.start_at ? new Date(t.start_at).toLocaleString("en-US", { weekday: "short", hour: "numeric", minute: "2-digit", timeZone: "America/Denver" }) : "No room yet";
+  async function swLoad() {
+    if (demo) { SW = SW || structuredClone(SW_DEMO); return; }
+    const r = await fetch(API + "?mywork=1&" + AUTH); const j = await r.json(); if (!r.ok || !j.open) throw new Error(j.error || "Couldn't load your list."); SW = j;
+  }
+  async function swDo(body) {
+    if (demo || VIEW_AS) { if (VIEW_AS) toast("You're viewing as Sam, so nothing changes."); return null; }
+    const r = await fetch(API + "?mywork=1&" + AUTH, { method: "POST", body: JSON.stringify(body) }); const j = await r.json(); if (!r.ok) throw new Error(j.error); return j;
+  }
+  async function swOpen() {
+    $("scope").textContent = "My work";
+    try { await withLoader(swLoad()); } catch (e) { return toast(e.message); }
+    swDraw(); show("sw");
+    // Sol lays the calendar out a moment after a change; look again shortly so the times catch up.
+    clearTimeout(swOpen.t); swOpen.t = setTimeout(async () => { if ($("sw").classList.contains("on") && !demo) { try { await swLoad(); swDraw(); } catch {} } }, 6000);
+  }
+  function swDraw() {
+    const box = $("swmain"); box.innerHTML = ""; box.append(el("h1", "nfh", "My work"));
+    const add = el("form", "swadd"), t = el("input"), m = el("input");
+    t.placeholder = "Add a task"; m.placeholder = "Min"; m.inputMode = "numeric";
+    const go = el("button", "samgo", "Add"); go.type = "submit";
+    add.append(t, m, go);
+    add.onsubmit = async (e) => { e.preventDefault(); const title = t.value.trim(); if (!title) return;
+      try { await swDo({ op: "add", title, est_minutes: Number(m.value) || 30 }); if (demo) SW.open.push({ id: Date.now(), title, est_minutes: Number(m.value) || 30, rank: SW.open.length + 1 }); else await swLoad(); swDraw(); swOpen.t && clearTimeout(swOpen.t); swOpen(); } catch (er) { toast(er.message); } };
+    box.append(add);
+    box.append(el("p", "nfp", "Your list, in the order you'd do it. Drag to rank. Sol puts each one on your calendar in that order, inside your hours and around your meetings."));
+    const list = el("div"); list.style.cssText = "display:grid;gap:8px"; box.append(list);
+    const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/Denver" });
+    for (const x of SW.open) {
+      const r = el("div", "swrow" + (x.deadline && x.end_at && x.end_at.slice(0, 10) > x.deadline ? " late" : ""));
+      r.dataset.id = x.id;
+      const k = el("button", "k"); k.setAttribute("aria-label", "Done");
+      k.onclick = async () => { try { await swDo({ op: "done", id: x.id }); SW.open = SW.open.filter((y) => y !== x); SW.done.unshift(x); swDraw(); } catch (er) { toast(er.message); } };
+      const h = el("span", "h", "\u2261");
+      r.append(k, el("span", "n", x.title), el("span", "w", swWhen(x)), h,
+        el("span", "s", [x.client, x.est_minutes + " min", x.deadline ? "due " + new Date(x.deadline + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }) : ""].filter(Boolean).join(" · ")));
+      // Drag to rank, by the handle.
+      h.onpointerdown = (ev) => {
+        ev.preventDefault(); h.setPointerCapture(ev.pointerId); r.classList.add("drag"); const y0 = ev.clientY;
+        const rows = () => [...list.children];
+        let base = y0;
+        h.onpointermove = (mv) => {
+          r.style.transform = `translateY(${mv.clientY - base}px)`;
+          const mid = r.getBoundingClientRect().top + r.offsetHeight / 2, prev = r.previousElementSibling, next = r.nextElementSibling;
+          if (prev) { const pb = prev.getBoundingClientRect(); if (mid < pb.top + pb.height / 2) { list.insertBefore(r, prev); base -= pb.height + 8; r.style.transform = `translateY(${mv.clientY - base}px)`; return; } }
+          if (next) { const nb = next.getBoundingClientRect(); if (mid > nb.top + nb.height / 2) { list.insertBefore(next, r); base += nb.height + 8; r.style.transform = `translateY(${mv.clientY - base}px)`; } }
+        };
+        h.onpointerup = h.onpointercancel = async () => { h.onpointermove = h.onpointerup = null; r.classList.remove("drag"); r.style.transform = "";
+          const ids = rows().map((o) => Number(o.dataset.id)); if (ids.join() === SW.open.map((y) => y.id).join()) return;
+          SW.open.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
+          try { await swDo({ op: "order", ids }); } catch (er) { toast(er.message); } };
+      };
+      list.append(r);
+    }
+    if (!SW.open.length) box.append(el("p", "nfp", "Nothing on your list. Add what you're working on and Sol takes it from there."));
+    if (SW.done.length) { box.append(el("div", "mono nfg", "Done this week")); for (const d of SW.done) box.append(el("div", "swdone", d.title)); }
+    void today;
+  }
+  $("swback").onclick = () => { clearTimeout(swOpen.t); home(); };
   // SAM'S PAY (Dec 19): each payday ahead, what lands from his clients, his share and Zach's cut on each. His clients
   // only; nothing of Zach's own pay ever comes here (the server sends nothing else).
   const SP_DEMO = { paydays: [
