@@ -1245,6 +1245,10 @@
   .clgrp { font-size: 10px; letter-spacing: .04em; opacity: .55; margin: 6px 2px -4px; }
   .room.rmsam { background-image: repeating-linear-gradient(135deg, rgba(var(--ink-rgb),.03) 0 10px, transparent 10px 20px); }
   .burh .sub.edsub { cursor: pointer; text-decoration: underline dotted rgba(var(--ink-rgb),.3); text-underline-offset: 3px; }
+  /* Viewing as Sam: a strip that never lets Zach forget whose app this is. */
+  .viewas { position: fixed; top: 0; left: 0; right: 0; z-index: 90; padding: calc(4px + env(safe-area-inset-top)) 12px 5px; background: var(--orange); color: #fff;
+    font-family: var(--mono); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; display: flex; justify-content: space-between; align-items: center; }
+  .viewas button { color: #fff; font: inherit; text-decoration: underline; }
   /* Sam's pay. */
   #sp.on { display: grid; gap: 10px; align-content: start; }
   .spday { padding: 16px; border-radius: 20px; background: var(--white); display: grid; gap: 10px; } .spday .h { display: flex; justify-content: space-between; align-items: baseline; }
@@ -1451,9 +1455,12 @@
   // WHO IS LOGGED IN (app spec step 2). Zach is whoever holds his private link. Anyone else signs in with their email
   // and a code and gets a session for this device. ME is known the moment the page opens, with no waiting on Sol.
   const sess = !key && !demo ? store.get("bureau.session") : null;
+  // VIEWING AS SAM (Zach, Dec 19): his key plus ?as=sam opens Sam's app exactly as Sam's own sign-in would, look only.
+  const VIEW_AS = !demo && !!key && qs.get("as") === "sam";
   const ME = demo ? (qs.get("demo") === "signin" ? null : qs.get("demo") === "sam" ? { id: "sam", name: "Sam", admin: false } : { id: "zach", name: "Zach", admin: true })
+    : VIEW_AS ? { id: "sam", name: "Sam", admin: false }
     : key ? { id: "zach", name: "Zach", admin: true } : sess && sess.token ? { id: sess.person, name: sess.name || "", admin: false } : null;
-  const AUTH = key ? "k=" + encodeURIComponent(key) : sess && sess.token ? "s=" + encodeURIComponent(sess.token) : "";
+  const AUTH = key ? "k=" + encodeURIComponent(key) + (VIEW_AS ? "&as=sam" : "") : sess && sess.token ? "s=" + encodeURIComponent(sess.token) : "";
   const signedOut = () => { try { localStorage.removeItem("bureau.session"); } catch {} location.replace(location.pathname); };
   // EACH PERSON'S OWN STORE: what they arrange and set in the app (the home layout first). It is kept on the device
   // under their name so screens draw at once, and with Sol under their name (/rank?store, solari/people.ts) so it
@@ -1466,7 +1473,7 @@
   const pstore = {
     get: (k) => (PS[k] ? PS[k].v : null),
     set(k, v) { PS[k] = { v, at: Date.now() }; store.set(PS_KEY, PS); clearTimeout(psT[k]); psT[k] = setTimeout(() => pstore.send(k), 700); },
-    send(k) { if (demo || !AUTH || !PS[k]) return; fetch(API + "?store=1&" + AUTH, { method: "POST", keepalive: true, body: JSON.stringify({ key: k, value: PS[k].v, at: PS[k].at }) }).then((r) => { if (r.status === 401 && sess) signedOut(); }).catch(() => {}); },
+    send(k) { if (demo || VIEW_AS || !AUTH || !PS[k]) return; fetch(API + "?store=1&" + AUTH, { method: "POST", keepalive: true, body: JSON.stringify({ key: k, value: PS[k].v, at: PS[k].at }) }).then((r) => { if (r.status === 401 && sess) signedOut(); }).catch(() => {}); },
     // Reads Sol's copy; returns the names of the settings that were newer there.
     async pull() {
       if (demo || !AUTH) return [];
@@ -1751,7 +1758,7 @@
   // The layout is one setting in the person's own store (pstore, "layout"), so Zach's and Sam's are separate and
   // each follows its owner across devices. It only ever holds ids, names and order.
   const HDEF = [["s3im", "3iM"], ["stime", "Your time"], ["sfin", "Personal finances"]];
-  const HIDS = { "Bureau": "bureau", "Clients": "clients", "Notifications": "push", "Expenses": "expenses", "Build list": "build", "Rank tasks": "rank", "To-do": "todo", "Mind map": "map", "Pay Day": "payday", "Projections": "proj", "Insights": "insights", "Savings": "savings" };
+  const HIDS = { "Bureau": "bureau", "Clients": "clients", "Notifications": "push", "Expenses": "expenses", "View as Sam": "viewsam", "Build list": "build", "Rank tasks": "rank", "To-do": "todo", "Mind map": "map", "Pay Day": "payday", "Projections": "proj", "Insights": "insights", "Savings": "savings" };
   let HL = pstore.get("layout"), HT = {}, hDrawn = false, hlPulled = false;
   const HO = { edit: false, down: null, drag: null, lp: null, noClick: false };
   // The saved layout fitted to the tiles that exist right now: a tile it has never seen goes to the end of its own
@@ -1983,7 +1990,7 @@
     $("scope").innerHTML = "&nbsp;"; $("homeerr").textContent = ""; HT = {}; HO.edit = false; $("home").classList.remove("hedit"); $("hhid").innerHTML = "";
     const g = $("hgrid"); g.innerHTML = ""; const c = el("div", "samhi");
     c.append(el("b", "", "Hi" + (ME && ME.name ? " " + ME.name : "") + "."), el("p", "", "You're signed in, and this app is yours. Nothing you arrange or set here touches Zach's, and nothing of his shows up in yours."), el("p", "", "Your tasks, clients, pay and rooms land here as they're built."));
-    const out = el("button", "mono", "Sign out"); out.onclick = async () => { if (!demo && AUTH) { try { await fetch(API + "?signout=1&" + AUTH, { method: "POST", body: "{}" }); } catch {} } if (demo) { location.search = "?demo=signin"; return; } signedOut(); };
+    const out = el("button", "mono", VIEW_AS ? "Stop viewing as Sam" : "Sign out"); out.onclick = async () => { if (VIEW_AS) { location.replace(location.pathname + "?k=" + encodeURIComponent(key)); return; } if (!demo && AUTH) { try { await fetch(API + "?signout=1&" + AUTH, { method: "POST", body: "{}" }); } catch {} } if (demo) { location.search = "?demo=signin"; return; } signedOut(); };
     const pay = el("button", "samgo", "My pay"); pay.onclick = () => spOpen();
     c.append(pay, out); g.append(c); show("home"); pstore.pull();
   }
@@ -2018,6 +2025,7 @@
       { name: "Bureau", k: "bureau comms team channels rooms messages sam bots approvals", mark: HM.bureau, hot: !!H.approvals || tmTotal() > 0, st: H.approvals ? H.approvals + " to approve" : tmTotal() ? tmTotal() + " new" : "", go: () => { AP_WAITING = H.approvals || 0; buOpen(); } },
       { name: "Clients", k: "clients client roster accounts ads roas brief owed", mark: HM.clients, go: () => clOpen() },
       { name: "Notifications", k: "notifications push alerts phone settings quiet hours", mark: '<path d="M50 22c-12 0-20 9-20 21v14l-7 11h54l-7-11V43c0-12-8-21-20-21z"/><path d="M43 76a7 7 0 0 0 14 0"/>', hot: pushCan() && !PUSH_ON, st: pushCan() && !PUSH_ON ? "Turn on" : "", go: () => nfOpen() },
+      { name: "View as Sam", k: "view as sam preview his app what sam sees", mark: '<circle cx="50" cy="38" r="12"/><path d="M28 78c3-14 12-20 22-20s19 6 22 20"/><path d="M14 50c10-14 22-21 36-21s26 7 36 21"/>', go: () => { location.href = location.pathname + "?k=" + encodeURIComponent(key) + "&as=sam"; } },
       { name: "Expenses", k: "expenses costs bills spending subscriptions software ai tokens settings money 3im", mark: '<path d="M30 20h40v62l-7-5-6 5-7-5-6 5-7-5-7 5z"/><path d="M40 38h20M40 50h20M40 62h12"/>', go: () => exOpen() },
       { name: "Build list", k: "build list to build roadmap unfinished todo bureau schematics", mark: '<path d="M26 28h48M26 50h48M26 72h30"/><path d="M68 66l6 6 10-12"/>', go: () => blOpen() },
       "Your time",
@@ -3816,7 +3824,13 @@
       const hh = [line("Your take-home", f.take), line("Sierra's Thread pay", f.thread)];
       if (f.sierra3im.gross) hh.push(line("Sierra's Clay pay, after tax", f.sierra3im.gross - f.sierra3im.tax));
       for (const o of f.other) hh.push(line(o.label, o.amount));
-      hh.push(line("Held for bills (half the month)", -f.holding, { neg: true }), line("Left after bills", f.available, { tot: true }));
+      hh.push(line("Held for bills (half the month)", -f.holding, { neg: true }));
+      // The safety net and the 3iM buffer (Zach, Dec 19: "I still have to make sure that's the buffer that's always in the
+      // account"): they stay in place between paydays; when the last Pay Day left them short, this one tops them up first.
+      const rs = f.reserves;
+      if (rs && rs.refill > 0) hh.push(line("Topping the safety net and buffer back up", -rs.refill, { neg: true }));
+      else if (rs) hh.push(line("Safety net " + money(rs.safety, false) + " and 3iM buffer " + money(rs.buffer, false), 0, { sub: [el("span", "", "Already in place from last payday, and they stay there")] }));
+      hh.push(line("Left after bills", f.available, { tot: true }));
       folds.append(fold("Household", money(f.available, false), PJ_ACC[1], hh));
       // The last step, so the answer up top adds up on the page.
       if (f.margin != null) {
@@ -3827,7 +3841,7 @@
       body.append(folds); card.append(body); box.append(card);
     });
     const foot = el("div", "mono pjfoot");
-    foot.append("Estimates. A payment already in the bank counts on the day it landed; anything unpaid is timed by how many days that client usually takes, and carries to the next payday if it's late. The safety net and the 3iM buffer stay put between paydays, so they aren't taken out again here. Pay Day is the real count.");
+    foot.append("Estimates. What has already landed comes from Teller, on the day it landed, so anything that came in after the last Pay Day counts in the next one. What hasn't landed is timed by how many days that client usually takes, and carries to the next payday if it's late. The safety net and the 3iM buffer stay in place between paydays; when the last Pay Day left them short, the next payday tops them up first. Pay Day is the real count.");
     box.append(foot);
   }
   function renderProj(P) {
@@ -6258,6 +6272,7 @@
     if (open && !was && /^(sol|bu)$/.test((document.querySelector(".screen.on") || {}).id)) requestAnimationFrame(() => scrollTo(0, document.body.scrollHeight));
   }
   if (window.visualViewport) { visualViewport.addEventListener("resize", vvSync); visualViewport.addEventListener("scroll", vvSync); }
+  if (VIEW_AS) { const b = el("div", "viewas"), x = el("button", "", "Exit"); b.append(el("span", "", "Viewing as Sam · look only")); x.onclick = () => location.replace(location.pathname + "?k=" + encodeURIComponent(key)); b.append(x); document.body.append(b); }
   async function boot() {
     const fin = /^#(payday|insights|paysettings)$/.test(location.hash) ? location.hash.slice(1) : null;
     if (demo) { const d = qs.get("demo"); return d === "signin" ? signinOpen() : d === "sam" ? homeSam() : d === "home" ? home() : d === "map" ? openMap() : d === "practice" ? practiceStart() : d === "projections" ? projOpen() : d === "todo" ? todoOpen() : d === "clients" ? clOpen() : d === "sol" ? solOpen() : d === "bureau" ? buOpen() : d === "client" ? clPage("Client B") : d === "savings" ? savOpen() : d === "build" ? blOpen() : d === "expenses" ? exOpen() : d === "approvals" ? apOpen() : /^(payday|insights|paysettings)$/.test(d) ? finOpen(d) : loadSession(); }
