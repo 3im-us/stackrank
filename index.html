@@ -411,6 +411,8 @@
      The team are orbs that glow while they work. Rooms open full screen with big bubbles. Real objects stay where they
      help: approvals are paper slips you swipe or tap to stamp, clients are Rolodex cards. */
   #bu.on { gap: 14px; padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  body:has(#bucomp[style*="flex"]) #bu.on { padding-bottom: calc(max(96px, var(--bucH, 80px) + 20px) + env(safe-area-inset-bottom)); }
+  body.kbopen #sol.on #chlog { padding-bottom: calc(var(--chH, 70px) + 12px); }
   #bu.inroom .fnav { display: none; } #bu .fnav { margin-bottom: -6px; }
   .bupre { font-family: var(--mono); font-size: 9px; letter-spacing: .06em; opacity: .5; text-transform: uppercase; }
   .bux { display: grid; gap: 14px; min-width: 0; animation: rise .4s cubic-bezier(.2,.85,.2,1) both; }
@@ -541,7 +543,9 @@
   .bucomp { position: fixed; left: 0; right: 0; bottom: var(--kb, 0px); z-index: 30; display: flex; gap: 10px; align-items: flex-end; padding: 10px max(14px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
     background: rgba(var(--shadow-rgb),.0); }
   .bucomp .in { flex: 1; display: flex; align-items: center; gap: 8px; max-width: 1040px; margin: 0 auto; background: rgba(29,29,27,.86); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); border-radius: 30px; padding: 6px 6px 6px 18px; box-shadow: 0 18px 40px -18px rgba(0,0,0,.6); }
-  .bucomp input { flex: 1; min-width: 0; font: inherit; font-size: 17px; border: 0; outline: 0; background: transparent; color: #EDEBE8; padding: 12px 0; } .bucomp input::placeholder { color: rgba(237,235,232,.45); }
+  .bucomp input, .bucomp textarea { flex: 1; min-width: 0; font: inherit; font-size: 17px; line-height: 1.35; border: 0; outline: 0; background: transparent; color: #EDEBE8; padding: 12px 0; resize: none; display: block; } .bucomp input::placeholder, .bucomp textarea::placeholder { color: rgba(237,235,232,.45); }
+  /* (Dec 21) The message box grows with what he types, up to about half of what's above the keyboard, then scrolls. */
+  .bucomp .in { align-items: flex-end; } .bucomp .in > button { margin-bottom: 1px; }
   .bucomp button { width: 46px; height: 46px; border-radius: 50%; background: var(--orange); color: #fff; font-size: 20px; flex: none; }
   /* The dock: four places and Sol, in reach of a thumb. */
   .dock { position: fixed; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 30; display: none; align-items: center; gap: 2px; padding: 7px; border-radius: 34px;
@@ -606,7 +610,7 @@
   body.kbopen .bucomp { padding-bottom: 8px; } body.kbopen .chbar { position: fixed; left: 0; right: 0; bottom: var(--kb, 0px); z-index: 30; padding: 8px max(14px, env(safe-area-inset-right)) 8px max(14px, env(safe-area-inset-left)); max-width: 1068px; margin: 0 auto; }
   #bu .burh { position: sticky; top: var(--vvt, 0px); z-index: 6; background: var(--fog); }
   .chbar { position: sticky; bottom: 0; display: flex; align-items: flex-end; gap: 10px; padding: 10px 0 calc(10px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--fog) 30%); }
-  .chbar textarea { flex: 1; min-width: 0; resize: none; font: inherit; font-size: 17px; line-height: 1.35; border: 0; outline: 0; border-radius: 24px; padding: 13px 18px; background: var(--white); color: var(--ink); max-height: 160px; box-shadow: 0 18px 40px -24px rgba(var(--shadow-rgb),.35); }
+  .chbar textarea { flex: 1; min-width: 0; resize: none; font: inherit; font-size: 17px; line-height: 1.35; border: 0; outline: 0; border-radius: 24px; padding: 13px 18px; background: var(--white); color: var(--ink); max-height: 60vh; box-shadow: 0 18px 40px -24px rgba(var(--shadow-rgb),.35); }
   .chbar button { flex: none; width: 50px; height: 50px; border-radius: 50%; background: var(--orange); color: #fff; font-size: 20px; display: grid; place-items: center; transition: opacity .2s, transform .15s; }
   .chbar button:disabled { opacity: .3; } .chbar button:active:not(:disabled) { transform: scale(.93); }
   /* CLIENTS (Zach, Dec 8): a list, then one page per client in the same dashboard style as Projections. */
@@ -1408,6 +1412,17 @@
   .pjoth { display: grid; gap: 8px; margin: 12px 0; } .pjor { display: grid; grid-template-columns: 1fr 110px 32px; gap: 8px; }
   .pjor input { border: 0; background: var(--fog); border-radius: 12px; padding: 11px 12px; font: inherit; font-size: 15px; min-width: 0; color: inherit; } .pjor .del { border: 0; background: none; font-size: 20px; opacity: .45; }
   #bu .fnav .buprof { margin-left: auto; display: grid; justify-items: center; gap: 0; } #bu .fnav .buprof .orb { width: 40px; height: 40px; font-size: 18px; } #bu .fnav .buprof .mono { display: none; }
+  .hbadge { position: absolute; top: -6px; right: -6px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: #FF3B30; color: #fff; font: 600 13px/22px -apple-system, system-ui, sans-serif; text-align: center; box-shadow: 0 0 0 2px var(--fog); z-index: 3; letter-spacing: 0; }
+  .htile { position: relative; overflow: visible; }
+  .unban { position: fixed; left: 50%; top: calc(max(10px, env(safe-area-inset-top)) + var(--vvt, 0px)); z-index: 90; width: min(94vw, 440px); transform: translate(-50%, -140%); transition: transform .35s cubic-bezier(.2,.9,.3,1.1), opacity .25s;
+    display: flex; align-items: center; gap: 12px; padding: 12px 16px 12px 12px; border: 0; border-radius: 22px; text-align: left; color: var(--ink); font: inherit;
+    background: rgba(255,255,255,.82); -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8); box-shadow: 0 14px 40px -14px rgba(0,0,0,.35); }
+  .unban.in { transform: translate(-50%, 0); } .unban.out { transform: translate(-50%, -140%); opacity: 0; }
+  .unban .orb { width: 38px; height: 38px; font-size: 16px; flex: none; } .unban .t { display: grid; min-width: 0; flex: 1; } .unban .t b { font-size: 15px; font-weight: 600; }
+  .unban .t span { font-size: 14px; opacity: .7; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .unban .hbadge { position: static; box-shadow: none; flex: none; }
+  /* (Dec 21) Every unread count is the phone's red badge: white numbers on red, easy to spot. */
+  .tm .cnt, .room .cnt, .dock button .n { background: #FF3B30 !important; color: #fff !important; font: 600 12px/1 -apple-system, system-ui, sans-serif !important; letter-spacing: 0; }
+  .dock button .n { min-width: 19px; height: 19px; top: 3px; padding: 0 5px; font-size: 11.5px !important; box-shadow: 0 0 0 2px #1D1D1B; }
 </style>
 </head>
 <body>
@@ -1456,7 +1471,7 @@
     <div class="solbar" id="solbar"><button class="sbpeek glass" id="sbpeek" type="button" aria-label="Open the full chat"><span class="me" id="sbme"></span><span class="re" id="sbre"></span><span class="chtype" id="sbtype"><i></i><i></i><i></i></span><span class="more">Tap for the full chat</span></button>
       <form class="sbrow glass" id="sbrow"><button type="button" class="sbmin" id="sbmin" aria-label="Minimize Sol"><i></i></button><textarea id="sbin" rows="1" placeholder="Ask Sol" aria-label="Ask Sol" enterkeyhint="send"></textarea><button type="button" class="sbexp" id="sbexp" aria-label="Open the full chat"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button><button type="submit" class="sbsend" id="sbsend" aria-label="Send" disabled>&#8593;</button></form></div>
     <div class="ptr" id="ptr" aria-hidden="true"><svg viewBox="0 0 164 86"><ellipse class="lid" cx="82" cy="43" rx="81" ry="42"/><path class="pup" d="M82 25l18 18-18 18-18-18z"/></svg></div>
-    <nav class="dock" id="dock"></nav><form class="bucomp" id="bucomp" style="display:none"><div class="bcw"><div class="buat" id="buat"></div><div class="rmreply mono" id="rmreply"><span class="rq" id="rmreplyq"></span><button type="button" id="rmreplyx" aria-label="Stop replying">×</button></div><div class="bufiles" id="bufiles"></div><div class="in"><button type="button" class="buatt" id="buatt" aria-label="Attach files"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><input id="buin" enterkeyhint="send" autocomplete="off"><input type="file" id="bufile" multiple hidden><button type="submit" id="busend" aria-label="Send">&#8593;</button></div></div></form>
+    <nav class="dock" id="dock"></nav><form class="bucomp" id="bucomp" style="display:none"><div class="bcw"><div class="buat" id="buat"></div><div class="rmreply mono" id="rmreply"><span class="rq" id="rmreplyq"></span><button type="button" id="rmreplyx" aria-label="Stop replying">×</button></div><div class="bufiles" id="bufiles"></div><div class="in"><button type="button" class="buatt" id="buatt" aria-label="Attach files"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><textarea id="buin" rows="1" enterkeyhint="send" autocomplete="off"></textarea><input type="file" id="bufile" multiple hidden><button type="submit" id="busend" aria-label="Send">&#8593;</button></div></div></form>
     <div class="hbarx glass" id="tmbar" style="display:none"><span>Drag to reorder. Tap a card to change its title or photo.</span><button class="pill" id="tmdone">Done</button></div>
     <!-- SOL in the app (Zach, Dec 8). -->
     <section class="screen" id="sol"><div class="fnav"><button class="home" id="chback" aria-label="Back to 3iM">3iM</button></div>
@@ -1929,11 +1944,13 @@
     if (typeof it === "string") {
       const t = HT[it], b = el("button", "htile" + (t.hot ? " hot" : "")); b.dataset.item = it;
       if (t.st) b.append(el("span", "hst", t.st));
+      if (t.n) b.append(el("span", "hbadge", t.n > 99 ? "99+" : String(t.n))); // red count, like the phone's (Dec 21)
       const mk = el("span", "hg"); mk.innerHTML = hSvg(t.mark); b.append(mk, el("b", "", hName(L, it)));
       b.onclick = () => { if (HO.noClick) { HO.noClick = false; return; } if (HO.edit) return hMenu(it); hSheetClose(); t.go(b); };
       return b;
     }
     const hot = it.items.filter((id) => HT[id].hot), b = el("button", "htile hfold" + (hot.length ? " hot" : "")); b.dataset.item = it.f;
+    { const n = it.items.reduce((a, id) => a + (HT[id].n || 0), 0); if (n) b.append(el("span", "hbadge", n > 99 ? "99+" : String(n))); }
     if (hot.length) b.append(el("span", "hst", HT[hot[0]].st || hot.length + " need you"));
     const mk = el("span", "hg hfg"); for (const id of it.items.slice(0, 4)) { const m = el("i"); m.innerHTML = hSvg(HT[id].mark); mk.append(m); }
     b.append(mk, el("b", "", it.name));
@@ -2204,14 +2221,14 @@
       }
     }
     HD = H;
-    try { if (navigator.setAppBadge) { if (H.unranked) navigator.setAppBadge(H.unranked); else navigator.clearAppBadge(); } } catch {}
+    // The app icon's red number is unread messages and approvals now (unBadge, Dec 21), not unranked tasks.
     const f = H.fin || {}, resume = (H.resume || [])[0];
     // Grouped by what goes together (Zach, Dec 8): the business, his time (what goes first, his list, the map of his
     // head), then his own money (today's payday, what's ahead, how it's gone, what it's building).
     // No Sol tile and no bar (she is the floating button), and no Next 3 days anywhere in the app (Zach, Dec 17).
     const T = [
       "3iM",
-      { name: "Bureau", k: "bureau comms team channels rooms messages sam bots approvals", mark: HM.bureau, hot: !!H.approvals || tmTotal() > 0, st: H.approvals ? H.approvals + " to approve" : tmTotal() ? tmTotal() + " new" : "", go: () => { AP_WAITING = H.approvals || 0; buOpen(); } },
+      { name: "Bureau", k: "bureau comms team channels rooms messages sam bots approvals", mark: HM.bureau, hot: !!H.approvals || unMsgs() > 0, n: unMsgs() + (H.approvals || 0), st: H.approvals ? H.approvals + " to approve" : unMsgs() ? unMsgs() + " new" : "", go: () => { AP_WAITING = H.approvals || 0; buOpen(); } },
       { name: "Clients", k: "clients client roster accounts ads roas brief owed", mark: HM.clients, go: () => clOpen() },
       { name: "Expenses", k: "expenses costs bills spending subscriptions software ai tokens settings money 3im", mark: '<path d="M30 20h40v62l-7-5-6 5-7-5-6 5-7-5-7 5z"/><path d="M40 38h20M40 50h20M40 62h12"/>', go: () => exOpen() },
       { name: "Build list", k: "build list to build roadmap unfinished todo bureau schematics", mark: '<path d="M26 28h48M26 50h48M26 72h30"/><path d="M68 66l6 6 10-12"/>', go: () => blOpen() },
@@ -5361,7 +5378,7 @@
   // desk shows up it starts read, so the count is only ever what came in since.
   function tmUnread(t) {
     const read = pstore.get("read") || {}, recent = t.recent || [];
-    if (!t.bot || t.id === "sol" && !recent.length) return 0;
+    if (t.id === (ME ? ME.id : "zach") || t.id === "sol" && !recent.length) return 0; // people's desks count too (Dec 21)
     const mine = recent.filter((m) => m.me).reduce((a, m) => Math.max(a, +m.ts), 0), seen = Math.max(Number(read[t.id] || 0), mine);
     return recent.filter((m) => !m.me && +m.ts > seen).length;
   }
@@ -5679,7 +5696,7 @@
     const inp = $("buin"), text = rpWrap(inp.value.trim()), files = TD_FILES.filter((f) => f.path).map((f) => ({ path: f.path, name: f.name }));
     if (!text && !files.length) return; if (TD_FILES.some((f) => !f.path && !f.err)) return toast("Still uploading.");
     const wait = { ts: String(Date.now() / 1000), me: true, wait: true, text, at: new Date().toISOString(), files: files.map((f) => ({ name: f.name, path: f.path })), replies: 0 };
-    DK.msgs.push(wait); inp.value = ""; TD_FILES = []; bcFiles(); rpSet(null); lvTyping(false); deskDraw(true);
+    DK.msgs.push(wait); inp.value = ""; buGrow(); TD_FILES = []; bcFiles(); rpSet(null); lvTyping(false); deskDraw(true);
     if (demo && !tmBot(id)) { wait.wait = false; deskDraw(true); return; }
     if (demo) { setTimeout(() => { wait.wait = false; DK.msgs.push({ ts: String(Date.now() / 1000), me: false, text: "Got it. (Sample answer.)", at: new Date().toISOString(), files: [], replies: 0 }); deskDraw(true); }, 1200); return; }
     try {
@@ -5687,7 +5704,7 @@
       if (!r.ok) throw new Error(j.error || "That didn't send.");
       if (!tmBot(id)) { wait.wait = false; wait.ts = j.ts || wait.ts; deskDraw(true); return deskTick(); } // a person: no one is "working"
       DK.busy = true; deskTick();
-    } catch (e) { DK.msgs = DK.msgs.filter((m) => m !== wait); inp.value = text; deskDraw(); toast(e.message); }
+    } catch (e) { DK.msgs = DK.msgs.filter((m) => m !== wait); inp.value = text; buGrow(); deskDraw(); toast(e.message); }
   }
 
   // ---------- ROOMS, live (app spec step 4; Zach, Dec 17) ----------
@@ -5963,7 +5980,7 @@
     if (!text && !files.length) return; if (TD_FILES.some((f) => !f.path && !f.err)) return toast("Still uploading.");
     const thread = null, me = ME ? ME.id : "zach", wait = { ts: String(Date.now() / 1000), who: me, label: true, wait: true, text, at: new Date().toISOString(), files: files.map((f) => ({ name: f.name, path: f.path })), replies: 0 };
     if (thread) (RM.open[thread] = RM.open[thread] || []).push(wait); else RM.msgs.push(wait);
-    inp.value = ""; TD_FILES = []; bcFiles(); rmAt(false); rpSet(null); lvTyping(false); rmDraw(true);
+    inp.value = ""; buGrow(); TD_FILES = []; bcFiles(); rmAt(false); rpSet(null); lvTyping(false); rmDraw(true);
     if (demo) { setTimeout(() => { wait.wait = false; const who = (/^> Replying to (Teller|Dex|Thursday|Sol):/.exec(text) || /@(teller|dex|thursday|sol)\b/i.exec(text) || [, "sol"])[1].toLowerCase(); const ans = { ts: String(Date.now() / 1000), who, label: false, text: "On it. (Sample answer.)", at: new Date().toISOString(), files: [], replies: 0 }; if (thread) RM.open[thread].push(ans); else RM.msgs.push(ans); rmDraw(true); }, 1200); return; }
     try {
       const r = await fetch(API + "?room=" + id + "&" + AUTH, { method: "POST", body: JSON.stringify({ text, files, thread_ts: thread }) }); const j = await r.json().catch(() => ({}));
@@ -5999,7 +6016,13 @@
     const i = $("buin"), pos = i.selectionStart || i.value.length, before = i.value.slice(0, pos).replace(/@(\w*)$/, "@" + (BU_WHO[w.id] || w.name) + " ");
     i.value = before + i.value.slice(pos); i.focus(); i.setSelectionRange(before.length, before.length); rmAt(false);
   }
+  // The box grows as he types (Dec 21: "the actual typing window is tiny so I can't read my whole message at once").
+  const growMax = () => Math.max(120, Math.round(((window.visualViewport && visualViewport.height) || innerHeight) * .45));
+  function buGrow() { const t = $("buin"); t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, growMax()) + "px"; t.style.overflowY = t.scrollHeight > growMax() ? "auto" : "hidden"; }
+  $("buin").addEventListener("input", buGrow);
   $("buin").addEventListener("keydown", (e) => {
+    // On a laptop Enter sends and Shift+Enter starts a new line; on the phone Return is a new line and the arrow sends.
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing && matchMedia("(hover: hover)").matches && !(AT.list.length && $("buat").style.display !== "none")) { e.preventDefault(); $("bucomp").requestSubmit(); return; }
     if (!AT.list.length || $("buat").style.display === "none") return;
     if (/^Arrow(Down|Up|Left|Right)$/.test(e.key)) { e.preventDefault(); AT.i = (AT.i + (/Down|Right/.test(e.key) ? 1 : -1) + AT.list.length) % AT.list.length; rmAt(true); }
     else if (e.key === "Enter" || e.key === "Tab") { e.preventDefault(); atPick(AT.list[AT.i]); }
@@ -6080,6 +6103,17 @@
     for (const k of ["pointerup", "pointercancel", "pointerleave"]) node.addEventListener(k, cancel);
     node.addEventListener("contextmenu", (e) => { e.preventDefault(); cancel(); holdOpen(node, info); });
   }
+  // COPY (Dec 21: it "copied it with % in between everything"). The text goes on the clipboard as plain text, right in
+  // the tap, keeping its line breaks; a message that arrived still %-encoded is decoded first.
+  const msgPlain = (t) => { let x = String(t || "").replace(FILE_RE, "").replace(/<(https?:[^|>]+)\|([^>]+)>/g, "$2").replace(/<[@#!][^>]*>/g, "").replace(/\*\*|__|~~|`/g, "").trim();
+    if (/%[0-9A-F]{2}/i.test(x) && !/\s/.test(x)) { try { x = decodeURIComponent(x); } catch {} } return x; };
+  function copyText(t) {
+    let ok = false;
+    try { const ta = document.createElement("textarea"); ta.value = t; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;top:0;left:0;opacity:0;font-size:16px;"; document.body.append(ta);
+      ta.focus({ preventScroll: true }); ta.setSelectionRange(0, t.length); ok = document.execCommand("copy"); ta.remove(); } catch {}
+    if (!ok && navigator.clipboard) { try { navigator.clipboard.writeText(t); ok = true; } catch {} }
+    return ok;
+  }
   function holdOpen(node, info) {
     if (navigator.vibrate) try { navigator.vibrate(8); } catch {}
     const H = $("mhold"), r = node.getBoundingClientRect(), me = ME ? ME.id : "zach", mine = ((REACT[info.conv] || {})[info.ts] || {})[me];
@@ -6091,7 +6125,7 @@
     const IC = { reply: '<svg viewBox="0 0 24 24"><path d="M9 7 4 12l5 5M4 12h10a6 6 0 0 1 6 6"/></svg>', copy: '<svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>' };
     const item = (label, icon, fn) => { const b = el("button"); b.type = "button"; b.append(el("span", "", label)); const i = el("span"); i.innerHTML = icon; b.append(i); b.onclick = () => { close(); fn(); }; menu.append(b); };
     if (!info.noReply) item("Reply", IC.reply, () => rpSet({ conv: info.conv, who: info.who, snip: qSnip(info.text) || "a file" }));
-    item("Copy", IC.copy, async () => { try { await navigator.clipboard.writeText(deskPlain(info.text)); toast("Copied."); } catch { toast("Couldn't copy that."); } });
+    item("Copy", IC.copy, () => { copyText(msgPlain(info.text)) ? toast("Copied.") : toast("Couldn't copy that."); });
     box.append(bar, prev, menu); H.append(box);
     const hgt = 62 + r.height + 20 + menu.childElementCount * 50, top = Math.max(safe.top + 12, Math.min(innerHeight - hgt - 16 - safe.bottom, r.top - 62));
     box.style.top = top + "px";
@@ -6284,7 +6318,7 @@
     } catch (e) { CH = CH.filter((m) => !(m.wait && m.text === text)); chDraw(); inp.value = text; grow(); chUntil = 0; chBusy(false); toast(e.message || "That didn't send."); return; }
     clearTimeout(chPoll); chPoll = setTimeout(chTick, 1500);
   }
-  function chGrow() { const t = $("chin"); t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 160) + "px"; $("chsend").disabled = !t.value.trim() && !CH_FILES.some((f) => f.path); }
+  function chGrow() { const t = $("chin"), mx = Math.max(160, Math.round(((window.visualViewport && visualViewport.height) || innerHeight) * .45)); t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, mx) + "px"; t.style.overflowY = t.scrollHeight > mx ? "auto" : "hidden"; $("chsend").disabled = !t.value.trim() && !CH_FILES.some((f) => f.path); }
   // Files for Sol (Zach, Dec 18: her chat had no way to attach). They upload as soon as they are picked, wait above
   // the box, and go with the next message; she reads them (_shared/brain.ts).
   let CH_FILES = [];
@@ -6657,15 +6691,75 @@
   // THE KEYBOARD (Zach, Dec 18: it "pushes the whole screen up"). The phone moves the page when the keyboard opens; the
   // app follows what the phone actually shows, so the header stays at the top and the message box sits right on the
   // keyboard. (The bar with the arrows and the checkmark is the phone's own; a web app can't remove it.)
+  // A taller message box keeps the last message above it: the chats leave room for however tall the box is.
+  if (window.ResizeObserver) { const ro = new ResizeObserver(() => { const r = document.documentElement.style; r.setProperty("--bucH", ($("bucomp").offsetHeight || 0) + "px"); r.setProperty("--chH", ($("chbar").offsetHeight || 0) + "px"); }); ro.observe($("bucomp")); ro.observe($("chbar")); }
+  let KB_NEAR_END = true;
+  document.addEventListener("focusin", (e) => { if (e.target && /^(buin|chin)$/.test(e.target.id)) KB_NEAR_END = innerHeight + scrollY >= document.body.scrollHeight - 160; }, true);
   function vvSync() {
     const v = window.visualViewport; if (!v) return;
     const kb = Math.max(0, innerHeight - v.height - v.offsetTop), r = document.documentElement.style;
     r.setProperty("--vvt", Math.max(0, v.offsetTop) + "px"); r.setProperty("--kb", kb + "px");
-    const open = kb > 80, was = document.body.classList.contains("kbopen"); document.body.classList.toggle("kbopen", open);
-    if (open && !was && /^(sol|bu)$/.test((document.querySelector(".screen.on") || {}).id)) requestAnimationFrame(() => scrollTo(0, document.body.scrollHeight));
+    // Open or closed goes by the viewport's height alone (Dec 21: "I can't slide back up while I'm doing it"): scrolling up
+    // with the keyboard open moves offsetTop, which used to read as the keyboard closing and reopening, and every
+    // reopen jumped the chat back to the bottom. It now only jumps when the keyboard really opens and he was already
+    // at the bottom.
+    const open = innerHeight - v.height > 80, was = document.body.classList.contains("kbopen"); document.body.classList.toggle("kbopen", open);
+    if (open && !was && KB_NEAR_END && /^(sol|bu)$/.test((document.querySelector(".screen.on") || {}).id)) requestAnimationFrame(() => scrollTo(0, document.body.scrollHeight));
   }
   if (window.visualViewport) { visualViewport.addEventListener("resize", vvSync); visualViewport.addEventListener("scroll", vvSync); }
   if (VIEW_AS) { const b = el("div", "viewas"), x = el("button", "", "Exit"); b.append(el("span", "", "Viewing as Sam · look only")); x.onclick = () => location.replace(location.pathname + "?k=" + encodeURIComponent(key)); b.append(x); document.body.append(b); }
+  // UNREAD, EVERYWHERE AND LIVE (Zach, Dec 21: "It's not obvious enough when there's unread notifications"). While the
+  // app is open it checks every 15 seconds (and right away when a notification lands or he comes back to the app):
+  // the team's desks, the rooms, the client rooms and, for Zach, Approvals. The counts show as red numbers on the
+  // Bureau tile, on each Bureau tab, on every card, and on the app's icon on his phone's home screen. A new message
+  // in a conversation he isn't looking at drops a small banner from the top; tap it to go there.
+  const unMsgs = () => tmTotal() + rmTotal() + clrTotal();
+  let UN_T = null, UN_SEEN = null, UN_LAST = -1, UN_BUSY = false;
+  const unTotal = () => unMsgs() + (ME && ME.id === "zach" ? AP_WAITING : 0);
+  function unBadge() {
+    const n = unTotal();
+    try { if (navigator.setAppBadge) { if (n) navigator.setAppBadge(n); else navigator.clearAppBadge(); } } catch {}
+    try { if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage({ badge: n }); } catch {}
+    if (n === UN_LAST) return; UN_LAST = n;
+    if ($("bu").classList.contains("on")) { buDock(); if (BU && !BU.room && !teamOrg && !roomsOrg) buDraw(); }
+    const tile = [...document.querySelectorAll("#hgrid .htile")].find((b) => b.dataset.item === "bureau");
+    if ($("home").classList.contains("on") && tile) { if (HT.bureau) HT.bureau.n = n; const f = tile.querySelector(".hbadge"); if (n) { if (f) f.textContent = n > 99 ? "99+" : String(n); else tile.append(el("span", "hbadge", String(n))); } else if (f) f.remove(); }
+  }
+  const unOpenConv = () => { if ($("sol").classList.contains("on")) return "sol"; if (DK && $("bu").classList.contains("on")) return DK.id; if (RM && $("bu").classList.contains("on")) return "room:" + RM.id; return null; };
+  function unNewest() {
+    const me = ME ? ME.id : "zach", out = {};
+    for (const t of (TEAM && TEAM.team) || []) for (const m of t.recent || []) if (!m.me && t.id !== me) { const k = t.id; if (!out[k] || +m.ts > +out[k].ts) out[k] = { ...m, conv: k, who: m.who || t.id, name: t.name, desk: t.id }; }
+    for (const r of [...((ROOMS && ROOMS.rooms) || []), ...((CLR && CLR.rooms) || [])]) for (const m of r.recent || []) if (m.who !== me) { const k = "room:" + r.id; if (!out[k] || +m.ts > +out[k].ts) out[k] = { ...m, conv: k, room: r.id, rname: r.name }; }
+    return out;
+  }
+  async function unPoll() {
+    clearTimeout(UN_T); UN_T = setTimeout(unPoll, 15000);
+    if (demo || !AUTH || document.hidden || UN_BUSY || !ME) return;
+    UN_BUSY = true;
+    try {
+      await Promise.allSettled([teamLoad(), roomsLoad(), clrLoad(), ...(ME.id === "zach" && key ? [fetch(API + "?approvals=1&k=" + encodeURIComponent(key)).then((r) => r.json()).then((j) => { if (j && j.items) AP_WAITING = j.items.length; })] : [])]);
+      const now = unNewest(), open = unOpenConv(), read = pstore.get("read") || {};
+      if (UN_SEEN) {
+        const fresh = Object.values(now).filter((m) => m.conv !== open && +m.ts > Number((UN_SEEN[m.conv] || {}).ts || 0) && +m.ts > Number(read[m.desk || m.conv] || 0)).sort((a, b) => +b.ts - +a.ts);
+        if (fresh.length) unBanner(fresh[0], fresh.length);
+      }
+      UN_SEEN = now; UN_LAST = -1; unBadge();
+    } finally { UN_BUSY = false; }
+  }
+  function unBanner(m, more) {
+    document.querySelectorAll(".unban").forEach((x) => x.remove());
+    const w = m.desk ? tmById(m.desk) : who2(m.who), b = el("button", "unban glass"); b.type = "button";
+    const txt = el("div", "t"); txt.append(el("b", "", m.room ? (who2(m.who).name || "Someone") + " in " + m.rname : (w && w.name) || "New message"), el("span", "", deskPlain(String(m.text || "")).slice(0, 140) || "Sent a file"));
+    b.append(tmAvatar(w || who2(m.who)), txt); if (more > 1) b.append(el("span", "hbadge", String(more)));
+    b.onclick = () => { b.remove(); if (m.desk === "sol") return solOpen(); buOpen(); if (m.room) buGo("room:" + m.room); else tmOpen(m.desk); };
+    let y0 = null; b.addEventListener("touchstart", (e) => { y0 = e.touches[0].clientY; }, { passive: true });
+    b.addEventListener("touchmove", (e) => { if (y0 != null && e.touches[0].clientY < y0 - 20) { b.classList.add("out"); setTimeout(() => b.remove(), 250); y0 = null; } }, { passive: true });
+    document.body.append(b); requestAnimationFrame(() => b.classList.add("in")); buzz && buzz(8);
+    setTimeout(() => { b.classList.add("out"); setTimeout(() => b.remove(), 300); }, 6000);
+  }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) unPoll(); });
+  if (navigator.serviceWorker) navigator.serviceWorker.addEventListener("message", (e) => { if (e.data && e.data.pushed) unPoll(); });
+  setTimeout(unPoll, 2500); // first check shortly after the app opens
   async function boot() {
     const fin = /^#(payday|insights|paysettings)$/.test(location.hash) ? location.hash.slice(1) : null;
     if (demo) { const d = qs.get("demo"); return d === "signin" ? signinOpen() : d === "sam" ? home() : d === "home" ? home() : d === "map" ? openMap() : d === "practice" ? practiceStart() : d === "projections" ? projOpen() : d === "todo" ? todoOpen() : d === "clients" ? clOpen() : d === "sol" ? solOpen() : d === "bureau" ? buOpen() : d === "client" ? clPage("Client B") : d === "savings" ? savOpen() : d === "build" ? blOpen() : d === "expenses" ? exOpen() : d === "approvals" ? apOpen() : /^(payday|insights|paysettings)$/.test(d) ? finOpen(d) : loadSession(); }
