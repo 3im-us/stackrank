@@ -5567,6 +5567,25 @@
     const files = deskFiles(m.text).concat(m.files || []), qp = qParse(String(m.text || "").replace(FILE_RE, "").trim()), text = qp.body;
     if (qp.quote) bb.append(qEl(qp.quote));
     if (text) { const tx = el("div", "tx"); tx.innerHTML = rmFmt(text); if (RM.id === "alerts" && !me && !inThread) tx.prepend(el("span", "alert", "ALERT")); bb.append(tx); }
+    // Sam floats one of his ALERTS up to Zach with a question; it posts in Front Office (app spec 4).
+    if (RM.id === "alerts" && ME && ME.id === "sam" && !VIEW_AS && !me && !inThread && !m.wait && (RM.floated || {})[m.ts]) bb.append(el("span", "thr mono", "Sent to Zach in Front Office"));
+    else if (RM.id === "alerts" && ME && ME.id === "sam" && !VIEW_AS && !me && !inThread && !m.wait) {
+      const ask = el("button", "thr mono", "Ask Zach"); ask.type = "button";
+      ask.onclick = () => {
+        const box = el("div", "pinbox"), inp = el("input"), go = el("button", "did sure", "Send to Front Office");
+        inp.type = "text"; inp.placeholder = "Your question for Zach"; inp.maxLength = 600; inp.style.cssText = "flex:1;min-width:0";
+        go.onclick = async () => {
+          const q = inp.value.trim(); if (!q) return inp.focus();
+          go.disabled = true; go.textContent = "Sending...";
+          try {
+            if (!demo) { const r = await fetch(API + "?room=alerts&float=1&" + AUTH, { method: "POST", body: JSON.stringify({ ts: m.ts, text: q }) }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "That didn't send."); }
+            RM.floated = { ...(RM.floated || {}), [m.ts]: 1 }; box.replaceWith(el("span", "thr mono", "Sent to Zach in Front Office"));
+          } catch (e) { go.disabled = false; go.textContent = (e.message || "That didn't send") + " Try again"; }
+        };
+        box.style.cssText = "display:flex;gap:6px;margin-top:6px"; box.append(inp, go); ask.replaceWith(box); inp.focus();
+      };
+      bb.append(ask);
+    }
     rxOn(row, bb, "room:" + RM.id, m.ts);
     if (!m.wait && !RM.ro) msgHold(bb, { conv: "room:" + RM.id, ts: m.ts, me, who: me ? "you" : w.name || "them", text, redraw: () => rmDraw() });
     else if (!m.wait) msgHold(bb, { conv: "room:" + RM.id, ts: m.ts, me, who: w.name, text, noReply: true, redraw: () => rmDraw() });
