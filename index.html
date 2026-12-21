@@ -5633,7 +5633,7 @@
     clearTimeout(tdT); if (!DK || !BU || BU.room !== "desk:" + DK.id || document.hidden) return;
     tdT = setTimeout(async () => {
       if (!DK) return; const id = DK.id;
-      try { const j = await deskLoad(id); if (!DK || DK.id !== id) return; const had = DK.msgs.filter((m) => !m.wait).length; DK.msgs = j.messages.concat(DK.msgs.filter((m) => m.wait && Date.now() - Date.parse(m.at) < 180e3 && !j.messages.some((x) => x.me && x.text.startsWith(m.text.slice(0, 40))))); DK.busy = j.busy; if (j.messages.length !== had || !j.busy) deskDraw(); } catch {}
+      try { const j = await deskLoad(id); if (!DK || DK.id !== id) return; const had = DK.msgs.filter((m) => !m.wait).length; DK.msgs = j.messages.concat(DK.msgs.filter((m) => m.wait && Date.now() - Date.parse(m.at) < 180e3 && !j.messages.some((x) => sameMsg(x, m, true)))); DK.busy = j.busy; if (j.messages.length !== had || !j.busy) deskDraw(); } catch {}
       deskTick();
     }, DK.busy || DK.msgs.some((m) => m.wait) ? 2500 : 12000);
   }
@@ -5835,13 +5835,23 @@
     if (!r.ok || !j.messages) throw new Error(j.error || "Couldn't open the room.");
     return j;
   }
+  // Is this message from the server the one he just sent? (Dec 21: a sent message showed twice, once delivered and once
+  // still grey, because the server's copy came back with its apostrophe and spacing changed and no label.) Matched by
+  // the id the server gave it, or by the same sender and the same words once punctuation and spacing are set aside.
+  const normMsg = (t) => deskPlain(String(t || "")).toLowerCase().replace(/&amp;/g, "&").replace(/[^a-z0-9]+/g, "");
+  function sameMsg(x, m, desk) {
+    if (x.ts && m.ts && String(x.ts) === String(m.ts)) return true;
+    const me = ME ? ME.id : "zach", mine = desk ? !!x.me : (x.label || x.who === me || x.me);
+    if (!mine) return false;
+    const a = normMsg(x.text), b = normMsg(m.text); return !!b && (a === b || (b.length > 24 && a.startsWith(b.slice(0, 24))));
+  }
   function rmTick() {
     clearTimeout(rmT); if (!RM || !BU || BU.room !== "room:" + RM.id || document.hidden) return;
     rmT = setTimeout(async () => {
       if (!RM) return; const id = RM.id;
       try {
         const j = await rmLoad(id); if (!RM || RM.id !== id) return;
-        RM.msgs = j.messages.concat(RM.msgs.filter((m) => m.wait && Date.now() - Date.parse(m.at) < 180e3 && !j.messages.some((x) => x.label && x.text.startsWith(m.text.slice(0, 30))))); RM.busy = j.busy;
+        RM.msgs = j.messages.concat(RM.msgs.filter((m) => m.wait && Date.now() - Date.parse(m.at) < 180e3 && !j.messages.some((x) => sameMsg(x, m, false)))); RM.busy = j.busy;
         for (const ts of Object.keys(RM.open)) { try { RM.open[ts] = (await rmLoad(id, ts)).messages.slice(1); } catch {} }
         rmDraw();
       } catch {}
