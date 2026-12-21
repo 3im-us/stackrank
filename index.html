@@ -1424,6 +1424,14 @@
   /* (Dec 21) Every unread count is the phone's red badge: white numbers on red, easy to spot. */
   .tm .cnt, .room .cnt, .dock button .n { background: #FF3B30 !important; color: #fff !important; font: 600 12px/1 -apple-system, system-ui, sans-serif !important; letter-spacing: 0; }
   .dock button .n { min-width: 19px; height: 19px; top: 3px; padding: 0 5px; font-size: 11.5px !important; box-shadow: 0 0 0 2px #1D1D1B; }
+  .sbpoint { color: var(--orange) !important; } .sbpoint svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  .sbpt { display: none; align-items: center; gap: 8px; align-self: flex-start; max-width: 100%; margin: 0 6px 6px; padding: 6px 6px 6px 12px; border-radius: 99px; background: var(--orange); color: #fff; font: 11px/1.2 var(--mono); letter-spacing: .02em; }
+  .sbpt.on { display: inline-flex; } .sbpt span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .sbpt button { border: 0; background: rgba(255,255,255,.25); color: #fff; width: 22px; height: 22px; border-radius: 50%; flex: none; padding: 0; font-size: 14px; }
+  .ptlayer { position: fixed; inset: 0; z-index: 85; } .ptlayer canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+  .ptlayer.drawing { background: rgba(29,29,27,.06); } .ptlayer.kept canvas { opacity: .55; }
+  .pthint { position: absolute; left: 50%; top: calc(max(12px, env(safe-area-inset-top)) + 4px); transform: translateX(-50%); display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 16px; border-radius: 99px; font-size: 14px; white-space: nowrap; transition: opacity .2s; }
+  .pthint button { border: 0; border-radius: 99px; padding: 7px 12px; background: var(--ink); color: var(--white); font: inherit; font-size: 13px; } .pthint.dim { opacity: .25; } .ptlayer.kept .pthint { display: none; }
+  .ptchip { display: flex; gap: 6px; flex-wrap: wrap; font-size: 10px; letter-spacing: .04em; opacity: .75; margin-bottom: 4px; } .ptchip span { text-transform: uppercase; } .ptchip b { font-weight: 500; }
 </style>
 </head>
 <body>
@@ -1470,7 +1478,7 @@
     <div class="mhold" id="mhold"><div class="mhbg"></div></div>
     <div class="crop" id="crop"><div class="cbox"></div></div>
     <div class="solbar" id="solbar"><button class="sbpeek glass" id="sbpeek" type="button" aria-label="Open the full chat"><span class="me" id="sbme"></span><span class="re" id="sbre"></span><span class="chtype" id="sbtype"><i></i><i></i><i></i></span><span class="more">Tap for the full chat</span></button>
-      <form class="sbrow glass" id="sbrow"><button type="button" class="sbmin" id="sbmin" aria-label="Minimize Sol"><i></i></button><textarea id="sbin" rows="1" placeholder="Ask Sol" aria-label="Ask Sol" enterkeyhint="send"></textarea><button type="button" class="sbexp" id="sbexp" aria-label="Open the full chat"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button><button type="submit" class="sbsend" id="sbsend" aria-label="Send" disabled>&#8593;</button></form></div>
+      <div class="sbpt" id="sbpt"><span id="sbptt"></span><button type="button" id="sbptx" aria-label="Stop pointing">×</button></div><form class="sbrow glass" id="sbrow"><button type="button" class="sbmin" id="sbmin" aria-label="Minimize Sol"><i></i></button><button type="button" class="sbpoint" id="sbpoint" aria-label="Circle something on the screen to ask about it"><svg viewBox="0 0 24 24"><path d="M15.5 4.2c-4.4-1.6-10.2.6-11.3 4.6-1.2 4.2 3 7.6 7.9 7.4 4.6-.2 8.3-2.7 8.1-6.1-.1-1.6-1.2-2.9-2.8-3.7"/><path d="M14.5 15.5l4.5 4.5"/></svg></button><textarea id="sbin" rows="1" placeholder="Ask Sol" aria-label="Ask Sol" enterkeyhint="send"></textarea><button type="button" class="sbexp" id="sbexp" aria-label="Open the full chat"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button><button type="submit" class="sbsend" id="sbsend" aria-label="Send" disabled>&#8593;</button></form></div>
     <div class="ptr" id="ptr" aria-hidden="true"><svg viewBox="0 0 164 86"><ellipse class="lid" cx="82" cy="43" rx="81" ry="42"/><path class="pup" d="M82 25l18 18-18 18-18-18z"/></svg></div>
     <nav class="dock" id="dock"></nav><form class="bucomp" id="bucomp" style="display:none"><div class="bcw"><div class="buat" id="buat"></div><div class="rmreply mono" id="rmreply"><span class="rq" id="rmreplyq"></span><button type="button" id="rmreplyx" aria-label="Stop replying">×</button></div><div class="bufiles" id="bufiles"></div><div class="in"><button type="button" class="buatt" id="buatt" aria-label="Attach files"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><textarea id="buin" rows="1" enterkeyhint="send" autocomplete="off"></textarea><input type="file" id="bufile" multiple hidden><button type="submit" id="busend" aria-label="Send">&#8593;</button></div></div></form>
     <div class="hbarx glass" id="tmbar" style="display:none"><span>Drag to reorder. Tap a card to change its title or photo.</span><button class="pill" id="tmdone">Done</button></div>
@@ -6230,7 +6238,8 @@
     for (const m of CH) {
       const d = new Date(m.at), dk = d.toLocaleDateString("en-CA");
       if (dk !== day) { day = dk; log.append(el("div", "chday", dk === new Date().toLocaleDateString("en-CA") ? "Today" : d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }))); }
-      const b = el("div", "bub " + (m.me ? "me" : "sol") + (m.wait ? " wait" : "")), files = deskFiles(m.text).concat(m.files || []), qp = qParse(String(m.text || "").replace(FILE_RE, "").trim());
+      const pp = ptParse(m.text), b = el("div", "bub " + (m.me ? "me" : "sol") + (m.wait ? " wait" : "")), files = deskFiles(pp.body).concat(m.files || []), qp = qParse(String(pp.body || "").replace(FILE_RE, "").trim());
+      if (pp.pt) { const c = el("div", "ptchip mono"); c.append(el("span", "", "Pointing at"), el("b", "", ptLabel(pp.pt))); b.append(c); }
       if (qp.quote) b.append(qEl(qp.quote));
       if (qp.body) { const tx = el("span", "tx"); tx.innerHTML = chFmt(qp.body); b.append(tx); }
       if (files.length) { const fl = el("div", "fls"); for (const x of files) fl.append(fileChip(x)); b.append(fl); }
@@ -6360,7 +6369,7 @@
     const pk = $("sbpeek");
     if (!sbOpen || !sbAsk) { pk.classList.remove("on"); return; }
     const re = CH.filter((m) => !m.me && (sbAsk.after != null ? m.id > sbAsk.after : new Date(m.at).getTime() > sbAsk.at - 60e3));
-    $("sbme").textContent = sbAsk.text; $("sbre").innerHTML = re.map((m) => chFmt(m.text)).join("<br><br>");
+    $("sbme").textContent = ptParse(sbAsk.text).body; $("sbre").innerHTML = re.map((m) => chFmt(m.text)).join("<br><br>");
     sbAsk.answered = re.length > 0; pk.classList.add("on");
   }
   function sbShow() {
@@ -6377,8 +6386,61 @@
     if (sbAsk && (sbAsk.answered || forChat)) sbAsk = null;
     if (!chOpen && !forChat) clearTimeout(chPoll);
   }
+  // POINT AND ASK (Zach, Dec 21: "I can circle or underline with my finger anything in the app and then Sol knows
+  // exactly which UI or content thing I'm asking about"). The circled-pen button in Sol's bar covers the screen with a
+  // clear layer; he circles or underlines anything with his finger (or the mouse). When he lifts and pauses, the app
+  // works out what's under the mark: the screen, its title, the thing he marked (its words, numbers and where it sits)
+  // and the other words inside the mark. That goes with his question as one line Sol reads (<<pointed {...}>>); the
+  // chat shows it as a small "Pointing at" chip. The mark stays on screen, faded, until he sends or cancels.
+  let PT = null;
+  const PT_RE = /^<<pointed (\{[\s\S]*?\})>>\n?/;
+  const ptParse = (t) => { const m = PT_RE.exec(String(t || "")); if (!m) return { pt: null, body: String(t || "") }; let pt = null; try { pt = JSON.parse(m[1]); } catch {} return { pt, body: String(t).slice(m[0].length) }; };
+  const ptLabel = (pt) => [pt.title, pt.target && "\u201c" + pt.target.slice(0, 60) + "\u201d"].filter(Boolean).join(" \u00b7 ") || "the screen";
+  function ptClear() { PT = null; document.querySelectorAll(".ptlayer").forEach((x) => x.remove()); $("sbpt").classList.remove("on"); }
+  $("sbptx").onclick = () => ptClear();
+  function ptStart() {
+    ptClear(); sbHide();
+    const L = el("div", "ptlayer drawing"), cv = document.createElement("canvas"), hint = el("div", "pthint glass"), x = el("button", "", "Cancel");
+    hint.append(el("span", "", "Circle or underline what you mean")); x.type = "button"; hint.append(x); L.append(cv, hint); document.body.append(L);
+    const dpr = devicePixelRatio || 1; cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; const g = cv.getContext("2d"); g.scale(dpr, dpr);
+    g.lineWidth = 4; g.lineCap = g.lineJoin = "round"; g.strokeStyle = "#E74B25";
+    const pts = []; let down = false, fin = null;
+    x.onclick = (e) => { e.stopPropagation(); ptClear(); sbShow(); };
+    cv.addEventListener("pointerdown", (e) => { e.preventDefault(); clearTimeout(fin); down = true; cv.setPointerCapture(e.pointerId); g.beginPath(); g.moveTo(e.clientX, e.clientY); pts.push([e.clientX, e.clientY]); hint.classList.add("dim"); });
+    cv.addEventListener("pointermove", (e) => { if (!down) return; e.preventDefault(); g.lineTo(e.clientX, e.clientY); g.stroke(); pts.push([e.clientX, e.clientY]); });
+    const up = () => { if (!down) return; down = false; fin = setTimeout(() => ptFinish(L, pts), 650); };
+    cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+  }
+  function ptFinish(L, pts) {
+    if (pts.length < 3) { ptClear(); sbShow(); return; }
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; for (const [x, y] of pts) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+    const line = y1 - y0 < 34; if (line) { y0 -= 44; y1 += 6; } // an underline marks what sits just above it
+    L.classList.remove("drawing"); L.style.pointerEvents = "none";
+    // What's under the mark: sample it, and keep the most specific thing most of the samples land on.
+    const pick = (n) => n && n.closest && n.closest("button, a, input, select, textarea, label, li, tr, td, th, .htile, .spit, .spday, .sphero, .pjhero2, .tm, .room, .bub, .bb, .card, h1, h2, h3, p, b, strong, span, section, div");
+    const tally = new Map(), samp = [...pts.filter((_, i) => i % 3 === 0)];
+    for (let i = 1; i < 5; i++) for (let j = 1; j < 5; j++) samp.push([x0 + (x1 - x0) * i / 5, y0 + (y1 - y0) * j / 5]);
+    for (const [x, y] of samp) { const n = pick(document.elementFromPoint(x, y)); if (!n || n === document.body || n.closest(".ptlayer, #solbar, #solfab")) continue; tally.set(n, (tally.get(n) || 0) + 1); }
+    // The smallest element that holds most of what was marked.
+    const box = { x0, y0, x1, y1 }, inBox = (r) => r.width && r.height && r.left < box.x1 && r.right > box.x0 && r.top < box.y1 && r.bottom > box.y0;
+    let target = null, best = -1;
+    for (const [n, c] of tally) { const r = n.getBoundingClientRect(), area = r.width * r.height, cover = Math.min(1, ((x1 - x0) * (y1 - y0)) / Math.max(1, area)); const sc = c * (0.5 + cover); if (sc > best) { best = sc; target = n; } }
+    const words = []; const tw = document.createTreeWalker(document.querySelector(".screen.on") || document.body, NodeFilter.SHOW_TEXT);
+    for (let t = tw.nextNode(); t && words.join(" ").length < 700; t = tw.nextNode()) { const v = t.nodeValue.replace(/\s+/g, " ").trim(); if (!v || !t.parentElement || t.parentElement.closest(".ptlayer")) continue; const rg = document.createRange(); rg.selectNodeContents(t); if ([...rg.getClientRects()].some(inBox)) words.push(v); }
+    const scr = document.querySelector(".screen.on"), h1 = scr && scr.querySelector("h1"), path = [];
+    for (let n = target; n && n !== scr && n.nodeType === 1 && path.length < 6; n = n.parentElement) path.unshift(n.tagName.toLowerCase() + (n.id ? "#" + n.id : "") + (n.classList.length ? "." + [...n.classList].slice(0, 2).join(".") : ""));
+    const title = (h1 && h1.textContent.trim()) || (scr && scr.id === "home" ? "Home" : "") || ($("scope") && $("scope").textContent.trim()) || (scr && scr.id) || "";
+    PT = { info: { screen: scr ? scr.id : "", title, where: location.hash || "", mark: line ? "underline" : "circle",
+      target: target ? (target.innerText || target.value || target.getAttribute("aria-label") || "").replace(/\s+/g, " ").trim().slice(0, 240) : "",
+      inside: words.join(" | ").slice(0, 700), path: path.join(" > "), size: innerWidth + "x" + innerHeight, ...(VIEW_AS ? { as: "sam" } : {}) } };
+    L.classList.add("kept");
+    $("sbptt").textContent = "Pointing at " + ptLabel(PT.info); $("sbpt").classList.add("on");
+    sbShow();
+  }
+  $("sbpoint").onclick = (e) => { e.preventDefault(); ptStart(); };
   async function sbSend() {
-    const text = $("sbin").value.trim(); if (!text) return;
+    let text = $("sbin").value.trim(); if (!text) return;
+    if (PT) { text = "<<pointed " + JSON.stringify(PT.info) + ">>\n" + text; ptClear(); }
     await chPrime();
     sbAsk = { text, at: Date.now(), after: chPrimed ? CH.reduce((a, m) => Math.max(a, m.id || 0), 0) : null };
     chSend(text, true); sbDraw();
