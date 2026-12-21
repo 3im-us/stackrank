@@ -746,6 +746,9 @@
   .apnone { opacity: .55; margin: 30px 2px; font-size: 16px; }
   /* Build list (Dec 16): what's left to build, read from the repo's one list. */
   #blmain { display: grid; gap: 10px; max-width: 640px; margin: 0 auto; width: 100%; }
+  #spmain .pdtop h1 { white-space: nowrap; }
+  .spit.blrow .v { font-family: var(--mono); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: var(--orange); align-self: center; }
+  .blrow .s { opacity: .6; line-height: 1.4; } .blrow .x { line-height: 1.45; } .bldone .n { text-decoration: line-through; opacity: .5; }
   .blhd { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; opacity: .5; margin: 14px 2px 0; display: flex; justify-content: space-between; }
   .blit { border: 1px solid color-mix(in srgb, currentColor 14%, transparent); border-radius: 14px; padding: 12px 14px; display: grid; gap: 4px; text-align: left; }
   .blit b { font-size: 16px; display: flex; gap: 8px; align-items: baseline; justify-content: space-between; }
@@ -1273,6 +1276,11 @@
   .exg { display: flex; justify-content: space-between; align-items: baseline; margin: 14px 2px 0; } .exg .mono { font-size: 10px; letter-spacing: .04em; opacity: .55; } .exg b { font-weight: 500; font-size: 14px; }
   .exrow { display: grid; grid-template-columns: 1fr auto auto; gap: 4px 12px; align-items: baseline; padding: 11px 14px; border-radius: 16px; background: var(--white); cursor: pointer; }
   .exrow .n { font-size: 15px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .exrow .s { font-size: 11px; opacity: .55; grid-column: 1; }
+  #exmain { display: grid; gap: 12px; } .exty { font-size: 14px; opacity: .55; padding-top: 2px; }
+  #exmain .exbars { height: 120px; padding: 18px 18px 12px; border-radius: 22px; }
+  .spit .exmo.x { display: none; } .spit.open .exmo.x { display: grid; }
+  .exedit { gap: 8px; padding-bottom: 14px; } .exedit .exed { display: grid; grid-template-columns: 1fr 86px 84px 28px; gap: 6px; }
+  .exedit .exed input, .exedit .exed select { border: 0; border-radius: 12px; background: var(--fog); padding: 10px; font: inherit; font-size: 15px; min-width: 0; }
   .exrow .v { font-size: 15px; text-align: right; } .exrow .u { font-size: 12px; opacity: .55; text-align: right; min-width: 64px; }
   .exrow.info { background: transparent; border: 1px dashed rgba(var(--ink-rgb),.2); cursor: default; }
   .exmo { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin-top: 6px; } .exmo div { display: grid; gap: 2px; font-size: 11px; text-align: center; }
@@ -1326,6 +1334,14 @@
   .msheet { display: grid; gap: 8px; width: min(420px, 100%); }
   .msheet button { border: 0; border-radius: 16px; background: var(--white); color: var(--ink); padding: 16px 18px; font: inherit; font-size: 16px; text-align: left; }
   .msheet button.on { opacity: .45; pointer-events: none; } .msheet button.warn { color: var(--orange); }
+
+  /* Rank tasks (Dec 20): one rounded card of choices, like home; the full re-rank switch is behind the three dots. */
+  #ranks .fullsw { display: none; } #ranks .pdtop .mono { opacity: .5; }
+  #ranks .scopes { border-radius: 24px; overflow: hidden; background: var(--white); gap: 0 !important; }
+  #ranks .scope { border-radius: 0; border-top: 1px solid rgba(var(--ink-rgb),.07); font-size: 19px; padding: 18px 20px; }
+  #ranks .scope:first-child { border-top: 0; font-size: 17px; }
+  #ranks .scope[disabled] { display: none; }
+  body.fullrank #ranks .pdtop h1::after { content: " \00b7 full"; color: var(--orange); }
 </style>
 </head>
 <body>
@@ -2125,9 +2141,9 @@
       { name: "To-do", k: "to-do todo to do list checklist tasks clients open everything", mark: HM.todo, go: todoOpen },
       { name: "Mind map", k: "mind map map areas spaces head", mark: HM.map, go: openMap },
       "Personal finances",
-      { name: "Pay Day", k: "pay day payday money paycheck transfer cards", mark: HM.pay, hot: f.ready && f.status !== "finished", st: f.status === "open" ? "In progress" : f.ready && f.status !== "finished" ? "Ready" : "", go: () => finOpen("payday") },
       { name: "Projections", k: "projections forecast future totals monthly family earnings", mark: HM.proj, go: projOpen },
-      { name: "Insights", k: "insights money history compare net cards saved", mark: HM.ins, go: () => finOpen("insights") },
+      { name: "Pay Day", k: "pay day payday money paycheck transfer cards", mark: HM.pay, hot: f.ready && f.status !== "finished", st: f.status === "open" ? "In progress" : f.ready && f.status !== "finished" ? "Ready" : "", go: () => finOpen("payday") },
+      // Insights lives behind Pay Day's three dots only (Zach, Dec 20); the home grid keeps Pay Day, Projections, Savings.
       { name: "Savings", k: "savings goals save emergency retirement 401k stocks", mark: HM.save, go: savOpen },
       { name: "My pay", k: "my pay paycheck payday clients my share", mark: HM.pay, go: () => spOpen(), sam: true }];
     // What Sam has (Dec 20). The rest of Zach's screens aren't his: Pay Day, Projections, Insights, Savings, Expenses,
@@ -2148,9 +2164,12 @@
   }
   // Stack rank: which list to rank (everything, or one client). Next 3 days is not offered in the app (Zach, Dec 17).
   let fullRank = false;
-  $("fullsw").onclick = () => { fullRank = !fullRank; $("fullsw").setAttribute("aria-checked", String(fullRank)); ranksOpen(); };
+  $("fullsw").onclick = () => { fullRank = !fullRank; $("fullsw").setAttribute("aria-checked", String(fullRank)); document.body.classList.toggle("fullrank", fullRank); ranksOpen(); };
   function ranksOpen() {
     const H = HD || { total: 0, scopes: [] };
+    // (Dec 20) Full re-rank is behind the three dots; the screen is just what to rank.
+    const nav = document.querySelector("#ranks .fnav"); nav.querySelector(".more")?.remove();
+    nav.append(moreBtn(() => [{ label: fullRank ? "Full re-rank is on: turn it off" : "Full re-rank (decide everything fresh)", run: () => $("fullsw").click() }]));
     $("hcount").textContent = pad(H.total) + " open tasks"; $("rankerr").textContent = "";
     const box = $("scopes"); box.innerHTML = "";
     for (const sc of [{ name: "all", label: "Everything", count: H.total }, ...(H.scopes || []).map((x) => ({ ...x, label: x.name }))]) {
@@ -3720,14 +3739,10 @@
     const lk = el("div", "mono dnext"); lk.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>';
     lk.append("Next payday " + dlabel(nx, { weekday: "short", month: "short", day: "numeric" }));
     card.append(lk); box.append(card);
-    const g = el("div", "hgrid dgrid");
-    const tile = (name, mark, go, soon) => { const b = el("button", "htile" + (soon ? " soon" : "")); const mk = el("span", "hg"); mk.innerHTML = '<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2">' + mark + "</svg>"; b.append(mk, el("b", "", name)); if (soon) b.disabled = true; else b.onclick = go; g.append(b); };
-    tile("Insights", HM.ins, () => finOpen("insights"));
-    tile("Practice", DM.practice, practiceStart);
-    tile("Edit payday", DM.edit, async () => { if (!demo) { try { await finPost({ op: "reopen", payday: F.payday }); } catch (e) { toast(e.message); return; } } F.record = { ...F.record, status: "open" }; HIST = null; renderPayday(); show("payday"); });
-    tile("Start " + dlabel(nx, { month: "short", day: "numeric" }) + " early", DM.early, earlyStart);
-    tile("Savings goals", HM.save, savOpen);
-    box.append(g);
+    // (Dec 20) The rest is behind the three dots: Insights and Settings, then these.
+    PD_TOOLS = [{ label: "Practice", run: practiceStart },
+      { label: "Edit payday", run: async () => { if (!demo) { try { await finPost({ op: "reopen", payday: F.payday }); } catch (e) { toast(e.message); return; } } F.record = { ...F.record, status: "open" }; HIST = null; renderPayday(); show("payday"); } },
+      { label: "Start " + dlabel(nx, { month: "short", day: "numeric" }) + " early", run: earlyStart }];
     show("paydone");
   }
   // The next payday, run before its date. Teller won't have worked out Sam's amount yet, so it's typed.
@@ -4005,9 +4020,9 @@
       list.append(d);
     });
     box.append(list);
-    const foot = el("div", "mono pjfoot"); foot.append("Live from the 3iM Clients sheet" + ((P.ending || []).some((e) => e.monthly > 0) ? ", ending clients left out" : "") + " · " + new Date(P.at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }));
-    if (P.sheet) { const a = el("a", "", "Open it"); a.href = P.sheet; a.target = "_blank"; a.rel = "noopener"; foot.append("  ·  ", a); }
-    box.append(foot);
+    // (Dec 20) No footnote: the sheet opens from the three dots.
+    const nav = document.querySelector("#proj .fnav"); nav.querySelector(".more")?.remove();
+    if (P.sheet) nav.append(moreBtn([{ label: "Open the 3iM Clients sheet", run: () => window.open(P.sheet, "_blank", "noopener") }]));
   }
 
 
@@ -4016,7 +4031,8 @@
   // that's next; retirement, investing and protection sit below. Tap any vessel to change it; add one with +. -----
   const SV_GRAD = { blue: ["#819FD6", "#C3D1F2"], pink: ["#F39AB8", "#FFD6E3"], tang: ["#FF8246", "#FBC2A6"], lime: ["#C5D93A", "#ECF5A0"],
     green: ["#1C8A4E", "#7FDAA6"], orange: ["#E74B25", "#FF9A6B"], peach: ["#F5B5A3", "#FDE1D7"] };
-  const SV_KINDS = [["goal", "Goals", "Filled in this order"], ["retirement", "Retirement", ""], ["investing", "Investing", ""], ["protection", "Protection", ""]];
+  const SV_ADD = {};
+  const SV_KINDS = [["goal", "Goals", ""], ["retirement", "Retirement", ""], ["investing", "Investing", ""], ["protection", "Protection", ""]];
   const SV_DEMO = { retirePct: 10, buckets: [
     { id: "a", name: "Emergency fund", kind: "goal", balance: 18400, goal: 25000, flexGoal: 40000, flexAfter: ["b", "c"], color: "blue" },
     { id: "b", name: "New car", kind: "goal", balance: 2600, goal: 12000, color: "pink" },
@@ -4041,39 +4057,56 @@
   // only; nothing of Zach's own pay ever comes here (the server sends nothing else).
   const SP_DEMO = { paydays: [
     { payday: "2026-12-31", total: 1875, items: [{ client: "Sample Client A", lands: "2026-12-22", status: "invoiced", pays: 2000, sam: 1500, zach: 500 }, { client: "Sample Client B", lands: "2026-12-29", status: "estimate", pays: 500, sam: 375, zach: 125, note: "commission, estimated" }] },
-    { payday: "2027-01-15", total: 1500, items: [{ client: "Sample Client A", lands: "2027-01-08", status: "estimate", pays: 2000, sam: 1500, zach: 500 }] }] };
+    { payday: "2027-01-15", total: 1500, items: [{ client: "Sample Client A", lands: "2027-01-08", status: "estimate", pays: 2000, sam: 1500, zach: 500 }] }],
+    clients: [{ client: "Sample Client A", month: 1500, pays: 2000, zach: 500 }, { client: "Sample Client B", month: 375, pays: 500, zach: 125 }] };
   const SP_STATUS = { paid: "Landed", invoiced: "Invoiced", overdue: "Late", estimate: "Expected" };
   async function spOpen() {
     $("scope").textContent = "My pay";
     let P;
     if (demo) P = SP_DEMO;
     else { try { const r = await withLoader(fetch(API + "?mypay=1&" + AUTH)); P = await r.json(); if (!r.ok || !P.paydays) throw new Error(P.error); } catch (e) { return toast((e && e.message) || "Couldn't load your pay."); } }
-    // My pay, cleaned up (Zach, Dec 20: "I hate the my pay screen for Sam"; the home screen is the model): the next
-    // payday big, then each payday as one quiet card. A card lists his clients with his amount and one short status;
-    // what the client pays and Zach's cut on it show when he taps the client.
-    const box = $("spmain"); box.innerHTML = ""; box.append(el("h1", "nfh", "My pay"));
+    // My pay, laid out like Zach's Projections (Zach, Dec 20): Monthly, Annually and Paydays, Monthly first. Monthly
+    // and Annually lead with what his clients bring him in a month or a year; Paydays is the forecast (money that's
+    // billed and not seen landing yet always counts on the next one). Tap a client for what they pay and Zach's cut.
+    SP_LAST = P; spDraw();
+    show("sp");
+  }
+  let SP_LAST = null, SP_MODE = "month";
+  function spDraw() {
+    const P = SP_LAST, box = $("spmain"); box.innerHTML = "";
     const day = (d) => new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
     const short = (d) => new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
-    const [next, ...later] = P.paydays;
-    if (!next) { box.append(el("p", "nfp", "Nothing expected yet.")); show("sp"); return; }
+    const top = el("div", "pdtop"), seg = el("div", "seg");
+    for (const [m, l] of [["month", "Monthly"], ["year", "Annually"], ["pay", "Paydays"]]) { const b = el("button", SP_MODE === m ? "on" : "", l); b.onclick = () => { SP_MODE = m; spDraw(); }; seg.append(b); }
+    top.append(el("h1", "", "My pay"), seg); box.append(top);
+    const k = SP_MODE === "year" ? 12 : 1, cl = P.clients || [], total = cl.reduce((a, c) => a + c.month, 0);
+    const row = (name, amt, status, more) => { const r = el("button", "spit"); r.type = "button"; r.append(el("span", "n", name), el("span", "v", money(amt, false))); if (status) r.append(el("span", "s", status)); if (more) { r.append(el("span", "x", more)); r.onclick = () => r.classList.toggle("open"); } return r; };
+    if (SP_MODE !== "pay") {
+      const hero = el("section", "pjhero2"); hero.append(el("div", "pjart"), el("div", "pjwash"));
+      const hk = el("div", "mono pjk"); hk.append(el("span", "", "Your pay \u00b7 " + (k === 12 ? "a year" : "a month")));
+      const hn = el("div", "pjn"); hn.append(el("b", "", money(total * k, false)), el("span", "", "from your clients"));
+      const yr = el("div", "mono pjyr"); yr.textContent = k === 12 ? "About " + money(total, false) + " a month" : "About " + money(total * 12, false) + " a year";
+      hero.append(hk, hn, yr); box.append(hero);
+      const c = el("div", "spday");
+      if (!cl.length) c.append(el("span", "s", "No clients yet."));
+      for (const x of [...cl].sort((a, b) => b.month - a.month)) c.append(row(x.client, x.month * k, null, "They pay " + money(x.pays * k, false) + " \u00b7 Zach's cut " + money(x.zach * k, false)));
+      box.append(c);
+      return;
+    }
+    const [next, ...later] = P.paydays || [];
+    if (!next) { box.append(el("div", "empty lede", "Nothing expected yet.")); return; }
     const hero = el("div", "sphero"); hero.append(el("span", "mono", "Next payday \u00b7 " + day(next.payday)), el("b", "", money(next.total, false)));
     box.append(hero);
     const card = (p, first) => {
       const c = el("div", "spday");
       if (!first) { const h = el("div", "h"); h.append(el("span", "", day(p.payday)), el("b", "", money(p.total, false))); c.append(h); }
       if (!p.items.length) c.append(el("span", "s", "Nothing expected yet."));
-      for (const i of p.items) {
-        const r = el("button", "spit"); r.type = "button";
-        r.append(el("span", "n", i.client), el("span", "v", money(i.sam, false)), el("span", "s", (SP_STATUS[i.status] || i.status) + " \u00b7 lands " + short(i.lands)));
-        const more = el("span", "x", "They pay " + money(i.pays, false) + " \u00b7 Zach's cut " + money(i.zach, false) + (i.note ? " \u00b7 " + i.note : ""));
-        r.append(more); r.onclick = () => r.classList.toggle("open");
-        c.append(r);
-      }
+      for (const i of p.items) c.append(row(i.client, i.sam, (SP_STATUS[i.status] || i.status) + " \u00b7 " + (i.status === "paid" ? "landed " : "lands ") + short(i.lands),
+        "They pay " + money(i.pays, false) + " \u00b7 Zach's cut " + money(i.zach, false) + (i.note && !/^landed/.test(i.note) ? " \u00b7 " + i.note : "")));
       return c;
     };
     box.append(card(next, true));
     for (const p of later) box.append(card(p, false));
-    show("sp");
   }
   $("spback").onclick = () => home();
   // 3iM EXPENSES (build list item "cost"; Zach only, his key): every bill by vendor and month from the bank feed, the
@@ -4101,36 +4134,38 @@
     else { try { const r = await withLoader(fetch(API + "?expenses=1&k=" + encodeURIComponent(key))); const j = await r.json(); if (!r.ok || !j.months) throw new Error(j.error); EX = j; } catch (e) { return toast((e && e.message) || "Couldn't load expenses."); } }
     exDraw(); show("ex");
   }
+  // Expenses, cleaned up (Zach, Dec 20: "an absolute mess... squeezed together"; the home screen is the model). This month
+  // big, the typical month under it, six months of bars, then one card per group: each bill with what it was this month
+  // and, small, what it usually is. Tap a bill for its months. Only bills: the bots' token estimate isn't one, so it's
+  // not here (it confused Anthropic's real charges with what the bots used). Bills paid elsewhere are edited from the
+  // three dots.
+  let EX_EDIT = false;
   function exDraw() {
     const box = $("exmain"), X = EX; box.innerHTML = "";
-    box.append(el("h1", "nfh", "3iM Expenses"));
-    const hero = el("div", "exhero");
-    const a = el("div"); a.append(el("span", "mono", "This month so far"), el("b", "", money(X.thisMonth, false)),
-      el("span", "", "From the bank" + (X.pulledAt ? ", checked " + new Date(X.pulledAt).toLocaleString("en-US", { weekday: "short", hour: "numeric", minute: "2-digit" }) : "") + (X.extraMonthly ? ". Plus " + money(X.extraMonthly, false) + " paid elsewhere" : "")));
-    const b = el("div"); b.append(el("span", "mono", "Typical month"), el("b", "", X.typical ? money(X.typical.amount, false) : "Not yet"),
-      el("span", "", X.typical ? "QuickBooks average of " + X.typical.months.map(exMon).join(", ") + ". The same number as the Totals tab" : "Teller saves it after his next morning run"));
-    hero.append(a, b); box.append(hero);
+    const nav = document.querySelector("#ex .fnav"); nav.querySelector(".more")?.remove();
+    nav.append(moreBtn(() => [{ label: EX_EDIT ? "Done editing bills paid elsewhere" : "Bills paid elsewhere", run: () => { EX_EDIT = !EX_EDIT; exDraw(); if (EX_EDIT) setTimeout(() => $("exmain").lastElementChild?.scrollIntoView({ behavior: "smooth", block: "end" }), 50); } }]));
+    box.append(el("h1", "nfh", "Expenses"));
+    const hero = el("div", "sphero");
+    hero.append(el("span", "mono", "This month so far"), el("b", "", money(X.thisMonth + (X.extraMonthly || 0), false)));
+    if (X.typical) hero.append(el("span", "exty", "Typical month " + money(X.typical.amount, false)));
+    box.append(hero);
     const max = Math.max(1, ...X.totals), bars = el("div", "exbars");
-    X.months.forEach((m, i) => { const c = el("div", "exbar" + (m === X.now ? " now" : "") + (m === X.partial ? " part" : "")); const bar = el("i"); bar.style.height = Math.max(2, Math.round(X.totals[i] / max * 60)) + "px"; c.title = money(X.totals[i]); c.append(bar, el("span", "", exMon(m))); bars.append(c); });
+    X.months.forEach((m, i) => { const c = el("div", "exbar" + (m === X.now ? " now" : "") + (m === X.partial ? " part" : "")); const bar = el("i"); bar.style.height = Math.max(2, Math.round(X.totals[i] / max * 64)) + "px"; c.title = money(X.totals[i]); c.append(bar, el("span", "", exMon(m))); bars.append(c); });
     box.append(bars);
-    // (Dec 20: no explainer paragraph; what's counted lives in the SCHEMATIC, not on the screen.)
     for (const g of X.groups) {
-      const h = el("div", "exg"); h.append(el("span", "mono", g.name === "AI" ? "AI" : g.name.toUpperCase()), el("b", "", money(g.thisMonth + (g.extraMonthly || 0), false) + " this month")); box.append(h);
+      if (!g.rows.length && !(g.extra || []).length) continue;
+      const c = el("div", "spday"), h = el("div", "h"); h.append(el("span", "", g.name), el("b", "", money(g.thisMonth + (g.extraMonthly || 0), false))); c.append(h);
       for (const r of g.rows) {
-        const row = el("div", "exrow");
-        row.append(el("span", "n", r.name), el("span", "v", r.thisMonth ? money(r.thisMonth) : "$0"), el("span", "u", r.usual == null ? "" : "usually " + money(r.usual, false)),
-          el("span", "s", r.account + (r.pending ? " · pending" : "")));
-        row.onclick = () => { const open = row.querySelector(".exmo"); if (open) return open.remove(); const mo = el("div", "exmo"); X.months.forEach((m, i) => { const c = el("div"); c.append(el("span", "", exMon(m)), document.createTextNode(r.months[i] ? money(r.months[i], false) : "-")); mo.append(c); }); row.append(mo); };
-        box.append(row);
+        const row = el("button", "spit"); row.type = "button";
+        row.append(el("span", "n", r.name), el("span", "v", money(r.thisMonth || 0, false)), el("span", "s", r.usual == null ? (r.pending ? "Pending" : "") : "Usually " + money(r.usual, false) + (r.pending ? " \u00b7 pending" : "")));
+        const mo = el("div", "exmo x"); X.months.forEach((m, k) => { const d = el("div"); d.append(el("span", "", exMon(m)), document.createTextNode(r.months[k] ? money(r.months[k], false) : "\u2013")); mo.append(d); });
+        row.append(mo); row.onclick = () => row.classList.toggle("open");
+        c.append(row);
       }
-      for (const e of g.extra || []) { const row = el("div", "exrow"); row.append(el("span", "n", e.name || "Unnamed"), el("span", "v", money(e.monthly)), el("span", "u", "a month"), el("span", "s", "Paid elsewhere")); box.append(row); }
-      if (g.name === "AI") {
-        const row = el("div", "exrow info");
-        row.append(el("span", "n", "Bots' token use"), el("span", "v", money(X.tokens.thisMonth)), el("span", "u", "estimate"), el("span", "s", "From THE BUREAU's own log. Not added: it's what the bots used, not a bill"));
-        box.append(row);
-      }
+      for (const e of g.extra || []) { const row = el("div", "spit"); row.append(el("span", "n", e.name || "Unnamed"), el("span", "v", money(e.monthly, false)), el("span", "s", "A month \u00b7 paid elsewhere")); c.append(row); }
+      box.append(c);
     }
-    box.append(el("div", "mono nfg", "Paid elsewhere"));
+    if (!EX_EDIT) return;
     const ex = X.groups.flatMap((g) => g.extra || []);
     const save = async () => {
       const list = ex.map((e) => ({ ...e }));
@@ -4139,7 +4174,8 @@
       catch (e) { toast((e && e.message) || "That didn't save."); }
     };
     let saveT = null; const later = () => { clearTimeout(saveT); saveT = setTimeout(save, 600); };
-    const regroup = () => { for (const e of ex) if (!X.groups.some((g) => g.name === e.group)) X.groups.push({ name: e.group, rows: [], extra: [], months: X.months.map(() => 0), thisMonth: 0, extraMonthly: 0 }); for (const g of X.groups) { g.extra = ex.filter((e) => e.group === g.name); g.extraMonthly = g.extra.reduce((a, e) => a + (Number(e.monthly) || 0), 0); } X.extraMonthly = ex.reduce((a, e) => a + (Number(e.monthly) || 0), 0); };
+    const regroup = () => { for (const e of ex) if (!X.groups.some((g) => g.name === e.group)) X.groups.push({ name: e.group, rows: [], extra: [], months: X.months.map(() => 0), thisMonth: 0, extraMonthly: 0 }); for (const g of X.groups) { g.extra = ex.filter((e) => e.group === g.name); g.extraMonthly = g.extra.reduce((a, e) => a + (e.monthly || 0), 0); } X.extraMonthly = ex.reduce((a, e) => a + (e.monthly || 0), 0); };
+    const ed = el("div", "spday exedit"), eh = el("div", "h"); eh.append(el("span", "", "Bills paid elsewhere"), el("span", "", "")); ed.append(eh);
     for (const e of ex) {
       const r = el("div", "exed");
       const n = el("input"); n.value = e.name; n.placeholder = "What"; n.oninput = () => { e.name = n.value; later(); };
@@ -4147,14 +4183,14 @@
       const sel = el("select"); for (const gname of ["AI", "Software", "People", "Fees", "Other"]) sel.append(new Option(gname, gname)); sel.value = e.group;
       sel.onchange = () => { e.group = sel.value; regroup(); save(); exDraw(); };
       const d = el("button", "del", "\u00d7"); d.setAttribute("aria-label", "Delete"); d.onclick = () => { ex.splice(ex.indexOf(e), 1); regroup(); save(); exDraw(); };
-      // Totals catch up when he leaves the list, not between its boxes (a redraw there would drop the box he tapped).
       r.addEventListener("focusout", (ev) => { if (!ev.relatedTarget || !ev.relatedTarget.closest(".exed")) { regroup(); exDraw(); } });
-      r.append(n, m, sel, d); box.append(r);
+      r.append(n, m, sel, d); ed.append(r);
     }
-    const add = el("button", "sadd", "+ Add a bill paid elsewhere");
+    const add = el("button", "sadd", "+ Add one");
     add.onclick = () => { const e = { id: Math.random().toString(36).slice(2, 9), name: "", monthly: 0, group: "AI" }; const g = X.groups.find((x) => x.name === "AI"); (g.extra = g.extra || []).push(e); exDraw(); const ins = $("exmain").querySelectorAll(".exed input"); if (ins.length) ins[ins.length - 2].focus(); };
-    box.append(add);
+    ed.append(add); box.append(ed);
   }
+
   $("exback").onclick = () => { history.replaceState(null, "", location.pathname + location.search); home(); };
   // THE NOTIFICATIONS CENTER (app spec step 5; Zach, Dec 18): for each person and room, whether it reaches his phone
   // any time, only in work hours, or not at all (it's still in the app). Kept on the server per person (push.ts).
@@ -4274,6 +4310,25 @@
   }
   const BL_DEMO = { updated: "2026-12-17", groups: [{ name: "Do first", items: [{ id: "a", title: "Sample item in progress", what: "What it is, in a sentence.", status: "doing", note: "Where it stands." }, { id: "b", title: "Sample open item", what: "Sample data.", status: "open" }] }, { name: "Done", items: [{ id: "c", title: "Sample finished item", what: "Sample data.", status: "done", note: "Dec 17" }] }] };
   $("blback").onclick = () => { history.replaceState(null, "", location.pathname + location.search); home(); };
+  let BL_LAST = null, BL_DONE = false;
+  function blDraw() {
+    const j = BL_LAST, box = $("blmain"); box.innerHTML = "";
+    const nav = document.querySelector("#bl .fnav"); nav.querySelector(".more")?.remove();
+    nav.append(moreBtn(() => [{ label: BL_DONE ? "Hide what's done" : "Show what's done", run: () => { BL_DONE = !BL_DONE; blDraw(); } }]));
+    box.append(el("h1", "nfh", "Build list"));
+    for (const g of j.groups) {
+      const done = g.items.every((it) => it.status === "done");
+      if (done && !BL_DONE) continue;
+      const c = el("div", "spday"), h = el("div", "h"); h.append(el("span", "", g.name), el("span", "", String(g.items.length))); c.append(h);
+      g.items.forEach((it, n) => {
+        const r = el("button", "spit blrow" + (it.status === "done" ? " bldone" : "")); r.type = "button";
+        r.append(el("span", "n", (done ? "" : (n + 1) + ". ") + it.title), el("span", "v", it.status === "doing" ? "Under way" : ""), el("span", "s", it.what || ""));
+        if (it.note) { r.append(el("span", "x", it.note)); r.onclick = () => r.classList.toggle("open"); }
+        c.append(r);
+      });
+      box.append(c);
+    }
+  }
   async function blOpen() {
     $("scope").textContent = "Build list"; history.replaceState(null, "", "#build");
     let j = BL_DEMO;
@@ -4281,18 +4336,9 @@
       let r; try { r = await withLoader(fetch(API + "?build=1&k=" + encodeURIComponent(key))); } catch { return fail("Can't reach Sol.", "Check your connection and reload"); }
       j = await r.json().catch(() => null); if (!r.ok || !j || !j.groups) { toast((j && j.error) || "Couldn't load the build list."); return; }
     }
-    const box = $("blmain"); box.innerHTML = "";
-    const ST = { open: "", doing: "In progress", done: "Done" };
-    for (const g of j.groups) {
-      const h = el("div", "blhd"); h.append(el("span", "", g.name), el("span", "", String(g.items.length))); box.append(h);
-      for (const it of g.items) {
-        const c = el("div", "blit bl-" + (it.status || "open")), t = el("b"); t.append(el("span", "", it.title));
-        if (ST[it.status]) { const st = el("span", "blst"); st.append(el("span", "", ST[it.status])); t.append(st); }
-        c.append(t, el("p", "", it.what)); if (it.note) c.append(el("p", "blnote", it.note));
-        box.append(c);
-      }
-    }
-    box.append(el("div", "blfoot", "Updated " + j.updated + ". To add or change something, tell Sol."));
+    // (Dec 20, the home screen as the model) A title, then one card per group: each item's name, a word if it's under
+    // way, and what it is; where it stands shows on a tap. What's done is behind the three dots.
+    BL_LAST = j; blDraw();
     show("bl");
   }
   let SAV = null, svSaveT = null, svFilled = false;
@@ -4346,8 +4392,8 @@
     // One section per kind.
     for (const [kind, title, sub] of SV_KINDS) {
       const items = all.filter((b) => b.kind === kind);
+      if (!items.length) { SV_ADD[kind] = () => { const b = { id: uid("s"), name: kind === "goal" ? "New goal" : kind === "retirement" ? "New account" : kind === "investing" ? "New account" : "New policy", kind, balance: 0, goal: kind === "goal" ? 5000 : null, color: ["blue", "pink", "tang", "lime", "green", "peach"][all.length % 6], flexAfter: [] }; all.push(b); svSave(); renderSav(); svEdit(b); }; continue; }
       const sec = el("section", "svsec " + kind), h = el("div", "svh"); h.append(el("span", "", title)); if (sub) h.append(el("span", "mono", sub));
-      if (kind === "retirement" && items.length) h.append(el("span", "mono", (SAV.retirePct || 10) + "% of earnings once the goals are full"));
       sec.append(h);
       const row = el("div", "svrow");
       const maxBal = Math.max(1, ...items.map((b) => b.balance || 0));
@@ -4370,9 +4416,12 @@
       });
       const add = el("button", "svcard svadd"); add.innerHTML = '<span class="svplus">+</span>'; add.append(el("b", "svname", "Add"));
       add.onclick = () => { const b = { id: uid("s"), name: kind === "goal" ? "New goal" : kind === "retirement" ? "New account" : kind === "investing" ? "New account" : "New policy", kind, balance: 0, goal: kind === "goal" ? 5000 : null, color: ["blue", "pink", "tang", "lime", "green", "peach"][all.length % 6], flexAfter: [] }; all.push(b); svSave(); renderSav(); svEdit(b); };
-      row.append(add); sec.append(row); box.append(sec);
+      // (Dec 20) Adding is behind the three dots, not a dashed tile in every row.
+      SV_ADD[kind] = add.onclick;
+      sec.append(row); box.append(sec);
     }
-    const foot = el("div", "mono pjfoot"); foot.append("Balances typed in for now · tap any one to change it"); box.append(foot);
+    const nav = document.querySelector("#sav .fnav"); nav.querySelector(".more")?.remove();
+    nav.append(moreBtn(() => [["goal", "Add a goal"], ["retirement", "Add a retirement account"], ["investing", "Add an investment"], ["protection", "Add a policy"]].map(([k, label]) => ({ label, run: () => SV_ADD[k] && SV_ADD[k]() }))));
     // Watch them fill: the liquid rises from empty the first time the page opens.
     if (!svFilled) { svFilled = true; requestAnimationFrame(() => requestAnimationFrame(() => {
       renderSavLevels(); })); }
@@ -5182,7 +5231,7 @@
       g.append(c);
     }
     box.append(g);
-    if (!teamOrg && TEAM.canEdit) box.append(el("p", "mono tmhint", "Hold a card to reorder, or to change a title or photo."));
+    // (Dec 20) No hint line: holding a card to reorder works the same as on home.
     tmBind(g);
   }
   function tmOpen(id) {
