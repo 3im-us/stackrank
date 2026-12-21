@@ -2250,7 +2250,7 @@
       { name: "Expenses", k: "expenses costs bills spending subscriptions software ai tokens settings money 3im", mark: '<path d="M30 20h40v62l-7-5-6 5-7-5-6 5-7-5-7 5z"/><path d="M40 38h20M40 50h20M40 62h12"/>', go: () => exOpen() },
       { name: "Build list", k: "build list to build roadmap unfinished todo bureau schematics", mark: '<path d="M26 28h48M26 50h48M26 72h30"/><path d="M68 66l6 6 10-12"/>', go: () => blOpen() },
       // REVIEW (Dec 21): on his laptop only, opens the review page (the app at phone or desktop size, with notes).
-      ...(key && !VIEW_AS && innerWidth >= 900 ? [{ name: "Review", k: "review notes feedback changes viewer", mark: '<path d="M30 70l6-18 30-30 12 12-30 30z"/><path d="M60 28l12 12"/>', go: () => window.open("review.html?k=" + encodeURIComponent(key), "_blank") }] : []),
+      ...(key && !VIEW_AS && innerWidth >= 900 ? [{ name: "Review", k: "review notes feedback changes viewer", mark: '<path d="M30 70l6-18 30-30 12 12-30 30z"/><path d="M60 28l12 12"/>', go: () => { location.href = "review.html?k=" + encodeURIComponent(key); } }] : []), // same window, so the desktop app switches in place (Dec 21)
       "Your time",
       { name: "Rank tasks", k: "stack rank rank tasks everything priorities clients", mark: HM.rank, hot: !!(H.unranked || resume), st: resume ? "Resume" : H.unranked ? H.unranked + " new" : "", go: ranksOpen },
       { name: "To-do", k: "to-do todo to do list checklist tasks clients open everything", mark: HM.todo, go: todoOpen },

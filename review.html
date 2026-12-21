@@ -41,7 +41,7 @@
   .note p { margin: 0; } .note span { font-size: 12px; opacity: .55; }
   .note.done p { text-decoration: line-through; opacity: .5; }
   .note button { justify-self: start; border: 0; background: none; padding: 0; font-family: var(--mono); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; opacity: .45; cursor: pointer; }
-  .empty { padding: 30px 20px; opacity: .6; }
+  .empty { padding: 30px 20px; opacity: .6; } .donebtn { margin: 10px 0 4px; background: var(--fog); }
   .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: var(--white); padding: 10px 16px; border-radius: 999px; font-size: 13px; opacity: 0; transition: opacity .2s; pointer-events: none; }
   .toast.on { opacity: 1; }
 </style>
@@ -51,6 +51,7 @@
   <div class="bar">
     <div class="seg" id="dev"><button data-d="phone" class="on">Phone</button><button data-d="desk">Desktop</button></div>
     <div class="seg" id="mode"><button data-m="move" class="on">Move</button><button data-m="note" class="n">Note</button></div>
+    <button class="btn" id="exit">Back to the app</button>
     <button class="btn" id="home">Home</button>
     <button class="btn" id="reload">Reload</button>
     <span class="where" id="where"></span>
@@ -123,10 +124,14 @@
     const r = await fetch(API + "?notes=1&" + a, body ? { method: "POST", body: JSON.stringify(body) } : undefined);
     const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "That didn't save."); return j.notes || [];
   }
+  let SHOW_DONE = false;
   function draw() {
     const box = $("list"); box.innerHTML = "";
-    if (!NOTES.length) { const e = document.createElement("div"); e.className = "empty"; e.textContent = "No notes yet."; box.append(e); return; }
-    const by = new Map(); for (const n of [...NOTES].reverse()) { const k = n.title || n.screen; if (!by.has(k)) by.set(k, []); by.get(k).push(n); }
+    const all = NOTES, done = all.filter((n) => n.status === "done");
+    const NOTES_ = SHOW_DONE ? all : all.filter((n) => n.status !== "done");
+    if (done.length) { const t = document.createElement("button"); t.className = "btn donebtn"; t.textContent = SHOW_DONE ? "Hide earlier notes" : done.length + " earlier notes, done"; t.onclick = () => { SHOW_DONE = !SHOW_DONE; draw(); }; box.append(t); }
+    if (!NOTES_.length) { const e = document.createElement("div"); e.className = "empty"; e.textContent = "No new notes yet."; box.append(e); return; }
+    const by = new Map(); for (const n of [...NOTES_].reverse()) { const k = n.title || n.screen; if (!by.has(k)) by.set(k, []); by.get(k).push(n); }
     for (const [title, list] of by) {
       const g = document.createElement("div"); g.className = "grp"; g.textContent = title; box.append(g);
       for (const n of list) {
@@ -146,7 +151,9 @@
   for (const b of document.querySelectorAll("#mode button")) b.onclick = () => { MODE = b.dataset.m; document.querySelectorAll("#mode button").forEach((x) => x.classList.toggle("on", x === b)); $("mode").classList.toggle("noting", MODE === "note");
     const d = doc(); d && d.querySelectorAll(".rvhov").forEach((x) => x.classList.remove("rvhov")); if (MODE === "move") clear(); else $("what").textContent = "Click anything in the app."; };
   addEventListener("keydown", (e) => { if (e.target.tagName === "TEXTAREA") return; if (e.key === "n") document.querySelector('#mode [data-m="note"]').click(); if (e.key === "m") document.querySelector('#mode [data-m="move"]').click(); });
-  $("home").onclick = () => load(); $("reload").onclick = () => $("app").contentWindow.location.reload();
+  $("home").onclick = () => load();
+  // Back to the normal app (Dec 21): the app in this window, where the Review tile brings this page back any time.
+  $("exit").onclick = () => { location.href = "index.html" + (key ? "?k=" + encodeURIComponent(key) : ""); }; $("reload").onclick = () => $("app").contentWindow.location.reload();
 
   size(); load();
   const pull = () => auth() && call().then((n) => { NOTES = n; draw(); }).catch((e) => toast(e.message));
