@@ -2147,6 +2147,8 @@
       { name: "View as Sam", k: "view as sam preview his app what sam sees", mark: '<circle cx="50" cy="38" r="12"/><path d="M28 78c3-14 12-20 22-20s19 6 22 20"/><path d="M14 50c10-14 22-21 36-21s26 7 36 21"/>', go: () => { location.href = location.pathname + "?k=" + encodeURIComponent(key) + "&as=sam"; } },
       { name: "Expenses", k: "expenses costs bills spending subscriptions software ai tokens settings money 3im", mark: '<path d="M30 20h40v62l-7-5-6 5-7-5-6 5-7-5-7 5z"/><path d="M40 38h20M40 50h20M40 62h12"/>', go: () => exOpen() },
       { name: "Build list", k: "build list to build roadmap unfinished todo bureau schematics", mark: '<path d="M26 28h48M26 50h48M26 72h30"/><path d="M68 66l6 6 10-12"/>', go: () => blOpen() },
+      // REVIEW (Dec 21): on his laptop only, opens the review page (the app at phone or desktop size, with notes).
+      ...(key && !VIEW_AS && innerWidth >= 900 ? [{ name: "Review", k: "review notes feedback changes viewer", mark: '<path d="M30 70l6-18 30-30 12 12-30 30z"/><path d="M60 28l12 12"/>', go: () => window.open("review.html?k=" + encodeURIComponent(key), "_blank") }] : []),
       "Your time",
       { name: "Rank tasks", k: "stack rank rank tasks everything priorities clients", mark: HM.rank, hot: !!(H.unranked || resume), st: resume ? "Resume" : H.unranked ? H.unranked + " new" : "", go: ranksOpen },
       { name: "To-do", k: "to-do todo to do list checklist tasks clients open everything", mark: HM.todo, go: todoOpen },
