@@ -1288,6 +1288,29 @@
   #tour .tbtns button.go { background: var(--ink, #1D1D1B); color: var(--bg, #F6F4F1); opacity: 1; }
   #tour .tdots { display: flex; gap: 5px; } #tour .tdots i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .2; } #tour .tdots i.on { opacity: .8; }
   .htile.tourhi { outline: 3px solid var(--tang); outline-offset: 3px; border-radius: 18px; position: relative; z-index: 91; }
+
+  /* THE MIND MAP, CLEANED UP (Zach, Dec 20: "too many things on the screen... the header, the footer, the add tidy seal,
+     the list full fit, the areas... it's all in the way"; the home screen is the model). The board is the whole screen.
+     One quiet bar on top: back, the name, a word when it isn't sealed, and one button for everything else. */
+  body:has(#map.on) header, body:has(#map.on) footer { display: none; }
+  body:has(#map.on) .wrap { padding: 0; gap: 0; max-width: none; } body:has(#map.on) #map { gap: 0; } body:has(#map.on) #maperr:empty { display: none; }
+  body:has(#map.on) .board { height: 100dvh; min-height: 0; border-radius: 0; }
+  #map .hud.zoom, #map #atab, #map #mtab, #map #mleft { display: none !important; }
+  .mtop { position: absolute; z-index: 40; left: 0; right: 0; top: 0; display: flex; align-items: center; gap: 10px; padding: calc(env(safe-area-inset-top) + 10px) 12px 10px; pointer-events: none; }
+  .mtop > * { pointer-events: auto; } .mtop b { font-size: 17px; font-weight: 500; flex: 1; }
+  .mtop button { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--white); color: var(--ink); font-size: 18px; box-shadow: 0 2px 10px rgba(0,0,0,.08); }
+  #mmore { font-size: 15px; letter-spacing: 1px; }
+  #mstate { font-size: 10px; letter-spacing: .06em; text-transform: uppercase; opacity: .55; } #mstate:empty { display: none; }
+  #map .axis { top: calc(env(safe-area-inset-top) + 64px); } #map .legend { top: calc(env(safe-area-inset-top) + 64px); }
+  /* The drawer is a sheet in the home screen's style: soft, rounded, white buttons, no outlines. */
+  #map .mact { display: flex !important; flex-direction: column; gap: 10px; background: var(--fog); border-radius: 24px 24px 0 0; padding: 16px 14px calc(env(safe-area-inset-bottom) + 16px); box-shadow: 0 -10px 40px rgba(0,0,0,.12); }
+  #map .mact .add { display: flex; gap: 8px; } #map .mact .add input { flex: 1; border: 0; border-radius: 14px; background: var(--white); }
+  #map .mact .add select { border: 0; border-radius: 14px; background: var(--white); max-width: 34%; }
+  #map .mact .add button.tool { flex: 0 0 auto; padding: 0 18px; }
+  #map .mact .tool { border: 0; border-radius: 14px; background: var(--white); padding: 14px 10px; }
+  #map .mact .mtools, #map .mact .mrow { display: flex; gap: 8px; } #map .mact .mtools .tool, #map .mact .mrow .tool { flex: 1; }
+  #map .mact .cta { border-radius: 16px; }
+  #map .hint { white-space: normal; text-align: center; width: max-content; max-width: calc(100% - 40px); border-radius: 12px; bottom: calc(env(safe-area-inset-bottom) + 96px) !important; }
 </style>
 </head>
 <body>
@@ -1374,12 +1397,13 @@
         <button class="hud tab" id="atab">Areas</button>
         <button class="hud tab" id="avdone">Done &middot; back to Spaces</button>
         <button class="hud tab" id="mtab">&#9652; Add &middot; Tidy &middot; Seal</button>
+        <div class="mtop"><button id="mback" aria-label="Home">&larr;</button><b>Mind map</b><span class="mono" id="mstate"></span><button id="mmore" aria-label="More">&middot;&middot;&middot;</button></div>
         <div class="hint mono" id="mhint">Tap a circle to go in. Tap its task count to open it here.</div>
       </div>
       <div class="mact" id="mact">
         <form class="add" id="addb"><input id="addin" placeholder="Add anything on your mind" maxlength="40" autocomplete="off" enterkeyhint="done"><select id="addarea" aria-label="Area"></select><button class="tool" type="submit">Add</button></form>
-        <button class="tool" id="mtasks">Hide tasks</button>
-        <button class="tool" id="mtidy">Tidy up</button>
+        <div class="mtools"><button class="tool" id="mlist">List</button><button class="tool" id="mareas">Areas</button><button class="tool" id="mfit">Fit</button></div>
+        <div class="mrow"><button class="tool" id="mtasks">Hide tasks</button><button class="tool" id="mtidy">Tidy up</button></div>
         <button class="tool" id="mseal2">Seal + redo my week</button>
         <button class="cta" id="mnext"><span>Seal the map</span><span class="mono" id="mnextn"></span></button>
       </div>
@@ -2204,6 +2228,13 @@
     return { open, close };
   }
   const drawer = peek($("mtab"), $("mact")), areas = peek($("atab"), $("legend"));
+  $("mmore").onclick = () => ($("mact").classList.contains("open") ? drawer.close() : drawer.open());
+  $("mback").onclick = () => { drawer.close(); home(); };
+  $("mlist").onclick = () => { drawer.close(); $("zlist").click(); };
+  $("mareas").onclick = () => { drawer.close(); areas.open(); };
+  $("mfit").onclick = () => { drawer.close(); fit(true); };
+  // Tapping the board closes the drawer, like any app sheet.
+  $("board").addEventListener("pointerdown", (e) => { if ($("mact").classList.contains("open") && !$("mact").contains(e.target) && e.target.id !== "mmore") drawer.close(); });
   // Full screen: the board takes the whole window (and the whole display where the browser allows it).
   $("zfull").onclick = async () => {
     const on = document.body.classList.toggle("full"); $("zfull").textContent = on ? "Exit" : "Full";
@@ -2319,6 +2350,7 @@
       g.querySelector(".rk").textContent = i >= 0 ? pad(i + 1) : ""; }
     const fresh = gs.filter((g) => g.classList.contains("new")).length;
     $("mleft").textContent = (AV ? pad(G.length) + " areas" : fresh ? pad(fresh) + " still in the pile" : pad(live.length) + " on the map") + (saveNote ? " \u00b7 " + saveNote : "");
+    $("mstate").textContent = saveNote === "Saving" ? "" : saveNote;
     $("mnext").disabled = !live.length; $("mseal2").disabled = !live.length;
     $("mnextn").textContent = fresh ? "+ parks " + fresh : "";
     return live;
@@ -6308,7 +6340,8 @@
   function touchFree(t, pull) {
     for (let n = t; n && n !== document.body && n.nodeType === 1; n = n.parentElement) {
       const c = getComputedStyle(n);
-      if (c.position === "fixed" || c.touchAction === "none") return false;
+      // The MIND MAP's board now reaches the screen's edge (Dec 20): a swipe from the edge over it is still a swipe back.
+      if (c.position === "fixed" || (c.touchAction === "none" && !(!pull && n.closest && n.closest("#board")))) return false;
       if (pull && n.scrollTop > 0 && /(auto|scroll)/.test(c.overflowY)) return false;
     }
     return true;
