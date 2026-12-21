@@ -1430,7 +1430,8 @@
   /* (Dec 21) Every unread count is the phone's red badge: white numbers on red, easy to spot. */
   .tm .cnt, .room .cnt, .dock button .n { background: #FF3B30 !important; color: #fff !important; font: 600 12px/1 -apple-system, system-ui, sans-serif !important; letter-spacing: 0; }
   .dock button .n { min-width: 19px; height: 19px; top: 3px; padding: 0 5px; font-size: 11.5px !important; box-shadow: 0 0 0 2px #1D1D1B; }
-  .sbpoint { color: var(--orange) !important; } .sbpoint svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  .sbpoint { color: var(--orange) !important; } .sbpoint svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; overflow: visible; }
+  body.solopen .dock { display: none !important; } /* Sol's bar never sits over the Bureau's dock */
   .sbpt { display: none; align-items: center; gap: 8px; align-self: flex-start; max-width: 100%; margin: 0 6px 6px; padding: 6px 6px 6px 12px; border-radius: 99px; background: var(--orange); color: #fff; font: 11px/1.2 var(--mono); letter-spacing: .02em; }
   .sbpt.on { display: inline-flex; } .sbpt span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .sbpt button { border: 0; background: rgba(255,255,255,.25); color: #fff; width: 22px; height: 22px; border-radius: 50%; flex: none; padding: 0; font-size: 14px; }
   .ptlayer { position: fixed; inset: 0; z-index: 85; } .ptlayer canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
@@ -1484,7 +1485,7 @@
     <div class="mhold" id="mhold"><div class="mhbg"></div></div>
     <div class="crop" id="crop"><div class="cbox"></div></div>
     <div class="solbar" id="solbar"><button class="sbpeek glass" id="sbpeek" type="button" aria-label="Open the full chat"><span class="me" id="sbme"></span><span class="re" id="sbre"></span><span class="chtype" id="sbtype"><i></i><i></i><i></i></span><span class="more">Tap for the full chat</span></button>
-      <div class="sbpt" id="sbpt"><span id="sbptt"></span><button type="button" id="sbptx" aria-label="Stop pointing">×</button></div><form class="sbrow glass" id="sbrow"><button type="button" class="sbmin" id="sbmin" aria-label="Minimize Sol"><i></i></button><button type="button" class="sbpoint" id="sbpoint" aria-label="Circle something on the screen to ask about it"><svg viewBox="0 0 24 24"><path d="M15.5 4.2c-4.4-1.6-10.2.6-11.3 4.6-1.2 4.2 3 7.6 7.9 7.4 4.6-.2 8.3-2.7 8.1-6.1-.1-1.6-1.2-2.9-2.8-3.7"/><path d="M14.5 15.5l4.5 4.5"/></svg></button><textarea id="sbin" rows="1" placeholder="Ask Sol" aria-label="Ask Sol" enterkeyhint="send"></textarea><button type="button" class="sbexp" id="sbexp" aria-label="Open the full chat"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button><button type="submit" class="sbsend" id="sbsend" aria-label="Send" disabled>&#8593;</button></form></div>
+      <div class="sbpt" id="sbpt"><span id="sbptt"></span><button type="button" id="sbptx" aria-label="Stop pointing">×</button></div><form class="sbrow glass" id="sbrow"><button type="button" class="sbmin" id="sbmin" aria-label="Minimize Sol"><i></i></button><button type="button" class="sbpoint" id="sbpoint" aria-label="Circle something on the screen to ask about it"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" stroke-dasharray="3.2 2.6"/><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/></svg></button><textarea id="sbin" rows="1" placeholder="Ask Sol" aria-label="Ask Sol" enterkeyhint="send"></textarea><button type="button" class="sbexp" id="sbexp" aria-label="Open the full chat"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button><button type="submit" class="sbsend" id="sbsend" aria-label="Send" disabled>&#8593;</button></form></div>
     <div class="ptr" id="ptr" aria-hidden="true"><svg viewBox="0 0 164 86"><ellipse class="lid" cx="82" cy="43" rx="81" ry="42"/><path class="pup" d="M82 25l18 18-18 18-18-18z"/></svg></div>
     <nav class="dock" id="dock"></nav><form class="bucomp" id="bucomp" style="display:none"><div class="bcw"><div class="buat" id="buat"></div><div class="rmreply mono" id="rmreply"><span class="rq" id="rmreplyq"></span><button type="button" id="rmreplyx" aria-label="Stop replying">×</button></div><div class="bufiles" id="bufiles"></div><div class="in"><button type="button" class="buatt" id="buatt" aria-label="Attach files"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><textarea id="buin" rows="1" enterkeyhint="send" autocomplete="off"></textarea><input type="file" id="bufile" multiple hidden><button type="submit" id="busend" aria-label="Send">&#8593;</button></div></div></form>
     <div class="hbarx glass" id="tmbar" style="display:none"><span>Drag to reorder. Tap a card to change its title or photo.</span><button class="pill" id="tmdone">Done</button></div>
@@ -6420,12 +6421,16 @@
     ptClear(); sbHide();
     const L = el("div", "ptlayer drawing"), cv = document.createElement("canvas"), hint = el("div", "pthint glass"), x = el("button", "", "Cancel");
     hint.append(el("span", "", "Circle or underline what you mean")); x.type = "button"; hint.append(x); L.append(cv, hint); document.body.append(L);
-    const dpr = devicePixelRatio || 1; cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; const g = cv.getContext("2d"); g.scale(dpr, dpr);
+    // The canvas is sized from where it actually sits on screen, and every point is measured from its own corner, so
+    // the line is drawn exactly under his finger (Dec 21: it was "a half inch below" on the phone, where the layer
+    // and the window aren't the same height).
+    const box = cv.getBoundingClientRect(), dpr = devicePixelRatio || 1; cv.width = Math.round(box.width * dpr); cv.height = Math.round(box.height * dpr); const g = cv.getContext("2d"); g.scale(dpr, dpr);
+    const at = (e) => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
     g.lineWidth = 4; g.lineCap = g.lineJoin = "round"; g.strokeStyle = "#E74B25";
     const pts = []; let down = false, fin = null;
     x.onclick = (e) => { e.stopPropagation(); ptClear(); sbShow(); };
-    cv.addEventListener("pointerdown", (e) => { e.preventDefault(); clearTimeout(fin); down = true; cv.setPointerCapture(e.pointerId); g.beginPath(); g.moveTo(e.clientX, e.clientY); pts.push([e.clientX, e.clientY]); hint.classList.add("dim"); });
-    cv.addEventListener("pointermove", (e) => { if (!down) return; e.preventDefault(); g.lineTo(e.clientX, e.clientY); g.stroke(); pts.push([e.clientX, e.clientY]); });
+    cv.addEventListener("pointerdown", (e) => { e.preventDefault(); clearTimeout(fin); down = true; cv.setPointerCapture(e.pointerId); const [x, y] = at(e); g.beginPath(); g.moveTo(x, y); pts.push([e.clientX, e.clientY]); hint.classList.add("dim"); });
+    cv.addEventListener("pointermove", (e) => { if (!down) return; e.preventDefault(); const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e]; for (const c of (evs.length ? evs : [e])) { const [x, y] = at(c); g.lineTo(x, y); pts.push([c.clientX, c.clientY]); } g.stroke(); });
     const up = () => { if (!down) return; down = false; fin = setTimeout(() => ptFinish(L, pts), 650); };
     cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
   }
