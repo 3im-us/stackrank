@@ -412,7 +412,8 @@
      help: approvals are paper slips you swipe or tap to stamp, clients are Rolodex cards. */
   #bu.on { gap: 14px; padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
   body:has(#bucomp[style*="flex"]) #bu.on { padding-bottom: calc(max(96px, var(--bucH, 80px) + 20px) + env(safe-area-inset-bottom)); }
-  body.kbopen #sol.on #chlog { padding-bottom: calc(var(--chH, 70px) + 12px); }
+  body.kbopen #sol.on #chlog { padding-bottom: calc(var(--chH, 70px) + 12px + var(--kbh, 0px)); }
+  body.kbopen:has(#bucomp[style*="flex"]) #bu.on { padding-bottom: calc(var(--bucH, 80px) + 20px + var(--kbh, 0px)); }
   #bu.inroom .fnav { display: none; } #bu .fnav { margin-bottom: -6px; }
   .bupre { font-family: var(--mono); font-size: 9px; letter-spacing: .06em; opacity: .5; text-transform: uppercase; }
   .bux { display: grid; gap: 14px; min-width: 0; animation: rise .4s cubic-bezier(.2,.85,.2,1) both; }
@@ -5657,7 +5658,7 @@
   }
   function deskDraw(stick) {
     const ms = $("tdlog"); if (!ms || !DK) return;
-    const atBottom = stick || innerHeight + scrollY >= document.body.scrollHeight - 120;
+    const atBottom = stick || nearEnd(120);
     ms.innerHTML = ""; let prev = null, day = "";
     for (const m of DK.msgs) {
       const d = new Date(m.at), dk = d.toLocaleDateString("en-CA");
@@ -5957,7 +5958,7 @@
   }
   function rmDraw(stick) {
     const ms = $("rmlog"); if (!ms || !RM) return;
-    const atBottom = stick || innerHeight + scrollY >= document.body.scrollHeight - 120;
+    const atBottom = stick || nearEnd(120);
     ms.innerHTML = ""; let prev = null, day = "";
     const list = RM.ro ? RM.msgs.slice().reverse() : RM.msgs; // Reports reads newest first
     for (const m of list) {
@@ -6224,7 +6225,7 @@
   }
   function chDraw(stick) {
     if ($("sol").classList.contains("on")) try { tmSeen("sol", [{ ts: String(Date.now() / 1000) }]); } catch {} // read on the Team card too
-    const log = $("chlog"), atBottom = stick || innerHeight + scrollY >= document.body.scrollHeight - 80;
+    const log = $("chlog"), atBottom = stick || nearEnd(80);
     log.innerHTML = ""; let day = "";
     for (const m of CH) {
       const d = new Date(m.at), dk = d.toLocaleDateString("en-CA");
@@ -6693,12 +6694,23 @@
   // keyboard. (The bar with the arrows and the checkmark is the phone's own; a web app can't remove it.)
   // A taller message box keeps the last message above it: the chats leave room for however tall the box is.
   if (window.ResizeObserver) { const ro = new ResizeObserver(() => { const r = document.documentElement.style; r.setProperty("--bucH", ($("bucomp").offsetHeight || 0) + "px"); r.setProperty("--chH", ($("chbar").offsetHeight || 0) + "px"); }); ro.observe($("bucomp")); ro.observe($("chbar")); }
+  // SCROLLING WITH THE KEYBOARD OPEN (Dec 21, second pass: "The scrolling while typing still isn't working"). The phone
+  // doesn't shrink the page for the keyboard, so a chat that fit the screen couldn't scroll at all: the messages it
+  // covered had nowhere to go. While the keyboard is open the chats get extra room at the bottom the height of the
+  // keyboard (--kbh, which doesn't move as he scrolls), so every message can be scrolled into view above the box. And
+  // "at the bottom" is judged by what he can actually see, so a new message or a refresh doesn't yank him down while
+  // he's reading further up.
+  function nearEnd(px) {
+    const v = window.visualViewport, seen = scrollY + (v ? v.offsetTop + v.height : innerHeight);
+    const pad = document.body.classList.contains("kbopen") ? parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--kbh")) || 0 : 0;
+    return seen >= document.body.scrollHeight - pad - px;
+  }
   let KB_NEAR_END = true;
-  document.addEventListener("focusin", (e) => { if (e.target && /^(buin|chin)$/.test(e.target.id)) KB_NEAR_END = innerHeight + scrollY >= document.body.scrollHeight - 160; }, true);
+  document.addEventListener("focusin", (e) => { if (e.target && /^(buin|chin)$/.test(e.target.id)) KB_NEAR_END = nearEnd(160); }, true);
   function vvSync() {
     const v = window.visualViewport; if (!v) return;
     const kb = Math.max(0, innerHeight - v.height - v.offsetTop), r = document.documentElement.style;
-    r.setProperty("--vvt", Math.max(0, v.offsetTop) + "px"); r.setProperty("--kb", kb + "px");
+    r.setProperty("--vvt", Math.max(0, v.offsetTop) + "px"); r.setProperty("--kb", kb + "px"); r.setProperty("--kbh", Math.max(0, innerHeight - v.height) + "px");
     // Open or closed goes by the viewport's height alone (Dec 21: "I can't slide back up while I'm doing it"): scrolling up
     // with the keyboard open moves offsetTop, which used to read as the keyboard closing and reopening, and every
     // reopen jumped the chat back to the bottom. It now only jumps when the keyboard really opens and he was already
