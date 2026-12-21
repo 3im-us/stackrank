@@ -320,6 +320,13 @@
   .fnav { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
   .fnav .home { font-family: var(--serif); font-style: italic; font-size: 30px; line-height: 1; letter-spacing: -.02em; display: inline-flex; align-items: center; gap: 8px; padding: 4px 2px; }
   .fnav .home::before { content: "\2190"; font-family: var(--sans); font-style: normal; font-size: 15px; opacity: .4; }
+  /* BACK (Zach, Dec 21 review): every way back is the same translucent circle with a chevron, no words, like iMessage.
+     Swiping from the left edge goes back too. */
+  .fnav .home, .burh .back, #map #mback { width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; font-size: 0 !important; color: var(--ink);
+    background: rgba(255,255,255,.42); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); box-shadow: inset 0 0 0 .5px rgba(255,255,255,.6), 0 1px 6px rgba(0,0,0,.05);
+    display: inline-grid; place-items: center; flex: none; gap: 0; }
+  .fnav .home::before, .burh .back::before, #map #mback::before { content: ""; width: 10px; height: 10px; border-left: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateX(2px) rotate(45deg); border-radius: 1px; opacity: .75; font-size: 0; }
+  .fnav .home:active, .burh .back:active, #map #mback:active { transform: scale(.92); }
   .seg { display: flex; gap: 2px; background: var(--white); padding: 4px; border-radius: 999px; }
   .seg button { font-family: var(--mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; padding: 9px 13px; border-radius: 999px; }
   .seg button.on { background: var(--ink); color: var(--white); }
@@ -719,6 +726,10 @@
   .tdnone { display: grid; gap: 9px; padding: 8px 18px; font-size: 14.5px; line-height: 1.45; } .tdnone span { opacity: .6; } .tdnone .mono { font-size: 9.5px; }
   /* Home: the app grid. */
   #home.on { display: flex; flex-direction: column; gap: 34px; padding-bottom: 130px; }
+  /* Home's top row (Zach, Dec 21 review): no 3iM mark, just subtle Settings dots on the right. */
+  .hset { display: flex; justify-content: flex-end; padding-top: 10px; min-height: 40px; }
+  .hset .more { background: none; box-shadow: none; opacity: .5; position: relative; }
+  .hset .more.dot::after { content: ""; position: absolute; top: 9px; right: 8px; width: 7px; height: 7px; border-radius: 50%; background: var(--orange); }
   .hmark { font-family: var(--serif); font-style: italic; font-size: 34px; line-height: 1; letter-spacing: -.02em; padding-top: 18px; }
   .hbar { display: flex; align-items: center; gap: 14px; background: var(--white); border-radius: 999px; padding: 8px 8px 8px 22px; box-shadow: 0 1px 0 rgba(var(--shadow-rgb),.06), 0 18px 40px -24px rgba(var(--shadow-rgb),.35); cursor: text; }
   .hbar .sol { width: 14px; height: 14px; background: var(--orange); transform: rotate(45deg); border-radius: 3px; flex: none; animation: hbreathe 3.6s ease-in-out infinite; }
@@ -798,6 +809,7 @@
   .htile.hhidt { opacity: .5; animation: none !important; box-shadow: inset 0 0 0 1.5px rgba(var(--ink-rgb),.18); background: transparent; }
   .hsheet { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 20px; background: rgba(0,0,0,.3); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); animation: hfade .18s ease-out both; } @keyframes hfade { from { opacity: 0; } }
   .hcard { width: min(100%, 400px); max-height: 84dvh; overflow: auto; border-radius: 28px; padding: 22px; background: var(--white); color: var(--ink); display: grid; gap: 10px; animation: rise .3s cubic-bezier(.2,.85,.2,1) both; }
+  .hcard { grid-template-columns: minmax(0, 1fr); } .hcard:has(.drsheet) { width: min(100%, 580px); }
   .hcard > b { font-weight: 500; font-size: 21px; letter-spacing: -.02em; padding-bottom: 4px; } .hcl { font-size: 10px; opacity: .55; }
   .hopt { text-align: left; font-size: 17px; padding: 15px 16px; border-radius: 16px; background: var(--fog); } .hopt:active { transform: scale(.98); }
   .hform { display: grid; gap: 14px; } .hform input { font: inherit; font-size: 19px; border: 0; outline: 0; border-radius: 16px; padding: 15px 16px; background: var(--fog); color: var(--ink); min-width: 0; }
@@ -1199,16 +1211,16 @@
   .bb, .bub { position: relative; } .rxb { position: absolute; top: -12px; display: flex; gap: 2px; padding: 3px 6px; border-radius: 99px; background: var(--white); box-shadow: 0 4px 14px -6px rgba(0,0,0,.4), 0 0 0 2px var(--fog); }
   .bm:not(.me) .rxb, .bub.sol .rxb { right: -8px; } .bm.me .rxb, .bub.me .rxb { left: -8px; } .rxb .n { font-family: var(--mono); font-size: 10px; color: var(--ink); align-self: center; padding-left: 2px; }
   .bm.rx, .bub.rx { margin-top: 10px; }
-  .rxg { display: inline-grid; place-items: center; width: 18px; height: 18px; color: var(--orange); font: 700 10.5px/1 var(--mono); letter-spacing: -.02em; } .rxg svg { width: 15px; height: 15px; fill: currentColor; }
+  .rxg { display: inline-grid; place-items: center; width: 18px; height: 18px; color: var(--orange); font: 800 11px/1 ui-rounded, -apple-system, "SF Pro Rounded", system-ui, sans-serif; letter-spacing: -.04em; } .rxg svg { width: 15px; height: 15px; fill: currentColor; }
   .rxg.rx-mark svg { width: 12px; height: 12px; } .rxb .mine { color: #fff; background: var(--orange); border-radius: 50%; }
   /* Hold a message: the bubble lifts, reactions above, Reply and Copy below. */
   .mhold { position: fixed; inset: 0; z-index: 80; display: none; } .mhold.on { display: block; }
   .mhold .mhbg { position: absolute; inset: 0; background: rgba(20,20,18,.35); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); animation: fade .18s ease; }
   .mhold .mhbox { position: absolute; left: 16px; right: 16px; display: grid; gap: 10px; animation: rise .22s cubic-bezier(.2,.85,.2,1) both; }
   .mhold .mhbox.me { justify-items: end; } .mhold .mhbox:not(.me) { justify-items: start; }
-  .rxbar { display: flex; gap: 4px; padding: 6px; border-radius: 99px; background: var(--white); box-shadow: 0 18px 40px -18px rgba(0,0,0,.5); }
+  .rxbar { display: flex; gap: 2px; padding: 5px; border-radius: 99px; background: rgba(255,255,255,.72); -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8); box-shadow: inset 0 0 0 .5px rgba(255,255,255,.7), 0 18px 40px -18px rgba(0,0,0,.45); }
   .rxbar button { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; } .rxbar button.on { background: var(--orange); } .rxbar button.on .rxg { color: #fff; }
-  .rxbar .rxg { width: 26px; height: 26px; font-size: 14px; } .rxbar .rxg svg { width: 22px; height: 22px; } .rxbar .rxg.rx-mark svg { width: 17px; height: 17px; }
+  .rxbar .rxg { width: 26px; height: 26px; font-size: 16px; } .rxbar .rxg svg { width: 22px; height: 22px; } .rxbar .rxg.rx-mark svg { width: 17px; height: 17px; }
   .mhprev { max-width: min(560px, 88vw); pointer-events: none; } .mhprev .bb, .mhprev .bub { box-shadow: 0 24px 50px -20px rgba(0,0,0,.55); max-width: 100%; }
   .mhmenu { display: grid; min-width: 220px; border-radius: 18px; overflow: hidden; background: var(--white); box-shadow: 0 18px 40px -18px rgba(0,0,0,.5); }
   .mhmenu button { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; font-size: 16px; color: var(--ink); text-align: left; } .mhmenu button + button { border-top: 1px solid rgba(var(--ink-rgb),.08); }
@@ -1265,7 +1277,12 @@
   .spit .n { font-size: 16px; } .spit .v { font-size: 16px; text-align: right; } .spit .s { font-size: 12.5px; opacity: .5; grid-column: 1 / -1; }
   .spbr { gap: 6px; } .spit.open .spbr.x { display: grid; } .spbr div { display: flex; justify-content: space-between; gap: 12px; } .spbr .t { border-top: 1px solid rgba(var(--ink-rgb),.08); padding-top: 6px; } .spbr .y { font-weight: 500; opacity: 1; }
   .spnote { margin: 0; font-size: 12px; color: rgba(var(--ink-rgb),.5); padding: 0 4px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-  .spq { width: 22px; height: 22px; border-radius: 50%; border: 0; background: var(--white); color: var(--ink); font-size: 12px; font-weight: 600; padding: 0; }
+  .spq { width: 22px; height: 22px; border-radius: 50%; border: 0; background: none; box-shadow: inset 0 0 0 1.2px rgba(var(--ink-rgb),.28); color: rgba(var(--ink-rgb),.5); font: 600 11px/1 var(--sans); padding: 0; vertical-align: middle; }
+  /* Help in a card's corner (Dec 21 review): a small outlined circle, quiet until you need it. */
+  .hashelp { position: relative; } .hashelp > .spq { position: absolute; top: 14px; right: 14px; background: none; box-shadow: inset 0 0 0 1.2px rgba(var(--ink-rgb),.28); color: rgba(var(--ink-rgb),.5); font: 600 11px/1 var(--sans); width: 24px; height: 24px; }
+  .exg > .h { width: 100%; border: 0; background: none; padding: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+  .exg > .h b::after { content: ""; display: inline-block; width: 6px; height: 6px; margin-left: 10px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-3px) rotate(45deg); opacity: .35; transition: transform .2s; }
+  .exg.open > .h b::after { transform: translateY(0) rotate(-135deg); }
   .spexp { display: grid; gap: 10px; max-width: 420px; background: var(--white); border-radius: 22px; padding: 22px; } .spexp h3 { margin: 0; font-size: 19px; font-weight: 500; } .spexp p { margin: 0; font-size: 15px; line-height: 1.5; opacity: .8; }
   .spit .x { display: none; font-size: 12.5px; opacity: .7; grid-column: 1 / -1; padding-top: 4px; } .spit.open .x { display: block; }
   .samgo { justify-self: start; padding: 12px 18px; border-radius: 99px; background: var(--ink); color: var(--fog); font-size: 15px; }
@@ -1346,7 +1363,44 @@
   #ranks .scope { border-radius: 0; border-top: 1px solid rgba(var(--ink-rgb),.07); font-size: 19px; padding: 18px 20px; }
   #ranks .scope:first-child { border-top: 0; font-size: 17px; }
   #ranks .scope[disabled] { display: none; }
-  body.fullrank #ranks .pdtop h1::after { content: " \00b7 full"; color: var(--orange); }
+  /* No title on Rank tasks (Dec 21 review); a small orange line only while a full re-rank is on. */
+  #ranks .pdtop h1 { display: none; } body.fullrank #ranks .pdtop h1 { display: block; font: 10px/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--orange); }
+  body.fullrank #ranks .pdtop h1::before { content: "Full re-rank"; } body.fullrank #ranks .pdtop h1 { font-size: 0; } body.fullrank #ranks .pdtop h1::before { font-size: 10px; }
+  /* Dec 21 review: Rooms and Clients are tiles like home's; a person is edited by tapping their photo, name or title. */
+  .rooms { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  @media (min-width: 700px) { .rooms { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; } }
+  .room { aspect-ratio: 1; min-height: 0; padding: 16px; border-radius: 26px; display: flex; flex-direction: column; justify-content: flex-end; gap: 3px; }
+  .room .rmfaces, .room .rmic { margin: 6% 0 auto; align-self: center; }
+  .room .rmfaces .orb { width: 34px; height: 34px; font-size: 15px; margin-left: -10px; }
+  .room .rmic { width: 52%; max-width: 86px; aspect-ratio: 1; } .room .rmic svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .room .rmfaces .orb:nth-child(n+4) { display: none; } .room .rmfaces { padding-left: 10px; }
+  .room .rmtop { display: block; } .room b { font-size: 14.5px; font-weight: 500; letter-spacing: -.01em; line-height: 1.15; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .room .cnt { position: absolute; top: 12px; right: 12px; } .room .tmw { display: none; } .room .rmpeek { display: none; }
+  .room .rmb { margin-top: 0; } .room.soon { opacity: .55; }
+  .buh:empty, .buh > div:empty:only-child { display: none; }
+  .pcard { display: grid; justify-items: center; gap: 6px; padding: 8px 0 4px; text-align: center; }
+  .pcard .pcph { border: 0; background: none; padding: 0; border-radius: 50%; } .pcard .pcph .orb { width: 96px; height: 96px; font-size: 38px; }
+  .pcard .pcnm { font-size: 24px; font-weight: 500; letter-spacing: -.02em; border: 0; background: none; padding: 4px 8px; margin-top: 6px; }
+  .pcard .pcti { font-family: var(--mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; opacity: .55; border: 0; background: none; padding: 4px 8px; }
+  .pcopen { justify-self: center; margin-top: 8px; }
+  .pjper { font-size: .3em; font-style: normal; font-family: var(--sans); font-weight: 500; letter-spacing: 0; margin-left: 4px; color: #8E8986; -webkit-text-fill-color: #8E8986; }
+  .pjhero2.pjfold { cursor: pointer; } .pjhero2.pjfold:not(.open) .pjkeys { display: none; }
+  .pjhero2.pjfold::after { content: ""; position: absolute; right: 22px; top: 28px; width: 7px; height: 7px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); opacity: .3; transition: transform .2s; z-index: 2; }
+  .pjhero2.pjfold.open::after { transform: rotate(-135deg); }
+  .drsimple { display: inline-flex !important; align-items: center; gap: 10px; width: auto !important; border-radius: 999px !important; padding: 10px 16px !important; }
+  .drsimple .mono { opacity: .5; } .drsimple i { font-style: normal; font-size: 10px; opacity: .45; }
+  .drsheet { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 14px; min-width: 0; } .drsheet > * { min-width: 0; } .drgrid button { min-width: 0; padding: 0; }
+  .drfoot .drcmpsel { min-width: 0; } .drfoot .pill { flex: none; } @media (max-width: 520px) { .drsheet { grid-template-columns: minmax(0, 1fr); } .drpre { display: flex !important; flex-wrap: wrap; gap: 6px; } .drpre button { padding: 7px 12px !important; background: var(--fog); } }
+  .drpre { display: grid; align-content: start; gap: 2px; } .drpre button { text-align: left; border: 0; background: none; padding: 8px 10px; border-radius: 10px; font: inherit; font-size: 14px; color: inherit; } .drpre button.on { background: var(--ink); color: var(--white); }
+  .drch { display: flex; align-items: center; justify-content: space-between; padding: 2px 4px 8px; } .drch b { font-weight: 500; } .drch button { border: 0; background: none; font-size: 22px; width: 34px; height: 34px; border-radius: 50%; color: inherit; }
+  .drgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; } .drgrid .mono { font-size: 9.5px; opacity: .45; padding: 4px 0; }
+  .drgrid button { border: 0; background: none; height: 36px; border-radius: 10px; font: inherit; font-size: 14px; color: inherit; } .drgrid button:disabled { opacity: .25; }
+  .drgrid button.in { background: rgba(var(--ink-rgb),.07); } .drgrid button.end { background: var(--ink); color: var(--white); }
+  .drsel { text-align: center; padding-top: 8px; opacity: .55; font-size: 10px; }
+  .drfoot { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding-top: 14px; } .drcmpsel { flex: 1; border: 0; background: var(--fog); border-radius: 12px; padding: 11px 12px; font: inherit; font-size: 14px; color: inherit; }
+  .pjedit { justify-self: start; border: 0; background: none; padding: 10px 0 2px; font: 10px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: inherit; opacity: .55; text-decoration: underline; text-underline-offset: 3px; }
+  .pjoth { display: grid; gap: 8px; margin: 12px 0; } .pjor { display: grid; grid-template-columns: 1fr 110px 32px; gap: 8px; }
+  .pjor input { border: 0; background: var(--fog); border-radius: 12px; padding: 11px 12px; font: inherit; font-size: 15px; min-width: 0; color: inherit; } .pjor .del { border: 0; background: none; font-size: 20px; opacity: .45; }
 </style>
 </head>
 <body>
@@ -1376,7 +1430,7 @@
     <!-- Home (Zach, Nov 30: the app grid, Quiet). One bar to ask Sol or go anywhere, and a tile per tool. A tile turns
          orange only when it needs him; nothing else on the page talks. -->
     <section class="screen" id="home">
-      <div class="hmark">3iM</div>
+      <div class="hset" id="hset"></div>
       <div class="hbarx glass" id="hbarx"><span>Drag to move. Drop on a tile to make a folder. Tap to rename or hide.</span><button class="mono" id="hreset">Reset</button><button class="pill" id="hdone">Done</button></div>
       <button class="halert" id="halert" type="button" hidden></button>
       <div class="hgrid" id="hgrid"></div>
@@ -1398,7 +1452,7 @@
     <nav class="dock" id="dock"></nav><form class="bucomp" id="bucomp" style="display:none"><div class="bcw"><div class="buat" id="buat"></div><div class="rmreply mono" id="rmreply"><span class="rq" id="rmreplyq"></span><button type="button" id="rmreplyx" aria-label="Stop replying">×</button></div><div class="bufiles" id="bufiles"></div><div class="in"><button type="button" class="buatt" id="buatt" aria-label="Attach files"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><input id="buin" enterkeyhint="send" autocomplete="off"><input type="file" id="bufile" multiple hidden><button type="submit" id="busend" aria-label="Send">&#8593;</button></div></div></form>
     <div class="hbarx glass" id="tmbar" style="display:none"><span>Drag to reorder. Tap a card to change its title or photo.</span><button class="pill" id="tmdone">Done</button></div>
     <!-- SOL in the app (Zach, Dec 8). -->
-    <section class="screen" id="sol"><div class="fnav"><button class="home" id="chback" aria-label="Back to 3iM">3iM</button><button class="chmin glass" id="chmin" aria-label="Minimize Sol"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></div>
+    <section class="screen" id="sol"><div class="fnav"><button class="home" id="chback" aria-label="Back to 3iM">3iM</button></div>
       <div class="chlog" id="chlog"></div><div class="chtype" id="chtype"><i></i><i></i><i></i></div>
       <div class="chreply" id="chreply"><span class="rq" id="chreplyq"></span><button type="button" id="chreplyx" aria-label="Stop replying">×</button></div><div class="chfiles" id="chfiles"></div>
       <form class="chbar" id="chbar"><button type="button" class="chatt" id="chatt" aria-label="Attach files"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><input type="file" id="chfile" multiple hidden><textarea id="chin" rows="1" placeholder="Ask Sol" aria-label="Ask Sol" enterkeyhint="send"></textarea><button id="chsend" type="submit" aria-label="Send" disabled>&#8593;</button></form></section>
@@ -1810,7 +1864,9 @@
     todo: '<g class="bob"><path d="M22 20l7 7-7 7-7-7z" fill="currentColor"/><path d="M42 27h44"/></g><path d="M22 45l5 5-5 5-5-5zM42 50h34"/><path d="M22 69l4 4-4 4-4-4zM42 73h22"/>',
     proj: '<path d="M12 72c22 0 30-14 44-26s20-20 32-22" stroke-dasharray="4 6"/>',
     sol: '<ellipse cx="50" cy="46" rx="38" ry="26"/><path d="M30 68l-8 16 22-11"/><path class="hpulse" d="M50 39l7 7-7 7-7-7z" fill="currentColor"/>',
-    bureau: '<path d="M14 84h72M20 84V40l30-18 30 18v44"/><path d="M34 84V54h32v30M42 54v30M58 54v30"/><path d="M50 30l4 4-4 4-4-4z" fill="currentColor"/>',
+    // THE BUREAU's mark (Dec 21 review): inspired by the outside of an old temple enclave, not a copy: a low domed
+    // hall with sweeping wings either side and a tall arched entrance in the middle.
+    bureau: '<path d="M10 80h80"/><path d="M14 80c2-12 10-20 22-22M86 80c-2-12-10-20-22-22"/><path d="M30 80V60M70 80V60"/><path d="M36 58c2-16 7-26 14-26s12 10 14 26"/><path d="M28 58h44"/><path d="M43 80V66a7 7 0 0 1 14 0v14"/><path d="M50 32v-8"/><circle cx="50" cy="21" r="3" fill="currentColor"/>',
     clients: '<circle cx="34" cy="38" r="12"/><circle cx="66" cy="38" r="12"/><path d="M14 78c2-14 10-20 20-20s18 6 20 20M46 78c2-14 10-20 20-20s18 6 20 20"/><path d="M50 14l4 4-4 4-4-4z" fill="currentColor"/>',
     save: '<circle cx="50" cy="50" r="38"/><circle cx="50" cy="50" r="24"/><circle cx="50" cy="50" r="10"/>' };
   let HD = null, homeNext = null;
@@ -2071,14 +2127,21 @@
   $("sgback").onclick = signinOpen;
   // The home of a signed-in person who is not Zach. Their own tasks, clients, pay and rooms are built in later steps
   // of the app spec; until then this says so plainly and shows nothing of Zach's.
-  // Signing out (Sam), or leaving View as Sam (Zach): one quiet line under his home.
-  function samFoot() {
-    let f = $("samfoot"); if (!f) { f = el("div"); f.id = "samfoot"; f.style.cssText = "display:flex;justify-content:center;padding:18px 0 40px"; $("home").append(f); }
-    f.innerHTML = ""; const out = el("button", "mono", VIEW_AS ? "Stop viewing as Sam" : "Sign out"), again = el("button", "mono", "Show the tour");
-    again.style.marginRight = "18px"; again.onclick = () => tour(true); f.append(again);
-    if (TOUR_READY) setTimeout(() => tour(false), 400);
-    out.onclick = async () => { if (VIEW_AS) { location.replace(location.pathname + "?k=" + encodeURIComponent(key)); return; } if (!demo && AUTH) { try { await fetch(API + "?signout=1&" + AUTH, { method: "POST" }); } catch {} } try { localStorage.removeItem("bureau.session"); } catch {} location.replace(location.pathname); };
-    f.append(out);
+  // SETTINGS (Zach, Dec 21 review): Notifications, View as Sam, the tour and signing out live behind subtle dots at the
+  // top right of home, not as tiles. The dots carry a small orange dot while notifications are off on this device.
+  function homeSettings() {
+    const box = $("hset"); box.innerHTML = ""; const SAM = !!(ME && ME.id !== "zach");
+    const off = pushCan() && !PUSH_ON;
+    const items = () => [
+      { label: off ? "Notifications: turn on" : "Notifications", run: () => nfOpen() },
+      ...(!SAM && key && !VIEW_AS ? [{ label: "View as Sam", run: () => { location.href = location.pathname + "?k=" + encodeURIComponent(key) + "&as=sam"; } }] : []),
+      ...(SAM ? [{ label: "Show the tour", run: () => tour(true) }] : []),
+      ...(VIEW_AS ? [{ label: "Stop viewing as Sam", run: () => location.replace(location.pathname + "?k=" + encodeURIComponent(key)) }] : []),
+      ...(SAM && !VIEW_AS ? [{ label: "Sign out", warn: true, run: async () => { if (!demo && AUTH) { try { await fetch(API + "?signout=1&" + AUTH, { method: "POST" }); } catch {} } try { localStorage.removeItem("bureau.session"); } catch {} location.replace(location.pathname); } }] : []),
+    ];
+    const b = moreBtn(items); b.dataset.items = items().map((x) => x.label).join("|");
+    b.setAttribute("aria-label", "Settings"); b.id = "hsetbtn"; if (off) b.classList.add("dot");
+    box.append(b);
   }
   // SAM'S FIRST-LOGIN TOUR (Zach, Dec 17 app spec: "A first-login tour that walks Sam through the app"). Shown once
   // per person, after his store is read (so a second device doesn't show it again); "Show the tour" replays it.
@@ -2143,8 +2206,6 @@
       "3iM",
       { name: "Bureau", k: "bureau comms team channels rooms messages sam bots approvals", mark: HM.bureau, hot: !!H.approvals || tmTotal() > 0, st: H.approvals ? H.approvals + " to approve" : tmTotal() ? tmTotal() + " new" : "", go: () => { AP_WAITING = H.approvals || 0; buOpen(); } },
       { name: "Clients", k: "clients client roster accounts ads roas brief owed", mark: HM.clients, go: () => clOpen() },
-      { name: "Notifications", k: "notifications push alerts phone settings quiet hours", mark: '<path d="M50 22c-12 0-20 9-20 21v14l-7 11h54l-7-11V43c0-12-8-21-20-21z"/><path d="M43 76a7 7 0 0 0 14 0"/>', hot: pushCan() && !PUSH_ON, st: pushCan() && !PUSH_ON ? "Turn on" : "", go: () => nfOpen() },
-      { name: "View as Sam", k: "view as sam preview his app what sam sees", mark: '<circle cx="50" cy="38" r="12"/><path d="M28 78c3-14 12-20 22-20s19 6 22 20"/><path d="M14 50c10-14 22-21 36-21s26 7 36 21"/>', go: () => { location.href = location.pathname + "?k=" + encodeURIComponent(key) + "&as=sam"; } },
       { name: "Expenses", k: "expenses costs bills spending subscriptions software ai tokens settings money 3im", mark: '<path d="M30 20h40v62l-7-5-6 5-7-5-6 5-7-5-7 5z"/><path d="M40 38h20M40 50h20M40 62h12"/>', go: () => exOpen() },
       { name: "Build list", k: "build list to build roadmap unfinished todo bureau schematics", mark: '<path d="M26 28h48M26 50h48M26 72h30"/><path d="M68 66l6 6 10-12"/>', go: () => blOpen() },
       // REVIEW (Dec 21): on his laptop only, opens the review page (the app at phone or desktop size, with notes).
@@ -2172,7 +2233,9 @@
     { const al = demo ? (qs.has("alerts") ? [{ client: "Trail Utility", what: "is spending with 0 results" }] : []) : (H.alerts || []), b = $("halert"); b.hidden = !al.length; b.innerHTML = "";
       if (al.length) { b.append(el("span", "mono k", "ALERT"), el("span", "", al[0].client + " " + al[0].what + (al.length > 1 ? ", and " + (al.length - 1) + " more" : "") + ".")); b.onclick = () => { buOpen(); BU.tab = "rooms"; BU.room = "room:alerts"; buDraw(); }; } }
     if (!hlPulled) { hlPulled = true; hlPull(); }
-    if (SAM) samFoot(); else if ($("samfoot")) $("samfoot").remove();
+    if ($("samfoot")) $("samfoot").remove();
+    homeSettings();
+    if (SAM && TOUR_READY) setTimeout(() => tour(false), 400);
     show("home");
   }
   // Stack rank: which list to rank (everything, or one client). Next 3 days is not offered in the app (Zach, Dec 17).
@@ -3801,6 +3864,39 @@
   const PJ_ACC = ["#819FD6", "#F39AB8", "#FF8246", "#DCEB4B"];
   const pjTitle = (t) => String(t).replace(/\s*(monthly\s*)?totals?$/i, "").replace(/^other income$/i, "Other").trim() || t;
   $("pjback").onclick = () => { history.replaceState(null, "", location.pathname + location.search); home(); };
+  // Editing the Totals tab from here (Dec 21 review): Typical spend and Other income go straight into the sheet.
+  async function pjSave(body) {
+    if (demo) { toast("Saved (sample)"); return true; }
+    try { const r = await fetch(API + "?proj=1&k=" + encodeURIComponent(key), { method: "POST", body: JSON.stringify(body) }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "Couldn't save that."); toast("Saved to the sheet"); projOpen(); return true; }
+    catch (e) { toast(e.message); return false; }
+  }
+  function pjSpend(now) {
+    hSheet((c) => {
+      c.append(el("b", "", "Typical spend, a month"));
+      const f = el("form", "hform"), i = el("input"); i.inputMode = "decimal"; i.value = String(now); i.setAttribute("aria-label", "Typical spend a month");
+      const ok = el("button", "pill hot", "Save"); f.append(i, ok); c.append(f, el("span", "mono hcl", "Changes the sheet's projection only. Finished paydays and Insights keep their numbers."));
+      f.onsubmit = async (e) => { e.preventDefault(); const v = Number(String(i.value).replace(/[$,\s]/g, "")); if (!Number.isFinite(v) || v < 0) return toast("That isn't an amount."); if (await pjSave({ op: "spend", amount: v })) hSheetClose(); };
+      setTimeout(() => i.focus(), 50);
+    });
+  }
+  function pjOther(sec) {
+    const rows = sec.items.map((it) => ({ label: it.label, amount: it.n || 0 }));
+    hSheet((c) => {
+      c.append(el("b", "", "Other income, a month"));
+      const list = el("div", "pjoth"), draw = () => {
+        list.innerHTML = "";
+        rows.forEach((r, k) => {
+          const row = el("div", "pjor"), n = el("input"), a = el("input"), x = el("button", "del", "\u00d7"); n.value = r.label; n.placeholder = "What it is"; a.value = r.amount ? String(r.amount) : ""; a.placeholder = "$ a month"; a.inputMode = "decimal"; x.type = "button"; x.setAttribute("aria-label", "Delete");
+          n.oninput = () => { r.label = n.value; }; a.oninput = () => { r.amount = Number(String(a.value).replace(/[$,\s]/g, "")) || 0; }; x.onclick = () => { rows.splice(k, 1); draw(); };
+          row.append(n, a, x); list.append(row);
+        });
+      };
+      draw();
+      const add = el("button", "pill", "Add a line"); add.type = "button"; add.onclick = () => { rows.push({ label: "", amount: 0 }); draw(); const ins = list.querySelectorAll("input"); if (ins.length) ins[ins.length - 2].focus(); };
+      const ok = el("button", "pill hot", "Save"); ok.type = "button"; ok.onclick = async () => { if (await pjSave({ op: "other", items: rows.filter((r) => r.label.trim()) })) hSheetClose(); };
+      const bt = el("div", "hbtns"); bt.append(add, ok); c.append(list, bt);
+    });
+  }
   async function projOpen() {
     $("scope").textContent = "Projections"; history.replaceState(null, "", "#projections");
     let P;
@@ -3881,13 +3977,19 @@
   function pjPay(P, box) {
     const hist = (P.hist || []).filter((r) => r.payday && r.zach_take != null).sort((a, b) => (a.payday < b.payday ? -1 : 1));
     const card = el("section", "pjpay"), head = el("div", "pjph");
-    head.append(el("span", "mono", "Average take-home"));
+    // FAMILY take-home (Dec 21 review: "It should be for the family and should make that clear"): each finished payday's
+    // take-home (his, plus Sierra's 3iM pay after tax), and Sierra's Thread pay and Other from the sheet, which aren't
+    // paid through Pay Day. Each window is an average month (or year), never a total.
+    head.append(el("span", "mono", "Family take-home, average " + (PJ_YEAR ? "year" : "month")));
     const zs = P.sections.find((x) => !/family|other/i.test(x.title)), proj = zs && zs.items[zs.items.length - 1];
     card.append(head);
     if (!hist.length) { card.append(el("p", "pjpe", "Fills in as you finish paydays.")); box.append(card); return; }
     const t = todayD(), mult = PJ_YEAR ? 24 : 2;
+    const sheetMo = (re) => { let n = 0; for (const sec of P.sections) if (re.test(sec.title)) { const it = sec.items[sec.items.length - 1]; n += Number(it && it.n) || 0; } return n; };
+    const outside = (() => { let thr = 0; for (const sec of P.sections) if (/sierra/i.test(sec.title)) { const w = sec.items.find((x) => /^w2 profit/i.test(x.label)); thr += Number(w && w.n) || 0; } return thr + sheetMo(/^other/i); })() * (PJ_YEAR ? 12 : 1);
+    const famTake = (r) => (Number(r.zach_take) || 0) + Math.max(0, (Number(r.household) || 0) - (Number(r.household_tax) || 0));
     const W = [["30 days", addD(t, -30)], ["3 months", addMonths(t, -3)], ["6 months", addMonths(t, -6)], ["12 months", addMonths(t, -12)]];
-    const vals = W.map(([label, from]) => { const rows = hist.filter((r) => r.payday > from && r.payday <= t); return { label, n: rows.length, v: rows.length ? (rows.reduce((a, r) => a + (Number(r.zach_take) || 0), 0) / rows.length) * mult : null }; });
+    const vals = W.map(([label, from]) => { const rows = hist.filter((r) => r.payday > from && r.payday <= t); return { label, n: rows.length, v: rows.length ? (rows.reduce((a, r) => a + famTake(r), 0) / rows.length) * mult + outside : null }; });
     const g = el("div", "pjpg");
     vals.forEach((x, i) => {
       const c = el("div", "pjpc"); c.append(el("span", "mono", x.label), el("b", "", x.v == null ? "·" : money(x.v, false)));
@@ -3902,7 +4004,7 @@
   // Monthly, or the year at this pace (each monthly number times 12). The sheet's own figures are shown for monthly.
   // Paydays first (Zach, Dec 8), then the sheet's Monthly and Annually views, unchanged.
   // Monthly opens first, then Annually, then Paydays (Zach, Dec 19).
-  let PJ_YEAR = false, PJ_LAST = null, PJ_MODE = "month";
+  let PJ_YEAR = false, PJ_LAST = null, PJ_MODE = "month", PJ_HOPEN = false;
   const pjVal = (it) => (PJ_YEAR ? (it.n != null ? money(it.n * 12, false) : "·") : it.value || (it.n != null ? money(it.n, false) : "·"));
   // The next two paydays (Zach, Dec 8: "what I expect to get paid", tied to paydays): what lands in 3iM checking
   // before each one, then the Pay Day math on it, down to what it saves or how short it comes up, against what the cards
@@ -3956,15 +4058,15 @@
         line("Taxes (" + Math.round(f.rate * 100) + "%)", -f.tax, { neg: true }), line("Your take-home", f.take, { tot: true })];
       folds.append(fold("Going out of 3iM", "−" + money(f.contractors_total + f.bizcard + f.tax, false), PJ_ACC[2], outs));
       // Into personal checking, and what's held for bills.
-      const hh = [line("Your take-home", f.take), line("Sierra's Thread pay", f.thread)];
+      // (Dec 21) Like Pay Day: what personal checking usually holds going into this kind of payday (Thread pay, Other
+      // and spending between paydays are already in it), plus what lands, less the full safety net and holding.
+      const hh = f.start ? [line("Already in checking", f.start.v, { sub: [el("span", "", "What it usually holds going into a payday (" + basis(f.start) + ")")] }), line("Your take-home", f.take)]
+        : [line("Your take-home", f.take), line("Sierra's Thread pay", f.thread)];
       if (f.sierra3im.gross) hh.push(line("Sierra's Clay pay, after tax", f.sierra3im.gross - f.sierra3im.tax));
-      for (const o of f.other) hh.push(line(o.label, o.amount));
+      for (const o of f.other || []) hh.push(line(o.label, o.amount));
       hh.push(line("Held for bills (half the month)", -f.holding, { neg: true }));
-      // The safety net and the 3iM buffer (Zach, Dec 19: "I still have to make sure that's the buffer that's always in the
-      // account"): they stay in place between paydays; when the last Pay Day left them short, this one tops them up first.
       const rs = f.reserves;
-      if (rs && rs.refill > 0) hh.push(line("Topping the safety net and buffer back up", -rs.refill, { neg: true }));
-      else if (rs) hh.push(line("Safety net " + money(rs.safety, false) + " and 3iM buffer " + money(rs.buffer, false), 0, { sub: [el("span", "", "Already in place from last payday, and they stay there")] }));
+      if (rs && rs.refill > 0) hh.push(line("Safety net", -rs.refill, { neg: true }));
       hh.push(line("Left after bills", f.available, { tot: true }));
       folds.append(fold("Household", money(f.available, false), PJ_ACC[1], hh));
       // The last step, so the answer up top adds up on the page.
@@ -3985,7 +4087,7 @@
     const box = $("pjmain"); box.innerHTML = "";
     const top = el("div", "pdtop"), seg = el("div", "seg");
     for (const [m, l] of [["month", "Monthly"], ["year", "Annually"], ["pay", "Paydays"]]) { const b = el("button", PJ_MODE === m ? "on" : "", l); b.onclick = () => { PJ_MODE = m; PJ_YEAR = m === "year"; renderProj(PJ_LAST); }; seg.append(b); }
-    top.append(el("h1", "", "Projections"), seg); box.append(top);
+    top.append(seg); box.append(top); // no title (Dec 21 review)
     if (PJ_MODE === "pay" && P.forecast && !P.forecast.error) { pjPaydays(P, box); return; }
     if (PJ_MODE === "pay") box.append(el("div", "empty lede", "Couldn't work out the next paydays right now. Monthly and Annually still read the sheet."));
     if (!P.sections.length) { box.append(el("div", "empty lede", "The Totals tab came back empty.")); return; }
@@ -3995,8 +4097,9 @@
     const net = hs.items.find((x) => /^net/i.test(x.label)), gross = hs.items.find((x) => /^gross/i.test(x.label));
     const lead = (PJ_YEAR ? gross || net : net || gross) || hs.items[0], sub = PJ_YEAR ? net : null;
     const hero = el("section", "pjhero2"); hero.append(el("div", "pjart"), el("div", "pjwash"));
-    const hk = el("div", "mono pjk"); hk.append(el("span", "", pjTitle(hs.title) + " · " + (PJ_YEAR ? "a year" : "a month")));
-    const hn = el("div", "pjn"); hn.append(el("b", "", pjVal(lead)), el("span", "", lead.label.toLowerCase()));
+    // (Dec 21 review) No "Family · a month" line: the big number carries a small /mo or /yr, then what it is. The rest
+    // of the family numbers open when he taps the card.
+    const hn = el("div", "pjn"), big = el("b", "", pjVal(lead)); big.append(el("small", "pjper", PJ_YEAR ? "/yr" : "/mo")); hn.append(big, el("span", "", lead.label.toLowerCase()));
     const yr = el("div", "mono pjyr");
     if (sub) yr.textContent = sub.label + " " + pjVal(sub); // (Dec 20) no "about $X a year" on Monthly: the tabs switch
     const hg = el("div", "pjkeys");
@@ -4004,9 +4107,12 @@
       const why = pjWhy(P, it);
       if (!why) { const c = el("div"); c.append(el("span", "mono", it.label), el("b", "", pjVal(it))); hg.append(c); continue; }
       const d = el("details", "pjkd"), sm = el("summary"); sm.append(el("span", "mono", it.label), el("b", "", pjVal(it))); d.append(sm);
-      const box = el("div", "pjwhy"); for (const [a, b] of why) { const x = el("div"); x.append(el("span", "", a), el("b", "", b)); box.append(x); } d.append(box); hg.append(d);
+      const box = el("div", "pjwhy"); for (const [a, b] of why) { const x = el("div"); x.append(el("span", "", a), el("b", "", b)); box.append(x); }
+      if (/typical spend/i.test(it.label)) { const m = String(it.f || "").replace(/\s/g, "").match(/-([\d.]+)$/); if (m) { const e = el("button", "pjedit", "Change typical spend"); e.type = "button"; e.onclick = (ev) => { ev.stopPropagation(); pjSpend(+m[1]); }; box.append(e); } }
+      d.append(box); hg.append(d);
     }
-    hero.append(hk, hn, yr, hg); box.append(hero);
+    hero.append(hn, yr, hg); if (hg.children.length) { hero.classList.add("pjfold"); hero.classList.toggle("open", PJ_HOPEN); hero.onclick = (e) => { if (e.target.closest("details, summary")) return; PJ_HOPEN = !PJ_HOPEN; hero.classList.toggle("open", PJ_HOPEN); }; }
+    box.append(hero);
     // What's left out (Zach, Dec 15): a client marked ended or paused isn't reliable, so Sol takes it out of every number
     // here even while it's still on the sheet. Listed so the gap from the sheet is never a mystery.
     const gone = (P.ending || []).filter((e) => e.monthly > 0);
@@ -4029,6 +4135,7 @@
       if (flow.length > 1) d.append(pjWaterfall(flow));
       else if (sec.items.length > 1) { const g = el("div", "pjdet"); for (const it of sec.items) { if (it === last) continue; const x = el("div"); x.append(el("span", "", it.label), el("b", "", pjVal(it))); g.append(x); } d.append(g); }
       else d.classList.add("solo");
+      if (/^other/i.test(sec.title)) { const e = el("button", "pjedit", "Edit other income"); e.type = "button"; e.onclick = (ev) => { ev.preventDefault(); pjOther(sec); }; d.append(e); d.classList.remove("solo"); }
       list.append(d);
     });
     box.append(list);
@@ -4170,6 +4277,7 @@
   // Tap a bar to see that month (Zach, Dec 21: "a little more interactive"): the big number, each group's total and
   // each bill switch to that month; tap this month's bar (or it again) to come back.
   let EX_EDIT = false, EX_AT = null;
+  const EX_OPEN = new Set();
   function exDraw() {
     const box = $("exmain"), X = EX; box.innerHTML = "";
     const at = EX_AT == null ? X.months.length - 1 : EX_AT, isNow = X.months[at] === X.now;
@@ -4179,14 +4287,15 @@
     nav.append(moreBtn(() => [{ label: EX_EDIT ? "Done editing bills paid elsewhere" : "Bills paid elsewhere", run: () => { EX_EDIT = !EX_EDIT; exDraw(); if (EX_EDIT) setTimeout(() => $("exmain").lastElementChild?.scrollIntoView({ behavior: "smooth", block: "end" }), 50); } }]));
     box.append(el("h1", "nfh", "Expenses"));
     const hero = el("div", "sphero");
-    hero.append(el("span", "mono", isNow ? "This month so far" : monthName(X.months[at])), el("b", "", money(isNow ? X.thisMonth + (X.extraMonthly || 0) : X.totals[at], false)));
-    const ty = el("span", "exty"); if (X.typical) ty.append("Typical month " + money(X.typical.amount, false) + " ");
-    ty.append(qBtn("What's in Expenses", [
+    hero.append(el("span", "mono", isNow ? "This month, so far" : monthName(X.months[at])), el("b", "", money(isNow ? X.thisMonth + (X.extraMonthly || 0) : X.totals[at], false)));
+    const ty = el("span", "exty"); if (X.typical) ty.append("Typical month " + money(X.typical.amount, false));
+    // Help sits quietly in the card's corner (Dec 21 review), not after the line.
+    hero.classList.add("hashelp"); hero.append(qBtn("What's in Expenses", [
       "Every bill paid from 3iM Checking or the 3iM card, from the bank feed, checked through the day. Transfers between accounts, paying off the card and contractor payouts aren't bills, so they aren't counted.",
       "Each bill is put in a group (AI, Software, People, Fees, Other). \"Usually\" is what that bill has averaged in recent months.",
       X.typical ? "The typical month is QuickBooks' average of " + X.typical.months.map(exMon).join(", ") + ", the same number as the Totals tab on the 3iM Clients sheet." : "The typical month comes from QuickBooks once Teller saves it on his morning run.",
       "Bills paid from somewhere else (a personal card, say) aren't in the bank feed, so you add them from the three dots and they count every month." + (X.partial ? " The bank feed starts partway through " + exMon(X.partial) + ", so that month is short." : ""),
-      "Tap a month's bar to see that month, and a bill to see it month by month."], "What's in Expenses"));
+      "Tap a month's bar to see that month, a group to see its bills, and a bill to see it month by month."], "What's in Expenses"));
     hero.append(ty);
     box.append(hero);
     const max = Math.max(1, ...X.totals), bars = el("div", "exbars");
@@ -4197,7 +4306,10 @@
     for (const g of X.groups) {
       if (!g.rows.length && !(g.extra || []).length) continue;
       if (!isNow && !gAt(g)) continue;
-      const c = el("div", "spday"), h = el("div", "h"); h.append(el("span", "", g.name), el("b", "", money(gAt(g), false))); c.append(h);
+      // Each group shows just its total (Dec 21 review); tap it for the bills inside.
+      const open = EX_OPEN.has(g.name), c = el("div", "spday exg" + (open ? " open" : "")), h = el("button", "h"); h.type = "button";
+      h.append(el("span", "", g.name), el("b", "", money(gAt(g), false))); h.onclick = () => { if (open) EX_OPEN.delete(g.name); else EX_OPEN.add(g.name); exDraw(); }; c.append(h);
+      if (!open) { box.append(c); continue; }
       for (const r of g.rows) {
         const row = el("button", "spit"); row.type = "button";
         row.append(el("span", "n", r.name), el("span", "v", money(r.months[at] || 0, false)), el("span", "s", r.usual == null ? (r.pending ? "Pending" : "") : "Usually " + money(r.usual, false) + (r.pending ? " \u00b7 pending" : "")));
@@ -4893,6 +5005,34 @@
     d.textContent = (up ? "▲ " : "▼ ") + Math.abs(Math.round(ch)) + "%  vs " + money(pv, false); d.classList.add(Math.abs(ch) < 1 ? "flat" : good ? "good" : "bad");
     return d;
   }
+  function inPicker(rng) {
+    let a = rng[0], b = rng[1], pre = IN.preset, cmp = IN.cmp === "custom" ? "none" : IN.cmp, view = b.slice(0, 7), pick = 0;
+    hSheet((c) => {
+      const w = el("div", "drsheet"), ps = el("div", "drpre"), cal = el("div", "drcal"), foot = el("div", "drfoot");
+      const drawPre = () => { ps.innerHTML = ""; for (const [k2, l] of IN_PRESETS) { if (k2 === "custom") continue; const x = el("button", k2 === pre ? "on" : "", l); x.type = "button"; x.onclick = () => { pre = k2; const save = IN.preset; IN.preset = k2; [a, b] = inRange(HIST ? HIST.slice().sort((p, q) => (p.payday < q.payday ? -1 : 1)) : []); IN.preset = save; view = b.slice(0, 7); pick = 0; drawPre(); drawCal(); }; ps.append(x); } };
+      const drawCal = () => {
+        cal.innerHTML = "";
+        const [yy, mm] = view.split("-").map(Number), first = new Date(Date.UTC(yy, mm - 1, 1)), days = new Date(Date.UTC(yy, mm, 0)).getUTCDate();
+        const top = el("div", "drch"), pv = el("button", "", "\u2039"), nx = el("button", "", "\u203a"); pv.type = nx.type = "button";
+        pv.onclick = () => { view = addMonths(view + "-01", -1).slice(0, 7); drawCal(); }; nx.onclick = () => { view = addMonths(view + "-01", 1).slice(0, 7); drawCal(); };
+        top.append(pv, el("b", "", first.toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" })), nx); cal.append(top);
+        const g = el("div", "drgrid"); for (const d of ["S", "M", "T", "W", "T", "F", "S"]) g.append(el("span", "mono", d));
+        for (let i = 0; i < first.getUTCDay(); i++) g.append(el("span"));
+        const t = todayD();
+        for (let d = 1; d <= days; d++) {
+          const iso = view + "-" + String(d).padStart(2, "0"), x = el("button", "", String(d)); x.type = "button";
+          if (iso >= a && iso <= b) x.classList.add("in"); if (iso === a || iso === b) x.classList.add("end"); if (iso > t) x.disabled = true;
+          x.onclick = () => { if (pick === 0) { a = b = iso; pick = 1; } else { if (iso < a) { b = a; a = iso; } else b = iso; pick = 0; } pre = "custom"; drawPre(); drawCal(); };
+          g.append(x);
+        }
+        cal.append(g, el("div", "mono drsel", rlabel([a, b])));
+      };
+      const sel = el("select", "drcmpsel"); for (const [k2, l] of IN_CMP) if (k2 !== "custom") sel.append(new Option(l === "No comparison" ? "Don't compare" : "Compare: " + l.toLowerCase(), k2)); sel.value = cmp; sel.onchange = () => { cmp = sel.value; };
+      const ok = el("button", "pill ink", "Apply"); ok.type = "button";
+      ok.onclick = () => { IN.preset = pre; if (pre === "custom") { IN.start = a; IN.end = b; } IN.cmp = cmp; hSheetClose(); renderInsights(); };
+      foot.append(sel, ok); drawPre(); drawCal(); w.append(ps, cal); c.append(w, foot);
+    });
+  }
   function renderInsights() {
     const box = $("inmain"); box.innerHTML = "";
     const all = (HIST || []).slice().sort((a, b) => (a.payday < b.payday ? -1 : 1));
@@ -4901,23 +5041,13 @@
     const rng = inRange(all), crng = cmpRange(rng);
     const cur = all.filter((r) => r.payday >= rng[0] && r.payday <= rng[1]);
     const prev = crng ? all.filter((r) => r.payday >= crng[0] && r.payday <= crng[1]) : [];
-    // The date picker: one pill that says what's showing; it opens presets, custom dates and the comparison.
-    const dr = el("div", "drw"), db = el("button", "drbtn"), pl = (IN_PRESETS.find((x) => x[0] === IN.preset) || [])[1];
-    db.append(el("b", "", pl), el("span", "mono", rlabel(rng) + (crng ? "  ·  vs " + rlabel(crng) : "")), el("i", "", "▾"));
-    db.onclick = (e) => { e.stopPropagation(); IN.open = !IN.open; renderInsights(); };
+    // The date picker (Dec 21 review: "a simple drop down with a calendar picker with defaulted time periods. Think Meta
+    // Ads Manager"): one quiet pill; it opens the presets beside a calendar (tap a start day, then an end day) and one
+    // comparison choice.
+    const dr = el("div", "drw"), db = el("button", "drbtn drsimple"), pl = (IN_PRESETS.find((x) => x[0] === IN.preset) || [])[1];
+    db.type = "button"; db.append(el("b", "", pl), el("span", "mono", rlabel(rng)), el("i", "", "\u25be"));
+    db.onclick = (e) => { e.stopPropagation(); inPicker(rng); };
     dr.append(db);
-    if (IN.open) {
-      const pn = el("div", "drp"), ps = el("div", "drps"); pn.onclick = (e) => e.stopPropagation();
-      for (const [k, l] of IN_PRESETS) { const b = el("button", k === IN.preset ? "on" : "", l); b.onclick = () => { IN.preset = k; if (k === "custom" && !IN.start) { IN.start = rng[0]; IN.end = rng[1]; } renderInsights(); }; ps.append(b); }
-      const side = el("div", "drs"), dIn = (v, on) => { const i = el("input"); i.type = "date"; i.value = v || ""; i.onchange = () => on(i.value); return i; };
-      if (IN.preset === "custom") { const row = el("div", "drrow"); row.append(dIn(IN.start, (v) => { IN.start = v; renderInsights(); }), el("span", "mono", "to"), dIn(IN.end, (v) => { IN.end = v; renderInsights(); })); side.append(el("span", "mono", "Dates"), row); }
-      side.append(el("span", "mono", "Compare"));
-      const cs = el("div", "drcmp"); for (const [k, l] of IN_CMP) { const b = el("button", k === IN.cmp ? "on" : "", l); b.onclick = () => { IN.cmp = k; if (k === "custom" && !IN.cs) { IN.cs = addMonths(rng[0], -12); IN.ce = addMonths(rng[1], -12); } renderInsights(); }; cs.append(b); }
-      side.append(cs);
-      if (IN.cmp === "custom") { const row = el("div", "drrow"); row.append(dIn(IN.cs, (v) => { IN.cs = v; renderInsights(); }), el("span", "mono", "to"), dIn(IN.ce, (v) => { IN.ce = v; renderInsights(); })); side.append(row); }
-      const ok = el("button", "pill ink", "Done"); ok.onclick = () => { IN.open = false; renderInsights(); }; side.append(ok);
-      pn.append(ps, side); dr.append(pn);
-    }
     head.append(dr);
     if (!cur.length) { box.append(el("div", "empty lede", "No finished paydays in these dates. Try a longer range.")); return; }
     const sum = (rows, f) => rows.reduce((a, r) => a + (Number(f(r)) || 0), 0);
@@ -5087,7 +5217,7 @@
     // Only while the Bureau is the screen on: a background refresh must not bring its tab bar over Sol's chat (Dec 19).
     document.body.classList.toggle("bu-dock", !BU.room && !!document.querySelector("#bu.on"));
     $("bucomp").style.display = "none"; $("bu").classList.toggle("inroom", !!BU.room);
-    $("bupre").style.display = BU.room || BU.tab !== "clients" ? "none" : "";
+    $("bupre").style.display = demo && !BU.room && BU.tab === "clients" ? "" : "none"; // the sample label only on sample data
     $("bufiles").style.display = "none"; if (!BU.room || !BU.room.startsWith("desk:")) { DK = null; clearTimeout(tdT); }
     if (BU.tab !== "team" && teamOrg) { teamOrg = false; $("tmbar").style.display = "none"; }
     if (!BU.room || !BU.room.startsWith("room:")) { RM = null; clearTimeout(rmT); }
@@ -5112,7 +5242,8 @@
   }
   const buGo = (id) => { BU.room = id; buDraw(); scrollTo(0, 0); };
   function buHead(box, title, k, withAs) {
-    const h = el("div", "buh"), l = el("div"); if (k && /drag/i.test(k)) l.append(el("div", "k", k)); l.append(el("h1", "", title)); h.append(l);
+    // No screen titles (Zach, Dec 21 review): the dock already says where you are.
+    const h = el("div", "buh"), l = el("div"); if (k && /drag/i.test(k)) l.append(el("div", "k", k)); h.append(l);
     if (withAs && !(ME && ME.id === "sam")) { const as = el("button", "buas" + (BU.who === "sam" ? " sam" : "")); as.append(el("i"), el("span", "", "As " + BU_WHO[BU.who])); as.onclick = () => { BU.who = BU.who === "zach" ? "sam" : "zach"; buDraw(); }; h.append(as); }
     box.append(h);
   }
@@ -5268,7 +5399,7 @@
       const n = tmUnread(t), c = el("button", "tm" + (n ? " new" : "")); c.dataset.id = id;
       const top = el("div", "tmt"); const av = tmAvatar(t); if (n) av.append(el("span", "cnt", n > 9 ? "9+" : String(n))); top.append(av);
       if (t.busy) top.append(el("span", "tmw mono", "Working"));
-      c.append(top, el("b", "", t.name), el("span", "role", t.title), el("span", "ln", tmLine(t)));
+      c.append(top, el("b", "", t.name), el("span", "role", t.title)); // no message preview (Dec 21 review)
       c.onclick = () => { if (TO.noClick) { TO.noClick = false; return; } if (teamOrg) return tmMenu(id); tmOpen(id); };
       g.append(c);
     }
@@ -5290,33 +5421,22 @@
     g.classList.add("org"); const k = document.querySelector("#bumain .buh .k"); if (k) k.textContent = "Drag to reorder \u00b7 tap to edit";
     const hint = document.querySelector("#bumain .tmhint"); if (hint) hint.remove();
   }
-  function tmMenu(id) {
+  // EDITING A PERSON (Zach, Dec 21 review): no list of menu items. The card shows the photo, name and job title; tap
+  // the photo to change or remove it, tap the name or the title to change it. The same for you and for anyone you edit.
+  function personCard(id, canName) {
     const t = tmById(id); if (!t) return;
     hSheet((c) => {
-      c.append(el("b", "", t.name));
-      const add = (label, go) => { const b = el("button", "hopt", label); b.onclick = go; c.append(b); };
-      if (TEAM.canEdit) {
-        c.append(el("span", "mono hcl", "Everyone sees the same title and photo."));
-        add("Change job title", () => hRename("Job title for " + t.name, t.title, BU_ROLE[id], async (v) => { await tmSave(id, { title: v }); }));
-        add(t.photo ? "Change photo" : "Add a photo", () => { hSheetClose(); tmPhoto(id); });
-        if (t.photo) add("Remove photo", async () => { hSheetClose(); await tmSave(id, { photo: null }); });
-      }
-      if (t.bot || id === "sol") add("Open", () => { hSheetClose(); tmEditMode(false); tmOpen(id); });
+      const box = el("div", "pcard");
+      const ph = el("button", "pcph"); ph.type = "button"; ph.setAttribute("aria-label", t.photo ? "Change or remove the photo" : "Add a photo"); ph.append(tmAvatar(t));
+      ph.onclick = () => { if (!t.photo) { hSheetClose(); return tmPhoto(id); } hSheet((d) => { const m = el("div", "msheet"); const a = el("button", "", "Change photo"), r = el("button", "warn", "Remove photo"); a.type = r.type = "button"; a.onclick = () => { hSheetClose(); tmPhoto(id); }; r.onclick = async () => { hSheetClose(); await tmSave(id, { photo: null }); }; m.append(a, r); d.append(m); }); };
+      const nm = el(canName ? "button" : "b", "pcnm", t.name); if (canName) { nm.type = "button"; nm.onclick = () => hRename(id === (ME ? ME.id : "zach") ? "Your name" : "Name", t.name, BU_WHO[id], async (v) => { await tmSave(id, { name: v }); }); }
+      const ti = el("button", "pcti", t.title || "Add a job title"); ti.type = "button"; ti.onclick = () => hRename("Job title", t.title, BU_ROLE[id], async (v) => { await tmSave(id, { title: v }); });
+      box.append(ph, nm, ti); c.append(box);
+      if (id !== (ME ? ME.id : "zach") && (t.bot || id === "sol" || id === "sam")) { const o = el("button", "pill pcopen", "Open"); o.type = "button"; o.onclick = () => { hSheetClose(); tmEditMode(false); tmOpen(id); }; c.append(o); }
     });
   }
-  // Your profile: your name, job title and photo, the same for everyone who sees you.
-  function profMenu() {
-    const id = ME ? ME.id : "zach", t = tmById(id); if (!t) return;
-    hSheet((c) => {
-      const top = el("div", "pftop"); top.append(tmAvatar(t)); const nm = el("div"); nm.append(el("b", "", t.name), el("span", "mono hcl", t.title)); top.append(nm); c.append(top);
-      const add = (label, go) => { const b = el("button", "hopt", label); b.onclick = go; c.append(b); };
-      add("Change your name", () => hRename("Your name", t.name, BU_WHO[id], async (v) => { await tmSave(id, { name: v }); }));
-      add("Change your job title", () => hRename("Your job title", t.title, BU_ROLE[id], async (v) => { await tmSave(id, { title: v }); }));
-      add(t.photo ? "Change your photo" : "Add a photo", () => { hSheetClose(); tmPhoto(id); });
-      if (t.photo) add("Remove your photo", async () => { hSheetClose(); await tmSave(id, { photo: null }); });
-      c.append(el("span", "mono hcl", "Everyone on the team sees the same name, title and photo."));
-    });
-  }
+  function profMenu() { personCard(ME ? ME.id : "zach", true); }
+  function tmMenu(id) { if (!TEAM || !TEAM.canEdit) { const t = tmById(id); if (t) tmOpen(id); return; } personCard(id, false); }
   async function tmSave(id, change) {
     const t = tmById(id);
     if (demo) { if ("name" in change) t.name = change.name || BU_WHO[id]; if ("title" in change) t.title = change.title || BU_ROLE[id]; if ("photo" in change) t.photo = change.photo; buDraw(); return; }
@@ -5636,10 +5756,8 @@
   function rmCard(r) {
     const n = rmUnread(r), c = el("button", "room" + (n ? " new" : "") + (r.id === "alerts" ? " rmalert" : "") + (r.owner === "sam" ? " rmsam" : "")); c.dataset.id = r.id;
     const top = el("div", "rmtop"); top.append(el("b", "", r.name)); if (n) top.append(el("span", "cnt", n > 9 ? "9+" : String(n))); else if (r.busy) top.append(el("span", "tmw mono", "Working"));
-    const pk = el("div", "rmpeek");
-    for (const m of (r.recent || []).slice(0, 2).reverse()) { const ln = el("div", "rml"); ln.append(tmAvatar(who2(m.who)), el("span", "", deskPlain(m.text) || (m.files || []).map((x) => x.name).join(", "))); pk.append(ln); }
-    if (!(r.recent || []).length) pk.append(el("div", "rml quiet", r.error ? r.error : "Quiet."));
-    c.append(top, rmFaces(r), pk);
+    // A tile like home's (Dec 21 review): who's in it as the picture, the name under it, no previews.
+    c.append(rmFaces(r), top);
     return c;
   }
   function buRoomsLive(box) {
@@ -5651,18 +5769,19 @@
         if (ME && ME.id !== "zach") continue;
         const c = el("button", "room rmap" + (AP_WAITING ? " new" : "")); c.dataset.id = id;
         const top = el("div", "rmtop"); top.append(el("b", "", "Approvals")); if (AP_WAITING) top.append(el("span", "cnt", String(AP_WAITING)));
-        c.append(top, el("span", "rmb", "Only you"), el("div", "rmpeek", AP_WAITING ? AP_WAITING + (AP_WAITING === 1 ? " thing is" : " things are") + " waiting on your yes." : "Nothing waiting."));
+        const ic = el("div", "rmic"); ic.innerHTML = '<svg viewBox="0 0 100 100"><rect x="24" y="20" width="52" height="62" rx="8"/><path d="M38 52l9 9 17-19"/></svg>';
+        c.append(ic, top);
         c.onclick = () => { if (TO.noClick) { TO.noClick = false; return; } if (!roomsOrg) apOpen(true); }; g.append(c); continue;
       }
       if (id === "playbook" || id === "clientrooms") {
-        const c = el("div", "room soon"); c.dataset.id = id; c.append(el("b", "", id === "playbook" ? "Playbook" : "Client rooms"), el("span", "rmb", id === "playbook" ? "Ask about 3iM's best practices" : "One room per client"), el("div", "rmpeek", "Coming next.")); g.append(c); continue;
+        const c = el("div", "room soon"); c.dataset.id = id; const tp = el("div", "rmtop"); tp.append(el("b", "", id === "playbook" ? "Playbook" : "Client rooms")); const ic = el("div", "rmic"); ic.innerHTML = id === "playbook" ? '<svg viewBox="0 0 100 100"><path d="M24 24h22c6 0 9 4 9 9v45c0-5-3-8-9-8H24z"/><path d="M76 24H55"/><path d="M55 33c0-5 3-9 9-9h12v46H64c-6 0-9 3-9 8"/></svg>' : '<svg viewBox="0 0 100 100"><rect x="20" y="30" width="60" height="44" rx="8"/><path d="M38 30v-6h24v6"/></svg>'; c.append(ic, tp, el("span", "rmb", "Soon")); g.append(c); continue;
       }
       const r = rmById(id); if (!r) continue;
       const c = rmCard(r); c.onclick = () => { if (TO.noClick) { TO.noClick = false; return; } if (!roomsOrg) buGo("room:" + id); };
       g.append(c);
     }
     box.append(g);
-    if (!roomsOrg) box.append(el("p", "mono tmhint", "Hold a room to rearrange them."));
+
     tmBind(g, { item: ".room", key: "rooms.order", org: () => roomsOrg, enter: () => { roomsOrg = true; $("tmbar").firstChild.textContent = "Drag to rearrange your rooms."; $("tmbar").style.display = "flex"; g.classList.add("org"); const k = document.querySelector("#bumain .buh .k"); if (k) k.textContent = "Drag to rearrange"; const h = document.querySelector("#bumain .tmhint"); if (h) h.remove(); }, menu: () => {} });
   }
 
@@ -5919,10 +6038,12 @@
   const rpWrap = (text) => RP && text ? '> Replying to ' + RP.who + ': "' + RP.snip + '"\n' + text : text;
 
   // Reactions: 3iM's own marks. One per person per message; tapping the same one again takes it off.
-  const RXS = ["mark", "heart", "up", "ha", "bang", "q"];
-  const RX_SVG = { mark: '<svg viewBox="0 0 24 24"><path d="M12 2.5 21.5 12 12 21.5 2.5 12z"/></svg>', heart: '<svg viewBox="0 0 24 24"><path d="M12 20.5s-8-4.9-8-11A4.5 4.5 0 0 1 12 6.6a4.5 4.5 0 0 1 8 2.9c0 6.1-8 11-8 11z"/></svg>',
-    up: '<svg viewBox="0 0 24 24"><path d="M3 10.5h3.5V21H3zM8.5 21h8.2a2.3 2.3 0 0 0 2.2-1.8l1.5-6.4A2.2 2.2 0 0 0 18.2 10H14l.8-3.9A2 2 0 0 0 12.9 3.6L8.5 10z"/></svg>' };
-  const RX_TXT = { ha: "HA", bang: "!!", q: "?" }, RX_SAY = { mark: "3iM", heart: "Love", up: "Like", ha: "Ha", bang: "Wow", q: "Question" };
+  // Tapbacks (Dec 21 review): modern, like iMessage's, in 3iM orange; no diamond (old diamond reactions still show).
+  const RXS = ["heart", "up", "down", "ha", "bang", "q"];
+  const RX_SVG = { mark: '<svg viewBox="0 0 24 24"><path d="M12 2.5 21.5 12 12 21.5 2.5 12z"/></svg>', heart: '<svg viewBox="0 0 24 24"><path d="M12 21.2c-.3 0-.6-.1-.8-.3C6.4 17 2.6 13.6 2.6 9.2 2.6 6.2 4.9 4 7.7 4c1.8 0 3.3.9 4.3 2.3C13 4.9 14.5 4 16.3 4c2.8 0 5.1 2.2 5.1 5.2 0 4.4-3.8 7.8-8.6 11.7-.2.2-.5.3-.8.3z"/></svg>',
+    up: '<svg viewBox="0 0 24 24"><rect x="2.5" y="10" width="4.5" height="11" rx="1.6"/><path d="M8.8 20.2V10.6c0-.5.2-1 .5-1.4l4.2-5.4c.9-1.1 2.7-.5 2.7 1v.4c0 .3 0 .6-.1.9L15.3 9h4.1c1.5 0 2.6 1.4 2.3 2.9l-1.5 7c-.3 1.2-1.3 2.1-2.6 2.1H10c-.7 0-1.2-.4-1.2-.8z"/></svg>',
+    down: '<svg viewBox="0 0 24 24" style="transform:scaleY(-1)"><rect x="2.5" y="10" width="4.5" height="11" rx="1.6"/><path d="M8.8 20.2V10.6c0-.5.2-1 .5-1.4l4.2-5.4c.9-1.1 2.7-.5 2.7 1v.4c0 .3 0 .6-.1.9L15.3 9h4.1c1.5 0 2.6 1.4 2.3 2.9l-1.5 7c-.3 1.2-1.3 2.1-2.6 2.1H10c-.7 0-1.2-.4-1.2-.8z"/></svg>' };
+  const RX_TXT = { ha: "HA", bang: "!!", q: "?" }, RX_SAY = { mark: "3iM", heart: "Love", up: "Like", down: "Dislike", ha: "Ha", bang: "Wow", q: "Question" };
   function rxGlyph(k) { const g = el("span", "rxg rx-" + k); if (RX_TXT[k]) g.textContent = RX_TXT[k]; else g.innerHTML = RX_SVG[k]; return g; }
   let REACT = store.get("bureau.react." + (ME ? ME.id : "")) || {};
   function rxOn(row, bb, conv, ts) {
@@ -6112,7 +6233,7 @@
     if (toHome || !p || p.id === "home" || !$(p.id)) { history.replaceState(null, "", location.pathname + location.search); return home(); }
     show(p.id); $("scope").textContent = p.scope; history.replaceState(null, "", location.pathname + location.search + p.hash); scrollTo(0, p.y);
   }
-  $("chback").onclick = () => chLeave(true); $("chmin").onclick = () => chLeave(false);
+  $("chback").onclick = () => chLeave(false); // back goes where he was (no Minimize, Dec 21)
   // Her messages, loaded without opening the chat, so the bar knows which answer is new.
   let chPrimed = false;
   async function chPrime() {
