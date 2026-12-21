@@ -325,7 +325,8 @@
   .fnav .home, .burh .back, #map #mback { width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; font-size: 0 !important; color: var(--ink);
     background: rgba(255,255,255,.42); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); box-shadow: inset 0 0 0 .5px rgba(255,255,255,.6), 0 1px 6px rgba(0,0,0,.05);
     display: inline-grid; place-items: center; flex: none; gap: 0; }
-  .fnav .home::before, .burh .back::before, #map #mback::before { content: ""; width: 10px; height: 10px; border-left: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateX(2px) rotate(45deg); border-radius: 1px; opacity: .75; font-size: 0; }
+  .fnav .home, .burh .back, #map #mback { position: relative; }
+  .fnav .home::before, .burh .back::before, #map #mback::before { content: ""; position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: 0; border-left: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translate(-30%, -50%) rotate(45deg); border-radius: 1px; opacity: .75; font-size: 0; }
   .fnav .home:active, .burh .back:active, #map #mback:active { transform: scale(.92); }
   .seg { display: flex; gap: 2px; background: var(--white); padding: 4px; border-radius: 999px; }
   .seg button { font-family: var(--mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; padding: 9px 13px; border-radius: 999px; }
@@ -1280,9 +1281,14 @@
   .spq { width: 22px; height: 22px; border-radius: 50%; border: 0; background: none; box-shadow: inset 0 0 0 1.2px rgba(var(--ink-rgb),.28); color: rgba(var(--ink-rgb),.5); font: 600 11px/1 var(--sans); padding: 0; vertical-align: middle; }
   /* Help in a card's corner (Dec 21 review): a small outlined circle, quiet until you need it. */
   .hashelp { position: relative; } .hashelp > .spq { position: absolute; top: 14px; right: 14px; background: none; box-shadow: inset 0 0 0 1.2px rgba(var(--ink-rgb),.28); color: rgba(var(--ink-rgb),.5); font: 600 11px/1 var(--sans); width: 24px; height: 24px; }
-  .exg > .h { width: 100%; border: 0; background: none; padding: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
-  .exg > .h b::after { content: ""; display: inline-block; width: 6px; height: 6px; margin-left: 10px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-3px) rotate(45deg); opacity: .35; transition: transform .2s; }
-  .exg.open > .h b::after { transform: translateY(0) rotate(-135deg); }
+  /* Expense groups (Dec 21): one card, a row per group with its total; tap a row to open its bills under it. */
+  .exgl { background: var(--white); border-radius: 22px; padding: 4px 18px; display: grid; }
+  .exgp { display: block; border-top: 1px solid rgba(var(--ink-rgb),.07); } .exgp:first-child { border-top: 0; }
+  .exgp > .h { width: 100%; border: 0; background: none; padding: 16px 0; font: inherit; color: inherit; text-align: left; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+  .exgp > .h span { font-size: 16px; } .exgp > .h b { font-size: 18px; font-weight: 500; }
+  .exgp > .rows { display: grid; padding: 0 0 8px 12px; } .exgp > .rows .spit:first-child { border-top: 0; }
+  .exgp > .h b::after { content: ""; display: inline-block; width: 6px; height: 6px; margin-left: 10px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-3px) rotate(45deg); opacity: .35; transition: transform .2s; }
+  .exgp.open > .h b::after { transform: translateY(0) rotate(-135deg); }
   .spexp { display: grid; gap: 10px; max-width: 420px; background: var(--white); border-radius: 22px; padding: 22px; } .spexp h3 { margin: 0; font-size: 19px; font-weight: 500; } .spexp p { margin: 0; font-size: 15px; line-height: 1.5; opacity: .8; }
   .spit .x { display: none; font-size: 12.5px; opacity: .7; grid-column: 1 / -1; padding-top: 4px; } .spit.open .x { display: block; }
   .samgo { justify-self: start; padding: 12px 18px; border-radius: 99px; background: var(--ink); color: var(--fog); font-size: 15px; }
@@ -1401,6 +1407,7 @@
   .pjedit { justify-self: start; border: 0; background: none; padding: 10px 0 2px; font: 10px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: inherit; opacity: .55; text-decoration: underline; text-underline-offset: 3px; }
   .pjoth { display: grid; gap: 8px; margin: 12px 0; } .pjor { display: grid; grid-template-columns: 1fr 110px 32px; gap: 8px; }
   .pjor input { border: 0; background: var(--fog); border-radius: 12px; padding: 11px 12px; font: inherit; font-size: 15px; min-width: 0; color: inherit; } .pjor .del { border: 0; background: none; font-size: 20px; opacity: .45; }
+  #bu .fnav .buprof { margin-left: auto; display: grid; justify-items: center; gap: 0; } #bu .fnav .buprof .orb { width: 40px; height: 40px; font-size: 18px; } #bu .fnav .buprof .mono { display: none; }
 </style>
 </head>
 <body>
@@ -4303,13 +4310,16 @@
       c.append(el("small", "", i === at ? money(X.totals[i] + (m === X.now ? X.extraMonthly || 0 : 0), false) : ""), bar, el("span", "", exMon(m)));
       c.onclick = () => { EX_AT = i === at || m === X.now ? null : i; buzz && buzz(4); exDraw(); }; bars.append(c); });
     box.append(bars);
+    let gl = null;
     for (const g of X.groups) {
       if (!g.rows.length && !(g.extra || []).length) continue;
       if (!isNow && !gAt(g)) continue;
       // Each group shows just its total (Dec 21 review); tap it for the bills inside.
-      const open = EX_OPEN.has(g.name), c = el("div", "spday exg" + (open ? " open" : "")), h = el("button", "h"); h.type = "button";
-      h.append(el("span", "", g.name), el("b", "", money(gAt(g), false))); h.onclick = () => { if (open) EX_OPEN.delete(g.name); else EX_OPEN.add(g.name); exDraw(); }; c.append(h);
-      if (!open) { box.append(c); continue; }
+      if (!gl) { gl = el("div", "exgl"); box.append(gl); }
+      const open = EX_OPEN.has(g.name), gp = el("div", "exgp" + (open ? " open" : "")), h = el("button", "h"); h.type = "button";
+      h.append(el("span", "", g.name), el("b", "", money(gAt(g), false))); h.onclick = () => { if (open) EX_OPEN.delete(g.name); else EX_OPEN.add(g.name); exDraw(); }; gp.append(h); gl.append(gp);
+      if (!open) continue;
+      const c = el("div", "rows"); gp.append(c);
       for (const r of g.rows) {
         const row = el("button", "spit"); row.type = "button";
         row.append(el("span", "n", r.name), el("span", "v", money(r.months[at] || 0, false)), el("span", "s", r.usual == null ? (r.pending ? "Pending" : "") : "Usually " + money(r.usual, false) + (r.pending ? " \u00b7 pending" : "")));
@@ -4318,7 +4328,6 @@
         c.append(row);
       }
       if (isNow) for (const e of g.extra || []) { const row = el("div", "spit"); row.append(el("span", "n", e.name || "Unnamed"), el("span", "v", money(e.monthly, false)), el("span", "s", "A month \u00b7 paid elsewhere")); c.append(row); }
-      box.append(c);
     }
     if (!EX_EDIT) return;
     const ex = X.groups.flatMap((g) => g.extra || []);
@@ -5213,7 +5222,7 @@
   }
   const buUnread = (ids) => ids.reduce((n, id) => n + ((BU_ROOMS[id] && buSees(BU_ROOMS[id], BU.who) && BU_ROOMS[id].unread) || 0), 0);
   function buDraw() {
-    const box = $("bumain"); box.innerHTML = ""; box.className = "bux";
+    const box = $("bumain"); box.innerHTML = ""; box.className = "bux"; $("bu").querySelectorAll(".fnav .buprof").forEach((x) => x.remove());
     // Only while the Bureau is the screen on: a background refresh must not bring its tab bar over Sol's chat (Dec 19).
     document.body.classList.toggle("bu-dock", !BU.room && !!document.querySelector("#bu.on"));
     $("bucomp").style.display = "none"; $("bu").classList.toggle("inroom", !!BU.room);
@@ -5391,7 +5400,7 @@
   function buTeamLive(box) {
     buHead(box, "Team", teamOrg ? "Drag to reorder \u00b7 tap to edit" : "Your desks \u00b7 private");
     const mine = TEAM && tmById(ME ? ME.id : "zach");
-    if (mine) { const pb = el("button", "buprof"); pb.setAttribute("aria-label", "Your profile"); pb.append(tmAvatar(mine), el("span", "mono", "You")); pb.onclick = profMenu; box.lastChild.append(pb); }
+    if (mine) { const pb = el("button", "buprof"); pb.setAttribute("aria-label", "Your profile"); pb.append(tmAvatar(mine), el("span", "mono", "You")); pb.onclick = profMenu; $("bu").querySelector(".fnav").append(pb); } // in the top row, across from back (Dec 21)
     if (!TEAM) { box.append(el("div", "clear", "Loading the team...")); teamLoad().then(() => { if (BU && BU.tab === "team" && !BU.room) buDraw(); }).catch((e) => { box.lastChild.textContent = e.message; }); return; }
     const g = el("div", "team" + (teamOrg ? " org" : "")); g.id = "tmgrid";
     for (const id of tmOrder()) {
