@@ -1264,7 +1264,9 @@
   .spday > .spit:first-child { border-top: 0; }
   .spit .n { font-size: 16px; } .spit .v { font-size: 16px; text-align: right; } .spit .s { font-size: 12.5px; opacity: .5; grid-column: 1 / -1; }
   .spbr { gap: 6px; } .spit.open .spbr.x { display: grid; } .spbr div { display: flex; justify-content: space-between; gap: 12px; } .spbr .t { border-top: 1px solid rgba(var(--ink-rgb),.08); padding-top: 6px; } .spbr .y { font-weight: 500; opacity: 1; }
-  .spnote { margin: 0; font-size: 12px; opacity: .45; padding: 0 4px; }
+  .spnote { margin: 0; font-size: 12px; color: rgba(var(--ink-rgb),.5); padding: 0 4px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .spq { width: 22px; height: 22px; border-radius: 50%; border: 0; background: var(--white); color: var(--ink); font-size: 12px; font-weight: 600; padding: 0; }
+  .spexp { display: grid; gap: 10px; max-width: 420px; background: var(--white); border-radius: 22px; padding: 22px; } .spexp h3 { margin: 0; font-size: 19px; font-weight: 500; } .spexp p { margin: 0; font-size: 15px; line-height: 1.5; opacity: .8; }
   .spit .x { display: none; font-size: 12.5px; opacity: .7; grid-column: 1 / -1; padding-top: 4px; } .spit.open .x { display: block; }
   .samgo { justify-self: start; padding: 12px 18px; border-radius: 99px; background: var(--ink); color: var(--fog); font-size: 15px; }
   /* 3iM Expenses (Zach only). */
@@ -4102,7 +4104,16 @@
         r.append(br); r.onclick = () => r.classList.toggle("open"); c.append(r);
       }
       box.append(c);
-      box.append(el("p", "spnote", "Projections from each client's retainer and estimated commission."));
+      // How commissions are estimated (Zach, Dec 21): a ? that opens a plain explanation (Teller's rule, trask/commission.ts).
+      const note = el("p", "spnote"), q = el("button", "spq", "?"); q.type = "button"; q.setAttribute("aria-label", "How commissions are estimated");
+      note.append("Projections from each client's retainer and estimated commission. ", q);
+      q.onclick = () => hSheet((c) => { const m = el("div", "spexp");
+        m.append(el("h3", "", "How commissions are estimated"),
+          el("p", "", "Each morning Teller takes what the client has spent on ads so far this billing cycle, then adds a typical day for every day left until their next renewal."),
+          el("p", "", "A typical day is the middle of their last two weeks of spend, so one big sale day or a slow day doesn't throw the whole month off."),
+          el("p", "", "That projected spend times the client's commission rate is the estimate. When Teller sends the real invoice, the real number replaces it."));
+        c.append(m); });
+      box.append(note);
       return;
     }
     const [next, ...later] = P.paydays || [];
