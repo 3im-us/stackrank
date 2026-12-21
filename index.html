@@ -6290,7 +6290,10 @@
       if (j.messages.length) {
         const mine = j.messages.filter((m) => m.me).length;
         CH = CH.filter((m) => !m.wait || mine === 0); // his sent message comes back from Sol; the placeholder goes
-        CH.push(...j.messages); chLast = j.messages[j.messages.length - 1].id; chDraw();
+        // Two checks running at once (the bar and the full chat each start one) used to add the same answer twice
+        // (Dec 21); a message already shown is never added again.
+        const have = new Set(CH.filter((m) => m.id).map((m) => String(m.id)));
+        CH.push(...j.messages.filter((m) => !have.has(String(m.id)))); chLast = Math.max(Number(chLast) || 0, ...j.messages.map((m) => Number(m.id) || 0)); chDraw();
         try { localStorage.setItem("bureau.chat", JSON.stringify(CH.slice(-60))); } catch {}
       }
     } catch {}
