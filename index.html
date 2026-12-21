@@ -1263,6 +1263,8 @@
   .spit { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 12px 0; border: 0; border-top: 1px solid rgba(var(--ink-rgb),.07); background: none; color: inherit; font: inherit; text-align: left; }
   .spday > .spit:first-child { border-top: 0; }
   .spit .n { font-size: 16px; } .spit .v { font-size: 16px; text-align: right; } .spit .s { font-size: 12.5px; opacity: .5; grid-column: 1 / -1; }
+  .spbr { gap: 6px; } .spit.open .spbr.x { display: grid; } .spbr div { display: flex; justify-content: space-between; gap: 12px; } .spbr .t { border-top: 1px solid rgba(var(--ink-rgb),.08); padding-top: 6px; } .spbr .y { font-weight: 500; opacity: 1; }
+  .spnote { margin: 0; font-size: 12px; opacity: .45; padding: 0 4px; }
   .spit .x { display: none; font-size: 12.5px; opacity: .7; grid-column: 1 / -1; padding-top: 4px; } .spit.open .x { display: block; }
   .samgo { justify-self: start; padding: 12px 18px; border-radius: 99px; background: var(--ink); color: var(--fog); font-size: 15px; }
   /* 3iM Expenses (Zach only). */
@@ -1277,7 +1279,8 @@
   .exrow { display: grid; grid-template-columns: 1fr auto auto; gap: 4px 12px; align-items: baseline; padding: 11px 14px; border-radius: 16px; background: var(--white); cursor: pointer; }
   .exrow .n { font-size: 15px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .exrow .s { font-size: 11px; opacity: .55; grid-column: 1; }
   #exmain { display: grid; gap: 12px; } .exty { font-size: 14px; opacity: .55; padding-top: 2px; }
-  #exmain .exbars { height: 120px; padding: 18px 18px 12px; border-radius: 22px; }
+  #exmain .exbars { height: 140px; padding: 14px 18px 12px; border-radius: 22px; }
+  #exmain .exbar { border: 0; background: none; padding: 0; color: inherit; font: inherit; cursor: pointer; } #exmain .exbar small { font-size: 11px; font-weight: 500; min-height: 14px; }
   .spit .exmo.x { display: none; } .spit.open .exmo.x { display: grid; }
   .exedit { gap: 8px; padding-bottom: 14px; } .exedit .exed { display: grid; grid-template-columns: 1fr 86px 84px 28px; gap: 6px; }
   .exedit .exed input, .exedit .exed select { border: 0; border-radius: 12px; background: var(--fog); padding: 10px; font: inherit; font-size: 15px; min-width: 0; }
@@ -2170,7 +2173,7 @@
     // (Dec 20) Full re-rank is behind the three dots; the screen is just what to rank.
     const nav = document.querySelector("#ranks .fnav"); nav.querySelector(".more")?.remove();
     nav.append(moreBtn(() => [{ label: fullRank ? "Full re-rank is on: turn it off" : "Full re-rank (decide everything fresh)", run: () => $("fullsw").click() }]));
-    $("hcount").textContent = pad(H.total) + " open tasks"; $("rankerr").textContent = "";
+    $("hcount").textContent = ""; $("rankerr").textContent = "";
     const box = $("scopes"); box.innerHTML = "";
     for (const sc of [{ name: "all", label: "Everything", count: H.total }, ...(H.scopes || []).map((x) => ({ ...x, label: x.name }))]) {
       const b = document.createElement("button"); b.className = "scope"; b.disabled = sc.count < 3;
@@ -3868,9 +3871,8 @@
   function pjPay(P, box) {
     const hist = (P.hist || []).filter((r) => r.payday && r.zach_take != null).sort((a, b) => (a.payday < b.payday ? -1 : 1));
     const card = el("section", "pjpay"), head = el("div", "pjph");
-    head.append(el("span", "mono", "Your take-home, on average"));
+    head.append(el("span", "mono", "Average take-home"));
     const zs = P.sections.find((x) => !/family|other/i.test(x.title)), proj = zs && zs.items[zs.items.length - 1];
-    if (proj && proj.n != null) head.append(el("span", "mono pjpp", "Projected " + money(proj.n * (PJ_YEAR ? 12 : 1), false) + (PJ_YEAR ? " a year" : " a month")));
     card.append(head);
     if (!hist.length) { card.append(el("p", "pjpe", "Fills in as you finish paydays.")); box.append(card); return; }
     const t = todayD(), mult = PJ_YEAR ? 24 : 2;
@@ -3986,7 +3988,7 @@
     const hk = el("div", "mono pjk"); hk.append(el("span", "", pjTitle(hs.title) + " · " + (PJ_YEAR ? "a year" : "a month")));
     const hn = el("div", "pjn"); hn.append(el("b", "", pjVal(lead)), el("span", "", lead.label.toLowerCase()));
     const yr = el("div", "mono pjyr");
-    if (sub) yr.textContent = sub.label + " " + pjVal(sub); else if (lead.n != null) yr.textContent = "About " + money(lead.n * 12, false) + " a year";
+    if (sub) yr.textContent = sub.label + " " + pjVal(sub); // (Dec 20) no "about $X a year" on Monthly: the tabs switch
     const hg = el("div", "pjkeys");
     for (const it of hs.items) if (it !== lead && it !== sub) {
       const why = pjWhy(P, it);
@@ -4058,7 +4060,7 @@
   const SP_DEMO = { paydays: [
     { payday: "2026-12-31", total: 1875, items: [{ client: "Sample Client A", lands: "2026-12-22", status: "invoiced", pays: 2000, sam: 1500, zach: 500 }, { client: "Sample Client B", lands: "2026-12-29", status: "estimate", pays: 500, sam: 375, zach: 125, note: "commission, estimated" }] },
     { payday: "2027-01-15", total: 1500, items: [{ client: "Sample Client A", lands: "2027-01-08", status: "estimate", pays: 2000, sam: 1500, zach: 500 }] }],
-    clients: [{ client: "Sample Client A", month: 1500, pays: 2000, zach: 500 }, { client: "Sample Client B", month: 375, pays: 500, zach: 125 }] };
+    clients: [{ client: "Sample Client A", month: 1500, pays: 2000, zach: 500, retainer: 1500, commission: 500, terms: "10% of ad spend", split: 0.75 }, { client: "Sample Client B", month: 375, pays: 500, zach: 125, retainer: 500, commission: 0, split: 0.75 }] };
   const SP_STATUS = { paid: "Landed", invoiced: "Invoiced", overdue: "Late", estimate: "Expected" };
   async function spOpen() {
     $("scope").textContent = "My pay";
@@ -4083,14 +4085,24 @@
     const row = (name, amt, status, more) => { const r = el("button", "spit"); r.type = "button"; r.append(el("span", "n", name), el("span", "v", money(amt, false))); if (status) r.append(el("span", "s", status)); if (more) { r.append(el("span", "x", more)); r.onclick = () => r.classList.toggle("open"); } return r; };
     if (SP_MODE !== "pay") {
       const hero = el("section", "pjhero2"); hero.append(el("div", "pjart"), el("div", "pjwash"));
-      const hk = el("div", "mono pjk"); hk.append(el("span", "", "Your pay \u00b7 " + (k === 12 ? "a year" : "a month")));
-      const hn = el("div", "pjn"); hn.append(el("b", "", money(total * k, false)), el("span", "", "from your clients"));
-      const yr = el("div", "mono pjyr"); yr.textContent = k === 12 ? "About " + money(total, false) + " a month" : "About " + money(total * 12, false) + " a year";
-      hero.append(hk, hn, yr); box.append(hero);
+      const hk = el("div", "mono pjk"); hk.append(el("span", "", k === 12 ? "A year" : "A month"));
+      const hn = el("div", "pjn"); hn.append(el("b", "", money(total * k, false)));
+      hero.append(hk, hn); box.append(hero);
       const c = el("div", "spday");
       if (!cl.length) c.append(el("span", "s", "No clients yet."));
-      for (const x of [...cl].sort((a, b) => b.month - a.month)) c.append(row(x.client, x.month * k, null, "They pay " + money(x.pays * k, false) + " \u00b7 Zach's cut " + money(x.zach * k, false)));
+      // Tap a client: what they're projected to pay (retainer and estimated commission), his split, and how it works out.
+      for (const x of [...cl].sort((a, b) => b.month - a.month)) {
+        const r = row(x.client, x.month * k, null, null), br = el("div", "spbr x");
+        const ln = (a, b, cls) => { const d = el("div", cls || ""); d.append(el("span", "", a), el("span", "", b)); br.append(d); };
+        if (x.retainer) ln("Retainer", money(x.retainer * k, false));
+        if (x.commission) ln("Commission, estimated" + (x.terms ? " (" + x.terms + ")" : ""), money(x.commission * k, false));
+        ln("They pay", money(x.pays * k, false), "t");
+        ln("Your split, " + Math.round((x.split || 0) * 100) + "%", money(x.month * k, false), "y");
+        ln("Zach's cut", money(x.zach * k, false));
+        r.append(br); r.onclick = () => r.classList.toggle("open"); c.append(r);
+      }
       box.append(c);
+      box.append(el("p", "spnote", "Projections from each client's retainer and estimated commission."));
       return;
     }
     const [next, ...later] = P.paydays || [];
@@ -4139,30 +4151,38 @@
   // and, small, what it usually is. Tap a bill for its months. Only bills: the bots' token estimate isn't one, so it's
   // not here (it confused Anthropic's real charges with what the bots used). Bills paid elsewhere are edited from the
   // three dots.
-  let EX_EDIT = false;
+  // Tap a bar to see that month (Zach, Dec 21: "a little more interactive"): the big number, each group's total and
+  // each bill switch to that month; tap this month's bar (or it again) to come back.
+  let EX_EDIT = false, EX_AT = null;
   function exDraw() {
     const box = $("exmain"), X = EX; box.innerHTML = "";
+    const at = EX_AT == null ? X.months.length - 1 : EX_AT, isNow = X.months[at] === X.now;
+    const monthName = (m) => new Date(m + "-15T12:00:00Z").toLocaleDateString("en-US", { month: "long", timeZone: "UTC" });
+    const gAt = (g) => (g.months ? g.months[at] : 0) + (isNow ? g.extraMonthly || 0 : 0);
     const nav = document.querySelector("#ex .fnav"); nav.querySelector(".more")?.remove();
     nav.append(moreBtn(() => [{ label: EX_EDIT ? "Done editing bills paid elsewhere" : "Bills paid elsewhere", run: () => { EX_EDIT = !EX_EDIT; exDraw(); if (EX_EDIT) setTimeout(() => $("exmain").lastElementChild?.scrollIntoView({ behavior: "smooth", block: "end" }), 50); } }]));
     box.append(el("h1", "nfh", "Expenses"));
     const hero = el("div", "sphero");
-    hero.append(el("span", "mono", "This month so far"), el("b", "", money(X.thisMonth + (X.extraMonthly || 0), false)));
+    hero.append(el("span", "mono", isNow ? "This month so far" : monthName(X.months[at])), el("b", "", money(isNow ? X.thisMonth + (X.extraMonthly || 0) : X.totals[at], false)));
     if (X.typical) hero.append(el("span", "exty", "Typical month " + money(X.typical.amount, false)));
     box.append(hero);
     const max = Math.max(1, ...X.totals), bars = el("div", "exbars");
-    X.months.forEach((m, i) => { const c = el("div", "exbar" + (m === X.now ? " now" : "") + (m === X.partial ? " part" : "")); const bar = el("i"); bar.style.height = Math.max(2, Math.round(X.totals[i] / max * 64)) + "px"; c.title = money(X.totals[i]); c.append(bar, el("span", "", exMon(m))); bars.append(c); });
+    X.months.forEach((m, i) => { const c = el("button", "exbar" + (i === at ? " now" : "") + (m === X.partial ? " part" : "")); c.type = "button"; const bar = el("i"); bar.style.height = Math.max(2, Math.round(X.totals[i] / max * 64)) + "px"; c.title = money(X.totals[i]);
+      c.append(el("small", "", i === at ? money(X.totals[i] + (m === X.now ? X.extraMonthly || 0 : 0), false) : ""), bar, el("span", "", exMon(m)));
+      c.onclick = () => { EX_AT = i === at || m === X.now ? null : i; buzz && buzz(4); exDraw(); }; bars.append(c); });
     box.append(bars);
     for (const g of X.groups) {
       if (!g.rows.length && !(g.extra || []).length) continue;
-      const c = el("div", "spday"), h = el("div", "h"); h.append(el("span", "", g.name), el("b", "", money(g.thisMonth + (g.extraMonthly || 0), false))); c.append(h);
+      if (!isNow && !gAt(g)) continue;
+      const c = el("div", "spday"), h = el("div", "h"); h.append(el("span", "", g.name), el("b", "", money(gAt(g), false))); c.append(h);
       for (const r of g.rows) {
         const row = el("button", "spit"); row.type = "button";
-        row.append(el("span", "n", r.name), el("span", "v", money(r.thisMonth || 0, false)), el("span", "s", r.usual == null ? (r.pending ? "Pending" : "") : "Usually " + money(r.usual, false) + (r.pending ? " \u00b7 pending" : "")));
+        row.append(el("span", "n", r.name), el("span", "v", money(r.months[at] || 0, false)), el("span", "s", r.usual == null ? (r.pending ? "Pending" : "") : "Usually " + money(r.usual, false) + (r.pending ? " \u00b7 pending" : "")));
         const mo = el("div", "exmo x"); X.months.forEach((m, k) => { const d = el("div"); d.append(el("span", "", exMon(m)), document.createTextNode(r.months[k] ? money(r.months[k], false) : "\u2013")); mo.append(d); });
         row.append(mo); row.onclick = () => row.classList.toggle("open");
         c.append(row);
       }
-      for (const e of g.extra || []) { const row = el("div", "spit"); row.append(el("span", "n", e.name || "Unnamed"), el("span", "v", money(e.monthly, false)), el("span", "s", "A month \u00b7 paid elsewhere")); c.append(row); }
+      if (isNow) for (const e of g.extra || []) { const row = el("div", "spit"); row.append(el("span", "n", e.name || "Unnamed"), el("span", "v", money(e.monthly, false)), el("span", "s", "A month \u00b7 paid elsewhere")); c.append(row); }
       box.append(c);
     }
     if (!EX_EDIT) return;
@@ -4382,12 +4402,11 @@
     const top = el("div", "pdtop"); top.append(el("h1", "", "Savings")); box.append(top);
     // The lead: an aurora card with the total and what's next.
     const hero = el("section", "svhero"); hero.append(el("div", "svaur"));
-    const hn = el("div", "pjn"); hn.append(el("b", "", money(saved, false)), el("span", "", "saved toward goals")); hero.append(el("div", "mono pjk", "Savings"), hn);
+    const hn = el("div", "pjn"); hn.append(el("b", "", money(saved, false)), el("span", "", "toward goals")); hero.append(hn);
     if (next) { const gl = svGoalOf(next, all), nl = el("p", "svnext"); nl.append(el("i"), el("span", "", gl ? "Next up: " + next.name + " · " + money(Math.max(0, gl - next.balance), false) + " to go" : "Next up: " + next.name)); hero.append(nl); }
     const over = goals.filter((b) => { const gl = svGoalOf(b, all); return gl && b.balance > gl; });
     for (const b of over) hero.append(el("p", "mono svover", b.name + " is " + money(b.balance - svGoalOf(b, all)) + " over its goal" + (next && next !== b ? ", room for " + next.name : "")));
     const inv = all.filter((b) => b.kind !== "goal").reduce((a, b) => a + (b.balance || 0), 0);
-    if (inv) hero.append(el("p", "mono svinv", money(inv, false) + " more in retirement and investing"));
     box.append(hero);
     // One section per kind.
     for (const [kind, title, sub] of SV_KINDS) {
@@ -4702,7 +4721,7 @@
     const hero = el("div", "fhead"); hero.append(el("h1", "", "Settings"));
     const sv = el("p", "mono saved"); sv.id = "cfgsaved"; hero.append(sv); box.append(hero);
     // Cards
-    const [b1] = setBlock("Cards", "Name, APR, issuer, whose");
+    const [b1] = setBlock("Cards", "");
     const l1 = el("div", "slist");
     for (const cd of c.cards) {
       const r = el("div", "srow"); r.dataset.id = cd.id;
@@ -4717,7 +4736,7 @@
     const a1 = el("button", "sadd", "+ Add a card"); a1.onclick = () => { c.cards.push({ id: uid("c"), name: "", apr: null, issuer: "other", owner: "" }); cfgSave(); renderSettings(); };
     const carry = el("label", ""), cs = el("select", "full"); carry.append("When the cards can't all be paid, carry the rest on", cs);
     cs.append(new Option("No preference", "")); for (const cd of c.cards) cs.append(new Option(cd.name || "Card", cd.id)); cs.value = c.carry || ""; cs.onchange = () => { c.carry = cs.value || null; cfgSave(); };
-    b1.append(l1, a1, carry, el("div", "hintl", "Paying down: highest APR first, a card with no APR after the ones that have one, the carry card last. Leaving the most on a high-limit card keeps how much of each card you're using lower, but it costs the interest gap."));
+    b1.append(l1, a1, carry);
     box.append(b1);
     // Cash costs
     const [b2, s2] = setBlock("Cash costs", "");
@@ -4732,7 +4751,7 @@
     }
     sortable(l2, (ids) => { c.costs = ids.map((id) => c.costs.find((x) => x.id === id)).filter(Boolean); cfgSave(); });
     const a2 = el("button", "sadd", "+ Add a cash cost"); a2.onclick = () => { c.costs.push({ id: uid("k"), name: "", monthly: 0 }); cfgSave(); renderSettings(); };
-    b2.append(el("div", "hintl", "Monthly amounts. Each payday moves half to the holding account. Changing these only changes paydays from now on; finished ones keep what they used. When the cards can't all be paid, the safety net can cover the rest, then the costs marked skippable, in this order."), l2, a2); hold(); box.append(b2);
+    b2.append(l2, a2); hold(); box.append(b2);
     // Contractors
     const [b3] = setBlock("Contractors", "Paid from 3iM checking");
     const l3 = el("div", "slist");
@@ -4885,14 +4904,14 @@
     const saved = sum(cur, (r) => r.savings), paid = sum(cur, (r) => r.card_pay), stillOn = last(cur, (r) => r.short);
     // The short version: a few plain sentences, written from his numbers.
     const hero = el("section", "ihero"), glow = el("div", "iglow"); hero.append(glow);
-    const hk = el("div", "mono ik"); hk.append(el("i"), el("span", "", "The short version · " + cur.length + " payday" + (cur.length === 1 ? "" : "s"))); hero.append(hk);
+    const hk = el("div", "mono ik"); hk.append(el("i"), el("span", "", cur.length + " payday" + (cur.length === 1 ? "" : "s"))); hero.append(hk);
     const hn = el("div", "ihn"); hn.append(el("b", "", money(saved, false)), el("span", "", "saved")); hero.append(hn);
     const lines = [];
     lines.push(cnt("green") + " green, " + cnt("even") + " even, " + cnt("red") + " red.");
     lines.push(money(paid, false) + " went to the cards" + (stillOn > 0 ? ", and " + money(stillOn, false) + " was still on them after " + dlabel(cur[cur.length - 1].payday, { month: "short", day: "numeric" }) + "." : ", and they were clear after the last one."));
     if (run >= 2) lines.push(run + " paydays in a row without carrying a balance.");
     if (crng && prev.length) { const ps = sum(prev, (r) => r.savings); if (ps > 0.5) lines.push("Saving is " + (saved >= ps ? "up " : "down ") + Math.abs(Math.round(((saved - ps) / ps) * 100)) + "% compared with " + rlabel(crng) + "."); }
-    hero.append(el("p", "ihs", lines.join(" ")));
+    hero.append(el("p", "ihs", lines[0])); // (Dec 20) one line, not a paragraph
     const strip = el("div", "istrip"); cur.forEach((r) => { const d = el("i", toneOf(r.outcome)); d.title = dlabel(r.payday, { month: "short", day: "numeric" }) + ": " + (r.outcome === "save" ? "saved " + money(r.savings, false) : r.outcome === "clear" ? "even" : money(r.short, false) + " stayed on the cards"); strip.append(d); });
     hero.append(strip); box.append(hero);
     // Six numbers, each with its trend across these paydays and the comparison.
@@ -4900,8 +4919,8 @@
     const K = [
       { label: "Saved", v: saved, pv: crng ? sum(prev, (r) => r.savings) : null, up: true, vals: cur.map((r) => Number(r.savings) || 0), c: "var(--green)" },
       { label: "Paid to the cards", v: paid, pv: crng ? sum(prev, (r) => r.card_pay) : null, up: true, vals: cur.map((r) => Number(r.card_pay) || 0), c: "currentColor" },
-      { label: "Still on the cards", v: stillOn || 0, pv: crng && prev.length ? last(prev, (r) => r.short) : null, up: false, vals: cur.map((r) => Number(r.short) || 0), c: "#E74B25", sub: "After the last payday" },
-      { label: "Take-home", v: sum(cur, takeOf), pv: crng ? sum(prev, takeOf) : null, up: true, vals: cur.map(takeOf), c: "#819FD6", sub: "Yours, plus household pay after its tax" },
+      { label: "Still on the cards", v: stillOn || 0, pv: crng && prev.length ? last(prev, (r) => r.short) : null, up: false, vals: cur.map((r) => Number(r.short) || 0), c: "#E74B25" },
+      { label: "Take-home", v: sum(cur, takeOf), pv: crng ? sum(prev, takeOf) : null, up: true, vals: cur.map(takeOf), c: "#819FD6" },
       { label: "Set aside for taxes", v: sum(cur, taxOf), pv: crng ? sum(prev, taxOf) : null, up: true, vals: cur.map(taxOf), c: "#FF8246", sub: q.label + " estimate: " + money(q.sum * FED_SHARE, false) + " federal, " + money(q.sum * (1 - FED_SHARE), false) + " state" },
       { label: "3iM net", v: sum(cur, (r) => r.net), pv: crng ? sum(prev, (r) => r.net) : null, up: true, vals: cur.map((r) => Number(r.net) || 0), c: "currentColor" }];
     const kp = el("div", "ikpis");
@@ -5070,7 +5089,7 @@
   }
   const buGo = (id) => { BU.room = id; buDraw(); scrollTo(0, 0); };
   function buHead(box, title, k, withAs) {
-    const h = el("div", "buh"), l = el("div"); l.append(el("div", "k", k), el("h1", "", title)); h.append(l);
+    const h = el("div", "buh"), l = el("div"); if (k && /drag/i.test(k)) l.append(el("div", "k", k)); l.append(el("h1", "", title)); h.append(l);
     if (withAs && !(ME && ME.id === "sam")) { const as = el("button", "buas" + (BU.who === "sam" ? " sam" : "")); as.append(el("i"), el("span", "", "As " + BU_WHO[BU.who])); as.onclick = () => { BU.who = BU.who === "zach" ? "sam" : "zach"; buDraw(); }; h.append(as); }
     box.append(h);
   }
@@ -5597,7 +5616,7 @@
     const pk = el("div", "rmpeek");
     for (const m of (r.recent || []).slice(0, 2).reverse()) { const ln = el("div", "rml"); ln.append(tmAvatar(who2(m.who)), el("span", "", deskPlain(m.text) || (m.files || []).map((x) => x.name).join(", "))); pk.append(ln); }
     if (!(r.recent || []).length) pk.append(el("div", "rml quiet", r.error ? r.error : "Quiet."));
-    c.append(top, el("span", "rmb", r.blurb), rmFaces(r), pk);
+    c.append(top, rmFaces(r), pk);
     return c;
   }
   function buRoomsLive(box) {
@@ -6244,7 +6263,7 @@
   }
   function clList(D) {
     const box = $("clmain"); box.innerHTML = "";
-    const top = el("div", "pdtop"); top.append(el("h1", "", "Clients"), el("span", "mono", D.clients.length + " clients")); box.append(top);
+    const top = el("div", "pdtop"); top.append(el("h1", "", "Clients")); box.append(top);
     const list = el("div", "cllist");
     let grp = null;
     const rows = [...D.clients].sort((x, y) => (x.owner === "sam") - (y.owner === "sam"));
