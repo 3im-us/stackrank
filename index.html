@@ -5534,7 +5534,9 @@
   function buRoomLive(box, id) {
     const r = rmById(id) || { id, name: (RM_META[id] || [id])[0], blurb: "", bots: [], people: [] };
     const h = el("div", "burh"), back = el("button", "back", "\u2190"); back.setAttribute("aria-label", "Back"); back.onclick = () => { RM = null; clearTimeout(rmT); lvStop(); rpSet(null); BU.room = null; buDraw(); };
-    const tt = el("div", "tt"), sub = el("div", "sub", r.blurb); tt.append(el("b", "", r.name), sub); h.append(back, tt, rmFaces(r)); box.append(h);
+    const tt = el("div", "tt"), sub = el("div", "sub", r.blurb); tt.append(el("b", "", r.name), sub); const fc = rmFaces(r); h.append(back, tt, fc); box.append(h);
+    // Zach manages any room (app spec 4): tap the faces for who's in it and its notifications.
+    if ((!ME || ME.id === "zach") && !VIEW_AS && id !== "approvals") { fc.setAttribute("role", "button"); fc.title = "Who's in this room"; fc.style.cursor = "pointer"; fc.onclick = () => rmMembers(id, box, h); }
     // Zach can change any room's description (Dec 18): tap it.
     if (!ME || ME.id === "zach") { sub.classList.add("edsub"); sub.setAttribute("role", "button"); sub.title = "Change the description"; sub.onclick = () => rmBlurbEdit(id); }
     const ms = el("div", "bms"); ms.id = "rmlog"; box.append(ms);
@@ -5547,6 +5549,26 @@
     }
     rmLoad(id).then((j) => { if (!RM || RM.id !== id) return; RM.msgs = j.messages; RM.busy = j.busy; store.set("bureau.room." + id, j.messages.slice(-40)); rmDraw(true); rmTick(); })
       .catch((e) => { if (RM && RM.id === id && !RM.msgs.length) { ms.innerHTML = ""; ms.append(el("div", "clear", e.message)); } rmTick(); });
+  }
+  function rmMembers(id, box, h) {
+    const r = rmById(id); if (!r) return; const old = $("rmmem"); if (old) return old.remove();
+    const sh = el("div", "pinbox"); sh.id = "rmmem"; sh.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px";
+    const sam = { v: (r.people || []).includes("sam") }, bots = new Set(r.bots || []);
+    const chip = (label, on, flip) => { const b = el("button", "did" + (on() ? " sure" : ""), label); b.type = "button"; b.onclick = () => { flip(); b.classList.toggle("sure", on()); }; return b; };
+    sh.append(el("span", "mono", "In this room:"), chip("Sam", () => sam.v, () => { sam.v = !sam.v; }));
+    for (const [bid, nm] of [["sol", "Sol"], ["teller", "Teller"], ["dex", "Dex"], ["thursday", "Thursday"]]) sh.append(chip(nm, () => bots.has(bid), () => { bots.has(bid) ? bots.delete(bid) : bots.add(bid); }));
+    const save = el("button", "did sure", "Save"), nf = el("button", "did", "Notifications"); save.type = nf.type = "button";
+    nf.onclick = () => nfOpen();
+    save.onclick = async () => {
+      if (!bots.size) return toast("Keep at least one bot in the room.");
+      save.disabled = true; save.textContent = "Saving...";
+      try {
+        if (!demo) { const res = await fetch(API + "?rooms=1&" + AUTH, { method: "POST", body: JSON.stringify({ id, members: { sam: sam.v, bots: [...bots] } }) }); const j = await res.json().catch(() => ({})); if (!res.ok) throw new Error(j.error || "That didn't save."); r.people = j.people || r.people; r.bots = j.bots || r.bots; }
+        else { r.people = sam.v ? ["zach", "sam"] : ["zach"]; r.bots = [...bots]; }
+        sh.remove(); const nfc = rmFaces(r); nfc.onclick = () => rmMembers(id, box, h); nfc.setAttribute("role", "button"); nfc.style.cursor = "pointer"; h.lastChild.replaceWith(nfc); toast("Saved.");
+      } catch (e) { save.disabled = false; save.textContent = "Save"; toast(e.message); }
+    };
+    sh.append(save, nf); h.after(sh);
   }
   function rmBlurbEdit(id) {
     const r = rmById(id) || { blurb: "" };
