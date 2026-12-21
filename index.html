@@ -1251,10 +1251,16 @@
   .viewas button { color: #fff; font: inherit; text-decoration: underline; }
   /* Sam's pay. */
   #sp.on { display: grid; gap: 10px; align-content: start; }
-  .spday { padding: 16px; border-radius: 20px; background: var(--white); display: grid; gap: 10px; } .spday .h { display: flex; justify-content: space-between; align-items: baseline; }
-  .spday .h b { font-size: 26px; font-weight: 500; } .spday .h span { font-size: 13px; opacity: .6; }
-  .spit { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding-top: 10px; border-top: 1px solid rgba(var(--ink-rgb),.08); }
-  .spit .n { font-size: 15px; } .spit .v { font-size: 15px; text-align: right; } .spit .s { font-size: 12px; opacity: .55; grid-column: 1 / -1; }
+  #spmain { display: grid; gap: 12px; }
+  .sphero { display: grid; gap: 4px; padding: 22px 22px 20px; border-radius: 26px; background: var(--white); }
+  .sphero .mono { font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; opacity: .55; } .sphero b { font-size: 52px; font-weight: 500; letter-spacing: -.03em; line-height: 1.05; }
+  .spday { padding: 6px 18px; border-radius: 22px; background: var(--white); display: grid; }
+  .spday .h { display: flex; justify-content: space-between; align-items: baseline; padding: 12px 0 6px; } .spday .h b { font-size: 20px; font-weight: 500; } .spday .h span { font-size: 14px; opacity: .6; }
+  .spday > .s { padding: 12px 0; font-size: 14px; opacity: .55; }
+  .spit { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 12px 0; border: 0; border-top: 1px solid rgba(var(--ink-rgb),.07); background: none; color: inherit; font: inherit; text-align: left; }
+  .spday > .spit:first-child { border-top: 0; }
+  .spit .n { font-size: 16px; } .spit .v { font-size: 16px; text-align: right; } .spit .s { font-size: 12.5px; opacity: .5; grid-column: 1 / -1; }
+  .spit .x { display: none; font-size: 12.5px; opacity: .7; grid-column: 1 / -1; padding-top: 4px; } .spit.open .x { display: block; }
   .samgo { justify-self: start; padding: 12px 18px; border-radius: 99px; background: var(--ink); color: var(--fog); font-size: 15px; }
   /* 3iM Expenses (Zach only). */
   #ex.on { display: grid; gap: 10px; align-content: start; }
@@ -1311,6 +1317,15 @@
   #map .mact .mtools, #map .mact .mrow { display: flex; gap: 8px; } #map .mact .mtools .tool, #map .mact .mrow .tool { flex: 1; }
   #map .mact .cta { border-radius: 16px; }
   #map .hint { white-space: normal; text-align: center; width: max-content; max-width: calc(100% - 40px); border-radius: 12px; bottom: calc(env(safe-area-inset-bottom) + 96px) !important; }
+
+  /* ONE BUTTON FOR THE REST (Dec 20, the home screen as the model): a screen shows its one main thing; everything else
+     is behind a quiet three-dot circle at the top right that opens a sheet of plain choices. */
+  .nfp.nfq { font-size: 12.5px; opacity: .5; padding: 4px 2px 0; }
+  .more { text-decoration: none !important; width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--white); color: var(--ink); font-size: 14px; letter-spacing: 1px; flex: 0 0 auto; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
+  .fnav .more { margin-left: auto; }
+  .msheet { display: grid; gap: 8px; width: min(420px, 100%); }
+  .msheet button { border: 0; border-radius: 16px; background: var(--white); color: var(--ink); padding: 16px 18px; font: inherit; font-size: 16px; text-align: left; }
+  .msheet button.on { opacity: .45; pointer-events: none; } .msheet button.warn { color: var(--orange); }
 </style>
 </head>
 <body>
@@ -1480,7 +1495,7 @@
   const qs = new URLSearchParams(location.search), demo = qs.has("demo");
   let token = qs.get("t");
   const $ = (id) => document.getElementById(id);
-  const show = (id) => { document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("on", s.id === id)); document.body.classList.toggle("wide", id === "map"); document.body.classList.toggle("bu-dock", id === "bu" && !!BU && !BU.room); document.body.classList.toggle("fin", /^(payday|paydone|insights|paysettings|home|ranks|load|proj|sav|cl|sol|bu|todo|bl|ap|signin)$/.test(id)); document.body.classList.toggle("fab", !!(ME && ME.id === "zach") && !/^(load|sol|intro|rank|result|sent|signin)$/.test(id)); try { fabPlace(); } catch {} if (id !== "map" && document.body.classList.contains("full")) $("zfull").click(); window.scrollTo(0, 0); };
+  const show = (id) => { document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("on", s.id === id)); document.body.classList.toggle("wide", id === "map"); document.body.classList.toggle("bu-dock", id === "bu" && !!BU && !BU.room); document.body.classList.toggle("fin", /^(payday|paydone|insights|paysettings|home|ranks|load|proj|sav|cl|sol|bu|todo|bl|ap|signin|sp|ex|nf)$/.test(id)); document.body.classList.toggle("fab", !!(ME && ME.id === "zach") && !/^(load|sol|intro|rank|result|sent|signin)$/.test(id)); try { fabPlace(); } catch {} if (id !== "map" && document.body.classList.contains("full")) $("zfull").click(); window.scrollTo(0, 0); };
   const pad = (n) => String(n).padStart(2, "0");
   const store = { get: (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 
@@ -1858,6 +1873,12 @@
   $("hreset").onclick = () => { const b = $("hreset"); if (b.textContent !== "Sure?") { b.textContent = "Sure?"; setTimeout(() => { b.textContent = "Reset"; }, 3000); return; } hlSave({ secs: HDEF.map(([id, name]) => ({ id, name, items: [] })), hidden: [], names: {} }); hDraw(); hEdit(true); };
   // One small card for everything that asks him something here: a tile's choices, a new name, a folder's tiles.
   const hSheetClose = () => document.querySelectorAll(".hsheet").forEach((x) => x.remove());
+  /** A three-dot circle that opens a sheet of choices: [{ label, run, on?, warn? }] (on = where he is now). */
+  function moreBtn(items) {
+    const b = el("button", "more", "\u00b7\u00b7\u00b7"); b.type = "button"; b.setAttribute("aria-label", "More");
+    b.onclick = () => hSheet((c) => { const m = el("div", "msheet"); for (const it of (typeof items === "function" ? items() : items)) { const x = el("button", (it.on ? "on" : "") + (it.warn ? " warn" : ""), it.label); x.type = "button"; x.onclick = () => { hSheetClose(); it.run(); }; m.append(x); } c.append(m); });
+    return b;
+  }
   function hSheet(build) { hSheetClose(); const o = el("div", "hsheet" + (HO.edit ? " hedit" : "")), c = el("div", "hcard"); o.append(c); const born = Date.now(); o.addEventListener("click", (e) => { if (e.target === o && Date.now() - born > 450) hSheetClose(); }); build(c); document.body.append(o); return c; }
   const hFind = (L, id) => { for (const s of L.secs) for (const it of s.items) { if (it === id) return { s, it }; if (typeof it !== "string") { if (it.f === id) return { s, it }; if (it.items.includes(id)) return { s, it: id, folder: it }; } } return null; };
   function hRename(title, now, was, save, max) {
@@ -2046,7 +2067,7 @@
   let TOUR_READY = false;
   function tour(force) {
     if (!ME || ME.id !== "sam" || $("tour")) return;
-    if (!force && (pstore.get("tour") || store.get("bureau.tour." + ME.id) || VIEW_AS)) return;
+    if (!force && (pstore.get("tour") || store.get("bureau.tour." + ME.id) || VIEW_AS || demo)) return;
     let i = 0; const wrap = el("div"); wrap.id = "tour"; document.body.append(wrap);
     const end = () => { wrap.remove(); document.querySelectorAll(".htile.tourhi").forEach((b) => b.classList.remove("tourhi")); if (!VIEW_AS) { pstore.set("tour", { done: true }); store.set("bureau.tour." + ME.id, 1); } };
     const draw = () => {
@@ -2132,7 +2153,7 @@
     const H = HD || { total: 0, scopes: [] };
     $("hcount").textContent = pad(H.total) + " open tasks"; $("rankerr").textContent = "";
     const box = $("scopes"); box.innerHTML = "";
-    for (const sc of [{ name: "all", label: "Everything", count: H.total }, ...H.scopes.map((x) => ({ ...x, label: x.name }))]) {
+    for (const sc of [{ name: "all", label: "Everything", count: H.total }, ...(H.scopes || []).map((x) => ({ ...x, label: x.name }))]) {
       const b = document.createElement("button"); b.className = "scope"; b.disabled = sc.count < 3;
       const a = document.createElement("span"); a.textContent = sc.label;
       const going = (H.resume || []).find((x) => String(x.scope).toLowerCase() === sc.name.toLowerCase() && !!x.full === fullRank);
@@ -3177,16 +3198,16 @@
     return paydayOpen();
   }
   // The way around: back to 3iM on the left, and a switcher between Pay Day, Insights and Settings.
+  let PD_TOOLS = [];
+  const pdTools = () => PD_TOOLS;
   function finTabs(cur) {
     document.querySelectorAll("#payday .ftabs, #paydone .ftabs, #insights .ftabs, #paysettings .ftabs").forEach((t) => {
       t.innerHTML = "";
       const hm = el("button", "home", "3iM"); hm.setAttribute("aria-label", "Back to 3iM");
       hm.onclick = () => { history.replaceState(null, "", location.pathname + location.search); home(); };
-      const seg = el("div", "seg");
-      for (const [id, label] of [["payday", "Pay Day"], ["insights", "Insights"], ["paysettings", "Settings"]]) {
-        const b = el("button", id === cur ? "on" : "", label); b.onclick = () => finOpen(id); seg.appendChild(b);
-      }
-      t.append(hm, seg);
+      const items = () => [...[["payday", "Pay Day"], ["insights", "Insights"], ["paysettings", "Settings"]].map(([id, label]) => ({ label, on: id === cur, run: () => finOpen(id) })),
+        ...(cur === "payday" && typeof pdTools === "function" ? pdTools() : [])];
+      t.append(hm, moreBtn(items));
     });
   }
   function finRows(f) {
@@ -3275,7 +3296,7 @@
     const rs = el("button", "", "Start over");
     rs.onclick = () => { const was = { PI: structuredClone(PI), PC: { ...PC } }; PI = {}; PC = {}; pdAt = null; pdPersist(); renderPayday();
       undoToast("Cleared this payday", () => { PI = was.PI; PC = was.PC; pdPersist(); renderPayday(); }); };
-    links.append(eb, rs); main.append(links);
+    PD_TOOLS = [{ label: "Edit steps", run: () => eb.onclick() }, { label: "Start over", warn: true, run: () => rs.onclick() }];
     renderMath(m);
     if (f && matchMedia("(pointer: fine)").matches) setTimeout(() => { const i = main.querySelector(".focus .money input"); if (i && !i.value) i.focus({ preventScroll: true }); }, 80);
   }
@@ -4027,19 +4048,31 @@
     let P;
     if (demo) P = SP_DEMO;
     else { try { const r = await withLoader(fetch(API + "?mypay=1&" + AUTH)); P = await r.json(); if (!r.ok || !P.paydays) throw new Error(P.error); } catch (e) { return toast((e && e.message) || "Couldn't load your pay."); } }
+    // My pay, cleaned up (Zach, Dec 20: "I hate the my pay screen for Sam"; the home screen is the model): the next
+    // payday big, then each payday as one quiet card. A card lists his clients with his amount and one short status;
+    // what the client pays and Zach's cut on it show when he taps the client.
     const box = $("spmain"); box.innerHTML = ""; box.append(el("h1", "nfh", "My pay"));
     const day = (d) => new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
-    for (const p of P.paydays) {
-      const c = el("div", "spday"), h = el("div", "h"); h.append(el("b", "", money(p.total, false)), el("span", "", "Payday " + day(p.payday))); c.append(h);
-      if (!p.items.length) c.append(el("span", "s", "Nothing expected from your clients in this one yet."));
+    const short = (d) => new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+    const [next, ...later] = P.paydays;
+    if (!next) { box.append(el("p", "nfp", "Nothing expected yet.")); show("sp"); return; }
+    const hero = el("div", "sphero"); hero.append(el("span", "mono", "Next payday \u00b7 " + day(next.payday)), el("b", "", money(next.total, false)));
+    box.append(hero);
+    const card = (p, first) => {
+      const c = el("div", "spday");
+      if (!first) { const h = el("div", "h"); h.append(el("span", "", day(p.payday)), el("b", "", money(p.total, false))); c.append(h); }
+      if (!p.items.length) c.append(el("span", "s", "Nothing expected yet."));
       for (const i of p.items) {
-        const r = el("div", "spit"); r.append(el("span", "n", i.client), el("span", "v", money(i.sam)),
-          el("span", "s", `${SP_STATUS[i.status] || i.status}, lands ${day(i.lands)}. They pay ${money(i.pays)}; Zach's cut ${money(i.zach)}${i.note ? ". " + i.note : ""}`));
+        const r = el("button", "spit"); r.type = "button";
+        r.append(el("span", "n", i.client), el("span", "v", money(i.sam, false)), el("span", "s", (SP_STATUS[i.status] || i.status) + " \u00b7 lands " + short(i.lands)));
+        const more = el("span", "x", "They pay " + money(i.pays, false) + " \u00b7 Zach's cut " + money(i.zach, false) + (i.note ? " \u00b7 " + i.note : ""));
+        r.append(more); r.onclick = () => r.classList.toggle("open");
         c.append(r);
       }
-      box.append(c);
-    }
-    box.append(el("p", "nfp", "From Teller's numbers: what's invoiced, what's expected, and when each client usually pays. A late payment moves to the next payday."));
+      return c;
+    };
+    box.append(card(next, true));
+    for (const p of later) box.append(card(p, false));
     show("sp");
   }
   $("spback").onclick = () => home();
@@ -4080,7 +4113,7 @@
     const max = Math.max(1, ...X.totals), bars = el("div", "exbars");
     X.months.forEach((m, i) => { const c = el("div", "exbar" + (m === X.now ? " now" : "") + (m === X.partial ? " part" : "")); const bar = el("i"); bar.style.height = Math.max(2, Math.round(X.totals[i] / max * 60)) + "px"; c.title = money(X.totals[i]); c.append(bar, el("span", "", exMon(m))); bars.append(c); });
     box.append(bars);
-    box.append(el("p", "nfp", "Every bill on 3iM Checking and the 3iM card. Transfers, paying the card and contractor Zelles aren't counted." + (X.partial ? " The bank feed starts partway through " + exMon(X.partial) + ", so that month is short." : "") + " Tap a line to see it by month."));
+    // (Dec 20: no explainer paragraph; what's counted lives in the SCHEMATIC, not on the screen.)
     for (const g of X.groups) {
       const h = el("div", "exg"); h.append(el("span", "mono", g.name === "AI" ? "AI" : g.name.toUpperCase()), el("b", "", money(g.thisMonth + (g.extraMonthly || 0), false) + " this month")); box.append(h);
       for (const r of g.rows) {
@@ -4097,7 +4130,7 @@
         box.append(row);
       }
     }
-    box.append(el("div", "mono nfg", "Paid elsewhere"), el("p", "nfp", "Bills that don't go through 3iM Checking or the 3iM card. Added to the group you pick."));
+    box.append(el("div", "mono nfg", "Paid elsewhere"));
     const ex = X.groups.flatMap((g) => g.extra || []);
     const save = async () => {
       const list = ex.map((e) => ({ ...e }));
@@ -4139,7 +4172,7 @@
     const box = $("nfmain"); box.innerHTML = "";
     box.append(el("h1", "nfh", "Notifications"));
     if (pushCan() && !PUSH_ON) { const on = el("button", "pill hot nfon", "Turn on notifications for this phone"); on.onclick = () => pushOn(); box.append(on); }
-    box.append(el("p", "nfp", "What reaches your phone, and when. Anything you turn off is still in the app."));
+    // (Dec 20: no explainer paragraph.)
     const SAY = { on: "Any time", work: "Work hours", off: "Off" };
     let grp = "";
     for (const k of NF.kinds) {
@@ -4157,8 +4190,7 @@
       }
       row.dataset.kind = k.kind; row.append(el("span", "nfl", k.label), seg); box.append(row);
     }
-    box.append(el("div", "mono nfg", "Quiet hours"),
-      el("p", "nfp", "Outside your work hours (and on weekends, holidays and days off) a DM waits until your next workday starts, and only what you set to Any time reaches you. Your hours come from your schedule with Sol: tell her when they change."));
+    box.append(el("p", "nfp nfq", "Work hours means your hours. Outside them, only Any time reaches your phone."));
   }
   $("nfback").onclick = () => { history.replaceState(null, "", location.pathname + location.search); home(); };
   async function pushOn() {
