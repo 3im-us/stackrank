@@ -1894,6 +1894,12 @@
   $("hreset").onclick = () => { const b = $("hreset"); if (b.textContent !== "Sure?") { b.textContent = "Sure?"; setTimeout(() => { b.textContent = "Reset"; }, 3000); return; } hlSave({ secs: HDEF.map(([id, name]) => ({ id, name, items: [] })), hidden: [], names: {} }); hDraw(); hEdit(true); };
   // One small card for everything that asks him something here: a tile's choices, a new name, a folder's tiles.
   const hSheetClose = () => document.querySelectorAll(".hsheet").forEach((x) => x.remove());
+  /** A small "?" that opens a plain explanation (Zach, Dec 21: explanations on tap, not on the screen). */
+  function qBtn(title, paras, label) {
+    const q = el("button", "spq", "?"); q.type = "button"; q.setAttribute("aria-label", label || title);
+    q.onclick = (e) => { e.stopPropagation(); hSheet((c) => { const m = el("div", "spexp"); m.append(el("h3", "", title), ...paras.map((t) => el("p", "", t))); c.append(m); }); };
+    return q;
+  }
   /** A three-dot circle that opens a sheet of choices: [{ label, run, on?, warn? }] (on = where he is now). */
   function moreBtn(items) {
     const b = el("button", "more", "\u00b7\u00b7\u00b7"); b.type = "button"; b.setAttribute("aria-label", "More");
@@ -4105,14 +4111,11 @@
       }
       box.append(c);
       // How commissions are estimated (Zach, Dec 21): a ? that opens a plain explanation (Teller's rule, trask/commission.ts).
-      const note = el("p", "spnote"), q = el("button", "spq", "?"); q.type = "button"; q.setAttribute("aria-label", "How commissions are estimated");
-      note.append("Projections from each client's retainer and estimated commission. ", q);
-      q.onclick = () => hSheet((c) => { const m = el("div", "spexp");
-        m.append(el("h3", "", "How commissions are estimated"),
-          el("p", "", "Each morning Teller takes what the client has spent on ads so far this billing cycle, then adds a typical day for every day left until their next renewal."),
-          el("p", "", "A typical day is the middle of their last two weeks of spend, so one big sale day or a slow day doesn't throw the whole month off."),
-          el("p", "", "That projected spend times the client's commission rate is the estimate. When Teller sends the real invoice, the real number replaces it."));
-        c.append(m); });
+      const note = el("p", "spnote");
+      note.append("Projections from each client's retainer and estimated commission. ", qBtn("How commissions are estimated", [
+        "Each morning Teller takes what the client has spent on ads so far this billing cycle, then adds a typical day for every day left until their next renewal.",
+        "A typical day is the middle of their last two weeks of spend, so one big sale day or a slow day doesn't throw the whole month off.",
+        "That projected spend times the client's commission rate is the estimate. When Teller sends the real invoice, the real number replaces it."]));
       box.append(note);
       return;
     }
@@ -4175,7 +4178,14 @@
     box.append(el("h1", "nfh", "Expenses"));
     const hero = el("div", "sphero");
     hero.append(el("span", "mono", isNow ? "This month so far" : monthName(X.months[at])), el("b", "", money(isNow ? X.thisMonth + (X.extraMonthly || 0) : X.totals[at], false)));
-    if (X.typical) hero.append(el("span", "exty", "Typical month " + money(X.typical.amount, false)));
+    const ty = el("span", "exty"); if (X.typical) ty.append("Typical month " + money(X.typical.amount, false) + " ");
+    ty.append(qBtn("What's in Expenses", [
+      "Every bill paid from 3iM Checking or the 3iM card, from the bank feed, checked through the day. Transfers between accounts, paying off the card and contractor payouts aren't bills, so they aren't counted.",
+      "Each bill is put in a group (AI, Software, People, Fees, Other). \"Usually\" is what that bill has averaged in recent months.",
+      X.typical ? "The typical month is QuickBooks' average of " + X.typical.months.map(exMon).join(", ") + ", the same number as the Totals tab on the 3iM Clients sheet." : "The typical month comes from QuickBooks once Teller saves it on his morning run.",
+      "Bills paid from somewhere else (a personal card, say) aren't in the bank feed, so you add them from the three dots and they count every month." + (X.partial ? " The bank feed starts partway through " + exMon(X.partial) + ", so that month is short." : ""),
+      "Tap a month's bar to see that month, and a bill to see it month by month."], "What's in Expenses"));
+    hero.append(ty);
     box.append(hero);
     const max = Math.max(1, ...X.totals), bars = el("div", "exbars");
     X.months.forEach((m, i) => { const c = el("button", "exbar" + (i === at ? " now" : "") + (m === X.partial ? " part" : "")); c.type = "button"; const bar = el("i"); bar.style.height = Math.max(2, Math.round(X.totals[i] / max * 64)) + "px"; c.title = money(X.totals[i]);
