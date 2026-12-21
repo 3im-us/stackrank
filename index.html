@@ -1555,7 +1555,7 @@
     el.querySelector(".who").textContent = it.client || "3iM";
     el.querySelector("h2").textContent = it.title;
     el.querySelector(".foot").innerHTML = "";
-    for (const t of [hm(minsOf(it)), it.when ? "On " + it.when : "", it.deadline ? "Due " + it.deadline : "", it.someday ? "Nice to have" : ""].filter(Boolean)) { const s = document.createElement("span"); s.textContent = t; el.querySelector(".foot").appendChild(s); }
+    for (const t of [S.who === "build" ? it.what : hm(minsOf(it)), it.when ? "On " + it.when : "", it.deadline ? "Due " + it.deadline : "", it.someday ? "Nice to have" : ""].filter(Boolean)) { const s = document.createElement("span"); s.textContent = t; el.querySelector(".foot").appendChild(s); }
   }
 
   function render() {
@@ -1676,7 +1676,7 @@
       di.onchange = () => { if (di.value === (it.due || "")) delete dues[id]; else dues[id] = di.value; save(); renderResult(); };
       due.appendChild(di);
       if (cur) { const x = document.createElement("button"); x.type = "button"; x.textContent = "×"; x.setAttribute("aria-label", "Clear due date"); x.onclick = (e) => { e.preventDefault(); if (it.due) dues[id] = ""; else delete dues[id]; save(); renderResult(); }; due.appendChild(x); }
-      if (it.ev) ctl.append(sel); else ctl.append(sel, due, pn, rn, dn); t.appendChild(ctl);
+      if (S.who === "build") { /* the build list: order only */ } else if (it.ev) ctl.append(sel); else ctl.append(sel, due, pn, rn, dn); t.appendChild(ctl);
       const mv = document.createElement("div"); mv.className = "mv";
       for (const d of [-1, 1]) { const b = document.createElement("button"); b.textContent = d < 0 ? "↑" : "↓"; b.setAttribute("aria-label", d < 0 ? "Move up" : "Move down");
         const j = vis[k + d]; b.disabled = j === undefined; // swaps with the next row he can see
@@ -1684,7 +1684,7 @@
       row.append(n, t, mv); list.appendChild(row);
     });
     $("sendn").textContent = pad(order.length) + " tasks";
-    $("total").textContent = hm(order.reduce((a, x) => a + minsOf(m.get(x)), 0)) + " of work";
+    $("total").textContent = S.who === "build" ? order.length + " things to build" : hm(order.reduce((a, x) => a + minsOf(m.get(x)), 0)) + " of work";
     $("senderr").textContent = "";
     show("result");
     if (keepY !== null) window.scrollTo(0, keepY);
@@ -1699,6 +1699,7 @@
         const j = await r.json().catch(() => ({}));
         if (!r.ok && r.status !== 409) throw new Error(j.error || "It didn't send. Try again.");
       }
+      if (S.who === "build") return sent("Sent to Carth.", "Your order is saved. The build list follows it from here, first to last.");
       sent("Sent to Sol.", demo ? "This was a demo, so nothing was sent or moved." : SENT);
     } catch (e) { $("senderr").textContent = e.message || "It didn't send. Try again."; }
     $("send").disabled = false;
@@ -1722,7 +1723,7 @@
       if (!r.ok || !S || !S.items) return fail("This link is done.", (S && S.error) || "Ask Sol for a fresh one");
     }
     const all = S.scope === "all";
-    $("scope").textContent = (all ? "All work" : S.scope) + (S.full ? " \u00b7 Full re-rank" : "");
+    $("scope").textContent = S.who === "build" ? "THE BUILD LIST" : (all ? "All work" : S.scope) + (S.full ? " \u00b7 Full re-rank" : "");
     if (S.status !== "open" && key && !demo) { token = null; history.replaceState(null, "", location.pathname); return home(); }
     if (S.status !== "open") { order = S.order; return sent("Already sent.", "This one was already sent. Start a fresh stack rank if things changed."); }
     const saved = store.get("sr:" + token) || {}, local = saved.picks || [];
@@ -1731,7 +1732,7 @@
     const n = live().length;
     $("count").textContent = pad(n) + " tasks";
     const soon = S.scope === "Next 3 days";
-    $("headline").textContent = all ? "Everything on your plate. What goes first?" : soon ? "Everything on your next three days, every calendar. What goes first?" : "Every " + S.scope + " task. What goes first?";
+    $("headline").textContent = S.who === "build" ? "Everything left to build for THE BUREAU. What goes first?" : all ? "Everything on your plate. What goes first?" : soon ? "Everything on your next three days, every calendar. What goes first?" : "Every " + S.scope + " task. What goes first?";
     $("lede").textContent = "Two tasks at a time. Tap the one that should come first. Sol starts from the RUBRIC's order, so the more you agree with it, the fewer picks it takes.";
     $("start").firstElementChild.textContent = picks.length ? "Pick up where you left off" : "Start";
     $("est").textContent = picks.length ? picks.length + " picks in" : n - 1 + " to " + worst(n) + " picks";
@@ -2021,9 +2022,9 @@
   let TOUR_READY = false;
   function tour(force) {
     if (!ME || ME.id !== "sam" || $("tour")) return;
-    if (!force && (pstore.get("tour") || VIEW_AS)) return;
+    if (!force && (pstore.get("tour") || store.get("bureau.tour." + ME.id) || VIEW_AS)) return;
     let i = 0; const wrap = el("div"); wrap.id = "tour"; document.body.append(wrap);
-    const end = () => { wrap.remove(); document.querySelectorAll(".htile.tourhi").forEach((b) => b.classList.remove("tourhi")); if (!VIEW_AS) pstore.set("tour", { done: true }); };
+    const end = () => { wrap.remove(); document.querySelectorAll(".htile.tourhi").forEach((b) => b.classList.remove("tourhi")); if (!VIEW_AS) { pstore.set("tour", { done: true }); store.set("bureau.tour." + ME.id, 1); } };
     const draw = () => {
       const T = TOUR[i]; wrap.innerHTML = ""; document.querySelectorAll(".htile.tourhi").forEach((b) => b.classList.remove("tourhi"));
       const tile = T.tile && [...document.querySelectorAll("#hgrid .htile")].find((b) => new RegExp("^\\s*" + T.tile).test(b.textContent) || b.textContent.includes(T.tile));
