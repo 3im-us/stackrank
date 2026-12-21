@@ -634,7 +634,13 @@
   .clhead .clsub { display: flex; flex-wrap: wrap; gap: 6px; font-family: var(--mono); font-size: 9.5px; }
   .clspark { width: 100%; height: 70px; display: block; }
   .cllinks { display: flex; flex-wrap: wrap; gap: 8px; } .cllinks a { font-family: var(--mono); font-size: 10px; padding: 9px 13px; border-radius: 99px; background: var(--white); color: inherit; text-decoration: none; }
-  .clbrief { font-size: 14px; line-height: 1.5; white-space: pre-wrap; opacity: .8; max-height: 320px; overflow: auto; padding: 8px 0; }
+  .clbrief { font-size: 14px; line-height: 1.5; white-space: pre-wrap; opacity: .8; padding: 6px 0 8px; overflow-wrap: anywhere; } .clbrief.cltop { opacity: .55; font-size: 12.5px; }
+  .pjln > .clsec, .pjln > .clbrief, .pjln > .clnote { grid-column: 1 / -1; display: block; }
+  .clsec { border-top: 1px solid rgba(var(--ink-rgb),.07); padding: 2px 0; } .clsec > summary { list-style: none; cursor: pointer; font-weight: 500; font-size: 15px; padding: 11px 0; display: flex; justify-content: space-between; align-items: center; }
+  .clsec > summary::-webkit-details-marker { display: none; } .clsec > summary::after { content: "+"; font-family: var(--mono); opacity: .45; } .clsec[open] > summary::after { content: "\2212"; }
+  .clnote { font: inherit; font-family: var(--mono); font-size: 10px; border: 0; border-radius: 99px; padding: 9px 13px; margin: 2px 0 10px; background: var(--fog); color: inherit; cursor: pointer; justify-self: start; width: max-content; }
+  .clta { font: inherit; font-size: 16px; line-height: 1.45; border: 0; outline: 0; border-radius: 16px; padding: 14px 16px; background: var(--fog); color: var(--ink); min-height: 180px; max-height: 50dvh; resize: none; width: 100%; box-sizing: border-box; }
+  .clkinds { display: flex; flex-wrap: wrap; gap: 6px; }
   .pjln .clwrap .nm { white-space: normal; }
   /* Take-home on average. */
   .pjpay { background: var(--white); border-radius: 26px; padding: 18px 20px; display: grid; gap: 14px; animation: rise .55s .05s cubic-bezier(.2,.85,.2,1) both; }
@@ -6510,7 +6516,7 @@
       target: { metric: "ROAS", target: "3.0", note: "Blended, Meta only" }, friction: { friction: 2, neediness: 3, why: "Quick to reply, likes weekly calls" },
       log: [{ kind: "email", text: "Asked about holiday creative timing.", at: new Date(Date.now() - 864e5).toISOString() }, { kind: "alert", text: "ROAS under target 3 days running.", at: new Date(Date.now() - 2 * 864e5).toISOString() }, { kind: "task_done", text: "Launched December sale campaign.", at: new Date(Date.now() - 4 * 864e5).toISOString() }],
       tasks: [{ title: "Refresh prospecting creative", at: new Date(Date.now() + 864e5).toISOString(), deadline: null, minutes: 60 }, { title: "Monthly report call", at: new Date(Date.now() + 3 * 864e5).toISOString(), deadline: null, minutes: 30 }],
-      contacts: ["owner@example.com"], brief: { updated: new Date(Date.now() - 6 * 864e5).toISOString(), url: "#", text: "Goals: grow new customers while holding ROAS at 3.\nOffer: holiday bundle through Dec 20." },
+      contacts: ["owner@example.com"], brief: { updated: new Date(Date.now() - 6 * 3600e3).toISOString(), by: "sol", sections: [{ h: "", text: "Sample Co Brief" }, { h: "Status", text: "Holding ROAS near 3 through the holiday bundle. New customers up on last month." }, { h: "Goals and targets", text: "- Grow new customers while holding ROAS at 3.\n- Holiday bundle through Dec 20." }, { h: "Waiting on", text: "- January creative from the client." }] },
       links: [{ label: "Ads Manager", url: "#" }], at: new Date().toISOString() };
   }
   const clGet = async (q, cacheKey) => {
@@ -6581,6 +6587,45 @@
       svgEl("path", { d: path("spend"), fill: "none", stroke: "#819FD6", "stroke-width": 2, "stroke-dasharray": "4 4", "vector-effect": "non-scaling-stroke" }));
     return svg;
   }
+  // The client record on a client's page (Dec 21). A brief shows by section, Status open; tap Edit to rewrite one.
+  const CL_KIND = { email: "Email", task_done: "Done", alert: "ALERT", flag: "Flag", capacity: "Capacity", decision: "Decision", finding: "Finding", change: "Change", client_said: "Client said", note: "Note", ad_change: "Ad account", brief: "Brief", money: "Money", week: "Week", sweep: "Upkeep", decision_archived: "Archived", doc_conflict: "Old doc changed" };
+  async function clSave(client, body) {
+    if (demo) { toast("Saved (sample)"); return true; }
+    try { const r = await fetch(API + "?client=" + encodeURIComponent(client) + "&" + AUTH, { method: "POST", body: JSON.stringify(body) }); const j = await r.json().catch(() => ({})); if (!r.ok || j.error) throw new Error(j.error || "Couldn't save that."); if (!j.ok) throw new Error(j.said || "Couldn't save that."); toast("Saved to the record"); if (CL_AT === client) clPage(client); return true; }
+    catch (e) { toast(e.message); return false; }
+  }
+  function clBrief(d) {
+    const secs = d.brief.sections || (d.brief.text ? [{ h: "", text: d.brief.text }] : []), out = [];
+    for (const sec of secs) {
+      if (!sec.h) { if (sec.text && sec.text.length > 200) out.push(el("div", "clbrief cltop", sec.text)); continue; } // a bare title and an old "last updated" line say nothing
+      const f = el("details", "clsec"), sm = el("summary", "", sec.h); f.append(sm, el("div", "clbrief", sec.text || "Nothing here yet."));
+      if (/^status$/i.test(sec.h)) f.open = true;
+      if (sec.cut) f.append(el("span", "mono hcl", "This section is longer than fits here. Ask Sol to read or change it."));
+      else { const e = el("button", "clnote", "Edit"); e.type = "button"; e.onclick = () => clEdit(d.client, sec); f.append(e); }
+      out.push(f);
+    }
+    return out;
+  }
+  function clEdit(client, sec) {
+    hSheet((c) => {
+      c.append(el("b", "", sec.h), el("span", "mono hcl", "Every bot and every Claude chat reads this. The version before yours is kept."));
+      const f = el("form", "hform"), t = el("textarea", "clta"); t.value = sec.text; t.setAttribute("aria-label", sec.h);
+      const row = el("div", "hbtns"), cancel = el("button", "pill", "Cancel"), ok = el("button", "pill hot", "Save"); cancel.type = "button"; cancel.onclick = hSheetClose; row.append(cancel, ok); f.append(t, row); c.append(f);
+      f.onsubmit = async (e) => { e.preventDefault(); if (t.value.trim() === sec.text.trim()) return hSheetClose(); ok.disabled = true; if (await clSave(client, { section: sec.h, text: t.value })) hSheetClose(); else ok.disabled = false; };
+    });
+  }
+  function clNote(client) {
+    let kind = "note";
+    hSheet((c) => {
+      c.append(el("b", "", "Add to " + client), el("span", "mono hcl", "Goes on the trail, where the bots and your Claude chats will see it."));
+      const kinds = el("div", "clkinds");
+      for (const [k, label] of [["note", "Note"], ["decision", "Decision"], ["client_said", "Client said"], ["change", "Change"], ["finding", "Finding"]]) { const b = el("button", "pill" + (k === kind ? " hot" : ""), label); b.type = "button"; b.dataset.k = k; b.onclick = () => { kind = k; for (const x of kinds.children) x.classList.toggle("hot", x.dataset.k === k); }; kinds.append(b); }
+      const f = el("form", "hform"), t = el("textarea", "clta"); t.placeholder = "What happened, and why it matters"; t.setAttribute("aria-label", "Note");
+      const row = el("div", "hbtns"), cancel = el("button", "pill", "Cancel"), ok = el("button", "pill hot", "Save"); cancel.type = "button"; cancel.onclick = hSheetClose; row.append(cancel, ok); f.append(t, row); c.append(kinds, f);
+      f.onsubmit = async (e) => { e.preventDefault(); if (!t.value.trim()) return toast("Write the note first."); ok.disabled = true; if (await clSave(client, { note: t.value, kind })) hSheetClose(); else ok.disabled = false; };
+      setTimeout(() => t.focus(), 50);
+    });
+  }
   function clDetail(d) {
     const box = $("clmain"); box.innerHTML = "";
     const c = d.contract, a = d.ads, pay = d.payments;
@@ -6642,16 +6687,18 @@
       if (d.target) ads.push(line("Target", d.target.metric + " " + d.target.target, { wrap: true, sub: d.target.note || "" }));
       fold("Ads", roasTxt(a.last7.roas), PJ_ACC[3], ads, true);
     }
-    if (d.log.length) fold("What's going on", d.log.length + "", PJ_ACC[1], d.log.map((l) => line(l.text, "", { wrap: true, bad: l.kind === "alert", sub: [({ email: "Email", task_done: "Done", alert: "ALERT", flag: "Flag", capacity: "Capacity" })[l.kind] || l.kind, ago(l.at)] })), true);
+    // THE RECORD (Dec 21): the brief by section, then the trail behind it. Both are the same record the bots and his Claude chats read and write.
+    if (d.brief) fold("Brief", "Updated " + ago(d.brief.updated), "#9a9a9a", clBrief(d), true);
+    { const add = el("button", "clnote", "Add a note"); add.type = "button"; add.onclick = () => clNote(d.client);
+      fold("What's going on", d.log.length + "", PJ_ACC[1], [add].concat(d.log.map((l) => line(l.text, "", { wrap: true, bad: l.kind === "alert", sub: [CL_KIND[l.kind] || String(l.kind).replace(/_/g, " "), ago(l.at)].concat(l.who && !/^(sol|meta)$/.test(l.who) ? [l.who] : []) }))), true); }
     fold("Open tasks", d.tasks.length + "", PJ_ACC[2], d.tasks.length ? d.tasks.map((t) => line(t.title, t.minutes ? t.minutes + "m" : "", { wrap: true, sub: t.at ? pjDay(new Date(t.at).toLocaleDateString("en-CA")) : t.deadline ? "Due " + pjDay(t.deadline) : "Not scheduled" })) : [line("Nothing open", "")], false);
-    if (d.brief) { const b = el("div", "clbrief", d.brief.text); fold("Brief", "Updated " + ago(d.brief.updated), "#9a9a9a", [b], false); }
     if (d.friction) fold("How they are to work with", "", "#9a9a9a", [line("Friction", (d.friction.friction ?? "·") + "/5"), line("Neediness", (d.friction.neediness ?? "·") + "/5"), ...(d.friction.why ? [line(d.friction.why, "", { wrap: true })] : [])], false);
     if (d.contacts.length) fold("Contacts", d.contacts.length + "", "#9a9a9a", d.contacts.map((e) => line(e, "")), false);
     box.append(folds);
     const links = el("div", "cllinks");
-    for (const l of [...(d.brief ? [{ label: "Brief", url: d.brief.url }] : []), ...d.links]) { const x = el("a", "", l.label); x.href = l.url; x.target = "_blank"; x.rel = "noopener"; links.append(x); }
+    for (const l of d.links) { const x = el("a", "", l.label); x.href = l.url; x.target = "_blank"; x.rel = "noopener"; links.append(x); }
     if (links.children.length) box.append(links);
-    const foot = el("div", "mono pjfoot", "Read live from the roster, Meta, QuickBooks and the brief · " + new Date(d.at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }));
+    const foot = el("div", "mono pjfoot", "Read live from the roster, Meta, QuickBooks and the client record · " + new Date(d.at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }));
     box.append(foot);
   }
 
