@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3iM Review</title>
+<meta name="robots" content="noindex">
+<!-- REVIEW (Zach, Dec 21: "do this on my laptop in a viewer that can flip between mobile or desktop"). The 3iM app in a
+     frame, at phone or desktop size. Move uses it as usual; Note makes a click outline what's under it and open a note
+     in the side panel. Notes go to Sol (?notes, solari/review.ts) on Zach's key, read from this browser's saved app
+     link. Same site as the app, so it can watch clicks inside the frame. Holds no data of its own. -->
+<style>
+  :root { --ink: #1D1D1B; --fog: #E3E1E2; --white: #fff; --orange: #E74B25; --mono: ui-monospace, "SF Mono", Menlo, monospace; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #D6D4D5; color: var(--ink); font: 15px/1.4 -apple-system, "Inter", system-ui, sans-serif; }
+  body { display: grid; grid-template-columns: 1fr 360px; height: 100vh; overflow: hidden; }
+  .stage { display: grid; grid-template-rows: auto 1fr; min-width: 0; }
+  .bar { display: flex; gap: 8px; align-items: center; padding: 12px 16px; }
+  .seg { flex: none; display: inline-flex; background: var(--white); border-radius: 999px; padding: 3px; gap: 2px; }
+  .seg button, .btn { border: 0; background: none; border-radius: 999px; padding: 8px 14px; font: inherit; font-family: var(--mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink); cursor: pointer; white-space: nowrap; flex: none; }
+  .seg button.on { background: var(--ink); color: var(--white); }
+  .btn { background: var(--white); }
+  .seg.noting button.on.n { background: var(--orange); }
+  .where { margin-left: auto; font-family: var(--mono); font-size: 11px; opacity: .6; }
+  .view { position: relative; overflow: hidden; display: grid; place-items: center; }
+  .frame { position: absolute; left: 50%; top: 50%; transform-origin: center center; background: var(--fog); border-radius: 44px; box-shadow: 0 30px 80px rgba(0,0,0,.25), 0 0 0 10px #111; overflow: hidden; }
+  .frame.desk { border-radius: 12px; box-shadow: 0 30px 80px rgba(0,0,0,.25), 0 0 0 1px rgba(0,0,0,.15); }
+  iframe { border: 0; width: 100%; height: 100%; display: block; background: var(--fog); }
+  aside { background: var(--white); display: grid; grid-template-rows: auto auto 1fr; min-height: 0; border-left: 1px solid rgba(0,0,0,.08); }
+  aside h1 { margin: 0; padding: 18px 20px 6px; font-size: 22px; font-weight: 500; }
+  .compose { padding: 10px 20px 16px; display: grid; gap: 8px; border-bottom: 1px solid rgba(0,0,0,.07); }
+  .compose .what { font-size: 12px; opacity: .6; min-height: 16px; }
+  .compose textarea { border: 0; border-radius: 14px; background: var(--fog); padding: 12px; font: inherit; min-height: 90px; resize: vertical; }
+  .compose .row { display: flex; gap: 8px; justify-content: flex-end; }
+  .compose button { border: 0; border-radius: 999px; padding: 9px 16px; font: inherit; cursor: pointer; background: var(--fog); }
+  .compose button.go { background: var(--ink); color: var(--white); }
+  .compose.idle textarea, .compose.idle .row { display: none; }
+  .list { overflow: auto; padding: 6px 20px 20px; }
+  .grp { margin-top: 14px; font-family: var(--mono); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; opacity: .5; }
+  .note { padding: 10px 0; border-top: 1px solid rgba(0,0,0,.06); display: grid; gap: 3px; }
+  .note p { margin: 0; } .note span { font-size: 12px; opacity: .55; }
+  .note.done p { text-decoration: line-through; opacity: .5; }
+  .note button { justify-self: start; border: 0; background: none; padding: 0; font-family: var(--mono); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; opacity: .45; cursor: pointer; }
+  .empty { padding: 30px 20px; opacity: .6; }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: var(--white); padding: 10px 16px; border-radius: 999px; font-size: 13px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .toast.on { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="bar">
+    <div class="seg" id="dev"><button data-d="phone" class="on">Phone</button><button data-d="desk">Desktop</button></div>
+    <div class="seg" id="mode"><button data-m="move" class="on">Move</button><button data-m="note" class="n">Note</button></div>
+    <button class="btn" id="home">Home</button>
+    <button class="btn" id="reload">Reload</button>
+    <span class="where" id="where"></span>
+  </div>
+  <div class="view" id="view"><div class="frame" id="frame"><iframe id="app" title="3iM app"></iframe></div></div>
+</div>
+<aside>
+  <h1>Notes</h1>
+  <div class="compose idle" id="compose">
+    <div class="what" id="what">Switch to Note, then click anything in the app.</div>
+    <textarea id="text" placeholder="What do you want changed?"></textarea>
+    <div class="row"><button id="cancel">Cancel</button><button class="go" id="save">Save</button></div>
+  </div>
+  <div class="list" id="list"></div>
+</aside>
+<div class="toast" id="toast"></div>
+<script>
+(() => {
+  const API = "https://bphjjoesluzzzghpaqdb.supabase.co/functions/v1/solari/rank";
+  const $ = (id) => document.getElementById(id);
+  const qs = new URLSearchParams(location.search);
+  let key = qs.get("k"); try { key = key || JSON.parse(localStorage.getItem("sr:key")); } catch {}
+  const toast = (t) => { const x = $("toast"); x.textContent = t; x.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => x.classList.remove("on"), 2200); };
+  let DEV = "phone", MODE = "move", PICK = null, NOTES = [];
+  const SIZES = { phone: [390, 844], desk: [1280, 800] };
+
+  function size() {
+    const [w, h] = SIZES[DEV], v = $("view").getBoundingClientRect(), pad = DEV === "phone" ? 60 : 40;
+    const k = Math.min(1, (v.width - pad) / w, (v.height - pad) / h), f = $("frame");
+    f.style.width = w + "px"; f.style.height = h + "px"; f.style.transform = "translate(-50%, -50%) scale(" + k + ")"; f.classList.toggle("desk", DEV === "desk");
+  }
+  addEventListener("resize", size);
+  function load(path) { $("app").src = path || ("index.html" + (key ? "?k=" + encodeURIComponent(key) : "")); }
+
+  // Inside the frame: what screen, and in Note mode, outline what's under the pointer and take the click.
+  function doc() { try { return $("app").contentDocument; } catch { return null; } }
+  function describe(t) {
+    const d = doc(), scr = d.querySelector(".screen.on"), h1 = scr && scr.querySelector("h1"), sc = d.getElementById("scope");
+    const title = (h1 && h1.textContent.trim()) || (sc && sc.textContent.trim()) || (scr && scr.id) || "";
+    const path = []; for (let n = t; n && n !== scr && n.nodeType === 1 && path.length < 6; n = n.parentElement) path.unshift(n.tagName.toLowerCase() + (n.id ? "#" + n.id : "") + (n.classList.length ? "." + [...n.classList].filter((c) => !/^rv/.test(c)).slice(0, 2).join(".") : ""));
+    return { screen: scr ? scr.id : "", title, target: (t.innerText || t.placeholder || t.getAttribute("aria-label") || "").replace(/\s+/g, " ").trim().slice(0, 200), path: path.join(" > "),
+      ...(/[?&]as=sam/.test($("app").contentWindow.location.search) ? { as: "sam" } : {}) };
+  }
+  const pick = (n) => n.closest("button, a, input, select, textarea, .htile, .spit, .spday, .sphero, h1, h2, h3, p, li, section") || n;
+  function hook() {
+    const d = doc(); if (!d || d.__rv) return; d.__rv = true;
+    const st = d.createElement("style"); st.textContent = ".rvhov{outline:2px dashed #E74B25!important;outline-offset:2px}.rvsel{outline:3px solid #E74B25!important;outline-offset:2px}"; d.head.append(st);
+    let hov = null;
+    d.addEventListener("mouseover", (e) => { if (MODE !== "note") return; hov && hov.classList.remove("rvhov"); hov = pick(e.target); hov.classList.add("rvhov"); }, true);
+    for (const ev of ["pointerdown", "pointerup", "mousedown", "mouseup", "touchstart", "touchend", "click"]) d.addEventListener(ev, (e) => {
+      if (MODE !== "note") return;
+      e.preventDefault(); e.stopPropagation();
+      if (ev !== "click") return;
+      d.querySelectorAll(".rvsel").forEach((x) => x.classList.remove("rvsel"));
+      const t = pick(e.target); t.classList.add("rvsel"); PICK = describe(t);
+      $("what").textContent = PICK.title + (PICK.target ? " \u00b7 \u201c" + PICK.target.slice(0, 120) + "\u201d" : "") + (PICK.as ? " \u00b7 as Sam" : "");
+      $("compose").classList.remove("idle"); $("text").focus();
+    }, true);
+    const tick = () => { const scr = d.querySelector(".screen.on"), h = scr && scr.querySelector("h1"); $("where").textContent = (h && h.textContent.trim()) || (scr && scr.id) || ""; };
+    new MutationObserver(tick).observe(d.body, { subtree: true, attributes: true, attributeFilter: ["class"] }); tick();
+  }
+  $("app").addEventListener("load", hook);
+  setInterval(hook, 1000); // the app sometimes swaps its own page (View as Sam, sign-in): pick it up again
+
+  async function call(body) {
+    if (!key) throw new Error("Open your 3iM app link in this browser once, then reload this page.");
+    const r = await fetch(API + "?notes=1&k=" + encodeURIComponent(key), body ? { method: "POST", body: JSON.stringify(body) } : undefined);
+    const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "That didn't save."); return j.notes || [];
+  }
+  function draw() {
+    const box = $("list"); box.innerHTML = "";
+    if (!NOTES.length) { const e = document.createElement("div"); e.className = "empty"; e.textContent = "No notes yet."; box.append(e); return; }
+    const by = new Map(); for (const n of [...NOTES].reverse()) { const k = n.title || n.screen; if (!by.has(k)) by.set(k, []); by.get(k).push(n); }
+    for (const [title, list] of by) {
+      const g = document.createElement("div"); g.className = "grp"; g.textContent = title; box.append(g);
+      for (const n of list) {
+        const it = document.createElement("div"); it.className = "note" + (n.status === "done" ? " done" : "");
+        const p = document.createElement("p"); p.textContent = n.text; const s = document.createElement("span"); s.textContent = (n.target ? "\u201c" + n.target.slice(0, 80) + "\u201d" : "") + (n.as ? " \u00b7 as Sam" : "") + (n.status === "done" ? " \u00b7 done" : "");
+        const b = document.createElement("button"); b.textContent = "Remove"; b.onclick = async () => { try { NOTES = await call({ op: "delete", id: n.id }); draw(); } catch (e) { toast(e.message); } };
+        it.append(p, s, b); box.append(it);
+      }
+    }
+  }
+  function clear() { PICK = null; $("text").value = ""; $("compose").classList.add("idle"); $("what").textContent = MODE === "note" ? "Click anything in the app." : "Switch to Note, then click anything in the app."; const d = doc(); d && d.querySelectorAll(".rvsel").forEach((x) => x.classList.remove("rvsel")); }
+  $("cancel").onclick = clear;
+  $("save").onclick = async () => { const text = $("text").value.trim(); if (!PICK || !text) return $("text").focus(); try { NOTES = await call({ op: "add", ...PICK, text }); draw(); clear(); toast("Noted."); } catch (e) { toast(e.message); } };
+  $("text").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) $("save").click(); if (e.key === "Escape") clear(); });
+
+  for (const b of document.querySelectorAll("#dev button")) b.onclick = () => { DEV = b.dataset.d; document.querySelectorAll("#dev button").forEach((x) => x.classList.toggle("on", x === b)); size(); };
+  for (const b of document.querySelectorAll("#mode button")) b.onclick = () => { MODE = b.dataset.m; document.querySelectorAll("#mode button").forEach((x) => x.classList.toggle("on", x === b)); $("mode").classList.toggle("noting", MODE === "note");
+    const d = doc(); d && d.querySelectorAll(".rvhov").forEach((x) => x.classList.remove("rvhov")); if (MODE === "move") clear(); else $("what").textContent = "Click anything in the app."; };
+  addEventListener("keydown", (e) => { if (e.target.tagName === "TEXTAREA") return; if (e.key === "n") document.querySelector('#mode [data-m="note"]').click(); if (e.key === "m") document.querySelector('#mode [data-m="move"]').click(); });
+  $("home").onclick = () => load(); $("reload").onclick = () => $("app").contentWindow.location.reload();
+
+  size(); load();
+  if (!key) { $("what").textContent = "Open your 3iM app link in this browser once, then reload this page."; }
+  else call().then((n) => { NOTES = n; draw(); }).catch((e) => toast(e.message));
+})();
+</script>
+</body>
+</html>
