@@ -6897,6 +6897,18 @@
     setTimeout(() => { b.classList.add("out"); setTimeout(() => b.remove(), 300); }, 6000);
   }
   document.addEventListener("visibilitychange", () => { if (!document.hidden) unPoll(); });
+  // COMING BACK TO AN OPEN CONVERSATION (Dec 21: Thursday answered in 17 seconds, but he'd left the app while she
+  // worked, and the desk never checked again: it sat on "Thursday is taking a little longer" for 12 minutes). A desk
+  // or room stops checking while the app is in the background; the moment it's back, it reads the conversation again
+  // and carries on checking.
+  async function convResume() {
+    if (document.hidden || demo || !BU || !$("bu").classList.contains("on")) return;
+    try {
+      if (DK && BU.room === "desk:" + DK.id) { const id = DK.id, j = await deskLoad(id); if (!DK || DK.id !== id) return; DK.msgs = j.messages.concat(DK.msgs.filter((m) => m.wait && Date.now() - Date.parse(m.at) < 180e3 && !j.messages.some((x) => sameMsg(x, m, true)))); DK.busy = j.busy; deskDraw(); deskTick(); }
+      else if (RM && BU.room === "room:" + RM.id) { const id = RM.id, j = await rmLoad(id); if (!RM || RM.id !== id) return; RM.msgs = j.messages.concat(RM.msgs.filter((m) => m.wait && Date.now() - Date.parse(m.at) < 180e3 && !j.messages.some((x) => sameMsg(x, m, false)))); RM.busy = j.busy; rmDraw(); rmTick(); }
+    } catch { if (DK) deskTick(); if (RM) rmTick(); }
+  }
+  document.addEventListener("visibilitychange", convResume); addEventListener("focus", convResume); addEventListener("pageshow", convResume); addEventListener("online", convResume);
   if (navigator.serviceWorker) navigator.serviceWorker.addEventListener("message", (e) => { if (e.data && e.data.pushed) unPoll(); });
   setTimeout(unPoll, 2500); // first check shortly after the app opens
   async function boot() {
