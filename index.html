@@ -781,6 +781,8 @@
   #blmain { display: grid; gap: 10px; max-width: 640px; margin: 0 auto; width: 100%; }
   #spmain .pdtop h1 { white-space: nowrap; }
   .spit.blrow .v { font-family: var(--mono); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: var(--orange); align-self: center; }
+  .blpart { display: block; position: relative; padding: 3px 0 3px 22px; } .blpart::before { content: ""; position: absolute; left: 2px; top: .62em; width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid currentColor; opacity: .35; box-sizing: border-box; }
+  .blpart.on { opacity: .5; text-decoration: line-through; } .blpart.on::before { background: var(--orange); border-color: var(--orange); opacity: 1; } .blnote { display: block; margin-top: 8px; opacity: .7; }
   .blrow .s { opacity: .6; line-height: 1.4; } .blrow .x { line-height: 1.45; } .bldone .n { text-decoration: line-through; opacity: .5; }
   .blhd { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; opacity: .5; margin: 14px 2px 0; display: flex; justify-content: space-between; }
   .blit { border: 1px solid color-mix(in srgb, currentColor 14%, transparent); border-radius: 14px; padding: 12px 14px; display: grid; gap: 4px; text-align: left; }
@@ -4534,8 +4536,10 @@
       const c = el("div", "spday"), h = el("div", "h"); h.append(el("span", "", g.name), el("span", "", String(g.items.length))); c.append(h);
       g.items.forEach((it, n) => {
         const r = el("button", "spit blrow" + (it.status === "done" ? " bldone" : "")); r.type = "button";
-        r.append(el("span", "n", (done ? "" : (n + 1) + ". ") + it.title), el("span", "v", it.status === "doing" ? "Under way" : ""), el("span", "s", it.what || ""));
-        if (it.note) { r.append(el("span", "x", it.note)); r.onclick = () => r.classList.toggle("open"); }
+        // Parts (Dec 21): the smaller pieces of a big item, each done or not, so "under way" says how far.
+        const parts = it.parts || [], pd = parts.filter((p) => p.done).length;
+        r.append(el("span", "n", (done ? "" : (n + 1) + ". ") + it.title), el("span", "v", it.status === "done" ? "" : parts.length ? pd + " of " + parts.length : it.status === "doing" ? "Under way" : ""), el("span", "s", it.what || ""));
+        if (it.note || parts.length) { const x = el("span", "x"); for (const p of parts) x.append(el("span", "blpart" + (p.done ? " on" : ""), p.title)); if (it.note) x.append(el("span", "blnote", it.note)); r.append(x); r.onclick = () => r.classList.toggle("open"); }
         c.append(r);
       });
       box.append(c);
