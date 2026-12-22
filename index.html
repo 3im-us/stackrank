@@ -722,6 +722,7 @@
   /* To-do. The check boxes are quiet here: a wall of orange would say everything needs him at once. */
   #todo .pdtop { align-items: center; flex-wrap: wrap; } #todomain { padding-bottom: 96px; }
   .tdcard { background: var(--white); border-radius: 26px; padding: 6px 18px 8px; min-width: 0; animation: rise .5s cubic-bezier(.2,.85,.2,1) both; } .still .tdcard { animation: none; }
+  .tdhr { display: flex; align-items: center; gap: 10px; flex: none; } .tdrr { font-size: 10px; border: 0; border-radius: 99px; padding: 7px 11px; background: var(--fog); color: inherit; cursor: pointer; }
   .tdh { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 14px 0 12px; list-style: none; cursor: pointer; } .tdh::-webkit-details-marker { display: none; }
   .tdh b { font-weight: 500; font-size: 22px; letter-spacing: -.025em; overflow-wrap: anywhere; } .tdh .mono { font-size: 11px; opacity: .5; }
   .tdrow { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto 20px; gap: 13px; align-items: start; padding: 11px 0; border-top: 1px solid rgba(var(--ink-rgb),.07); -webkit-touch-callout: none; } section.tdcard .tdrow:first-child { border-top: 0; }
@@ -4889,6 +4890,17 @@
       };
     });
   }
+  async function todoRerank(client, btn) {
+    if (demo) { token = "demo"; return loadSession(); }
+    btn.disabled = true; btn.textContent = "Opening";
+    try {
+      const r = await fetch(API + "?" + AUTH, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ start: client, full: true }) });
+      const j = await r.json().catch(() => ({})); if (!r.ok || !j.token) throw new Error(j.error || "Couldn't start that one");
+      if (TDO) todoKeep(null); // the re-rank decides the order now; drags he hadn't saved are dropped
+      token = j.token; await loadSession();
+    } catch (e) { toast(e.message); }
+    btn.disabled = false; btn.textContent = "Re-rank";
+  }
   // Every list of rows can be dragged, pinned ones too (with a yes); meetings and calls hold their place.
   function todoList(tasks, where) { const l = el("div", "tdlist"); for (const t of tasks) l.append(todoRow(t, where ? t.client : "")); sortable(l, todoDrop); return l; }
   function todoDraw(fresh) {
@@ -4909,7 +4921,10 @@
     const shut = new Set(store.get("sr:todoshut") || []); let i = 0;
     for (const [client, rows] of by) {
       const d = el("details", "tdcard"); d.open = !shut.has(client); d.style.animationDelay = Math.min(i++ * .03, .3) + "s";
-      const h = el("summary", "tdh"); h.append(el("b", "", client), el("span", "mono", rows.length + " open")); d.append(h);
+      const h = el("summary", "tdh"), hr = el("span", "tdhr"); hr.append(el("span", "mono", rows.length + " open"));
+      // A full re-rank of just this client, any time (Zach, Dec 21): every one of its tasks decided fresh. Three or more to rank.
+      if (rows.filter((t) => t.state !== "set").length >= 3) { const rr = el("button", "mono tdrr", "Re-rank"); rr.type = "button"; rr.setAttribute("aria-label", "Full re-rank of " + client); rr.onclick = (e) => { e.preventDefault(); e.stopPropagation(); todoRerank(client, rr); }; hr.prepend(rr); }
+      h.append(el("b", "", client), hr); d.append(h);
       d.append(todoAddRow(client), ...todoAddingRows(client), todoList(rows, false));
       d.ontoggle = () => { const s2 = new Set(store.get("sr:todoshut") || []); if (d.open) s2.delete(client); else s2.add(client); store.set("sr:todoshut", [...s2]); };
       box.append(d);
