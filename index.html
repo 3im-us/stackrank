@@ -1862,6 +1862,7 @@
         if (!r.ok && r.status !== 409) throw new Error(j.error || "It didn't send. Try again.");
       }
       if (S.who === "build") return sent("Sent to Carth.", "Your order is saved. The build list follows it from here, first to last.");
+      if (S.who === "personal") return sent("Sent to Sol.", demo ? "This was a demo, so nothing was sent or moved." : "She's laying your personal things in this order after work. Pinned ones stay put. You can close this.");
       sent("Sent to Sol.", demo ? "This was a demo, so nothing was sent or moved." : SENT);
     } catch (e) { $("senderr").textContent = e.message || "It didn't send. Try again."; }
     $("send").disabled = false;
@@ -1885,7 +1886,7 @@
       if (!r.ok || !S || !S.items) return fail("This link is done.", (S && S.error) || "Ask Sol for a fresh one");
     }
     const all = S.scope === "all";
-    $("scope").textContent = S.who === "build" ? "THE BUILD LIST" : (all ? "All work" : S.scope) + (S.full ? " \u00b7 Full re-rank" : "");
+    $("scope").textContent = S.who === "build" ? "THE BUILD LIST" : S.who === "personal" ? "Personal" + (S.full ? " \u00b7 Full re-rank" : "") : (all ? "All work" : S.scope) + (S.full ? " \u00b7 Full re-rank" : "");
     if (S.status !== "open" && key && !demo) { token = null; history.replaceState(null, "", location.pathname); return home(); }
     if (S.status !== "open") { order = S.order; return sent("Already sent.", "This one was already sent. Start a fresh stack rank if things changed."); }
     const saved = store.get("sr:" + token) || {}, local = saved.picks || [];
@@ -1894,8 +1895,8 @@
     const n = live().length;
     $("count").textContent = pad(n) + " tasks";
     const soon = S.scope === "Next 3 days";
-    $("headline").textContent = S.who === "build" ? "Everything left to build for THE BUREAU. What goes first?" : all ? "Everything on your plate. What goes first?" : soon ? "Everything on your next three days, every calendar. What goes first?" : "Every " + S.scope + " task. What goes first?";
-    $("lede").textContent = "Two tasks at a time. Tap the one that should come first. Sol starts from the RUBRIC's order, so the more you agree with it, the fewer picks it takes.";
+    $("headline").textContent = S.who === "build" ? "Everything left to build for THE BUREAU. What goes first?" : S.who === "personal" ? "Your personal things, every calendar but Business. What goes first?" : all ? "Everything on your plate. What goes first?" : soon ? "Everything on your next three days, every calendar. What goes first?" : "Every " + S.scope + " task. What goes first?";
+    $("lede").textContent = S.who === "personal" ? "Two at a time. Tap the one that should come first. Higher ones get your evenings and weekends first. Pin anything that happens at a set time on the last screen." : "Two tasks at a time. Tap the one that should come first. Sol starts from the RUBRIC's order, so the more you agree with it, the fewer picks it takes.";
     $("start").firstElementChild.textContent = picks.length ? "Pick up where you left off" : "Start";
     $("est").textContent = picks.length ? picks.length + " picks in" : n - 1 + " to " + worst(n) + " picks";
     show("intro");
