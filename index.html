@@ -707,6 +707,9 @@
   .svform { width: min(520px, 100%); max-height: 88vh; overflow: auto; background: var(--white); border-radius: 28px 28px 0 0; padding: 22px 22px max(22px, env(safe-area-inset-bottom)); display: grid; gap: 14px; transform: translateY(30px); transition: transform .35s cubic-bezier(.2,.85,.2,1); }
   .svsheet.on .svform { transform: none; }
   .svfh { font-weight: 500; font-size: 22px; letter-spacing: -.02em; }
+  .svro { display: flex; justify-content: space-between; align-items: baseline; padding: 12px 14px; border-radius: 14px; background: var(--fog); } .svro b { font-size: 17px; } .svro .mono { font-size: 9.5px; opacity: .5; } .svchecks.busy { opacity: .4; pointer-events: none; }
+  .svacl { display: grid; background: var(--white); border-radius: 20px; padding: 4px 16px; } .svac { font: inherit; color: inherit; background: none; border: 0; border-top: 1px solid rgba(var(--ink-rgb),.07); padding: 14px 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; text-align: left; cursor: pointer; }
+  .svac:first-child { border-top: 0; } .svact { display: grid; gap: 2px; min-width: 0; } .svact b { font-weight: 500; font-size: 15px; } .svact small { font-size: 12px; opacity: .55; } .svacb { font-weight: 500; font-variant-numeric: tabular-nums; flex: none; }
   .svf { display: grid; gap: 7px; } .svf > .mono { font-size: 9.5px; opacity: .5; }
   .svf > input, .svf > select { font: inherit; font-size: 16px; border: 0; background: var(--fog); border-radius: 14px; padding: 12px 14px; color: var(--ink); outline: 0; }
   .svf .money input { text-align: left; }
@@ -4228,7 +4231,8 @@
     { id: "e", name: "Solo 401(k)", kind: "retirement", balance: 12500, color: "green" },
     { id: "f", name: "Roth Solo 401(k)", kind: "retirement", balance: 6800, color: "green" },
     { id: "g", name: "Brokerage", kind: "investing", balance: 2900, color: "blue" },
-    { id: "h", name: "Life insurance", kind: "protection", balance: 0, color: "peach", note: "Planned for next year" }] };
+    { id: "h", name: "Life insurance", kind: "protection", balance: 0, color: "peach", note: "Planned for next year" }],
+    accounts: [{ id: "x1", name: "Everyday checking", org: "First Bank", kind: "checking", balance: 4210.55, at: new Date().toISOString() }, { id: "x2", name: "Rainy day savings", org: "Other Bank", kind: "savings", balance: 21000, at: new Date().toISOString() }, { id: "x3", name: "Goals savings", org: "Other Bank", kind: "savings", balance: 3150, at: new Date().toISOString() }] };
   // BUILD LIST (Zach, Dec 16: "we should have the build list somewhere on the 3iM app so I can look at it"). Read only:
   // the list is schematics/build-list.json in the bureau repo, shipped inside Sol, so the screen can't drift from the work.
   // NOTIFICATIONS (Dec 17; THE BUILD LIST, "Off Slack, into the 3iM app"): the app on his Home Screen can be sent a
@@ -4600,14 +4604,39 @@
     else {
       let r; try { r = await withLoader(fetch(API + "?sav=1&k=" + encodeURIComponent(key))); } catch { return fail("Can't reach Sol.", "Check your connection and reload"); }
       const j = await r.json().catch(() => null); if (!r.ok || !j) { toast((j && j.error) || "Couldn't load savings."); return; }
-      SAV = { buckets: j.buckets || [], retirePct: j.retirePct ?? 10 };
+      SAV = { buckets: j.buckets || [], retirePct: j.retirePct ?? 10, accounts: j.accounts || [] };
     }
     svFilled = false; renderSav(); show("sav");
   }
+  const svPost = (op) => fetch(API + "?k=" + encodeURIComponent(key), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sav: op }) });
+  const svValue = () => ({ buckets: SAV.buckets, retirePct: SAV.retirePct });
   function svSave() {
     clearTimeout(svSaveT);
     if (demo) return;
-    svSaveT = setTimeout(async () => { try { const r = await fetch(API + "?k=" + encodeURIComponent(key), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sav: { op: "save", value: SAV } }) }); if (!r.ok) throw 0; } catch { toast("Didn't save. Check your connection."); } }, 600);
+    svSaveT = setTimeout(async () => { try { const r = await svPost({ op: "save", value: svValue() }); if (!r.ok) throw 0; } catch { toast("Didn't save. Check your connection."); } }, 600);
+  }
+  // BANK ACCOUNTS (Dec 22): a bucket tied to accounts shows the bank's balance. Tying or untying one saves at once and
+  // reads Savings again, since the balances are worked out by Sol (goals sharing an account fill in order).
+  const svLive = (b) => (b.accounts || []).some((id) => (SAV.accounts || []).some((a) => a.id === id));
+  function svDemoFill() { const bal = new Map((SAV.accounts || []).map((a) => [a.id, a.balance])), linked = SAV.buckets.filter(svLive);
+    linked.forEach((b, i) => { const accts = b.accounts.filter((a) => bal.has(a)), last = accts.every((a) => !linked.slice(i + 1).some((x) => x.accounts.includes(a))); let need = last || b.goal == null ? Infinity : b.goal, got = 0;
+      for (const a of accts) { const take = Math.min(bal.get(a), need); got += take; need -= take; bal.set(a, bal.get(a) - take); } b.balance = got; b.live = true; }); for (const b of SAV.buckets) if (!svLive(b)) b.live = false; }
+  async function svRelink() {
+    clearTimeout(svSaveT);
+    if (demo) { svDemoFill(); return; }
+    try { const r = await svPost({ op: "save", value: svValue() }); if (!r.ok) throw 0; const g = await fetch(API + "?sav=1&k=" + encodeURIComponent(key)), j = await g.json(); if (!g.ok) throw 0; SAV = { buckets: j.buckets || [], retirePct: j.retirePct ?? 10, accounts: j.accounts || [] }; }
+    catch { toast("Didn't save. Check your connection."); }
+  }
+  const svAgo = (at) => { if (!at) return ""; const d = Math.floor((Date.now() - Date.parse(at)) / 864e5); return d <= 0 ? "today" : d === 1 ? "yesterday" : d + " days ago"; };
+  function svAccount(a) {
+    hSheet((c) => {
+      c.append(el("b", "", a.name), el("span", "mono hcl", a.org + " \u00b7 " + money(a.balance, a.balance % 1 !== 0) + " \u00b7 read " + svAgo(a.at)));
+      const f = el("form", "hform"), nm = el("input"); nm.value = a.name; nm.setAttribute("aria-label", "Name"); nm.maxLength = 60;
+      const kind = el("select"); for (const [k, t] of [["checking", "Checking"], ["savings", "Savings"], ["card", "Card"], ["other", "Other"]]) kind.append(new Option(t, k)); kind.value = a.kind;
+      const row = el("div", "hbtns"), hide = el("button", "pill", "Hide"), ok = el("button", "pill hot", "Save"); hide.type = "button"; row.append(hide, ok); f.append(nm, kind, row); c.append(f);
+      const send = async (op) => { if (demo) { Object.assign(a, op.label ? { name: op.label } : {}, op.kind ? { kind: op.kind } : {}); if (op.hidden) SAV.accounts = SAV.accounts.filter((x) => x !== a); } else { try { const r = await svPost({ op: "account", id: a.id, ...op }), j = await r.json(); if (!r.ok) throw 0; SAV = { buckets: j.buckets || [], retirePct: j.retirePct ?? 10, accounts: j.accounts || [] }; } catch { return toast("Didn't save. Check your connection."); } } hSheetClose(); renderSav(); renderSavLevels(); };
+      hide.onclick = () => send({ hidden: true }); f.onsubmit = (e) => { e.preventDefault(); send({ label: nm.value.trim(), kind: kind.value }); };
+    });
   }
   function vessel(b, level, opts) {
     const g = SV_GRAD[b.color] || SV_GRAD.blue, u = "v" + b.id + Math.random().toString(36).slice(2, 6);
@@ -4669,6 +4698,15 @@
       SV_ADD[kind] = add.onclick;
       sec.append(row); box.append(sec);
     }
+    // The bank accounts behind it all, as last read. Tap one to rename it or hide it.
+    if ((SAV.accounts || []).length) {
+      const sec = el("section", "svsec svaccts"), h = el("div", "svh"); h.append(el("span", "", "Accounts"), el("span", "mono", "From your bank \u00b7 read " + svAgo(SAV.accounts.map((a) => a.at).filter(Boolean).sort()[0])));
+      const list = el("div", "svacl");
+      for (const a of SAV.accounts) { const used = all.filter((b) => (b.accounts || []).includes(a.id)).map((b) => b.name), r = el("button", "svac"); r.type = "button";
+        const t = el("span", "svact"); t.append(el("b", "", a.name), el("small", "", a.org + (used.length ? " \u00b7 fills " + used.join(", ") : a.kind === "savings" ? " \u00b7 not tied to a goal" : "")));
+        r.append(t, el("span", "svacb", money(a.balance, a.balance % 1 !== 0 && Math.abs(a.balance) < 1000))); r.onclick = () => svAccount(a); list.append(r); }
+      sec.append(h, list); box.append(sec);
+    }
     const nav = document.querySelector("#sav .fnav"); nav.querySelector(".more")?.remove();
     nav.append(moreBtn(() => [["goal", "Add a goal"], ["retirement", "Add a retirement account"], ["investing", "Add an investment"], ["protection", "Add a policy"]].map(([k, label]) => ({ label, run: () => SV_ADD[k] && SV_ADD[k]() }))));
     // Watch them fill: the liquid rises from empty the first time the page opens.
@@ -4697,7 +4735,14 @@
     const nameI = el("input"); nameI.value = b.name; nameI.oninput = () => { b.name = nameI.value || "Savings"; svSave(); };
     const balI = moneyInput(b.balance, (v) => { b.balance = v || 0; b.updated = new Date().toISOString(); svSave(); });
     card.append(el("div", "svfh", b.kind === "goal" ? "Goal" : b.kind === "retirement" ? "Retirement account" : b.kind === "investing" ? "Investing" : "Protection"));
-    card.append(field("Name", nameI), field("Balance now", balI));
+    if (svLive(b)) { const ro = el("div", "svro"); ro.append(el("b", "", money(b.balance, b.balance % 1 !== 0)), el("span", "mono", "From your bank")); card.append(field("Name", nameI), field("Balance now", ro)); }
+    else card.append(field("Name", nameI), field("Balance now", balI));
+    const banks = (SAV.accounts || []).filter((a) => a.kind !== "card");
+    if (banks.length) { const wrap = el("div", "svchecks");
+      for (const a of banks) { const l = el("label"), c = el("input"); c.type = "checkbox"; c.checked = (b.accounts || []).includes(a.id);
+        c.onchange = async () => { b.accounts = banks.filter((x) => x === a ? c.checked : (b.accounts || []).includes(x.id)).map((x) => x.id); wrap.classList.add("busy"); await svRelink(); const nb = SAV.buckets.find((x) => x.id === b.id); o.remove(); renderSav(); renderSavLevels(); if (nb) svEdit(nb); };
+        l.append(c, el("span", "", a.name + " \u00b7 " + money(a.balance, false))); wrap.append(l); }
+      card.append(field("Filled from" + (b.kind === "goal" ? " (goals sharing an account fill in order)" : ""), wrap)); }
     if (b.kind === "goal") {
       card.append(field("Goal (leave blank for no cap)", moneyInput(b.goal, (v) => { b.goal = v; svSave(); })));
       card.append(field("Grows to, once other goals are full (optional)", moneyInput(b.flexGoal, (v) => { b.flexGoal = v; svSave(); })));
