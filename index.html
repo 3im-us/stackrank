@@ -707,6 +707,8 @@
   .svform { width: min(520px, 100%); max-height: 88vh; overflow: auto; background: var(--white); border-radius: 28px 28px 0 0; padding: 22px 22px max(22px, env(safe-area-inset-bottom)); display: grid; gap: 14px; transform: translateY(30px); transition: transform .35s cubic-bezier(.2,.85,.2,1); }
   .svsheet.on .svform { transform: none; }
   .svfh { font-weight: 500; font-size: 22px; letter-spacing: -.02em; }
+  .bknote { background: var(--white); border-radius: 20px; padding: 16px 18px; display: grid; gap: 10px; border: 1.5px solid var(--orange); text-align: left; } .bknote p { margin: 0; display: grid; gap: 4px; font-size: 14px; line-height: 1.4; } .bknote p b { font-size: 16px; font-weight: 600; } .bknote p span { opacity: .7; }
+  .bkbtns { display: flex; gap: 8px; } .bkbtns .pill { text-decoration: none; text-align: center; flex: 1; background: var(--fog); color: var(--ink); } .bkbtns a.pill.hot { background: var(--orange); color: #fff; } .svsync { margin-left: auto; font-size: 10px; border: 0; border-radius: 99px; padding: 7px 12px; background: var(--white); color: inherit; cursor: pointer; }
   .svro { display: flex; justify-content: space-between; align-items: baseline; padding: 12px 14px; border-radius: 14px; background: var(--fog); } .svro b { font-size: 17px; } .svro .mono { font-size: 9.5px; opacity: .5; } .svchecks.busy { opacity: .4; pointer-events: none; }
   .svacl { display: grid; background: var(--white); border-radius: 20px; padding: 4px 16px; } .svac { font: inherit; color: inherit; background: none; border: 0; border-top: 1px solid rgba(var(--ink-rgb),.07); padding: 14px 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; text-align: left; cursor: pointer; }
   .svac:first-child { border-top: 0; } .svact { display: grid; gap: 2px; min-width: 0; } .svact b { font-weight: 500; font-size: 15px; } .svact small { font-size: 12px; opacity: .55; } .svacb { font-weight: 500; font-variant-numeric: tabular-nums; flex: none; }
@@ -4213,6 +4215,7 @@
     // (Dec 20) No footnote: the sheet opens from the three dots.
     const nav = document.querySelector("#proj .fnav"); nav.querySelector(".more")?.remove();
     if (P.sheet) nav.append(moreBtn([{ label: "Open the 3iM Clients sheet", run: () => window.open(P.sheet, "_blank", "noopener") }]));
+    bankNote(box, "3im", () => projOpen()); // what landed comes from 3iM Checking
   }
 
 
@@ -4418,6 +4421,7 @@
     const add = el("button", "sadd", "+ Add one");
     add.onclick = () => { const e = { id: Math.random().toString(36).slice(2, 9), name: "", monthly: 0, group: "AI" }; const g = X.groups.find((x) => x.name === "AI"); (g.extra = g.extra || []).push(e); exDraw(); const ins = $("exmain").querySelectorAll(".exed input"); if (ins.length) ins[ins.length - 2].focus(); };
     ed.append(add); box.append(ed);
+    bankNote(box, "3im", () => exOpen()); // the bills are the 3iM card and checking
   }
 
   $("exback").onclick = () => { history.replaceState(null, "", location.pathname + location.search); home(); };
@@ -4608,6 +4612,37 @@
     }
     svFilled = false; renderSav(); show("sav");
   }
+  // BANK SYNC (Zach, Dec 22): on every screen that runs on bank data, a notice when a bank has gone quiet, with Sync
+  // now (pull again) and Reconnect (the bridge, where the bank sign-in is redone). Savings always has Sync.
+  let BANK = null, BANK_AT = 0;
+  const BANK_DEMO = { pulled_at: new Date().toISOString(), accounts: [], quiet: [{ org: "Other Bank", since: new Date(Date.now() - 5 * 864e5).toISOString(), accounts: ["Rainy day savings", "Goals savings"], sides: ["personal"] }], warnings: [], reconnect: "https://bridge.simplefin.org/" };
+  async function bankGet(fresh) {
+    if (demo) return (BANK = BANK || JSON.parse(JSON.stringify(BANK_DEMO)));
+    if (!fresh && BANK && Date.now() - BANK_AT < 5 * 60e3) return BANK;
+    try { const r = await fetch(API + "?bank=1&k=" + encodeURIComponent(key)), j = await r.json(); if (r.ok && j.accounts) { BANK = j; BANK_AT = Date.now(); } } catch {}
+    return BANK;
+  }
+  async function bankSync(btn, after) {
+    const was = btn.textContent; btn.disabled = true; btn.textContent = "Syncing";
+    try {
+      if (demo) { await new Promise((r) => setTimeout(r, 700)); BANK = { ...BANK_DEMO, quiet: [] }; }
+      else { const r = await fetch(API + "?k=" + encodeURIComponent(key), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ bank: "sync" }) }), j = await r.json().catch(() => ({})); if (!r.ok || j.error) throw new Error(j.error || "The sync didn't go through."); BANK = j; BANK_AT = Date.now(); }
+      toast(BANK.quiet.length ? "Synced. " + BANK.quiet.map((q) => q.org).join(" and ") + " still needs reconnecting." : "Synced with your bank.");
+      if (after) await after();
+    } catch (e) { toast(e.message); btn.disabled = false; btn.textContent = was; }
+  }
+  // side: "3im", "personal" or null for both. after: redraw the screen once a sync has brought new numbers.
+  async function bankNote(box, side, after) {
+    const B = await bankGet(); box.querySelector(".bknote")?.remove();
+    const q = B ? B.quiet.filter((x) => !side || x.sides.includes(side)) : [];
+    if (!q.length) return;
+    const n = el("section", "bknote"), day = (at) => at ? new Date(at).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : null;
+    const t = el("p", ""); t.append(el("b", "", q.map((x) => x.org).join(" and ") + (q.length > 1 ? " aren't" : " isn't") + " syncing"), el("span", "", q.map((x) => x.accounts.join(", ") + (day(x.since) ? ": last read " + day(x.since) : ": never read")).join(". ") + ". Numbers here may be out of date."));
+    const row = el("div", "bkbtns"), sync = el("button", "pill", "Sync now"), re = el("a", "pill hot", "Reconnect"); sync.type = "button"; sync.onclick = () => bankSync(sync, after);
+    re.href = B.reconnect; re.target = "_blank"; re.rel = "noopener"; row.append(sync, re);
+    n.append(t, row, el("span", "mono hcl", "Reconnect opens the bridge. Sign in to that bank again there, come back, and tap Sync now."));
+    const first = box.firstElementChild; if (first && first.nextSibling) box.insertBefore(n, first.nextSibling); else box.prepend(n);
+  }
   const svPost = (op) => fetch(API + "?k=" + encodeURIComponent(key), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sav: op }) });
   const svValue = () => ({ buckets: SAV.buckets, retirePct: SAV.retirePct });
   function svSave() {
@@ -4705,8 +4740,10 @@
       for (const a of SAV.accounts) { const used = all.filter((b) => (b.accounts || []).includes(a.id)).map((b) => b.name), r = el("button", "svac"); r.type = "button";
         const t = el("span", "svact"); t.append(el("b", "", a.name), el("small", "", a.org + (used.length ? " \u00b7 fills " + used.join(", ") : a.kind === "savings" ? " \u00b7 not tied to a goal" : "")));
         r.append(t, el("span", "svacb", money(a.balance, a.balance % 1 !== 0 && Math.abs(a.balance) < 1000))); r.onclick = () => svAccount(a); list.append(r); }
+      const sy = el("button", "mono svsync", "Sync"); sy.type = "button"; sy.onclick = () => bankSync(sy, async () => { if (!demo) { try { const g = await fetch(API + "?sav=1&k=" + encodeURIComponent(key)), j = await g.json(); if (g.ok) SAV = { buckets: j.buckets || [], retirePct: j.retirePct ?? 10, accounts: j.accounts || [] }; } catch {} } renderSav(); renderSavLevels(); }); h.append(sy);
       sec.append(h, list); box.append(sec);
     }
+    if ((SAV.accounts || []).length) bankNote(box, "personal", async () => { if (!demo) { try { const g = await fetch(API + "?sav=1&k=" + encodeURIComponent(key)), j = await g.json(); if (g.ok) SAV = { buckets: j.buckets || [], retirePct: j.retirePct ?? 10, accounts: j.accounts || [] }; } catch {} } renderSav(); renderSavLevels(); });
     const nav = document.querySelector("#sav .fnav"); nav.querySelector(".more")?.remove();
     nav.append(moreBtn(() => [["goal", "Add a goal"], ["retirement", "Add a retirement account"], ["investing", "Add an investment"], ["protection", "Add a policy"]].map(([k, label]) => ({ label, run: () => SV_ADD[k] && SV_ADD[k]() }))));
     // Watch them fill: the liquid rises from empty the first time the page opens.
