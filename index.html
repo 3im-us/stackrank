@@ -767,15 +767,29 @@
   .hgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
   /* Approvals inbox (Dec 17): everything waiting on his yes; two taps to decide. */
   #apmain { display: grid; gap: 12px; max-width: 640px; margin: 0 auto; width: 100%; }
-  .apit { border: 1px solid color-mix(in srgb, currentColor 14%, transparent); border-radius: 16px; padding: 14px; display: grid; gap: 8px; text-align: left; }
-  .apit .apfrom { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; opacity: .5; }
+  .apit { background: var(--white); border-radius: 20px; padding: 18px; display: grid; gap: 8px; text-align: left; }
+  .apit .apfrom { font-family: var(--mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; opacity: .5; }
   .apit b { font-size: 17px; line-height: 1.3; }
   .apit pre { margin: 0; font: inherit; font-size: 14px; opacity: .7; white-space: pre-wrap; word-break: break-word; }
-  .apbtns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
-  .apbtns button { font: inherit; font-weight: 600; font-size: 16px; padding: 14px 8px; border-radius: 12px; border: 1.5px solid color-mix(in srgb, currentColor 25%, transparent); background: transparent; color: inherit; }
-  .apbtns button.apyes { background: currentColor; } .apbtns button.apyes span { color: var(--bg, #fff); mix-blend-mode: difference; }
-  .apbtns button.aparmed { outline: 3px solid color-mix(in srgb, currentColor 35%, transparent); }
-  .apres { font-size: 14px; opacity: .8; white-space: pre-wrap; }
+  .apbtns { display: grid; grid-template-columns: 1fr 1.6fr; gap: 8px; margin-top: 6px; }
+  .apbtns button { font: inherit; font-weight: 600; font-size: 16px; padding: 15px 8px; border-radius: 14px; border: 0; background: var(--fog); color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .apbtns button.apyes { position: relative; overflow: hidden; background: var(--ink); color: var(--white); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .apbtns button.apyes i { position: absolute; inset: 0; background: var(--orange); transform: scaleX(0); transform-origin: left; transition: transform .18s ease-out; }
+  .apbtns button.apyes.holding i { transform: scaleX(1); transition: transform .85s linear; } .apbtns button.apyes span { position: relative; }
+  .apbtns button.apyes.holding { transform: scale(.985); transition: transform .12s; }
+  .apbtns button.aparmed { outline: 3px solid rgba(var(--ink-rgb),.3); }
+  .apit { position: relative; } .apit.decided > b { opacity: .55; } .apit.decided > pre { display: none; }
+  /* The stamp (Dec 22): a quiet outline while the bot works, then it lands. */
+  .apstamp { justify-self: start; display: grid; gap: 1px; padding: 9px 14px 8px; margin: 6px 0 2px; border: 2px solid currentColor; border-radius: 8px; transform: rotate(-4deg); font-family: var(--mono); text-transform: uppercase; letter-spacing: .16em; line-height: 1.2; }
+  .apstamp b { font-size: 15px; font-weight: 600; } .apstamp small { font-size: 9px; letter-spacing: .12em; opacity: .75; }
+  .apstamp.wait { border-style: dashed; opacity: .4; animation: apwait 1.1s ease-in-out infinite alternate; }
+  .apstamp.yes { color: var(--orange); animation: apland .42s cubic-bezier(.2,1.5,.4,1) both; } .apstamp.no { opacity: .5; animation: apland .42s cubic-bezier(.2,1.5,.4,1) both; }
+  @keyframes apwait { from { opacity: .22; } to { opacity: .5; } }
+  @keyframes apland { 0% { transform: rotate(-11deg) scale(1.9); opacity: 0; } 55% { transform: rotate(-3deg) scale(.94); opacity: 1; } 100% { transform: rotate(-4deg) scale(1); opacity: 1; } }
+  .apres { font-size: 15px; line-height: 1.4; display: grid; gap: 6px; justify-items: start; animation: apin .35s .28s ease-out both; } .apres button { font-size: 10px; border: 0; background: none; color: inherit; opacity: .5; padding: 4px 0; cursor: pointer; }
+  .apres pre { margin: 0; font: inherit; font-size: 13px; opacity: .65; white-space: pre-wrap; word-break: break-word; }
+  @keyframes apin { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .apstamp, .apres { animation: none !important; } .apbtns button.apyes.holding i { transition: none; } }
   .apnone { opacity: .55; margin: 30px 2px; font-size: 16px; }
   /* Build list (Dec 16): what's left to build, read from the repo's one list. */
   #blmain { display: grid; gap: 10px; max-width: 640px; margin: 0 auto; width: 100%; }
@@ -4485,7 +4499,7 @@
   const AP_DEMO = { items: [{ id: 1, from: "Teller", client: "Client A", action: "Send Client A invoice #1001: $1,250.00 to billing@example.com", details: "Client A, renewal Dec 17\n- Monthly service fee: $1,250.00\nTotal: $1,250.00", at: new Date().toISOString() }, { id: 2, from: "Dex", client: "Client B", action: "Send Client B's contract for signature", details: "Sample data.", at: new Date().toISOString() }] };
   // Approvals is a room in the Bureau (Zach, Dec 17: "it should be in the bureau section as a room"). It is the one
   // live room there so far: the row and the Now card show the real count and open this screen; back returns there.
-  let AP_WAITING = 0, AP_FROM_BU = false;
+  let AP_WAITING = 0, AP_FROM_BU = false; const AP_HOLD = 850;
   $("apback").onclick = () => { history.replaceState(null, "", location.pathname + location.search); if (AP_FROM_BU) { AP_FROM_BU = false; buOpen(); } else home(); };
   async function apOpen(fromBureau) {
     AP_FROM_BU = !!fromBureau; $("apback").textContent = fromBureau ? "Bureau" : "3iM";
@@ -4501,20 +4515,40 @@
     for (const it of j.items) {
       const c = el("div", "apit"); c.append(el("div", "apfrom", it.from + (it.client ? " · " + it.client : "")), el("b", "", it.action));
       if (it.details) c.append(el("pre", "", it.details));
-      const row = el("div", "apbtns"), no = el("button", "", "Deny"), yes = el("button", "apyes"); yes.append(el("span", "", "Approve")); row.append(no, yes); c.append(row);
-      const decide = async (btn, decision, label) => {
-        if (!btn.classList.contains("aparmed")) { for (const b of [no, yes]) b.classList.remove("aparmed"); no.textContent = "Deny"; yes.firstChild.textContent = "Approve"; btn.classList.add("aparmed"); (btn === yes ? yes.firstChild : btn).textContent = "Tap again to " + label; return; }
-        no.disabled = yes.disabled = true;
-        let out = { status: decision === "approve" ? "approved" : "denied", note: "Sample data: nothing was sent." };
-        if (!demo) {
-          try { const r = await withLoader(fetch(API + "?approvals=1&k=" + encodeURIComponent(key), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: it.id, decision }) })); out = await r.json().catch(() => ({ error: "No answer." })); }
+      const row = el("div", "apbtns"), no = el("button", "", "Deny"), yes = el("button", "apyes"); yes.append(el("i"), el("span", "", "Hold to approve")); row.append(no, yes); c.append(row);
+      const lab = yes.lastChild, calm = () => { for (const b of [no, yes]) b.classList.remove("aparmed", "holding"); no.textContent = "Deny"; lab.textContent = "Hold to approve"; };
+      // Zach, Dec 22: deciding stays on this screen (no 3iM loading screen), the card gets a stamp, and the result is one
+      // short line with the bot's full note behind "Details".
+      const run = async (decision) => {
+        no.disabled = yes.disabled = true; row.remove();
+        const st = el("div", "apstamp wait"), word = el("b", "", decision === "approve" ? "Approving" : "Denying"); st.append(word); c.append(st);
+        let out = { status: decision === "approve" ? "approved" : "denied", short: decision === "approve" ? "Sample data: nothing was sent." : "Nothing was sent.", note: "" };
+        if (demo) await new Promise((r) => setTimeout(r, 700));
+        else {
+          try { const r = await fetch(API + "?approvals=1&k=" + encodeURIComponent(key), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: it.id, decision }) }); out = await r.json().catch(() => ({ error: "No answer." })); }
           catch { out = { error: "Can't reach Sol. Nothing was decided." }; }
         }
-        row.remove();
-        c.append(el("div", "apres", out.error ? out.error : (out.status === "approved" ? "Approved. " : out.status === "denied" ? "Denied. " : "") + (out.note || "")));
-        if (out.error) { c.append(row); no.disabled = yes.disabled = false; for (const b of [no, yes]) b.classList.remove("aparmed"); no.textContent = "Deny"; yes.firstChild.textContent = "Approve"; }
+        if (out.error || !/^(approved|denied)$/.test(out.status || "")) { st.remove(); c.querySelector(".apres")?.remove(); c.append(el("div", "apres", out.error || out.note || "That didn't go through."), row); no.disabled = yes.disabled = false; calm(); return; }
+        const ok = out.status === "approved";
+        c.classList.add("decided"); st.className = "apstamp " + (ok ? "yes" : "no"); word.textContent = ok ? "Approved" : "Denied";
+        st.append(el("small", "", new Date().toLocaleDateString("en-US", { month: "short", day: "numeric" }) + " \u00b7 " + (it.from || "3iM")));
+        try { navigator.vibrate && navigator.vibrate(ok ? [10, 40, 18] : 12); } catch {}
+        c.querySelector(".apres")?.remove();
+        const res = el("div", "apres"), full = String(out.note || "").trim(), short = String(out.short || "").trim() || (ok ? "Done." : "Nothing was sent.");
+        res.append(el("span", "", short));
+        if (full && full !== short) { const more = el("button", "mono", "Details"), body = el("pre", "", full); body.hidden = true; more.type = "button"; more.onclick = () => { body.hidden = !body.hidden; more.textContent = body.hidden ? "Details" : "Hide details"; }; res.append(more, body); }
+        c.append(res); AP_WAITING = Math.max(0, AP_WAITING - 1);
       };
-      no.onclick = () => decide(no, "deny", "deny"); yes.onclick = () => decide(yes, "approve", "approve");
+      // Deny: tap, then tap again. Approve: press and hold until the button fills (letting go early cancels). From a
+      // keyboard or a screen reader, where there is nothing to hold, it is two presses like Deny.
+      no.onclick = () => { if (!no.classList.contains("aparmed")) { calm(); no.classList.add("aparmed"); no.textContent = "Tap again to deny"; return; } run("deny"); };
+      let holdT = null, held = false;
+      const letGo = () => { clearTimeout(holdT); holdT = null; if (!held) { yes.classList.remove("holding"); } };
+      yes.addEventListener("pointerdown", (e) => { if (yes.disabled || (e.pointerType === "mouse" && e.button)) return; held = false; calm(); yes.classList.add("holding"); lab.textContent = "Keep holding"; try { yes.setPointerCapture(e.pointerId); } catch {}
+        holdT = setTimeout(() => { held = true; holdT = null; run("approve"); }, AP_HOLD); });
+      for (const ev of ["pointerup", "pointercancel", "pointerleave"]) yes.addEventListener(ev, () => { if (holdT) { letGo(); lab.textContent = "Hold to approve"; } });
+      yes.addEventListener("contextmenu", (e) => e.preventDefault());
+      yes.onclick = (e) => { if (e.detail !== 0 || yes.disabled) return; if (!yes.classList.contains("aparmed")) { calm(); yes.classList.add("aparmed"); lab.textContent = "Press again to approve"; return; } run("approve"); };
       box.append(c);
     }
     show("ap");
