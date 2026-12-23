@@ -4674,7 +4674,7 @@
     hSheet((c) => {
       c.append(el("b", "", a.name), el("span", "mono hcl", a.org + " \u00b7 " + money(a.balance, a.balance % 1 !== 0) + " \u00b7 read " + svAgo(a.at)));
       const f = el("form", "hform"), nm = el("input"); nm.value = a.name; nm.setAttribute("aria-label", "Name"); nm.maxLength = 60;
-      const kind = el("select"); for (const [k, t] of [["checking", "Checking"], ["savings", "Savings"], ["card", "Card"], ["other", "Other"]]) kind.append(new Option(t, k)); kind.value = a.kind;
+      const kind = el("select"); for (const [k, t] of [["checking", "Checking"], ["savings", "Savings"], ["investment", "Investing or retirement"], ["card", "Card"], ["other", "Other"]]) kind.append(new Option(t, k)); kind.value = a.kind;
       const row = el("div", "hbtns"), hide = el("button", "pill", "Hide"), ok = el("button", "pill hot", "Save"); hide.type = "button"; row.append(hide, ok); f.append(nm, kind, row); c.append(f);
       const send = async (op) => { if (demo) { Object.assign(a, op.label ? { name: op.label } : {}, op.kind ? { kind: op.kind } : {}); if (op.hidden) SAV.accounts = SAV.accounts.filter((x) => x !== a); } else { try { const r = await svPost({ op: "account", id: a.id, ...op }), j = await r.json(); if (!r.ok) throw 0; SAV = { buckets: j.buckets || [], retirePct: j.retirePct ?? 10, accounts: j.accounts || [] }; } catch { return toast("Didn't save. Check your connection."); } } hSheetClose(); renderSav(); renderSavLevels(); };
       hide.onclick = () => send({ hidden: true }); f.onsubmit = (e) => { e.preventDefault(); send({ label: nm.value.trim(), kind: kind.value }); };
