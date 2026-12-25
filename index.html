@@ -733,6 +733,7 @@
   }
   /* To-do. The check boxes are quiet here: a wall of orange would say everything needs him at once. */
   #todo .pdtop { align-items: center; flex-wrap: wrap; } #todomain { padding-bottom: 96px; }
+  .tdsep { font-size: 10px; opacity: .5; margin: 14px 4px 0; } .tdpnote { display: block; padding: 4px 0 10px; } .tdpnone { padding: 16px 0; opacity: .5; font-size: 10px; } .tdpers .tdrow { grid-template-columns: 24px minmax(0, 1fr) auto; }
   .tdcard { background: var(--white); border-radius: 26px; padding: 6px 18px 8px; min-width: 0; animation: rise .5s cubic-bezier(.2,.85,.2,1) both; } .still .tdcard { animation: none; }
   .blprog { display: grid; gap: 8px; margin: 0 0 18px; } .blprog .mono { font-size: 10px; opacity: .6; } .blbar { height: 4px; border-radius: 99px; background: rgba(var(--ink-rgb),.1); overflow: hidden; } .blbar i { display: block; height: 100%; background: var(--orange); border-radius: 99px; }
   .tdhr { display: flex; align-items: center; gap: 10px; flex: none; } .tdrr { font-size: 10px; border: 0; border-radius: 99px; padding: 7px 11px; background: var(--fog); color: inherit; cursor: pointer; }
@@ -4818,6 +4819,8 @@
   // crossed out, for a few seconds so it can be unchecked; then it leaves and Sol completes it everywhere. -----
   const TODO_DEMO = { clients: ["Client A", "Client B", "Client C"], tasks: [["Cut the launch video", "Client B", "ranked", 45, "Holiday ads"], ["Write the welcome email", "Client A", "ranked", 30, "Email flows"], ["New static ads", "Client B", "ranked", 90, "Holiday ads"], ["Send the launch plan", "Client A", "ranked", 15, null], ["Holiday hours post", "Client A", "set", 20, null], ["Reply about the sample order", "Client A", "new", 10, null], ["Fix the pricing page", "Studio", "ranked", 60, "Website"], ["Build the winback flow", "Client A", "ranked", 120, "Email flows"], ["Kickoff call", "Client A", "set", 30, null]]
     .map(([title, client, state, minutes, project], i) => ({ id: i + 1, title, client, state, minutes, project, pinned: title === "Holiday hours post", n: state === "ranked" ? (i < 4 ? i + 1 : i - 1) : null, at: new Date(Date.now() + (i + 1) * 864e5).toISOString(), due: i === 1 ? new Date(Date.now() + 2 * 864e5).toISOString() : null })) };
+  TODO_DEMO.personal = [["Mail the tax form", "Task", "ranked", 30, 1], ["Set up the studio", "Music", "ranked", 240, 2], ["Costco run", "Health", "ranked", 120, 3], ["Year-end notes", "Task", "new", 15, null], ["Flight home", "Task", "set", 110, null]]
+    .map(([title, calendar, state, minutes, n], i) => ({ id: 900 + i, title, calendar, state, minutes, n, at: new Date(Date.now() + (i + 2) * 864e5).toISOString(), due: null }));
   let TD = null;
   const todoGone = new Map(); // checked off here: task id -> its timer while it can still be unchecked, then null
   const todoOn = () => $("todo").classList.contains("on");
@@ -5037,6 +5040,44 @@
     } catch (e) { toast(e.message); }
     btn.disabled = false; btn.textContent = "Re-rank";
   }
+  // THE PERSONAL LIST (Zach, Dec 25: "a personal list which is all the non-business tasks on my cal"): the one-off
+  // things on his own calendars, in his Personal ranking's order. Checking one off takes it off his calendar, which is
+  // how a personal thing is done. Its order is changed by a Personal ranking (Re-rank), not by dragging.
+  const pGone = new Map();
+  function pFinish(p, unloading) {
+    const timer = pGone.get(p.id); if (timer == null) return;
+    clearTimeout(timer); pGone.set(p.id, null);
+    if (!unloading && todoOn()) todoDraw(false);
+    if (demo) return;
+    fetch(API + "?" + AUTH, { method: "POST", keepalive: !!unloading, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ personal_done: p.id }) })
+      .then(async (r) => { if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || ""); })
+      .catch((e) => { if (unloading) return; pGone.delete(p.id); if (todoOn()) todoDraw(false); toast("Couldn't mark that done. " + (e.message || "Try again.")); });
+  }
+  addEventListener("pagehide", () => { if (TD && TD.personal) for (const p of TD.personal) pFinish(p, true); });
+  function todoPersonal() {
+    const items = ((TD && TD.personal) || []).filter((p) => pGone.get(p.id) !== null);
+    const shut = new Set(store.get("sr:todoshut") || []), d = el("details", "tdcard tdpers"); d.open = !shut.has("\u0000personal");
+    const h = el("summary", "tdh"), hr = el("span", "tdhr"); hr.append(el("span", "mono", items.length + " open"));
+    if (items.filter((p) => p.state !== "set").length >= 2) { const rr = el("button", "mono tdrr", "Re-rank"); rr.type = "button"; rr.setAttribute("aria-label", "Re-rank your personal things");
+      rr.onclick = async (e) => { e.preventDefault(); e.stopPropagation(); if (demo) { token = "demo"; return loadSession(); } rr.disabled = true; rr.textContent = "Opening";
+        try { const r = await fetch(API + "?" + AUTH, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ start: "Personal", full: true }) }), j = await r.json().catch(() => ({})); if (!r.ok || !j.token) throw new Error(j.error || "Couldn't start that one"); token = j.token; await loadSession(); } catch (err) { toast(err.message); }
+        rr.disabled = false; rr.textContent = "Re-rank"; }; hr.prepend(rr); }
+    h.append(el("b", "", "Personal"), hr); d.append(h);
+    const l = el("div", "tdlist");
+    for (const p of items) {
+      const row = el("div", "tdrow" + (pGone.has(p.id) ? " off" : "")), tx = el("span", "tdt");
+      const meta = [p.calendar, p.at ? (p.state === "set" ? "Pinned to " : "On ") + todoDay(p.at) : "", p.due ? "Due " + todoDay(p.due) : "", p.minutes ? hm(p.minutes) : ""].filter(Boolean).join(" \u00b7 ");
+      tx.append(el("span", "tdn", p.title)); if (meta) tx.append(el("small", "", meta));
+      const uncheck = () => { const tm = pGone.get(p.id); if (tm == null) return; clearTimeout(tm); pGone.delete(p.id); if (todoOn()) todoDraw(false); };
+      const ck = ckBtn(pGone.has(p.id), () => { if (pGone.has(p.id)) return uncheck(); ck.classList.add("on"); row.classList.add("off"); buzz(8); pGone.set(p.id, setTimeout(() => pFinish(p), 7200)); undoToast("Done", uncheck); }, "Mark done: " + p.title);
+      row.append(ck, tx, el("span", "mono tdr" + (p.state === "new" ? " new" : ""), p.state === "ranked" ? String(p.n) : p.state === "new" ? "New" : ""));
+      l.append(row);
+    }
+    if (!items.length) l.append(el("div", "tdpnone mono", "Nothing personal on your calendars"));
+    d.append(l, el("span", "mono hcl tdpnote", "From your own calendars. Checking one off takes it off your calendar."));
+    d.ontoggle = () => { const s2 = new Set(store.get("sr:todoshut") || []); if (d.open) s2.delete("\u0000personal"); else s2.add("\u0000personal"); store.set("sr:todoshut", [...s2]); };
+    return d;
+  }
   // Every list of rows can be dragged, pinned ones too (with a yes); meetings and calls hold their place.
   function todoList(tasks, where) { const l = el("div", "tdlist"); for (const t of tasks) l.append(todoRow(t, where ? t.client : "")); sortable(l, todoDrop); return l; }
   function todoDraw(fresh) {
@@ -5049,7 +5090,8 @@
     top.append(el("h1", "", "To-do"), seg); box.append(top);
     const refocus = () => { if (!typing) return; const f = [...box.querySelectorAll(".tdadd input")].find((x) => x.dataset.key === typing); if (f) { f.focus({ preventScroll: true }); f.setSelectionRange(f.value.length, f.value.length); } };
     if (!tasks.length) box.append(el("div", "empty lede", "All done."));
-    if (all) { const c = el("section", "tdcard"); c.append(todoAddRow(null), ...todoAddingRows(null), todoList(tasks, true)); box.append(c); return refocus(); }
+    const personal = () => { if (TD && TD.personal && !(ME && ME.id !== "zach")) { box.append(el("div", "tdsep mono", "Your own time")); box.append(todoPersonal()); } };
+    if (all) { const c = el("section", "tdcard"); c.append(todoAddRow(null), ...todoAddingRows(null), todoList(tasks, true)); box.append(c); personal(); return refocus(); }
     // Tasks arrive in order, so the first client seen is the one holding his highest task.
     const by = new Map(); for (const t of tasks) if (t.state !== "set") by.set(t.client, []);
     for (const t of tasks) by.set(t.client, [...(by.get(t.client) || []), t]);
@@ -5072,6 +5114,7 @@
       for (const c of none) { const b = el("button", "", "+ " + c); b.onclick = () => { todoShown.add(c); todoDraw(false); const f = [...box.querySelectorAll(".tdadd input")].find((x) => x.dataset.key === c); if (f) { f.closest("details").open = true; f.focus(); } }; l.append(b); }
       box.append(n);
     }
+    personal();
     refocus();
   }
 
