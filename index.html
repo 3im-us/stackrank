@@ -669,6 +669,8 @@
   .wf.end { border-top: 1.5px solid rgba(var(--ink-rgb),.25); padding-top: 10px; } .wf.end .wfl { opacity: 1; font-weight: 500; } .wf.end i { background: var(--ink); } .wf.end b { font-size: 17px; }
   .pjchips { display: flex !important; justify-content: flex-start !important; gap: 6px; flex-wrap: wrap; padding-bottom: 4px; } .pjchips button { font: inherit; font-size: 11px; padding: 5px 10px; border-radius: 99px; border: 1px solid rgba(29,29,27,.25); background: transparent; color: inherit; cursor: pointer; } .pjchips button.on { background: var(--ink); color: var(--white); border-color: var(--ink); }
   .pjavg[open] { grid-column: 1 / -1; }
+  .svavg { background: var(--white); border-radius: 26px; padding: 20px 20px 16px; margin: 14px 0 0; display: grid; gap: 12px; } .svavgh { display: grid; gap: 4px; } .svavgh .mono { font-size: 10px; opacity: .6; } .svavgh b { font-weight: 500; font-size: 34px; letter-spacing: -.03em; font-variant-numeric: tabular-nums; } .svavgh small { font-size: 13px; opacity: .6; }
+  .svavgd summary { list-style: none; cursor: pointer; font-size: 10px; opacity: .7; } .svavgd summary::-webkit-details-marker { display: none; } .svavgd summary::after { content: "  ▾"; } .svavgd[open] summary::after { content: "  ▴"; } .svavgt { border-top: 1px solid rgba(var(--ink-rgb),.12); padding-top: 6px; margin-top: 2px; }
   .pjnote { margin: 4px 0 0; font-size: 11.5px; line-height: 1.4; opacity: .6; }
   .pjkd summary { list-style: none; display: grid; gap: 6px; cursor: pointer; } .pjkd summary::-webkit-details-marker { display: none; }
   .pjkd summary .mono::after { content: "  ▾"; opacity: .7; } .pjkd[open] summary .mono::after { content: "  ▴"; }
@@ -4276,7 +4278,7 @@
     green: ["#1C8A4E", "#7FDAA6"], orange: ["#E74B25", "#FF9A6B"], peach: ["#F5B5A3", "#FDE1D7"] };
   const SV_ADD = {};
   const SV_KINDS = [["goal", "Goals", ""], ["retirement", "Retirement", ""], ["investing", "Investing", ""], ["protection", "Protection", ""]];
-  const SV_DEMO = { retirePct: 10, buckets: [
+  const SV_DEMO = { saved: { asOf: new Date().toISOString().slice(0, 10), periods: [[1, 1500, 30, false], [3, 2600, 91, false], [6, 2600, 91, true], [12, 2600, 91, true]].map(([months, avg, days, short]) => ({ months, avg, days, short, total: Math.round(avg * days / 30.44), from: new Date(Date.now() - days * 864e5).toISOString().slice(0, 10), by: [{ to: "Emergency Savings", total: Math.round(avg * days / 30.44) - 100 }, { to: "Baby Savings", total: 100 }] })) }, retirePct: 10, buckets: [
     { id: "a", name: "Emergency fund", kind: "goal", balance: 18400, goal: 25000, flexGoal: 40000, flexAfter: ["b", "c"], color: "blue" },
     { id: "b", name: "New car", kind: "goal", balance: 2600, goal: 12000, color: "pink" },
     { id: "c", name: "Trip", kind: "goal", balance: 0, goal: 6000, color: "tang" },
@@ -4768,6 +4770,7 @@
       <rect x="6" y="6" width="108" height="160" rx="54" fill="url(#${u}h)"/>
       <rect class="rim" x="6" y="6" width="108" height="160" rx="54"/></svg>`;
   }
+  let SV_AVG_OPEN = false;
   function renderSav() {
     const box = $("svmain"); box.innerHTML = "";
     const all = SAV.buckets, goals = all.filter((b) => b.kind === "goal");
@@ -4782,6 +4785,24 @@
     for (const b of over) hero.append(el("p", "mono svover", b.name + " is " + money(b.balance - svGoalOf(b, all)) + " over its goal" + (next && next !== b ? ", room for " + next.name : "")));
     const inv = all.filter((b) => b.kind !== "goal").reduce((a, b) => a + (b.balance || 0), 0);
     box.append(hero);
+    // What they really save a month (Zach, Dec 26: "average monthly savings actual that works exactly like the
+    // projections one ... how much went into any of our capital one savings accounts or Robinhood or fidelity"). The
+    // same period chips; his pick is remembered. Money moved in less money moved out; interest and gains don't count.
+    if (SAV.saved) {
+      const per = SAV.saved.periods.filter((x) => x.avg != null), want = Number(pstore.get("sav.avg") || 3), cur = per.find((x) => x.months === want) || per.find((x) => x.months === 3) || per[0];
+      if (cur) {
+        const dstr = (d) => new Date(d + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" }), sg = (n) => (n < 0 ? "-" : "+") + money(Math.abs(n), false);
+        const c = el("section", "svavg"), hd = el("div", "svavgh"), chips = el("div", "pjchips");
+        hd.append(el("span", "mono", "Average monthly savings, actual"), el("b", "", money(cur.avg, false)), el("small", "", cur.months === 1 ? "a month, over the last month" : "a month, over the last " + cur.months + " months"));
+        for (const x of per) { const b = el("button", x === cur ? "on" : "", x.months + " mo"); b.type = "button"; b.setAttribute("aria-label", "Average over the last " + (x.months === 1 ? "month" : x.months + " months")); b.onclick = () => { pstore.set("sav.avg", x.months); renderSav(); renderSavLevels(); }; chips.append(b); }
+        const d = el("details", "svavgd"), sm = el("summary", "mono", "Where it went"); d.open = SV_AVG_OPEN; d.ontoggle = () => { SV_AVG_OPEN = d.open; }; d.append(sm);
+        const lines = el("div", "pjwhy"); for (const x of cur.by) { const r = el("div"); r.append(el("span", "", x.to), el("b", "", sg(x.total))); lines.append(r); }
+        if (!cur.by.length) lines.append(el("div", "", "Nothing moved into savings in this stretch."));
+        const tot = el("div", "svavgt"); tot.append(el("span", "", "Total, " + dstr(cur.from) + " to " + dstr(SAV.saved.asOf)), el("b", "", sg(cur.total))); lines.append(tot);
+        lines.append(el("p", "pjnote", (cur.short ? "The bank only goes back " + Math.round(cur.days / 30.44 * 10) / 10 + " months so far, so this is the average over that. " : "") + "Money you moved in, less anything moved back out. Interest and market gains aren't counted."));
+        d.append(lines); c.append(hd, chips, d); box.append(c);
+      }
+    }
     // One section per kind.
     for (const [kind, title, sub] of SV_KINDS) {
       const items = all.filter((b) => b.kind === kind);
