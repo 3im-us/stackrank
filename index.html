@@ -482,9 +482,6 @@
   .rooms.org .room { touch-action: none; animation: hjig .3s ease-in-out infinite alternate; } .rooms.org .room:nth-child(2n) { animation-direction: alternate-reverse; animation-delay: -.12s; }
   @media (prefers-reduced-motion: reduce) { .rooms.org .room { animation: none; } }
   .room.hph { visibility: hidden; } .room.hghost { position: fixed; z-index: 60; margin: 0; pointer-events: none; animation: none !important; transform: scale(1.04); box-shadow: 0 28px 50px -22px rgba(0,0,0,.55); }
-  /* Long report names wrap inside the bubble instead of running off the screen (Zach, Dec 26). */
-  .fls > * { min-width: 0; max-width: 100%; } .pdfrow > .fchip { flex: 1 1 auto; min-width: 0; } .fchip.pdf .fn { white-space: normal; overflow-wrap: anywhere; line-height: 1.3; }
-  .room .rmpic { margin: 6% 0 auto; align-self: center; width: 58%; max-width: 92px; aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: var(--fog); } .room .rmpic img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .pdfrow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } .pdfsh { padding: 9px 14px; border-radius: 99px; background: var(--ink); color: var(--fog); font-size: 13px; }
   .tag { color: var(--orange); font-weight: 500; } .bm.me .tag { color: #FFB49E; }
   .thrnote { font-size: 9px; opacity: .5; padding: 2px 0; } .bmw { display: grid; gap: 8px; } .bmw.me > .bm { justify-self: end; } .rmthr { margin: 0 0 4px 42px; padding-left: 12px; } .fchip.pdf { text-decoration: none; -webkit-user-drag: element; }
@@ -4638,9 +4635,14 @@
     try {
       if (demo) { await new Promise((r) => setTimeout(r, 700)); BANK = { ...BANK_DEMO, quiet: [] }; }
       else { const r = await fetch(API + "?k=" + encodeURIComponent(key), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ bank: "sync" }) }), j = await r.json().catch(() => ({})); if (!r.ok || j.error) throw new Error(j.error || "The sync didn't go through."); BANK = j; BANK_AT = Date.now(); }
-      toast(BANK.quiet.length ? "Synced. " + BANK.quiet.map((q) => q.org).join(" and ") + " still needs reconnecting." : "Synced with your bank.");
+      // Say what the pull found where he is looking (Zach, Dec 26: "I hit sync now and nothing happened"). A pull only
+      // fetches what the bridge already has; when the bridge itself hasn't read the bank, nothing new can come.
+      const still = BANK.quiet.map((q) => q.org).join(" and "), said = still ? "Checked just now. The bridge still has nothing newer from " + still + "." : "Synced with your bank.";
+      toast(said);
       if (after) await after();
-    } catch (e) { toast(e.message); btn.disabled = false; btn.textContent = was; }
+      const hint = document.querySelector(".bknote .bkhint"); if (hint && still) { hint.textContent = said + " If you just signed in there, it can take the bridge up to a day to read the bank again."; hint.classList.add("on"); }
+    } catch (e) { toast(e.message); }
+    if (btn.isConnected) { btn.disabled = false; btn.textContent = was; }
   }
   // side: "3im", "personal" or null for both. after: redraw the screen once a sync has brought new numbers.
   async function bankNote(box, side, after) {
@@ -4651,7 +4653,7 @@
     const t = el("p", ""); t.append(el("b", "", q.map((x) => x.org).join(" and ") + (q.length > 1 ? " aren't" : " isn't") + " syncing"), el("span", "", q.map((x) => x.accounts.join(", ") + (day(x.since) ? ": last read " + day(x.since) : ": never read")).join(". ") + ". Numbers here may be out of date."));
     const row = el("div", "bkbtns"), sync = el("button", "pill", "Sync now"), re = el("a", "pill hot", "Reconnect"); sync.type = "button"; sync.onclick = () => bankSync(sync, after);
     re.href = B.reconnect; re.target = "_blank"; re.rel = "noopener"; row.append(sync, re);
-    n.append(t, row, el("span", "mono hcl", "Reconnect opens the bridge. Sign in to that bank again there, come back, and tap Sync now."));
+    n.append(t, row, el("span", "mono hcl bkhint", "Reconnect opens the bridge. If the bank shows a problem there, sign in to it again. The bridge reads each bank about once a day, so this can take until tomorrow to clear."));
     const first = box.firstElementChild; if (first && first.nextSibling) box.insertBefore(n, first.nextSibling); else box.prepend(n);
   }
   const svPost = (op) => fetch(API + "?k=" + encodeURIComponent(key), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sav: op }) });
@@ -5735,11 +5737,11 @@
   }
   // A NEW PHOTO (Zach, Dec 18): drop one in or pick one, then move and zoom it inside the circle and save. What is
   // saved is the circle's square, 640 pixels, so it looks the same on every card.
-  function tmPhoto(id, room) {
+  function tmPhoto(id) {
     const C = $("crop"), box = C.querySelector(".cbox"), close = () => { C.classList.remove("on"); box.innerHTML = ""; };
     let img = null, S = { x: 0, y: 0, z: 1, min: 1 }, D = null, P = new Map(), pinch = null;
     const pick = el("input"); pick.type = "file"; pick.accept = "image/*";
-    const title = el("h3", "", "New photo for " + (room ? room.name : (tmById(id) || {}).name || "you"));
+    const title = el("h3", "", "New photo for " + ((tmById(id) || {}).name || "you"));
     function cropChoose() {
       box.innerHTML = ""; const dz = el("button", "drop", "Drop a photo here, or tap to cropChoose one."); dz.type = "button";
       dz.onclick = () => pick.click();
@@ -5781,11 +5783,8 @@
         save.disabled = true; save.textContent = "Saving...";
         try {
           const blob = await new Promise((res) => cv.toBlob(res, "image/jpeg", 0.92)); void f;
-          if (room && demo) { close(); return rmPhotoSave(room, null, URL.createObjectURL(blob)); }
           if (demo) { const t = tmById(id); if (t) t.photo = URL.createObjectURL(blob); close(); buDraw(); return; }
-          const up = await fileUp(new File([blob], "photo.jpg", { type: "image/jpeg" }), "photo");
-          if (room) { await rmPhotoSave(room, up.path); close(); return; }
-          await tmSave(id, { photo: up.path }); close(); toast("Photo saved.");
+          const up = await fileUp(new File([blob], "photo.jpg", { type: "image/jpeg" }), "photo"); await tmSave(id, { photo: up.path }); close(); toast("Photo saved.");
         } catch (e) { save.disabled = false; save.textContent = "Save"; toast(e.message || "That didn't save."); }
       };
     }
@@ -6047,9 +6046,7 @@
     const n = rmUnread(r), c = el("button", "room" + (n ? " new" : "") + (r.id === "alerts" ? " rmalert" : "") + (r.owner === "sam" ? " rmsam" : "")); c.dataset.id = r.id;
     const top = el("div", "rmtop"); top.append(el("b", "", r.name)); if (n) top.append(el("span", "cnt", n > 9 ? "9+" : String(n))); else if (r.busy) top.append(el("span", "tmw mono", "Working"));
     // A tile like home's (Dec 21 review): who's in it as the picture, the name under it, no previews.
-    // A room's own photo, when Zach has set one (Dec 26), stands in for the faces.
-    let pic = null; if (r.photo) { pic = el("div", "rmpic"); const i = el("img"); i.src = r.photo; i.alt = ""; i.loading = "lazy"; pic.append(i); }
-    c.append(pic || rmFaces(r), top);
+    c.append(rmFaces(r), top);
     return c;
   }
   function buRoomsLive(box) {
@@ -6069,29 +6066,14 @@
         const c = el("div", "room soon"); c.dataset.id = id; const tp = el("div", "rmtop"); tp.append(el("b", "", id === "playbook" ? "Playbook" : "Client rooms")); const ic = el("div", "rmic"); ic.innerHTML = id === "playbook" ? '<svg viewBox="0 0 100 100"><path d="M24 24h22c6 0 9 4 9 9v45c0-5-3-8-9-8H24z"/><path d="M76 24H55"/><path d="M55 33c0-5 3-9 9-9h12v46H64c-6 0-9 3-9 8"/></svg>' : '<svg viewBox="0 0 100 100"><rect x="20" y="30" width="60" height="44" rx="8"/><path d="M38 30v-6h24v6"/></svg>'; c.append(ic, tp, el("span", "rmb", "Soon")); g.append(c); continue;
       }
       const r = rmById(id); if (!r) continue;
-      const c = rmCard(r); c.onclick = () => { if (TO.noClick) { TO.noClick = false; return; } if (!roomsOrg) buGo("room:" + id); else if (!(ME && ME.id !== "zach")) rmPhotoMenu(r); };
+      const c = rmCard(r); c.onclick = () => { if (TO.noClick) { TO.noClick = false; return; } if (!roomsOrg) buGo("room:" + id); };
       g.append(c);
     }
     box.append(g);
 
-    tmBind(g, { item: ".room", key: "rooms.order", org: () => roomsOrg, enter: () => { roomsOrg = true; $("tmbar").firstChild.textContent = ME && ME.id !== "zach" ? "Drag to rearrange your rooms." : "Drag to rearrange. Tap a room to change its photo."; $("tmbar").style.display = "flex"; g.classList.add("org"); const k = document.querySelector("#bumain .buh .k"); if (k) k.textContent = "Drag to rearrange"; const h = document.querySelector("#bumain .tmhint"); if (h) h.remove(); }, menu: (id) => { const r = rmById(id); if (r && !(ME && ME.id !== "zach")) rmPhotoMenu(r); } });
+    tmBind(g, { item: ".room", key: "rooms.order", org: () => roomsOrg, enter: () => { roomsOrg = true; $("tmbar").firstChild.textContent = "Drag to rearrange your rooms."; $("tmbar").style.display = "flex"; g.classList.add("org"); const k = document.querySelector("#bumain .buh .k"); if (k) k.textContent = "Drag to rearrange"; const h = document.querySelector("#bumain .tmhint"); if (h) h.remove(); }, menu: () => {} });
   }
 
-  // ROOM PHOTOS (Zach, Dec 26): in organize mode a tap on a room picks a new photo, or takes it off.
-  function rmPhotoMenu(r) {
-    if (!r.photo) return tmPhoto(r.id, r);
-    hSheet((c) => {
-      const nw = el("button", "pill go", "New photo"), rm = el("button", "pill", "Remove photo"); nw.type = rm.type = "button";
-      nw.onclick = () => { hSheetClose(); tmPhoto(r.id, r); }; rm.onclick = () => { hSheetClose(); rmPhotoSave(r, null).catch((e) => toast(e.message)); };
-      const row = el("div", "crow"); row.append(rm, nw); c.append(el("h3", "", r.name), row);
-    });
-  }
-  async function rmPhotoSave(r, path, local) {
-    if (demo) { r.photo = local || null; buDraw(); return; }
-    const res = await fetch(API + "?roomphoto=1&" + AUTH, { method: "POST", body: JSON.stringify({ id: r.id, photo: path }) }); const j = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(j.error || "Couldn't save that.");
-    await roomsLoad(); buDraw(); toast(path ? "Photo saved." : "Photo removed.");
-  }
   // A ROOM: its conversation, with replies under their message, @ tags, files, and who answered.
   async function rmLoad(id, ts) {
     if (demo) return ts ? { messages: [{ ts: "1", who: "dex", label: false, text: "Moved. Their Renew event is now the 27th.", at: new Date().toISOString(), files: [], replies: 0 }] } : { messages: rmDemoMsgs(id), busy: false };
