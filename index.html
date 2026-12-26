@@ -460,6 +460,11 @@
   .bm .bb .t { display: block; font-family: var(--mono); font-size: 9px; opacity: .4; margin-top: 4px; } .bm.wait .bb { opacity: .55; }
   .fls { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; } .fchip { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; padding: 8px 12px 8px 8px; border-radius: 14px; background: rgba(var(--ink-rgb),.06); color: inherit; text-align: left; }
   .bm.me .fchip { background: rgba(255,255,255,.12); } .fchip .fx { flex: none; font-size: 9px; padding: 5px 6px; border-radius: 8px; background: var(--orange); color: #fff; } .fchip .fn { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .thbar { display: flex; align-items: center; gap: 10px; width: min(100%, 300px); margin: 6px 0 2px 46px; padding: 9px 12px; border-radius: 14px; background: var(--white); border: 1px solid rgba(var(--ink-rgb),.12); color: inherit; font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; } .bmw.me .thbar { margin: 6px 0 2px auto; }
+  .thbar .thic { width: 20px; height: 20px; flex: none; opacity: .7; } .thbar .thic svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; } .thbar .thtx { display: grid; min-width: 0; flex: 1; } .thbar .thtx b { font-size: 14px; font-weight: 600; } .thbar .thtx span { font-size: 12px; opacity: .6; } .thbar .thgo { font-size: 20px; opacity: .45; line-height: 1; }
+  .thbar.new { border-color: var(--orange); } .thbar.new .thic, .thbar.new .thtx span { color: var(--orange); opacity: 1; } .thbar:active { transform: scale(.98); }
+  .throot { padding-bottom: 4px; } .thdiv { display: flex; align-items: center; gap: 10px; font-size: 10px; opacity: .55; margin: 8px 0 10px; } .thdiv::after { content: ""; flex: 1; height: 1px; background: rgba(var(--ink-rgb),.14); }
+  .burh.inthread > .tt:not(.thtt) { display: none; }
   .bm .thr { display: block; margin-top: 8px; padding: 6px 0 0; font-size: 10px; opacity: .6; color: inherit; } .thread { display: grid; gap: 8px; margin-top: 8px; padding-left: 10px; border-left: 2px solid rgba(var(--ink-rgb),.12); } .thread .bm { max-width: 100%; } .thread .tx { font-size: 15.5px; }
   .bms .chday { align-self: center; } .bms .chtype { align-self: flex-start; }
   .bcw { flex: 1; display: grid; gap: 8px; max-width: 1040px; margin: 0 auto; } .bufiles { display: none; flex-wrap: wrap; gap: 6px; }
@@ -662,6 +667,9 @@
   .wf.in i { background: #819FD6; } .wf.out i { background: var(--orange); } .wf.out b { color: var(--orange); }
   .wf.sub { border-top: 1px solid rgba(var(--ink-rgb),.08); } .wf.sub i { background: rgba(var(--ink-rgb),.3); } .wf.sub .wfl { opacity: .85; }
   .wf.end { border-top: 1.5px solid rgba(var(--ink-rgb),.25); padding-top: 10px; } .wf.end .wfl { opacity: 1; font-weight: 500; } .wf.end i { background: var(--ink); } .wf.end b { font-size: 17px; }
+  .pjchips { display: flex !important; justify-content: flex-start !important; gap: 6px; flex-wrap: wrap; padding-bottom: 4px; } .pjchips button { font: inherit; font-size: 11px; padding: 5px 10px; border-radius: 99px; border: 1px solid rgba(29,29,27,.25); background: transparent; color: inherit; cursor: pointer; } .pjchips button.on { background: var(--ink); color: var(--white); border-color: var(--ink); }
+  .pjavg[open] { grid-column: 1 / -1; }
+  .pjnote { margin: 4px 0 0; font-size: 11.5px; line-height: 1.4; opacity: .6; }
   .pjkd summary { list-style: none; display: grid; gap: 6px; cursor: pointer; } .pjkd summary::-webkit-details-marker { display: none; }
   .pjkd summary .mono::after { content: "  ▾"; opacity: .7; } .pjkd[open] summary .mono::after { content: "  ▴"; }
   .pjwhy { display: grid; gap: 4px; padding-top: 8px; font-size: 13px; } .pjwhy div { display: flex; justify-content: space-between; gap: 10px; } .pjwhy span { opacity: .65; } .pjwhy b { font-size: 13px !important; font-weight: 500; letter-spacing: 0 !important; }
@@ -1697,7 +1705,18 @@
   const SENT = "She's moving your calendar to match. Check Slack for what changed. You can close this.";
   const sent = (head, msg) => { $("senthead").textContent = head || "Sent to Sol."; $("sentmsg").textContent = msg || SENT; $("gohome").style.display = key || demo ? "" : "none"; show("sent"); };
   const ease = "cubic-bezier(.2,.85,.2,1)", calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const buzz = (n) => { try { navigator.vibrate && navigator.vibrate(n); } catch {} };
+  // A tap you can feel. Android has a vibrate call. iPhone has none for a web app: the only thing that reaches its
+  // Taptic Engine is the tick a system switch makes when it flips, so a hidden one is flipped (Safari 17.4 on). Apple
+  // allows that from a touch; with no finger on the screen (a banner arriving) the phone may ignore it.
+  const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  let haptLab = null;
+  function hapt() {
+    try {
+      if (!haptLab) { haptLab = document.createElement("label"); haptLab.setAttribute("aria-hidden", "true"); haptLab.style.cssText = "position:fixed;left:-99px;top:0;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden"; const i = document.createElement("input"); i.type = "checkbox"; i.setAttribute("switch", ""); i.tabIndex = -1; haptLab.append(i); haptLab.addEventListener("click", (e) => e.stopPropagation()); document.body.append(haptLab); }
+      haptLab.click();
+    } catch {}
+  }
+  const buzz = (n) => { try { if (navigator.vibrate) navigator.vibrate(n); else if (IS_IOS) hapt(); } catch {} };
 
   let S = null, picks = [], order = null, pending = null, done = new Set(), mins = {}, dues = {};
   const byId = () => new Map(S.items.map((i) => [i.id, i]));
@@ -3932,7 +3951,7 @@
 
 
   // ----- Projections: the sheet's Totals tab, live. The sheet is the source of truth; nothing here keeps a copy. -----
-  const PJ_DEMO = { at: new Date().toISOString(), sheet: null, ending: [{ client: "Client F", status: "ended", final_renewal: "2026-12-17", monthly: 310 }], sections: [
+  const PJ_DEMO = { at: new Date().toISOString(), sheet: null, spend: { asOf: new Date().toISOString().slice(0, 10), periods: [[1, 7900, 30, false], [3, 7400, 91, false], [6, 7400, 91, true], [12, 7400, 91, true]].map(([months, avg, days, short]) => ({ months, avg, days, short, total: avg * days / 30.44, from: new Date(Date.now() - days * 864e5).toISOString().slice(0, 10) })) }, ending: [{ client: "Client F", status: "ended", final_renewal: "2026-12-17", monthly: 310 }], sections: [
     { title: "Your Monthly Totals", items: [{ label: "Retainer Total", n: 5000, cell: "A3", f: "=SUM(X)" }, { label: "Commission Total", n: 3200, cell: "B3", f: "=SUM(Y)" }, { label: "Partner Cut", n: 900, cell: "C3", f: "=SUM(Z)" },
       { label: "Total Revenue", n: 9100, cell: "D3", f: "=A3+B3+C3" }, { label: "Gross Profit", n: 7900, cell: "E3", f: "=D3-1200" }, { label: "Net Profit", n: 5372, cell: "F3", f: "=E3*0.68" }] },
     { title: "Household Monthly Totals", items: [{ label: "W2 Total", n: 4800, cell: "A7", f: "4800" }, { label: "W2 Profit", n: 3552, cell: "B7", f: "=A7*0.74" }, { label: "3iM Total", n: 1000, cell: "C7", f: "1000" },
@@ -4091,6 +4110,7 @@
   // Paydays first (Zach, Dec 8), then the sheet's Monthly and Annually views, unchanged.
   // Monthly opens first, then Annually, then Paydays (Zach, Dec 19).
   let PJ_YEAR = false, PJ_LAST = null, PJ_MODE = "month", PJ_HOPEN = false;
+  let PJ_AVG_OPEN = false;
   const pjVal = (it) => (PJ_YEAR ? (it.n != null ? money(it.n * 12, false) : "·") : it.value || (it.n != null ? money(it.n, false) : "·"));
   // The next two paydays (Zach, Dec 8: "what I expect to get paid", tied to paydays): what lands in 3iM checking
   // before each one, then the Pay Day math on it, down to what it saves or how short it comes up, against what the cards
@@ -4196,6 +4216,23 @@
       const box = el("div", "pjwhy"); for (const [a, b] of why) { const x = el("div"); x.append(el("span", "", a), el("b", "", b)); box.append(x); }
       if (/typical spend/i.test(it.label)) { const m = String(it.f || "").replace(/\s/g, "").match(/-([\d.]+)$/); if (m) { const e = el("button", "pjedit", "Change typical spend"); e.type = "button"; e.onclick = (ev) => { ev.stopPropagation(); pjSpend(+m[1]); }; box.append(e); } }
       d.append(box); hg.append(d);
+    }
+    // Savings after what they really spend (Zach, Dec 26: "savings after average spend with a little option to select
+    // which time period average I want. Like savings after last 3 months average spend"). Net earnings less the money
+    // that actually left personal checking, as a monthly average over the period he picks; his pick is remembered.
+    if (P.spend && net && net.n != null) {
+      const per = P.spend.periods.filter((x) => x.avg != null), want = Number(pstore.get("proj.spendavg") || 3), cur = per.find((x) => x.months === want) || per.find((x) => x.months === 3) || per[0];
+      if (cur) {
+        const mult = PJ_YEAR ? 12 : 1, name = (x) => (x.months === 1 ? "last month" : "last " + x.months + " months"), dstr = (d) => new Date(d + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" });
+        const d = el("details", "pjkd pjavg"), sm = el("summary"); d.open = PJ_AVG_OPEN;
+        sm.append(el("span", "mono", "Savings after " + (cur.months === 1 ? "last month's spend" : "last " + cur.months + " months' average spend")), el("b", "", money((net.n - cur.avg) * mult, false))); d.append(sm);
+        const bx = el("div", "pjwhy"), chips = el("div", "pjchips");
+        for (const x of per) { const c = el("button", x === cur ? "on" : "", x.months === 1 ? "1 mo" : x.months + " mo"); c.type = "button"; c.setAttribute("aria-label", "Average over the " + name(x)); c.onclick = (ev) => { ev.stopPropagation(); pstore.set("proj.spendavg", x.months); PJ_AVG_OPEN = true; renderProj(PJ_LAST); }; chips.append(c); }
+        const line = (a, b) => { const r = el("div"); r.append(el("span", "", a), el("b", "", b)); return r; };
+        bx.append(chips, line("Net earnings", money(net.n * mult, false)), line("Average spend, " + dstr(cur.from) + " to " + dstr(P.spend.asOf), "-" + money(cur.avg * mult, false)));
+        bx.append(el("p", "pjnote", (cur.short ? "The bank only goes back " + Math.round(cur.days / 30.44 * 10) / 10 + " months so far, so this is the average over that. " : "") + "Spend is what left personal checking: bills paid direct plus payments to credit cards."));
+        d.append(bx); d.ontoggle = () => { PJ_AVG_OPEN = d.open; }; hg.append(d);
+      }
     }
     hero.append(hn, yr, hg); if (hg.children.length) { hero.classList.add("pjfold"); hero.classList.toggle("open", PJ_HOPEN); hero.onclick = (e) => { if (e.target.closest("details, summary")) return; PJ_HOPEN = !PJ_HOPEN; hero.classList.toggle("open", PJ_HOPEN); }; }
     box.append(hero);
@@ -4497,9 +4534,10 @@
   let hereT = null, hereEp = null;
   const hereOn = () => !document.hidden && document.hasFocus();
   function hereShow(notes) {
-    notes.forEach((n, i) => setTimeout(() => {
-      const text = (n.title && n.title !== "3iM" ? n.title + ": " : "") + (n.body || "");
-      toast(text.length > 140 ? text.slice(0, 137) + "\u2026" : text, n.hash ? { label: "Open", go: () => { history.replaceState(null, "", location.pathname + location.search + n.hash); location.reload(); } } : undefined);
+    notes.filter((n) => !banDup(n.body || n.title)).forEach((n, i) => setTimeout(() => {
+      const first = String(n.title || "").split(/\s*[\u00b7:]\s*/)[0].trim().toLowerCase(), id = { sol: "sol", teller: "teller", dex: "dex", thursday: "thursday", sam: "sam", zach: "zach" }[first];
+      banShow({ who: id ? (tmById(id) || { id }) : null, title: n.title && n.title !== "3iM" ? n.title : "3iM", text: n.body || "",
+        go: () => { if (n.hash === "#sol") return solOpen(); if (n.hash === "bu") return buOpen(); if (n.hash) { history.replaceState(null, "", location.pathname + location.search + n.hash); location.reload(); } } });
     }, i * 4500));
   }
   async function herePing(on) {
@@ -4522,13 +4560,17 @@
   // live room there so far: the row and the Now card show the real count and open this screen; back returns there.
   let AP_WAITING = 0, AP_FROM_BU = false; const AP_HOLD = 850;
   $("apback").onclick = () => { history.replaceState(null, "", location.pathname + location.search); if (AP_FROM_BU) { AP_FROM_BU = false; buOpen(); } else home(); };
-  async function apOpen(fromBureau) {
+  let AP_IDS = "";
+  async function apOpen(fromBureau, quiet) {
     AP_FROM_BU = !!fromBureau; $("apback").textContent = fromBureau ? "Bureau" : "3iM";
     $("scope").textContent = "Approvals"; history.replaceState(null, "", "#approvals");
     let j = AP_DEMO;
     if (!demo) {
-      let r; try { r = await withLoader(fetch(API + "?approvals=1&k=" + encodeURIComponent(key))); } catch { return fail("Can't reach Sol.", "Check your connection and reload"); }
-      j = await r.json().catch(() => null); if (!r.ok || !j || !j.items) { toast((j && j.error) || "Couldn't load approvals."); return; }
+      // quiet: a live refresh while he is on the screen. No loading screen, no error, and nothing redrawn unless the
+      // list itself changed (a stamp he is looking at stays).
+      let r; try { const f = fetch(API + "?approvals=1&k=" + encodeURIComponent(key)); r = await (quiet ? f : withLoader(f)); } catch { if (quiet) return; return fail("Can't reach Sol.", "Check your connection and reload"); }
+      j = await r.json().catch(() => null); if (!r.ok || !j || !j.items) { if (!quiet) toast((j && j.error) || "Couldn't load approvals."); return; }
+      const ids = j.items.map((x) => x.id).join(","); if (quiet && (ids === AP_IDS || !$("ap").classList.contains("on"))) return; AP_IDS = ids;
     }
     const box = $("apmain"); box.innerHTML = "";
     AP_WAITING = j.items.length;
@@ -5668,10 +5710,10 @@
     const read = pstore.get("read") || {}, recent = t.recent || [];
     if (t.id === (ME ? ME.id : "zach") || t.id === "sol" && !recent.length) return 0; // people's desks count too (Dec 21)
     const mine = recent.filter((m) => m.me).reduce((a, m) => Math.max(a, +m.ts), 0), seen = Math.max(Number(read[t.id] || 0), mine);
-    return recent.filter((m) => !m.me && +m.ts > seen).length;
+    return recent.filter((m) => (!m.me && +m.ts > seen) || (m.latest && +m.latest > seen && +m.latest > thSeen(dkConv(t.id), m))).length;
   }
   function tmSeen(id, list) {
-    const top = (list || []).reduce((a, m) => Math.max(a, +m.ts), 0); if (!top) return;
+    const top = (list || []).reduce((a, m) => Math.max(a, +m.ts, +m.latest || 0), 0); if (!top) return;
     const read = { ...(pstore.get("read") || {}) }; if (Number(read[id] || 0) >= top) return;
     read[id] = String(top); pstore.set("read", read);
   }
@@ -5913,7 +5955,7 @@
   }
   function buDesk(box, id) {
     const t = tmById(id) || { id, name: BU_WHO[id], title: BU_ROLE[id], bot: true };
-    const h = el("div", "burh"), back = el("button", "back", "\u2190"); back.setAttribute("aria-label", "Back"); back.onclick = () => { DK = null; clearTimeout(tdT); lvStop(); rpSet(null); BU.room = null; buDraw(); };
+    const h = el("div", "burh"), back = el("button", "back", "\u2190"); back.setAttribute("aria-label", "Back"); back.onclick = () => { if (thHere("desk", id)) return thClose(); TH = null; DK = null; clearTimeout(tdT); lvStop(); rpSet(null); BU.room = null; buDraw(); };
     const tt = el("div", "tt"); tt.append(el("b", "", t.name), el("div", "sub", "Private \u00b7 " + t.title)); h.append(back, tt, tmAvatar(t)); box.append(h);
     const ms = el("div", "bms"); ms.id = "tdlog"; box.append(ms);
     if (!DK || DK.id !== id) { DK = { id, msgs: store.get("bureau.desk." + id) || [], busy: false, open: {} }; TD_FILES = []; }
@@ -5921,33 +5963,27 @@
     const f = $("bucomp"), inp = $("buin"); f.style.display = "flex"; inp.value = ""; inp.placeholder = "Message " + t.name; bcFiles(); rpSet(null);
     f.onsubmit = (e) => { e.preventDefault(); deskSend(id); };
     box.style.paddingBottom = "90px";
+    if (thHere("desk", id)) thHead(); else TH = null;
     deskLoad(id).then((j) => { if (!DK || DK.id !== id) return; DK.msgs = j.messages; DK.busy = j.busy; store.set("bureau.desk." + id, j.messages.slice(-40)); deskDraw(true); deskTick(); })
       .catch((e) => { if (DK && DK.id === id && !DK.msgs.length) { ms.innerHTML = ""; ms.append(el("div", "clear", e.message)); } deskTick(); });
   }
-  function deskBubble(m, prevMe, who) {
+  function deskBubble(m, prevMe, who, inThread) {
     const row = el("div", "bm" + (m.me ? " me" : "") + (prevMe === m.me ? " cont" : "") + (m.wait ? " wait" : ""));
     if (!m.me) row.append(tmAvatar(tmById(who) || { id: who }));
     const bb = el("div", "bb"), files = deskFiles(m.text).concat(m.files || []), qp = qParse(String(m.text || "").replace(FILE_RE, "").trim()), text = qp.body;
     if (qp.quote) bb.append(qEl(qp.quote));
     if (text) { const tx = el("div", "tx"); tx.innerHTML = chFmt(text); bb.append(tx); }
     const conv = dkConv(DK.id); rxOn(row, bb, conv, m.ts);
-    if (!m.wait) msgHold(bb, { conv, ts: m.ts, me: m.me, who: m.me ? "you" : (tmById(who) || {}).name || BU_WHO[who] || "them", text, redraw: () => deskDraw() });
+    if (!m.wait) msgHold(bb, { conv, ts: m.ts, me: m.me, who: m.me ? "you" : (tmById(who) || {}).name || BU_WHO[who] || "them", text, redraw: () => deskDraw(), noReply: !!inThread, thread: () => thOpen("desk", DK.id, DK.msgs.find((x) => x.ts === m.ts) || m) });
     if (files.length) { const fl = el("div", "fls"); for (const x of files) fl.append(fileChip(x)); bb.append(fl); }
     bb.append(el("span", "t", new Date(m.at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })));
-    if (m.replies) {
-      const th = el("button", "thr mono", DK.open[m.ts] ? "Hide replies" : m.replies + (m.replies === 1 ? " reply" : " replies")); th.type = "button";
-      th.onclick = async () => { if (DK.open[m.ts]) { delete DK.open[m.ts]; return deskDraw(); } th.textContent = "Loading..."; try { DK.open[m.ts] = demo ? [{ ts: "1", me: true, text: "Can you send me the PDF?", at: m.at, files: [], replies: 0 }, { ts: "2", me: false, text: "It's attached above.", at: m.at, files: [], replies: 0 }] : (await (await fetch(API + "?desk=" + DK.id + "&ts=" + m.ts + "&" + AUTH)).json()).messages || []; } catch { DK.open[m.ts] = []; } deskDraw(); };
-      bb.append(th);
-      if (DK.open[m.ts]) { // older Slack threads: their replies read as replies to this message, in the conversation
-        row.append(bb); const wrap = el("div", "bmw" + (m.me ? " me" : "")); wrap.append(row); let p = m.me;
-        for (const r of DK.open[m.ts]) { wrap.append(deskBubble({ ...r, replies: 0, text: qLine(m.me ? "you" : (tmById(who) || {}).name || "them", deskPlain(text)) + r.text }, p, who)); p = r.me; }
-        return wrap;
-      }
-    }
+    // A message with replies shows its thread bar; tap it to open the thread (Zach, Dec 26).
+    if (m.replies && !inThread && !m.wait) { row.append(bb); const wrap = el("div", "bmw" + (m.me ? " me" : "")); wrap.append(row, thBar(conv, m, () => thOpen("desk", DK.id, m))); return wrap; }
     row.append(bb); return row;
   }
   function deskDraw(stick) {
     const ms = $("tdlog"); if (!ms || !DK) return;
+    if (thHere("desk", DK.id)) return thDraw(stick);
     const atBottom = stick || nearEnd(120);
     ms.innerHTML = ""; let prev = null, day = "";
     for (const m of DK.msgs) {
@@ -5984,6 +6020,7 @@
     bcFiles();
   };
   async function deskSend(id) {
+    if (thHere("desk", id)) return thSend();
     const inp = $("buin"), text = rpWrap(inp.value.trim()), files = TD_FILES.filter((f) => f.path).map((f) => ({ path: f.path, name: f.name }));
     if (!text && !files.length) return; if (TD_FILES.some((f) => !f.path && !f.err)) return toast("Still uploading.");
     const wait = { ts: String(Date.now() / 1000), me: true, wait: true, text, at: new Date().toISOString(), files: files.map((f) => ({ name: f.name, path: f.path })), replies: 0 };
@@ -6050,7 +6087,7 @@
   function rmUnread(r) {
     const read = pstore.get("read") || {}, k = "room:" + r.id, recent = r.recent || [], me = ME ? ME.id : "zach";
     const mine = recent.filter((m) => m.who === me).reduce((a, m) => Math.max(a, +m.ts), 0), seen = Math.max(Number(read[k] || 0), mine);
-    return recent.filter((m) => m.who !== me && +m.ts > seen).length;
+    return recent.filter((m) => (m.who !== me && +m.ts > seen) || (m.latest && +m.latest > seen && +m.latest > thSeen(k, m))).length;
   }
   const rmTotal = () => (ROOMS && ROOMS.rooms || []).reduce((n, r) => n + rmUnread(r), 0);
   async function roomsLoad() {
@@ -6151,7 +6188,7 @@
   }
   function buRoomLive(box, id) {
     const r = rmById(id) || { id, name: (RM_META[id] || [id])[0], blurb: "", bots: [], people: [] };
-    const h = el("div", "burh"), back = el("button", "back", "\u2190"); back.setAttribute("aria-label", "Back"); back.onclick = () => { RM = null; clearTimeout(rmT); lvStop(); rpSet(null); BU.room = null; buDraw(); };
+    const h = el("div", "burh"), back = el("button", "back", "\u2190"); back.setAttribute("aria-label", "Back"); back.onclick = () => { if (thHere("room", id)) return thClose(); TH = null; RM = null; clearTimeout(rmT); lvStop(); rpSet(null); BU.room = null; buDraw(); };
     const tt = el("div", "tt"), sub = el("div", "sub", r.blurb); tt.append(el("b", "", r.name), sub); const fc = rmFaces(r); h.append(back, tt, fc); box.append(h);
     // Zach manages any room (app spec 4): tap the faces for who's in it and its notifications.
     if ((!ME || ME.id === "zach") && !VIEW_AS && id !== "approvals") { fc.setAttribute("role", "button"); fc.title = "Who's in this room"; fc.style.cursor = "pointer"; fc.onclick = () => rmMembers(id, box, h); }
@@ -6165,6 +6202,7 @@
       f.onsubmit = (e) => { e.preventDefault(); rmSend(id); };
       box.style.paddingBottom = "90px";
     }
+    if (thHere("room", id)) thHead(); else TH = null;
     rmLoad(id).then((j) => { if (!RM || RM.id !== id) return; RM.msgs = j.messages; RM.busy = j.busy; store.set("bureau.room." + id, j.messages.slice(-40)); rmDraw(true); rmTick(); })
       .catch((e) => { if (RM && RM.id === id && !RM.msgs.length) { ms.innerHTML = ""; ms.append(el("div", "clear", e.message)); } rmTick(); });
   }
@@ -6227,26 +6265,12 @@
       bb.append(ask);
     }
     rxOn(row, bb, "room:" + RM.id, m.ts);
-    if (!m.wait && !RM.ro) msgHold(bb, { conv: "room:" + RM.id, ts: m.ts, me, who: me ? "you" : w.name || "them", text, redraw: () => rmDraw() });
+    if (!m.wait && !RM.ro) msgHold(bb, { conv: "room:" + RM.id, ts: m.ts, me, who: me ? "you" : w.name || "them", text, redraw: () => rmDraw(), noReply: !!inThread, thread: () => thOpen("room", RM.id, RM.msgs.find((x) => x.ts === m.ts) || m) });
     else if (!m.wait) msgHold(bb, { conv: "room:" + RM.id, ts: m.ts, me, who: w.name, text, noReply: true, redraw: () => rmDraw() });
     if (files.length) { const fl = el("div", "fls"); for (const x of files) fl.append(x.url ? pdfRow(x) : fileChip(x)); bb.append(fl); }
     if (me) bb.append(el("span", "t", new Date(m.at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })));
-    // Older Slack threads: "2 replies" shows them in the conversation as replies to this message. New replies are
-    // made by holding a message (Reply), the way iMessage does.
-    if (!inThread && !RM.ro && !m.wait && m.replies) {
-      const open = RM.open[m.ts], th = el("button", "thr mono", open ? "Hide replies" : m.replies + (m.replies === 1 ? " reply" : " replies")); th.type = "button";
-      th.onclick = async () => {
-        if (open) { delete RM.open[m.ts]; return rmDraw(); }
-        th.textContent = "Loading..."; try { RM.open[m.ts] = (await rmLoad(RM.id, m.ts)).messages.slice(1); } catch { RM.open[m.ts] = []; }
-        rmDraw();
-      };
-      bb.append(th);
-      if (open) {
-        row.append(bb); const wrap = el("div", "bmw" + (me ? " me" : "")); wrap.append(row); let p = m.who;
-        for (const x of open) { wrap.append(rmBubble({ ...x, replies: 0, text: qLine(me ? "you" : w.name || "them", deskPlain(text)) + x.text }, p, true)); p = x.who; }
-        return wrap;
-      }
-    }
+    // A message with replies shows its thread bar; tap it to open the thread (Zach, Dec 26).
+    if (!inThread && !RM.ro && !m.wait && m.replies) { row.append(bb); const wrap = el("div", "bmw" + (me ? " me" : "")); wrap.append(row, thBar("room:" + RM.id, m, () => thOpen("room", RM.id, m))); return wrap; }
     row.append(bb); return row;
   }
   // Names a message tags show as tags.
@@ -6275,6 +6299,7 @@
   }
   function rmDraw(stick) {
     const ms = $("rmlog"); if (!ms || !RM) return;
+    if (thHere("room", RM.id)) return thDraw(stick);
     const atBottom = stick || nearEnd(120);
     ms.innerHTML = ""; let prev = null, day = "";
     const list = RM.ro ? RM.msgs.slice().reverse() : RM.msgs; // Reports reads newest first
@@ -6289,11 +6314,12 @@
     // A bot that is answering shows its bar; people talking to each other show nothing until someone types.
     { const me = ME ? ME.id : "zach", who = (RM.answering || [])[0], last = RM.msgs[RM.msgs.length - 1];
       if (who && (RM.busy || RM.msgs.some((m) => m.wait)) && last && last.who === me) ms.append(etaEl(who, Date.parse(last.at) || Date.now(), etaGuess(RM.msgs, (m) => m.who === me, (m) => m.who === who))); }
-    const top = RM.msgs.reduce((a, m) => Math.max(a, +m.ts || 0), 0);
+    const top = RM.msgs.reduce((a, m) => Math.max(a, +m.ts || 0, +m.latest || 0), 0);
     if (top) { const read = { ...(pstore.get("read") || {}) }; if (Number(read["room:" + RM.id] || 0) < top) { read["room:" + RM.id] = String(top); pstore.set("read", read); } }
     if (atBottom && !RM.ro) requestAnimationFrame(() => scrollTo(0, document.body.scrollHeight));
   }
   async function rmSend(id) {
+    if (thHere("room", id)) return thSend();
     const inp = $("buin"), text = rpWrap(inp.value.trim()), files = TD_FILES.filter((f) => f.path).map((f) => ({ path: f.path, name: f.name }));
     if (!text && !files.length) return; if (TD_FILES.some((f) => !f.path && !f.err)) return toast("Still uploading.");
     const thread = null, me = ME ? ME.id : "zach", wait = { ts: String(Date.now() / 1000), who: me, label: true, wait: true, text, at: new Date().toISOString(), files: files.map((f) => ({ name: f.name, path: f.path })), replies: 0 };
@@ -6351,6 +6377,93 @@
   $("chreplyx").onclick = () => rpSet(null);
 
   // ---------- TALKING LIKE iMESSAGE (Zach, Dec 18; solari/talk.ts) ----------
+  // THREADS (Zach, Dec 26: "more like slack where you open up a whole thread ... You can still initiate it by pressing
+  // and holding and hitting reply, but that opens up a whole thread that lives nested inside that message"). A thread
+  // is the replies under one message. It opens in place of the conversation: that message on top, its replies under
+  // it, and the same box at the bottom, which now replies in the thread. Back returns to the conversation. A message
+  // with replies carries a bar that says how many and when the last one came, orange while there is one he hasn't
+  // seen. On desks (the bots and the other person) and in rooms; Sol's own chat has none yet.
+  let TH = null, thT = null;
+  const thHere = (kind, id) => !!TH && TH.kind === kind && TH.id === id;
+  const thConv = () => (TH.kind === "desk" ? dkConv(TH.id) : "room:" + TH.id);
+  const thKey = (conv, ts) => "t:" + conv + ":" + ts;
+  const thSeen = (conv, m) => Number((pstore.get("read") || {})[thKey(conv, m.ts)] || 0);
+  function thMark(conv, ts, latest) { if (!latest) return; const read = { ...(pstore.get("read") || {}) }, k = thKey(conv, ts); if (Number(read[k] || 0) >= +latest) return; read[k] = String(latest); pstore.set("read", read); }
+  const thWhen = (ts) => { const d = new Date(+ts * 1000), today = d.toLocaleDateString("en-CA") === new Date().toLocaleDateString("en-CA"); return today ? d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) : d.toLocaleDateString("en-US", { month: "short", day: "numeric" }); };
+  const TH_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-4.5 3.5V17H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M8 9.5h8M8 12.8h5"/></svg>';
+  function thBar(conv, m, open) {
+    const fresh = !!m.latest && +m.latest > thSeen(conv, m), b = el("button", "thbar" + (fresh ? " new" : "")); b.type = "button";
+    const ic = el("span", "thic"); ic.innerHTML = TH_ICON;
+    const tx = el("span", "thtx"); tx.append(el("b", "", m.replies + (m.replies === 1 ? " reply" : " replies")), el("span", "", fresh ? "New \u00b7 " + thWhen(m.latest) : m.latest ? "Last reply " + thWhen(m.latest) : "Open thread"));
+    b.append(ic, tx, el("span", "thgo", "\u203a")); b.setAttribute("aria-label", "Open thread, " + m.replies + (m.replies === 1 ? " reply" : " replies"));
+    b.onclick = (e) => { e.stopPropagation(); open(); };
+    return b;
+  }
+  function thHead() {
+    const h = document.querySelector("#bumain .burh, .screen.on .burh"); if (!h || !TH) return;
+    h.classList.add("inthread"); h.querySelector(".thtt")?.remove();
+    const base = h.querySelector(".tt"), tt = el("div", "tt thtt"), name = TH.kind === "desk" ? ((tmById(TH.id) || {}).name || BU_WHO[TH.id] || "them") : ((rmById(TH.id) || {}).name || "this room");
+    tt.append(el("b", "", "Thread"), el("div", "sub", TH.kind === "desk" ? "With " + name : "In " + name));
+    if (base) base.after(tt);
+    $("buin").placeholder = "Reply in thread";
+  }
+  function thOpen(kind, id, root) {
+    if (!root || root.wait) return;
+    TH = { kind, id, root, msgs: [], loaded: false, answering: [], waitFrom: 0, waitAt: 0, y: scrollY };
+    rpSet(null); buzz(6); thHead(); thDraw(true); scrollTo(0, 0); thLoad(true);
+  }
+  function thClose() {
+    if (!TH) return; const t = TH; TH = null; clearTimeout(thT);
+    const h = document.querySelector(".screen.on .burh"); if (h) { h.classList.remove("inthread"); h.querySelector(".thtt")?.remove(); }
+    if (t.kind === "desk") { $("buin").placeholder = "Message " + ((tmById(t.id) || {}).name || BU_WHO[t.id] || ""); deskDraw(); } else { try { rmPlaceholder(); } catch {} rmDraw(); }
+    requestAnimationFrame(() => scrollTo(0, t.y || 0)); convResume();
+  }
+  const thBusy = () => !!TH && !!TH.waitFrom && Date.now() - TH.waitAt < 180e3 && !TH.msgs.some((m) => !m.wait && +m.ts > +TH.waitFrom && !(TH.kind === "desk" ? m.me : m.who === (ME ? ME.id : "zach")));
+  function thDraw(stick) {
+    const ms = $(TH.kind === "desk" ? "tdlog" : "rmlog"); if (!ms) return;
+    const desk = TH.kind === "desk", atBottom = stick || nearEnd(120), bub = (m, prev) => desk ? deskBubble({ ...m, replies: 0 }, prev, TH.id, true) : rmBubble({ ...m, replies: 0 }, prev, true);
+    ms.innerHTML = "";
+    const top = el("div", "throot"); top.append(bub(TH.root, null)); ms.append(top);
+    const n = TH.msgs.filter((m) => !m.wait).length;
+    ms.append(el("div", "thdiv mono", !TH.loaded && !n ? "Loading replies" : n ? n + (n === 1 ? " reply" : " replies") : "No replies yet"));
+    let prev = null; for (const m of TH.msgs) { ms.append(bub(m, prev)); prev = desk ? m.me : m.who; }
+    if (thBusy()) { const who = TH.answering[0], last = TH.msgs[TH.msgs.length - 1]; if (who && last) ms.append(etaEl(who, Date.parse(last.at) || Date.now(), 20)); }
+    const latest = TH.msgs.filter((m) => !m.wait).reduce((a, m) => Math.max(a, +m.ts || 0), 0);
+    if (latest) { thMark(thConv(), TH.root.ts, latest); TH.root.replies = Math.max(TH.root.replies || 0, n); if (!TH.root.latest || +TH.root.latest < latest) TH.root.latest = String(latest); }
+    if (atBottom && TH.msgs.length) requestAnimationFrame(() => scrollTo(0, document.body.scrollHeight));
+  }
+  const TH_DEMO = () => [{ ts: dts(20), me: true, who: ME ? ME.id : "zach", label: true, text: "Can you send me the PDF?", at: dAgo(20), files: [], replies: 0 }, { ts: dts(18), me: false, who: TH.kind === "desk" ? TH.id : "dex", label: false, text: "It's attached above.", at: dAgo(18), files: [], replies: 0 }];
+  async function thLoad(first) {
+    const t = TH; if (!t) return;
+    try {
+      let list;
+      if (demo) list = t.loaded ? t.msgs : TH_DEMO();
+      else if (t.kind === "desk") { const r = await fetch(API + "?desk=" + t.id + "&ts=" + t.root.ts + "&" + AUTH), j = await r.json().catch(() => ({})); if (!r.ok || !j.messages) throw new Error(j.error || "Couldn't open the thread."); list = j.messages; }
+      else list = (await rmLoad(t.id, t.root.ts)).messages.filter((m) => m.ts !== t.root.ts);
+      if (TH !== t) return;
+      const had = t.msgs.filter((m) => !m.wait).length;
+      t.msgs = list.concat(t.msgs.filter((m) => m.wait && Date.now() - Date.parse(m.at) < 180e3 && !list.some((x) => sameMsg(x, m, t.kind === "desk"))));
+      const was = t.loaded; t.loaded = true;
+      if (!was || list.length !== had || first) { if (list.length > had && was) buzz(6); thDraw(first || undefined); }
+    } catch (e) { if (TH === t && !t.loaded) { t.loaded = true; thDraw(); toast(e.message || "Couldn't open the thread."); } }
+    thTick();
+  }
+  function thTick() { clearTimeout(thT); if (!TH || document.hidden || demo) return; thT = setTimeout(() => thLoad(), thBusy() ? 2500 : 10000); }
+  async function thSend() {
+    const t = TH, inp = $("buin"), text = inp.value.trim(), files = TD_FILES.filter((f) => f.path).map((f) => ({ path: f.path, name: f.name }));
+    if (!text && !files.length) return; if (TD_FILES.some((f) => !f.path && !f.err)) return toast("Still uploading.");
+    const me = ME ? ME.id : "zach", wait = { ts: String(Date.now() / 1000), me: true, who: me, label: true, wait: true, text, at: new Date().toISOString(), files: files.map((f) => ({ name: f.name, path: f.path })), replies: 0 };
+    t.msgs.push(wait); inp.value = ""; buGrow(); TD_FILES = []; bcFiles(); try { rmAt(false); } catch {} lvTyping(false); thDraw(true);
+    if (demo) { setTimeout(() => { wait.wait = false; t.msgs.push({ ts: String(Date.now() / 1000), me: false, who: t.kind === "desk" ? t.id : "sol", label: false, text: "Got it. (Sample answer.)", at: new Date().toISOString(), files: [], replies: 0 }); if (TH === t) thDraw(true); }, 1200); return; }
+    try {
+      const r = await fetch(API + (t.kind === "desk" ? "?desk=" : "?room=") + t.id + "&" + AUTH, { method: "POST", body: JSON.stringify({ text, files, thread_ts: t.root.ts }) }), j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || "That didn't send.");
+      wait.wait = false; wait.ts = j.ts || wait.ts;
+      t.answering = t.kind === "desk" ? (tmBot(t.id) ? [t.id] : []) : (j.answering || []);
+      if (t.answering.length) { t.waitFrom = wait.ts; t.waitAt = Date.now(); }
+      if (TH === t) thDraw(true); thTick();
+    } catch (e) { t.msgs = t.msgs.filter((m) => m !== wait); inp.value = text; buGrow(); if (TH === t) thDraw(); toast(e.message); }
+  }
   // A reply starts with one quote line: > Replying to Teller: "what they said". It shows as a quote above the words;
   // a bot reads the same line, and in a room the bot it quotes answers.
   const Q_RE = /^> Replying to ([^:\n]{1,40}): "([^\n]*)"\n?/;
@@ -6416,7 +6529,7 @@
   function msgHold(node, info) {
     let t = null, x0 = 0, y0 = 0;
     const cancel = () => { clearTimeout(t); t = null; };
-    node.addEventListener("pointerdown", (e) => { if (e.button > 0 || e.target.closest("a, .fchip, .bq, .thr, .pdfsh")) return; x0 = e.clientX; y0 = e.clientY; cancel(); t = setTimeout(() => { t = null; holdOpen(node, info); }, 430); });
+    node.addEventListener("pointerdown", (e) => { if (e.button > 0 || e.target.closest("a, .fchip, .bq, .thr, .thbar, .pdfsh")) return; x0 = e.clientX; y0 = e.clientY; cancel(); t = setTimeout(() => { t = null; holdOpen(node, info); }, 430); });
     node.addEventListener("pointermove", (e) => { if (t && Math.hypot(e.clientX - x0, e.clientY - y0) > 9) cancel(); });
     for (const k of ["pointerup", "pointercancel", "pointerleave"]) node.addEventListener(k, cancel);
     node.addEventListener("contextmenu", (e) => { e.preventDefault(); cancel(); holdOpen(node, info); });
@@ -6433,7 +6546,7 @@
     return ok;
   }
   function holdOpen(node, info) {
-    if (navigator.vibrate) try { navigator.vibrate(8); } catch {}
+    buzz(8);
     const H = $("mhold"), r = node.getBoundingClientRect(), me = ME ? ME.id : "zach", mine = ((REACT[info.conv] || {})[info.ts] || {})[me];
     H.querySelectorAll(".mhbox").forEach((x) => x.remove());
     const box = el("div", "mhbox" + (info.me ? " me" : "")), bar = el("div", "rxbar"), prev = el("div", "mhprev"), menu = el("div", "mhmenu");
@@ -6442,7 +6555,8 @@
     if (node.classList.contains("bb")) { const w = el("div", "bm" + (info.me ? " me" : "")); w.style.maxWidth = "100%"; w.append(clone); prev.append(w); } else prev.append(clone);
     const IC = { reply: '<svg viewBox="0 0 24 24"><path d="M9 7 4 12l5 5M4 12h10a6 6 0 0 1 6 6"/></svg>', copy: '<svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>' };
     const item = (label, icon, fn) => { const b = el("button"); b.type = "button"; b.append(el("span", "", label)); const i = el("span"); i.innerHTML = icon; b.append(i); b.onclick = () => { close(); fn(); }; menu.append(b); };
-    if (!info.noReply) item("Reply", IC.reply, () => rpSet({ conv: info.conv, who: info.who, snip: qSnip(info.text) || "a file" }));
+    // Reply opens that message's thread (Zach, Dec 26). Sol's own chat has no threads yet, so there it still quotes.
+    if (!info.noReply) item(info.thread ? "Reply in thread" : "Reply", IC.reply, () => info.thread ? info.thread() : rpSet({ conv: info.conv, who: info.who, snip: qSnip(info.text) || "a file" }));
     item("Copy", IC.copy, () => { copyText(msgPlain(info.text)) ? toast("Copied.") : toast("Couldn't copy that."); });
     box.append(bar, prev, menu); H.append(box);
     const hgt = 62 + r.height + 20 + menu.childElementCount * 50, top = Math.max(safe.top + 12, Math.min(innerHeight - hgt - 16 - safe.bottom, r.top - 62));
@@ -7184,7 +7298,7 @@
   // Bureau tile, on each Bureau tab, on every card, and on the app's icon on his phone's home screen. A new message
   // in a conversation he isn't looking at drops a small banner from the top; tap it to go there.
   const unMsgs = () => tmTotal() + rmTotal() + clrTotal();
-  let UN_T = null, UN_SEEN = null, UN_LAST = -1, UN_BUSY = false;
+  let UN_T = null, UN_SEEN = null, UN_LAST = -1, UN_BUSY = false, UN_AGAIN = false;
   const unTotal = () => unMsgs() + (ME && ME.id === "zach" ? AP_WAITING : 0);
   function unBadge() {
     const n = unTotal();
@@ -7204,7 +7318,8 @@
   }
   async function unPoll() {
     clearTimeout(UN_T); UN_T = setTimeout(unPoll, 15000);
-    if (demo || !AUTH || document.hidden || UN_BUSY || !ME) return;
+    if (demo || !AUTH || document.hidden || !ME) return;
+    if (UN_BUSY) { UN_AGAIN = true; return; }
     UN_BUSY = true;
     try {
       await Promise.allSettled([teamLoad(), roomsLoad(), clrLoad(), ...(ME.id === "zach" && key ? [fetch(API + "?approvals=1&k=" + encodeURIComponent(key)).then((r) => r.json()).then((j) => { if (j && j.items) AP_WAITING = j.items.length; })] : [])]);
@@ -7214,18 +7329,33 @@
         if (fresh.length) unBanner(fresh[0], fresh.length);
       }
       UN_SEEN = now; UN_LAST = -1; unBadge();
-    } finally { UN_BUSY = false; }
+    } finally { UN_BUSY = false; if (UN_AGAIN) { UN_AGAIN = false; setTimeout(unPoll, 50); } }
   }
-  function unBanner(m, more) {
+  // ONE BANNER (Zach, Dec 26: "Notifications are still a little messy"). A new message and a notification held for the
+  // open app used to show in two different styles, sometimes both for the same thing. Both now drop the same banner,
+  // and the same words inside 30 seconds show once.
+  const BAN_RECENT = [];
+  function banDup(text) {
+    const k = normMsg(text).slice(0, 28), now = Date.now(); while (BAN_RECENT.length && now - BAN_RECENT[0].at > 30000) BAN_RECENT.shift();
+    if (k && BAN_RECENT.some((x) => x.k === k || x.k.startsWith(k) || k.startsWith(x.k))) return true;
+    if (k) BAN_RECENT.push({ k, at: now }); return false;
+  }
+  function banShow(o) {
     document.querySelectorAll(".unban").forEach((x) => x.remove());
-    const w = m.desk ? tmById(m.desk) : who2(m.who), b = el("button", "unban glass"); b.type = "button";
-    const txt = el("div", "t"); txt.append(el("b", "", m.room ? (who2(m.who).name || "Someone") + " in " + m.rname : (w && w.name) || "New message"), el("span", "", deskPlain(String(m.text || "")).slice(0, 140) || "Sent a file"));
-    b.append(tmAvatar(w || who2(m.who)), txt); if (more > 1) b.append(el("span", "hbadge", String(more)));
-    b.onclick = () => { b.remove(); if (m.desk === "sol") return solOpen(); buOpen(); if (m.room) buGo("room:" + m.room); else tmOpen(m.desk); };
+    const b = el("button", "unban glass"); b.type = "button";
+    const txt = el("div", "t"); txt.append(el("b", "", o.title), el("span", "", deskPlain(String(o.text || "")).slice(0, 140) || "Sent a file"));
+    if (o.who) b.append(tmAvatar(o.who)); b.append(txt); if (o.more > 1) b.append(el("span", "hbadge", String(o.more)));
+    b.onclick = () => { b.remove(); o.go && o.go(); };
     let y0 = null; b.addEventListener("touchstart", (e) => { y0 = e.touches[0].clientY; }, { passive: true });
     b.addEventListener("touchmove", (e) => { if (y0 != null && e.touches[0].clientY < y0 - 20) { b.classList.add("out"); setTimeout(() => b.remove(), 250); y0 = null; } }, { passive: true });
-    document.body.append(b); requestAnimationFrame(() => b.classList.add("in")); buzz && buzz(8);
+    document.body.append(b); requestAnimationFrame(() => b.classList.add("in")); buzz(12);
     setTimeout(() => { b.classList.add("out"); setTimeout(() => b.remove(), 300); }, 6000);
+  }
+  function unBanner(m, more) {
+    if (banDup(m.text)) return;
+    const w = m.desk ? tmById(m.desk) : who2(m.who);
+    banShow({ who: w || who2(m.who), title: m.room ? (who2(m.who).name || "Someone") + " in " + m.rname : (w && w.name) || "New message", text: m.text, more,
+      go: () => { if (m.desk === "sol") return solOpen(); buOpen(); if (m.room) buGo("room:" + m.room); else tmOpen(m.desk); } });
   }
   document.addEventListener("visibilitychange", () => { if (!document.hidden) unPoll(); });
   // COMING BACK TO AN OPEN CONVERSATION (Dec 21: Thursday answered in 17 seconds, but he'd left the app while she
@@ -7239,8 +7369,36 @@
       else if (RM && BU.room === "room:" + RM.id) { const id = RM.id, j = await rmLoad(id); if (!RM || RM.id !== id) return; RM.msgs = j.messages.concat(RM.msgs.filter((m) => m.wait && Date.now() - Date.parse(m.at) < 180e3 && !j.messages.some((x) => sameMsg(x, m, false)))); RM.busy = j.busy; rmDraw(); rmTick(); }
     } catch { if (DK) deskTick(); if (RM) rmTick(); }
   }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && TH) thLoad(); });
   document.addEventListener("visibilitychange", convResume); addEventListener("focus", convResume); addEventListener("pageshow", convResume); addEventListener("online", convResume);
   if (navigator.serviceWorker) navigator.serviceWorker.addEventListener("message", (e) => { if (e.data && e.data.pushed) unPoll(); });
+  // LIVE (Zach, Dec 26: "I shouldn't have to refresh, everything should be live"). The open app holds one request open
+  // with Sol (solari/pulse.ts). It comes back the moment anything changed: a message anywhere, Sol's chat, an approval,
+  // a notification held for this device. The app then reads what it shows: the counts everywhere, the banner, the
+  // conversation or thread he is in, Sol's chat, Approvals. The 15-second check above stays as the fallback.
+  let PULSE = null, pulseCtl = null, pulseOn = false, kickT = null;
+  function liveKick() {
+    clearTimeout(kickT); kickT = setTimeout(() => {
+      unPoll(); try { if (hereOn()) herePing(true); } catch {}
+      try { convResume(); if (TH) thLoad(); } catch {}
+      try { if (chOpen || sbOpen) chTick(); } catch {}
+      try { if ($("ap").classList.contains("on") && ME && ME.id === "zach" && key && !document.querySelector("#apmain .stamped")) apOpen(AP_FROM_BU, true); } catch {}
+    }, 250);
+  }
+  async function pulseLoop() {
+    if (pulseOn || demo || !AUTH) return; pulseOn = true;
+    while (!document.hidden) {
+      try {
+        pulseCtl = new AbortController();
+        const r = await fetch(API + "?pulse=" + encodeURIComponent(PULSE || "") + "&" + AUTH, { signal: pulseCtl.signal }), j = await r.json();
+        if (!r.ok || !j.stamp) throw new Error("no pulse");
+        const was = PULSE; PULSE = j.stamp; if (was && j.stamp !== was) liveKick();
+      } catch { await new Promise((r) => setTimeout(r, 5000)); }
+    }
+    pulseOn = false;
+  }
+  document.addEventListener("visibilitychange", () => { if (document.hidden) { try { pulseCtl && pulseCtl.abort(); } catch {} } else pulseLoop(); });
+  setTimeout(pulseLoop, 3000);
   setTimeout(unPoll, 2500); // first check shortly after the app opens
   async function boot() {
     const fin = /^#(payday|insights|paysettings)$/.test(location.hash) ? location.hash.slice(1) : null;
