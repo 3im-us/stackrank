@@ -4665,7 +4665,7 @@
     else {
       let r; try { r = await withLoader(fetch(API + "?sav=1&k=" + encodeURIComponent(key))); } catch { return fail("Can't reach Sol.", "Check your connection and reload"); }
       const j = await r.json().catch(() => null); if (!r.ok || !j) { toast((j && j.error) || "Couldn't load savings."); return; }
-      SAV = { buckets: j.buckets || [], retirePct: j.retirePct ?? 10, accounts: j.accounts || [] };
+      SAV = { buckets: j.buckets || [], retirePct: j.retirePct ?? 10, accounts: j.accounts || [], saved: j.saved ?? (SAV && SAV.saved) ?? null };
     }
     svFilled = false; renderSav(); show("sav");
   }
@@ -4741,7 +4741,7 @@
   async function svRelink() {
     clearTimeout(svSaveT);
     if (demo) { svDemoFill(); return; }
-    try { const r = await svPost({ op: "save", value: svValue() }); if (!r.ok) throw 0; const g = await fetch(API + "?sav=1&k=" + encodeURIComponent(key)), j = await g.json(); if (!g.ok) throw 0; SAV = { buckets: j.buckets || [], retirePct: j.retirePct ?? 10, accounts: j.accounts || [] }; }
+    try { const r = await svPost({ op: "save", value: svValue() }); if (!r.ok) throw 0; const g = await fetch(API + "?sav=1&k=" + encodeURIComponent(key)), j = await g.json(); if (!g.ok) throw 0; SAV = { buckets: j.buckets || [], retirePct: j.retirePct ?? 10, accounts: j.accounts || [], saved: j.saved ?? (SAV && SAV.saved) ?? null }; }
     catch { toast("Didn't save. Check your connection."); }
   }
   const svAgo = (at) => { if (!at) return ""; const d = Math.floor((Date.now() - Date.parse(at)) / 864e5); return d <= 0 ? "today" : d === 1 ? "yesterday" : d + " days ago"; };
@@ -4751,7 +4751,7 @@
       const f = el("form", "hform"), nm = el("input"); nm.value = a.name; nm.setAttribute("aria-label", "Name"); nm.maxLength = 60;
       const kind = el("select"); for (const [k, t] of [["checking", "Checking"], ["savings", "Savings"], ["investment", "Investing or retirement"], ["card", "Card"], ["other", "Other"]]) kind.append(new Option(t, k)); kind.value = a.kind;
       const row = el("div", "hbtns"), hide = el("button", "pill", "Hide"), ok = el("button", "pill hot", "Save"); hide.type = "button"; row.append(hide, ok); f.append(nm, kind, row); c.append(f);
-      const send = async (op) => { if (demo) { Object.assign(a, op.label ? { name: op.label } : {}, op.kind ? { kind: op.kind } : {}); if (op.hidden) SAV.accounts = SAV.accounts.filter((x) => x !== a); } else { try { const r = await svPost({ op: "account", id: a.id, ...op }), j = await r.json(); if (!r.ok) throw 0; SAV = { buckets: j.buckets || [], retirePct: j.retirePct ?? 10, accounts: j.accounts || [] }; } catch { return toast("Didn't save. Check your connection."); } } hSheetClose(); renderSav(); renderSavLevels(); };
+      const send = async (op) => { if (demo) { Object.assign(a, op.label ? { name: op.label } : {}, op.kind ? { kind: op.kind } : {}); if (op.hidden) SAV.accounts = SAV.accounts.filter((x) => x !== a); } else { try { const r = await svPost({ op: "account", id: a.id, ...op }), j = await r.json(); if (!r.ok) throw 0; SAV = { buckets: j.buckets || [], retirePct: j.retirePct ?? 10, accounts: j.accounts || [], saved: j.saved ?? (SAV && SAV.saved) ?? null }; } catch { return toast("Didn't save. Check your connection."); } } hSheetClose(); renderSav(); renderSavLevels(); };
       hide.onclick = () => send({ hidden: true }); f.onsubmit = (e) => { e.preventDefault(); send({ label: nm.value.trim(), kind: kind.value }); };
     });
   }
@@ -4850,10 +4850,10 @@
       for (const a of SAV.accounts) { const used = all.filter((b) => (b.accounts || []).includes(a.id)).map((b) => b.name), r = el("button", "svac"); r.type = "button";
         const t = el("span", "svact"); t.append(el("b", "", a.name), el("small", "", a.org + (used.length ? " \u00b7 fills " + used.join(", ") : a.kind === "savings" ? " \u00b7 not tied to a goal" : "")));
         r.append(t, el("span", "svacb", money(a.balance, a.balance % 1 !== 0 && Math.abs(a.balance) < 1000))); r.onclick = () => svAccount(a); list.append(r); }
-      const sy = el("button", "mono svsync", "Sync"); sy.type = "button"; sy.onclick = () => bankSync(sy, async () => { if (!demo) { try { const g = await fetch(API + "?sav=1&k=" + encodeURIComponent(key)), j = await g.json(); if (g.ok) SAV = { buckets: j.buckets || [], retirePct: j.retirePct ?? 10, accounts: j.accounts || [] }; } catch {} } renderSav(); renderSavLevels(); }); h.append(sy);
+      const sy = el("button", "mono svsync", "Sync"); sy.type = "button"; sy.onclick = () => bankSync(sy, async () => { if (!demo) { try { const g = await fetch(API + "?sav=1&k=" + encodeURIComponent(key)), j = await g.json(); if (g.ok) SAV = { buckets: j.buckets || [], retirePct: j.retirePct ?? 10, accounts: j.accounts || [], saved: j.saved ?? (SAV && SAV.saved) ?? null }; } catch {} } renderSav(); renderSavLevels(); }); h.append(sy);
       sec.append(h, list); box.append(sec);
     }
-    if ((SAV.accounts || []).length) bankNote(box, "personal", async () => { if (!demo) { try { const g = await fetch(API + "?sav=1&k=" + encodeURIComponent(key)), j = await g.json(); if (g.ok) SAV = { buckets: j.buckets || [], retirePct: j.retirePct ?? 10, accounts: j.accounts || [] }; } catch {} } renderSav(); renderSavLevels(); });
+    if ((SAV.accounts || []).length) bankNote(box, "personal", async () => { if (!demo) { try { const g = await fetch(API + "?sav=1&k=" + encodeURIComponent(key)), j = await g.json(); if (g.ok) SAV = { buckets: j.buckets || [], retirePct: j.retirePct ?? 10, accounts: j.accounts || [], saved: j.saved ?? (SAV && SAV.saved) ?? null }; } catch {} } renderSav(); renderSavLevels(); });
     const nav = document.querySelector("#sav .fnav"); nav.querySelector(".more")?.remove();
     nav.append(moreBtn(() => [["goal", "Add a goal"], ["retirement", "Add a retirement account"], ["investing", "Add an investment"], ["protection", "Add a policy"]].map(([k, label]) => ({ label, run: () => SV_ADD[k] && SV_ADD[k]() }))));
     // Watch them fill: the liquid rises from empty the first time the page opens.
