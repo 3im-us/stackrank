@@ -717,6 +717,8 @@
   .svform { width: min(520px, 100%); max-height: 88vh; overflow: auto; background: var(--white); border-radius: 28px 28px 0 0; padding: 22px 22px max(22px, env(safe-area-inset-bottom)); display: grid; gap: 14px; transform: translateY(30px); transition: transform .35s cubic-bezier(.2,.85,.2,1); }
   .svsheet.on .svform { transform: none; }
   .svfh { font-weight: 500; font-size: 22px; letter-spacing: -.02em; }
+  .bknote.gone { opacity: 0; transform: scale(.98); transition: opacity .4s, transform .4s; } .bkbar { height: 3px; border-radius: 3px; background: rgba(var(--ink-rgb),.08); overflow: hidden; position: relative; } .bkbar::after { content: ""; position: absolute; inset: 0 60% 0 0; border-radius: 3px; background: var(--orange); animation: bkrun 1.1s ease-in-out infinite alternate; } @keyframes bkrun { to { inset: 0 0 0 60%; } }
+  .bknote .pill.busy { opacity: .6; } @media (prefers-reduced-motion: reduce) { .bkbar::after { animation: none; inset: 0; opacity: .5; } }
   .bknote { background: var(--white); border-radius: 20px; padding: 16px 18px; display: grid; gap: 10px; border: 1.5px solid var(--orange); text-align: left; } .bknote p { margin: 0; display: grid; gap: 4px; font-size: 14px; line-height: 1.4; } .bknote p b { font-size: 16px; font-weight: 600; } .bknote p span { opacity: .7; }
   .bkbtns { display: flex; gap: 8px; } .bkbtns .pill { text-decoration: none; text-align: center; flex: 1; background: var(--fog); color: var(--ink); } .bkbtns a.pill.hot { background: var(--orange); color: #fff; } .svsync { margin-left: auto; font-size: 10px; border: 0; border-radius: 99px; padding: 7px 12px; background: var(--white); color: inherit; cursor: pointer; }
   .svro { display: flex; justify-content: space-between; align-items: baseline; padding: 12px 14px; border-radius: 14px; background: var(--fog); } .svro b { font-size: 17px; } .svro .mono { font-size: 9.5px; opacity: .5; } .svchecks.busy { opacity: .4; pointer-events: none; }
@@ -4633,26 +4635,46 @@
     try { const r = await fetch(API + "?bank=1&k=" + encodeURIComponent(key)), j = await r.json(); if (r.ok && j.accounts) { BANK = j; BANK_AT = Date.now(); } } catch {}
     return BANK;
   }
-  async function bankSync(btn, after) {
-    const was = btn.textContent; btn.disabled = true; btn.textContent = "Syncing";
-    try {
-      if (demo) { await new Promise((r) => setTimeout(r, 700)); BANK = { ...BANK_DEMO, quiet: [] }; }
-      else { const r = await fetch(API + "?k=" + encodeURIComponent(key), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ bank: "sync" }) }), j = await r.json().catch(() => ({})); if (!r.ok || j.error) throw new Error(j.error || "The sync didn't go through."); BANK = j; BANK_AT = Date.now(); }
-      // Say what the pull found where he is looking (Zach, Dec 26: "I hit sync now and nothing happened"). A pull only
-      // fetches what the bridge already has; when the bridge itself hasn't read the bank, nothing new can come.
-      const still = BANK.quiet.map((q) => q.org).join(" and "), said = still ? "Checked just now. The bridge still has nothing newer from " + still + "." : "Synced with your bank.";
-      toast(said);
-      if (after) await after();
-      const hint = document.querySelector(".bknote .bkhint"); if (hint && still) { hint.textContent = said + " If you just signed in there, it can take the bridge up to a day to read the bank again."; hint.classList.add("on"); }
-    } catch (e) { toast(e.message); }
-    if (btn.isConnected) { btn.disabled = false; btn.textContent = was; }
+  // Sync now (Zach, Dec 26: "make sure when I hit sync now it actually shows in the app that the sync is loading and
+  // that the banner auto disappears once it's fixed"). While the pull runs the notice shows a moving bar and says so.
+  // A pull only fetches what the bridge already has, so when the bank is still quiet the notice says that in place.
+  // The notice leaves by itself the moment the bank reads again: after a sync, when he comes back to the app (one pull,
+  // at most every 10 minutes, since the bridge allows few a day), and on a quiet check of Sol's copy every 5 minutes.
+  const bankQuiet = (side) => (BANK ? BANK.quiet.filter((x) => !side || x.sides.includes(side)) : []);
+  function bankCleared(note, after) {
+    toast("Your bank is syncing again."); note.classList.add("gone"); setTimeout(() => note.remove(), 420);
+    if (after) Promise.resolve(after()).catch(() => {});
   }
+  async function bankSync(btn, after) {
+    if (btn.disabled) return;
+    const was = btn.textContent, note = btn.closest(".bknote"), hint = note && note.querySelector(".bkhint"), side = note ? note.dataset.side || null : null;
+    btn.disabled = true; btn.textContent = "Syncing"; btn.classList.add("busy");
+    if (note) { note.classList.add("busy"); if (!note.querySelector(".bkbar")) note.querySelector(".bkbtns").after(el("div", "bkbar")); if (hint) hint.textContent = "Asking the bridge for anything new. This takes a few seconds."; }
+    const end = () => { if (note) { note.classList.remove("busy"); note.querySelector(".bkbar")?.remove(); } if (btn.isConnected) { btn.disabled = false; btn.textContent = was; btn.classList.remove("busy"); } };
+    try {
+      if (demo) { await new Promise((r) => setTimeout(r, 1600)); BANK = { ...BANK_DEMO, quiet: [] }; }
+      else { const r = await fetch(API + "?k=" + encodeURIComponent(key), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ bank: "sync" }) }), j = await r.json().catch(() => ({})); if (!r.ok || j.error) throw new Error(j.error || "The sync didn't go through."); BANK = j; BANK_AT = Date.now(); }
+      const still = bankQuiet(side).map((q) => q.org).join(" and "); end();
+      if (note && !still) return bankCleared(note, after);
+      if (!note) { toast(still ? "Checked. The bridge has nothing newer from " + still + "." : "Synced with your bank."); if (after) await after(); return; }
+      if (hint) hint.textContent = "Checked just now. The bridge still has nothing newer from " + still + ". If you just signed in there, it can take the bridge up to a day to read the bank again. This goes away by itself once it does.";
+    } catch (e) { end(); toast(e.message); if (hint) hint.textContent = e.message + " Try again in a minute."; }
+  }
+  let bankAuto = 0;
+  async function bankRecheck(pull) {
+    const note = document.querySelector(".bknote"); if (!note || demo || note.classList.contains("busy") || document.hidden) return;
+    const btn = note.querySelector(".bkbtns button");
+    if (pull && Date.now() - bankAuto > 10 * 60e3) { bankAuto = Date.now(); return bankSync(btn, note._after); }
+    await bankGet(true); if (note.isConnected && !bankQuiet(note.dataset.side || null).length) bankCleared(note, note._after);
+  }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) bankRecheck(true); });
+  setInterval(() => bankRecheck(false), 5 * 60e3);
   // side: "3im", "personal" or null for both. after: redraw the screen once a sync has brought new numbers.
   async function bankNote(box, side, after) {
     const B = await bankGet(); box.querySelector(".bknote")?.remove();
     const q = B ? B.quiet.filter((x) => !side || x.sides.includes(side)) : [];
     if (!q.length) return;
-    const n = el("section", "bknote"), day = (at) => at ? new Date(at).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : null;
+    const n = el("section", "bknote"); n.dataset.side = side || ""; n._after = after; const day = (at) => at ? new Date(at).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : null;
     const t = el("p", ""); t.append(el("b", "", q.map((x) => x.org).join(" and ") + (q.length > 1 ? " aren't" : " isn't") + " syncing"), el("span", "", q.map((x) => x.accounts.join(", ") + (day(x.since) ? ": last read " + day(x.since) : ": never read")).join(". ") + ". Numbers here may be out of date."));
     const row = el("div", "bkbtns"), sync = el("button", "pill", "Sync now"), re = el("a", "pill hot", "Reconnect"); sync.type = "button"; sync.onclick = () => bankSync(sync, after);
     re.href = B.reconnect; re.target = "_blank"; re.rel = "noopener"; row.append(sync, re);
