@@ -6550,7 +6550,10 @@
   function msgHold(node, info) {
     let t = null, x0 = 0, y0 = 0;
     const cancel = () => { clearTimeout(t); t = null; };
-    node.addEventListener("pointerdown", (e) => { if (e.button > 0 || e.target.closest("a, .fchip, .bq, .thr, .thbar, .pdfsh")) return; x0 = e.clientX; y0 = e.clientY; cancel(); t = setTimeout(() => { t = null; holdOpen(node, info); }, 430); });
+    // Holding a plain link in the text opens the menu too (for Copy link); a tap still opens it. Files and quotes keep their own hold.
+    let held = 0;
+    node.addEventListener("pointerdown", (e) => { if (e.button > 0 || e.target.closest(".fchip, .bq, .thr, .thbar, .pdfsh")) return; x0 = e.clientX; y0 = e.clientY; cancel(); t = setTimeout(() => { t = null; held = Date.now(); holdOpen(node, info); }, 430); });
+    node.addEventListener("click", (e) => { if (Date.now() - held < 900 && e.target.closest("a")) { e.preventDefault(); e.stopPropagation(); } }, true);
     node.addEventListener("pointermove", (e) => { if (t && Math.hypot(e.clientX - x0, e.clientY - y0) > 9) cancel(); });
     for (const k of ["pointerup", "pointercancel", "pointerleave"]) node.addEventListener(k, cancel);
     node.addEventListener("contextmenu", (e) => { e.preventDefault(); cancel(); holdOpen(node, info); });
@@ -6579,6 +6582,9 @@
     // Reply opens that message's thread (Zach, Dec 26). Sol's own chat has no threads yet, so there it still quotes.
     if (!info.noReply) item(info.thread ? "Reply in thread" : "Reply", IC.reply, () => info.thread ? info.thread() : rpSet({ conv: info.conv, who: info.who, snip: qSnip(info.text) || "a file" }));
     item("Copy", IC.copy, () => { copyText(msgPlain(info.text)) ? toast("Copied.") : toast("Couldn't copy that."); });
+    // Copy link (Zach, Dec 26): a message's address on its own, so it pastes clean into another app (his connector address).
+    const links = [...new Set([...String(info.text || "").matchAll(/<(https?:[^|>\s]+)(?:\|[^>]*)?>|(https?:\/\/[^\s<>]+)/g)].map((m) => (m[1] || m[2]).replace(/[).,;]+$/, "")))].slice(0, 3);
+    links.forEach((u, i) => item(links.length > 1 ? "Copy link " + (i + 1) : "Copy link", IC.copy, () => { copyText(u) ? toast("Link copied.") : toast("Couldn't copy that."); }));
     box.append(bar, prev, menu); H.append(box);
     const hgt = 62 + r.height + 20 + menu.childElementCount * 50, top = Math.max(safe.top + 12, Math.min(innerHeight - hgt - 16 - safe.bottom, r.top - 62));
     box.style.top = top + "px";
