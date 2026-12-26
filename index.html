@@ -1262,6 +1262,9 @@
      he types in select text; a message is copied from its hold menu. */
   body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
   input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+  /* On a computer (mouse), message text selects like any page: drag over any part and copy it (Zach, Dec 26).
+     Phones keep hold-for-menu. */
+  @media (hover: hover) and (pointer: fine) { body .bb .tx, body .bm .bb .tx, body .rmlog .tx, body .tx { -webkit-user-select: text; user-select: text; cursor: text; } }
   /* No Sol button over a conversation. */
   body:has(#bu.on .burh) .solfab, body:has(#crop.on) .solfab, body:has(#mhold.on) .solfab { display: none !important; }
   /* @ suggestions: a strip of full names right above the box, like the phone's own suggestions. */
@@ -6552,11 +6555,12 @@
     const cancel = () => { clearTimeout(t); t = null; };
     // Holding a plain link in the text opens the menu too (for Copy link); a tap still opens it. Files and quotes keep their own hold.
     let held = 0;
-    node.addEventListener("pointerdown", (e) => { if (e.button > 0 || e.target.closest(".fchip, .bq, .thr, .thbar, .pdfsh")) return; x0 = e.clientX; y0 = e.clientY; cancel(); t = setTimeout(() => { t = null; held = Date.now(); holdOpen(node, info); }, 430); });
+    node.addEventListener("pointerdown", (e) => { if (e.button > 0 || (e.pointerType === "mouse" && matchMedia("(pointer: fine)").matches) || e.target.closest(".fchip, .bq, .thr, .thbar, .pdfsh")) return; x0 = e.clientX; y0 = e.clientY; cancel(); t = setTimeout(() => { t = null; held = Date.now(); holdOpen(node, info); }, 430); });
     node.addEventListener("click", (e) => { if (Date.now() - held < 900 && e.target.closest("a")) { e.preventDefault(); e.stopPropagation(); } }, true);
     node.addEventListener("pointermove", (e) => { if (t && Math.hypot(e.clientX - x0, e.clientY - y0) > 9) cancel(); });
     for (const k of ["pointerup", "pointercancel", "pointerleave"]) node.addEventListener(k, cancel);
-    node.addEventListener("contextmenu", (e) => { e.preventDefault(); cancel(); holdOpen(node, info); });
+    // Right-click opens the menu, unless there's text selected in this message: then it's the computer's own menu, with Copy.
+    node.addEventListener("contextmenu", (e) => { const sel = getSelection(); if (sel && !sel.isCollapsed && node.contains(sel.anchorNode)) return; e.preventDefault(); cancel(); holdOpen(node, info); });
   }
   // COPY (Dec 21: it "copied it with % in between everything"). The text goes on the clipboard as plain text, right in
   // the tap, keeping its line breaks; a message that arrived still %-encoded is decoded first.
@@ -7286,8 +7290,9 @@
   };
   addEventListener("touchend", touchDone); addEventListener("touchcancel", touchDone);
 
-  // A press and hold never starts the phone's text selection on the app's own controls (Zach, Dec 18).
-  document.addEventListener("selectstart", (e) => { const t = e.target && e.target.nodeType === 1 ? e.target : e.target && e.target.parentElement; if (!(t && t.closest && t.closest("input, textarea, [contenteditable=true]"))) e.preventDefault(); });
+  // A press and hold never starts the phone's text selection on the app's own controls (Zach, Dec 18). On a computer,
+  // message text is the exception: it selects with a mouse drag (Dec 26).
+  document.addEventListener("selectstart", (e) => { const t = e.target && e.target.nodeType === 1 ? e.target : e.target && e.target.parentElement; if (!(t && t.closest && (t.closest("input, textarea, [contenteditable=true]") || (t.closest(".tx") && matchMedia("(hover: hover) and (pointer: fine)").matches)))) e.preventDefault(); });
   // THE KEYBOARD (Zach, Dec 18: it "pushes the whole screen up"). The phone moves the page when the keyboard opens; the
   // app follows what the phone actually shows, so the header stays at the top and the message box sits right on the
   // keyboard. (The bar with the arrows and the checkmark is the phone's own; a web app can't remove it.)
