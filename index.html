@@ -671,6 +671,17 @@
   .pjavg[open] { grid-column: 1 / -1; }
   .svavg { background: var(--white); border-radius: 26px; padding: 20px 20px 16px; margin: 14px 0 0; display: grid; gap: 12px; } .svavgh { display: grid; gap: 4px; } .svavgh .mono { font-size: 10px; opacity: .6; } .svavgh b { font-weight: 500; font-size: 34px; letter-spacing: -.03em; font-variant-numeric: tabular-nums; } .svavgh small { font-size: 13px; opacity: .6; }
   .svavgd summary { list-style: none; cursor: pointer; font-size: 10px; opacity: .7; } .svavgd summary::-webkit-details-marker { display: none; } .svavgd summary::after { content: "  ▾"; } .svavgd[open] summary::after { content: "  ▴"; } .svavgt { border-top: 1px solid rgba(var(--ink-rgb),.12); padding-top: 6px; margin-top: 2px; }
+  .mdlead { background: var(--white); border-radius: 26px; padding: 22px 20px 18px; margin-top: 14px; display: grid; gap: 10px; position: sticky; top: 8px; z-index: 3; box-shadow: 0 10px 30px rgba(0,0,0,.06); }
+  .mdlead:has(.mdmore[open]) { position: static; }
+  .mdn { display: flex; align-items: baseline; gap: 8px; } .mdn b { font-family: var(--serif, inherit); font-style: italic; font-weight: 400; font-size: 46px; letter-spacing: -.03em; line-height: 1; color: var(--green, #1f8a4c); font-variant-numeric: tabular-nums; } .mdlead.neg .mdn b { color: var(--orange); } .mdn span { font-size: 15px; opacity: .6; }
+  .mdquick { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; } .mdquick span:last-child { opacity: .6; } .mdmore summary { list-style: none; cursor: pointer; font-size: 10px; opacity: .7; } .mdmore summary::-webkit-details-marker { display: none; } .mdmore summary::after { content: "  ▾"; } .mdmore[open] summary::after { content: "  ▴"; } .mdmore .pjwhy { margin-top: 8px; }
+  .mdsub { font-size: 13px; opacity: .6; } .mdsub.dn { color: var(--orange); opacity: 1; } .mdsub.up { color: var(--green, #1f8a4c); opacity: 1; }
+  .mdrows > div.tot { border-top: 1px solid rgba(var(--ink-rgb),.12); padding-top: 6px; } .mdrows > div.tot b { font-weight: 600; } .mdrows > div.sub { opacity: .65; } .mdrows > div.bad b { color: var(--orange); } .mdreset { justify-self: start; padding: 8px 14px; font-size: 13px; }
+  .mdlist { display: grid; gap: 12px; margin-top: 12px; } .mdsec { background: var(--white); border-radius: 26px; padding: 6px 18px 8px; }
+  .mdh { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 0 8px; } .mdht { display: grid; gap: 2px; } .mdht b { font-size: 16px; font-weight: 600; } .mdtot { font-size: 10px; opacity: .55; } .mdall { font-size: 10px; padding: 7px 12px; border-radius: 99px; border: 1px solid rgba(var(--ink-rgb),.2); background: transparent; color: inherit; cursor: pointer; }
+  .mdrow { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid rgba(var(--ink-rgb),.08); cursor: pointer; -webkit-tap-highlight-color: transparent; } .mdrow .ck2 { pointer-events: none; }
+  .mdt { display: grid; min-width: 0; } .mdname { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .mdt small { font-size: 11.5px; opacity: .55; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .mdam { display: grid; justify-items: end; } .mdam b { font-weight: 500; font-variant-numeric: tabular-nums; } .mdam small { font-size: 11px; opacity: .55; }
+  .mdrow.off .mdname, .mdrow.off .mdam b { text-decoration: line-through; opacity: .4; } .mdrow.off small { opacity: .3; } .mdfoot { padding: 4px 6px 0; }
   .pjnote { margin: 4px 0 0; font-size: 11.5px; line-height: 1.4; opacity: .6; }
   .pjkd summary { list-style: none; display: grid; gap: 6px; cursor: pointer; } .pjkd summary::-webkit-details-marker { display: none; }
   .pjkd summary .mono::after { content: "  ▾"; opacity: .7; } .pjkd[open] summary .mono::after { content: "  ▴"; }
@@ -3956,7 +3967,10 @@
 
 
   // ----- Projections: the sheet's Totals tab, live. The sheet is the source of truth; nothing here keeps a copy. -----
-  const PJ_DEMO = { at: new Date().toISOString(), sheet: null, spend: { asOf: new Date().toISOString().slice(0, 10), periods: [[1, 7900, 30, false], [3, 7400, 91, false], [6, 7400, 91, true], [12, 7400, 91, true]].map(([months, avg, days, short]) => ({ months, avg, days, short, total: avg * days / 30.44, from: new Date(Date.now() - days * 864e5).toISOString().slice(0, 10) })) }, ending: [{ client: "Client F", status: "ended", final_renewal: "2026-12-17", monthly: 310 }], sections: [
+  const PJ_DEMO_SRC = [["z:Northwind", "zach", "Northwind", "$2,500 retainer", 2500, .68], ["z:Acme", "zach", "Acme", "$1,250 retainer + $1,400 est. commission", 2650, .68], ["z:Globex", "zach", "Globex", "$500 retainer + $1,000 est. commission", 1500, .68], ["z:Initech", "sam", "Initech", "Your cut of Sam's client", 270, .68], ["s:Day job", "sierra", "Day job", "W-2 pay, before tax", 5800, .74], ["s:Northwind", "sierra", "Northwind", "Paid through 3iM, before tax", 1250, .68], ["o:A11", "other", "Rent", "Not taxed on the sheet", 400, 1]]
+    .map(([id, who, name, detail, gross, keep]) => ({ id, who, name, detail, amount: gross, gross, net: gross * keep, zach: who === "zach" || who === "sam" ? gross * keep : 0, sierra: who === "sierra" ? gross * keep : 0, save: gross * keep }));
+  const PJ_DEMO_MODEL = (() => { const t = (k) => PJ_DEMO_SRC.reduce((a, x) => a + x[k], 0), cost = 1338 * .68; return { additive: true, off: [], notes: [], typicalSpend: 8500, floor: { gross: 0, net: -cost, zach: -cost, sierra: 0, save: -cost - 8500 }, sources: PJ_DEMO_SRC, base: { gross: t("gross"), net: t("net") - cost, zach: t("zach") - cost, sierra: t("sierra"), save: t("net") - cost - 8500 } }; })();
+  const PJ_DEMO = { model: PJ_DEMO_MODEL, at: new Date().toISOString(), sheet: null, spend: { asOf: new Date().toISOString().slice(0, 10), periods: [[1, 7900, 30, false], [3, 7400, 91, false], [6, 7400, 91, true], [12, 7400, 91, true]].map(([months, avg, days, short]) => ({ months, avg, days, short, total: avg * days / 30.44, from: new Date(Date.now() - days * 864e5).toISOString().slice(0, 10) })) }, ending: [{ client: "Client F", status: "ended", final_renewal: "2026-12-17", monthly: 310 }], sections: [
     { title: "Your Monthly Totals", items: [{ label: "Retainer Total", n: 5000, cell: "A3", f: "=SUM(X)" }, { label: "Commission Total", n: 3200, cell: "B3", f: "=SUM(Y)" }, { label: "Partner Cut", n: 900, cell: "C3", f: "=SUM(Z)" },
       { label: "Total Revenue", n: 9100, cell: "D3", f: "=A3+B3+C3" }, { label: "Gross Profit", n: 7900, cell: "E3", f: "=D3-1200" }, { label: "Net Profit", n: 5372, cell: "F3", f: "=E3*0.68" }] },
     { title: "Household Monthly Totals", items: [{ label: "W2 Total", n: 4800, cell: "A7", f: "4800" }, { label: "W2 Profit", n: 3552, cell: "B7", f: "=A7*0.74" }, { label: "3iM Total", n: 1000, cell: "C7", f: "1000" },
@@ -4121,6 +4135,64 @@
   // before each one, then the Pay Day math on it, down to what it saves or how short it comes up, against what the cards
   // needed last payday. Sol works it out (projections.ts); these are estimates, and Pay Day is still the real count.
   const pjDay = (d) => new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
+  // THE MODELER (Zach, Dec 27: "easily check and uncheck me and Sierra's income sources to see where that would put us
+  // at in monthly gross and net revenue (including taxes and all that)"). Every source on the Clients sheet is a row
+  // with a check. Unchecking one takes off what the sheet's own math says it is worth (solari/modeler.ts worked each
+  // one through the Totals tab), so the answer is instant and is the sheet's. Nothing here changes the sheet. What
+  // he has unchecked is kept while the app is open. If the tab's math ever stops adding up source by source, the
+  // exact combination is asked of Sol instead.
+  let PJ_OFF = null, PJ_MDL_T = null, PJ_MDL_EXACT = null, PJ_MDL_OPEN = false;
+  function pjModel(P, box) {
+    const M = P.model;
+    if (!M || M.error || !M.sources) { box.append(el("div", "empty lede", "Couldn't read the income sources off the sheet right now. Monthly and Annually still work.")); return; }
+    if (!PJ_OFF) PJ_OFF = new Set(M.off || []);
+    for (const id of [...PJ_OFF]) if (!M.sources.some((x) => x.id === id)) PJ_OFF.delete(id);
+    const startOff = new Set(M.off || []), sum = (set, k) => M.base[k] - M.sources.filter((x) => set.has(x.id)).reduce((a, x) => a + x[k], 0);
+    const calc = (set) => (!M.additive && PJ_MDL_EXACT && PJ_MDL_EXACT.key === [...set].sort().join("|")) ? PJ_MDL_EXACT.v : { gross: sum(set, "gross"), net: sum(set, "net"), zach: sum(set, "zach"), sierra: sum(set, "sierra"), save: sum(set, "save") };
+    const today = calc(startOff), sg = (n) => (n < 0 ? "-" : "+") + money(Math.abs(n), false), m0 = (n) => (n < 0 ? "-" : "") + money(Math.abs(n), false);
+    const lead = el("section", "mdlead"), list = el("div", "mdlist");
+    const paint = () => {
+      const v = calc(PJ_OFF), changed = PJ_OFF.size !== startOff.size || [...PJ_OFF].some((id) => !startOff.has(id)), other = v.net - v.zach - v.sierra;
+      lead.innerHTML = ""; lead.classList.toggle("neg", v.net < 0);
+      const hn = el("div", "mdn"); hn.append(el("b", "", m0(v.net)), el("span", "", "/mo net"));
+      const sub = el("div", "mdsub", changed ? sg(v.net - today.net) + " a month from today" : "With everything you have today");
+      if (changed) sub.classList.add(v.net - today.net < 0 ? "dn" : "up");
+      const rows = el("div", "pjwhy mdrows"), line = (a, b, cls) => { const r = el("div", cls || ""); r.append(el("span", "", a), el("b", "", b)); rows.append(r); };
+      line("Gross", m0(v.gross)); line("Taxes and 3iM costs", "-" + money(Math.max(0, v.gross - v.net), false)); line("Net", m0(v.net), "tot");
+      line("Zach, net", m0(v.zach), "sub"); line("Sierra, net", m0(v.sierra), "sub"); if (Math.abs(other) >= 1) line("Other income", m0(other), "sub");
+      line("Savings after typical spend (" + money(M.typicalSpend, false) + ")", m0(v.save), v.save < 0 ? "bad" : "");
+      if (P.spend) { const per = P.spend.periods.filter((x) => x.avg != null), want = Number(pstore.get("proj.spendavg") || 3), cur = per.find((x) => x.months === want) || per[0]; if (cur) line("Savings after " + (cur.months === 1 ? "last month's spend" : "last " + cur.months + " months' average spend") + " (" + money(cur.avg, false) + ")", m0(v.net - cur.avg), v.net - cur.avg < 0 ? "bad" : ""); }
+      line("A year, net", m0(v.net * 12), "sub");
+      const quick = el("div", "mdquick"); quick.append(el("span", "", "Gross " + m0(v.gross)), el("span", "", "Taxes and costs -" + money(Math.max(0, v.gross - v.net), false)));
+      const more = el("details", "mdmore"), sm = el("summary", "mono", "Breakdown"); more.open = PJ_MDL_OPEN; more.ontoggle = () => { PJ_MDL_OPEN = more.open; }; more.append(sm, rows);
+      lead.append(hn, sub, quick, more);
+      if (changed) { const rs = el("button", "pill ghost mdreset", "Back to today"); rs.type = "button"; rs.onclick = () => { PJ_OFF = new Set(startOff); renderProj(PJ_LAST); }; lead.append(rs); }
+      if (PJ_OFF.size && M.sources.filter((x) => (x.who === "zach" || x.who === "sam")).every((x) => PJ_OFF.has(x.id)) && M.floor && M.floor.net < -1) lead.append(el("p", "pjnote", "With no 3iM clients the sheet still takes off 3iM's monthly costs, which is why Zach's net goes below zero."));
+      list.querySelectorAll(".mdrow").forEach((r) => { const off = PJ_OFF.has(r.dataset.id); r.classList.toggle("off", off); r.querySelector(".ck2").classList.toggle("on", !off); r.setAttribute("aria-checked", String(!off)); });
+      list.querySelectorAll(".mdsec").forEach((sec) => { const ids = sec.dataset.ids.split("\u0001"), on = ids.filter((id) => !PJ_OFF.has(id)); sec.querySelector(".mdall").textContent = on.length ? "None" : "All"; sec.querySelector(".mdtot").textContent = money(M.sources.filter((x) => on.includes(x.id)).reduce((a, x) => a + x.gross, 0), false) + " gross"; });
+      // The tab's math didn't add up source by source: get this exact combination worked.
+      if (!M.additive && !demo) { clearTimeout(PJ_MDL_T); const k = [...PJ_OFF].sort().join("|"); if (!PJ_MDL_EXACT || PJ_MDL_EXACT.key !== k) PJ_MDL_T = setTimeout(async () => { try { const r = await fetch(API + "?model=1&k=" + encodeURIComponent(key), { method: "POST", body: JSON.stringify({ off: [...PJ_OFF] }) }), j = await r.json(); if (r.ok && j.then) { PJ_MDL_EXACT = { key: k, v: j.then }; if (PJ_MODE === "model") paint(); } } catch {} }, 350); }
+    };
+    const flip = (ids, off) => { for (const id of ids) off ? PJ_OFF.add(id) : PJ_OFF.delete(id); buzz(6); paint(); };
+    for (const [who, title] of [["zach", "Zach's clients"], ["sam", "Zach's cut of Sam's clients"], ["sierra", "Sierra"], ["other", "Other income"]]) {
+      const items = M.sources.filter((x) => x.who === who).sort((a, b) => b.gross - a.gross); if (!items.length) continue;
+      const sec = el("section", "mdsec"), h = el("div", "mdh"), all = el("button", "mono mdall", "None"); all.type = "button"; sec.dataset.ids = items.map((x) => x.id).join("\u0001");
+      const ht = el("div", "mdht"); ht.append(el("b", "", title), el("span", "mono mdtot", ""));
+      all.onclick = () => { const anyOn = items.some((x) => !PJ_OFF.has(x.id)); flip(items.map((x) => x.id), anyOn); };
+      h.append(ht, all); sec.append(h);
+      for (const x of items) {
+        const r = el("div", "mdrow"); r.dataset.id = x.id; r.setAttribute("role", "checkbox"); r.tabIndex = 0;
+        const tx = el("span", "mdt"); tx.append(el("span", "mdname", x.name)); if (x.detail) tx.append(el("small", "", x.detail));
+        const am = el("span", "mdam"); am.append(el("b", "", money(x.gross, false)), el("small", "", money(x.net, false) + " net"));
+        r.append(ckBtn(true, null, x.name), tx, am);
+        r.onclick = () => flip([x.id], !PJ_OFF.has(x.id)); r.onkeydown = (e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); r.onclick(); } };
+        sec.append(r);
+      }
+      list.append(sec);
+    }
+    box.append(lead, list, el("p", "pjnote mdfoot", "A month, from the Clients sheet as it stands: each client's retainer plus its estimated commission, with the sheet's own tax rates and 3iM costs. Unchecking changes nothing on the sheet."));
+    paint();
+  }
   function pjPaydays(P, box) {
     const ST = { paid: "Paid", invoiced: "Invoiced", overdue: "Overdue", estimate: "Estimate" };
     const fold = (title, total, color, lines, open) => {
@@ -4197,8 +4269,9 @@
     for (const sec of P.sections) for (const it of sec.items) if (it.n == null) it.n = parseMoney(it.value);
     const box = $("pjmain"); box.innerHTML = "";
     const top = el("div", "pdtop"), seg = el("div", "seg");
-    for (const [m, l] of [["month", "Monthly"], ["year", "Annually"], ["pay", "Paydays"]]) { const b = el("button", PJ_MODE === m ? "on" : "", l); b.onclick = () => { PJ_MODE = m; PJ_YEAR = m === "year"; renderProj(PJ_LAST); }; seg.append(b); }
+    for (const [m, l] of [["month", "Monthly"], ["year", "Annually"], ["pay", "Paydays"], ["model", "Modeler"]]) { const b = el("button", PJ_MODE === m ? "on" : "", l); b.onclick = () => { PJ_MODE = m; PJ_YEAR = m === "year"; renderProj(PJ_LAST); }; seg.append(b); }
     top.append(seg); box.append(top); // no title (Dec 21 review)
+    if (PJ_MODE === "model") { pjModel(P, box); return; }
     if (PJ_MODE === "pay" && P.forecast && !P.forecast.error) { pjPaydays(P, box); return; }
     if (PJ_MODE === "pay") box.append(el("div", "empty lede", "Couldn't work out the next paydays right now. Monthly and Annually still read the sheet."));
     if (!P.sections.length) { box.append(el("div", "empty lede", "The Totals tab came back empty.")); return; }
