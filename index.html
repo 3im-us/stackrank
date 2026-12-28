@@ -4687,10 +4687,14 @@
   // The tiers as a table. Everything about a tier is on its own row: hours a month, monthly, setup, our cut and the
   // least ad spend a day. `tap` makes each row a button (Edit).
   function ofTable(o, tap, desc) {
-    const w = el("div", "oftb"), hd = el("div", "oftr hh"); hd.append(el("span", "", ""));
-    for (const [k, h] of [["th.hours", "Hours"], ["th.monthly", "Monthly"], ["th.setup", "Setup"], ["th.cut", "Cut"], ["th.spend", "Spend"]]) hd.append(ofWord(k, h, k === "th.hours" ? "" : "r")); w.append(hd);
-    for (const t of o.tiers) { const r = el(tap ? "button" : "div", "oftr"); if (tap) { r.type = "button"; r.onclick = () => tap(t); }
-      r.append(el("span", "nm", t.name || "Unnamed"), el("span", "", ofHours(t)), el("span", "r", t.monthly == null ? "\u2013" : money(t.monthly, false)), el("span", "r", t.upfront == null ? "\u2013" : money(t.upfront, false)), el("span", "r", t.commission_rate ? ofPct(t.commission_rate) : "\u2013"), el("span", "r", t.min_spend == null ? "\u2013" : money(t.min_spend, false))); w.append(r);
+    // A column no tier uses (a cut, a least ad spend) is left out when reading; Edit shows every column.
+    const all = [["th.hours", "Hours", "", (t) => ofHours(t), 0.95, () => true], ["th.monthly", "Monthly", "r", (t) => t.monthly == null ? "\u2013" : money(t.monthly, false), 1, () => true], ["th.setup", "Setup", "r", (t) => t.upfront == null ? "\u2013" : money(t.upfront, false), 1, () => true],
+      ["th.cut", "Cut", "r", (t) => t.commission_rate ? ofPct(t.commission_rate) : "\u2013", 0.68, (t) => !!t.commission_rate], ["th.spend", "Spend", "r", (t) => t.min_spend == null ? "\u2013" : money(t.min_spend, false), 0.72, (t) => t.min_spend != null]];
+    const cols = all.filter((c) => OF_EDIT || o.tiers.some(c[5])), tpl = "1.2fr " + cols.map((c) => c[4] + "fr").join(" ");
+    const w = el("div", "oftb"), hd = el("div", "oftr hh"); hd.style.gridTemplateColumns = tpl; hd.append(el("span", "", ""));
+    for (const c of cols) hd.append(ofWord(c[0], c[1], c[2])); w.append(hd);
+    for (const t of o.tiers) { const r = el(tap ? "button" : "div", "oftr"); r.style.gridTemplateColumns = tpl; if (tap) { r.type = "button"; r.onclick = () => tap(t); }
+      r.append(el("span", "nm", t.name || "Unnamed")); for (const c of cols) r.append(el("span", c[2], c[3](t))); w.append(r);
       // What the tier offers, in his words, under its row (the offer's own page only).
       if (desc && (t.note || tap)) { const d = el(tap ? "button" : "div", "oftd" + (t.note ? "" : " none"), t.note || "Tap to say what this tier offers"); if (tap) { d.type = "button"; d.onclick = () => tap(t); } w.append(d); } }
     return w;
@@ -4742,7 +4746,7 @@
     { l: "Our cut, %", half: true, t: "pct", get: () => t.commission_rate, set: (v) => { t.commission_rate = v; }, ph: "None" }, { l: "Least ad spend a day", half: true, t: "num", get: () => t.min_spend, set: (v) => { t.min_spend = v; }, ph: "None" }], { del: () => { o.tiers.splice(o.tiers.indexOf(t), 1); }, delName: t.name ? "the " + t.name + " tier" : "this tier" });
   const ofTierNew = (o) => { const t = { id: ofId("t"), name: "", note: "", upfront: null, upfront_note: "", monthly: null, monthly_note: "", hours_min: null, hours_max: null, min_spend: null, commission_rate: null }; o.tiers.push(t); ofLater(); ofDraw(); ofTierEdit(o, t); };
   // What a tier's cut is a share of is the one thing about the cut that belongs to the whole offer.
-  const ofCutEdit = (o) => { const u = o.upside = o.upside || { kind: "none", rate: null, optional: false, note: "" }; ofEdit("The cut is a share of", [{ t: "pick", opts: [["ad_spend", "Ad spend"], ["attributed_revenue", "Attributed revenue"], ["profit_share", "Profit"], ["other", "Something else"], ["none", "No cut"]], get: () => u.kind, set: (v) => { u.kind = v; } },
+  const ofCutEdit = (o) => { const u = o.upside = o.upside || { kind: "none", rate: null, optional: false, note: "" }; ofEdit("The cut is a share of", [{ t: "pick", opts: [["ad_spend", "Ad spend"], ["attributed_revenue", "Attributed revenue"], ["profit_share", "Profit"], ["other", "Something else"], ["none", "None"]], get: () => u.kind, set: (v) => { u.kind = v; } },
     { l: "Charged", t: "pick", opts: [["always", "Always"], ["optional", "Only if agreed"]], get: () => (u.optional ? "optional" : "always"), set: (v) => { u.optional = v === "optional"; } }, { l: "Anything to add", t: "area", get: () => u.note, set: (v) => { u.note = v; } }]); };
   // When to sell an offer to a kind of client: pick one of the four, and a few words on why.
   const ofFitEdit = (o, a, title) => { const cur = () => (o.fit = o.fit || {})[a.id] || { level: "no", note: "" }, put = (k, v) => { o.fit[a.id] = { ...cur(), [k]: v }; };
@@ -4786,7 +4790,7 @@
       if (ofHasHours(o)) pc.append(ofTable(o, OF_EDIT ? (t) => ofTierEdit(o, t) : null, true));
       else for (const t of o.tiers) pc.append(ofRow(t.name || "Unnamed", ofTierPrice(t) || "\u2013", t.note, () => ofTierEdit(o, t)));
       ofPut(pc, ofAddRow("Add a tier", () => ofTierNew(o)));
-      if (o.tiers.some((t) => t.commission_rate) || OF_EDIT) pc.append(ofRow(["r.cutof", "The cut is a share of"], ofCutOf(u) ? ofCutOf(u).charAt(0).toUpperCase() + ofCutOf(u).slice(1) + (u.optional ? ", only if agreed" : "") : "No cut", u.kind !== "none" ? u.note : "", () => ofCutEdit(o), true));
+      if (o.tiers.some((t) => t.commission_rate) || OF_EDIT) pc.append(ofRow(["r.cutof", "The cut is a share of"], ofCutOf(u) ? ofCutOf(u).charAt(0).toUpperCase() + ofCutOf(u).slice(1) + (u.optional ? ", only if agreed" : "") : "None", u.kind !== "none" ? u.note : "", () => ofCutEdit(o), true));
       if (pc.children.length) box.append(pc);
     } else { const pc = ofSec(""); ofPut(pc, ofRow("Priced by " + (parent.name || "its offer"), "", "", null), ofAddRow("Give it its own prices", () => ofTierNew(o))); box.append(pc); }
     // What each fee covers. When every tier says the same thing it is shown, and changed, once.
