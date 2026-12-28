@@ -4599,7 +4599,10 @@
       { id: "two-a", parent: "two", name: "Sample build", status: "draft", summary: "", tiers: [], upside: { kind: "none", rate: null, optional: false, note: "" }, included: "", excluded: "", fit: { a: { level: "no", note: "" }, b: { level: "core", note: "" } }, sam: [], notes: "" }],
     rules: [{ id: "r", label: "Sample rate", amount: 10, unit: "an hour", note: "", status: "live" }] };
   let OF = null, OF_TAB = "offers", OF_AT = null, ofT = null, ofBusy = false, ofDirty = false;
-  const OF_LV = [["core", "Core"], ["yes", "Yes"], ["sometimes", "Sometimes"], ["no", "No"]];
+  // The order we sell things to a kind of client (Zach, Dec 27: most clients should do all of it, so the question is
+  // what comes first, not whether it fits). Stored as core, yes, sometimes, no.
+  const OF_LV = [["core", "Lead with"], ["yes", "Add next"], ["sometimes", "Later"], ["no", "Handled"]]; // short on the buttons; the legend says it in full
+  const ofLvName = (v) => (OF_LV.find((x) => x[0] === v) || OF_LV[3])[1];
   const OF_UP = [["none", "None"], ["ad_spend", "% of ad spend"], ["attributed_revenue", "% of attributed revenue"], ["profit_share", "Profit share"], ["other", "Something else"]];
   const OF_ST = [["draft", "Draft"], ["live", "Live"]];
   const ofId = (p) => p + "-" + Math.random().toString(36).slice(2, 8);
@@ -4688,17 +4691,17 @@
       }
       return;
     }
-    // FIT: every offer against every kind of client. Tap a mark to step it: core, yes, sometimes, no.
+    // FIT: every offer against every kind of client. Tap a mark to step it: lead with, add next, later, already handled.
     const g = el("div", "ofgrid"), cols = "minmax(0, 1fr) repeat(" + OF.archetypes.length + ", 56px)", hd = el("div", "ofgr ofgh"); hd.style.gridTemplateColumns = cols;
     hd.append(el("span", "n", "\u00a0")); for (const a of OF.archetypes) hd.append(el("span", "c", a.name)); g.append(hd);
     const line = (o, kid) => { const r = el("div", "ofgr " + (kid ? "kid" : "top")); r.style.gridTemplateColumns = cols; r.append(el("span", "n", o.name || "Unnamed"));
-      for (const a of OF.archetypes) { const b = el("button", "ofm " + ofLevel(o, a)); b.type = "button"; b.append(el("i")); b.setAttribute("aria-label", (o.name || "Offer") + " for " + a.name + ": " + ofLevel(o, a));
-        b.onclick = () => { const now = ofLevel(o, a), next = OF_LV[(OF_LV.findIndex((x) => x[0] === now) + 1) % OF_LV.length][0]; o.fit = o.fit || {}; o.fit[a.id] = { level: next, note: (o.fit[a.id] && o.fit[a.id].note) || "" }; b.className = "ofm " + next; b.setAttribute("aria-label", (o.name || "Offer") + " for " + a.name + ": " + next); buzz(4); ofLater(); };
+      for (const a of OF.archetypes) { const b = el("button", "ofm " + ofLevel(o, a)); b.type = "button"; b.append(el("i")); b.setAttribute("aria-label", (o.name || "Offer") + " for " + a.name + ": " + ofLvName(ofLevel(o, a)));
+        b.onclick = () => { const now = ofLevel(o, a), next = OF_LV[(OF_LV.findIndex((x) => x[0] === now) + 1) % OF_LV.length][0]; o.fit = o.fit || {}; o.fit[a.id] = { level: next, note: (o.fit[a.id] && o.fit[a.id].note) || "" }; b.className = "ofm " + next; b.setAttribute("aria-label", (o.name || "Offer") + " for " + a.name + ": " + ofLvName(next)); buzz(4); ofLater(); };
         r.append(b); }
       g.append(r); };
     for (const o of tops) { line(o, false); for (const k of ofKids(o.id)) line(k, true); }
     box.append(g);
-    const leg = el("div", "ofleg"); for (const [v, l] of OF_LV) { const s = el("span"); s.append(el("i", v), l); leg.append(s); } box.append(leg);
+    const leg = el("div", "ofleg"); for (const [v, l] of OF_LV) { const s = el("span"); s.append(el("i", v), v === "no" ? "Already handled" : l); leg.append(s); } box.append(leg);
   }
   function ofDrawOffer(box, nav, o) {
     if (!o) { OF_AT = null; return ofDraw(); }
@@ -4725,7 +4728,7 @@
         uc.append(r, ofSeg([["always", "Always"], ["optional", "Optional"]], u.optional ? "optional" : "always", (v) => { u.optional = v === "optional"; })); }
       box.append(uc);
     }
-    if (OF.archetypes.length) { const fc = ofCard("Who it's for");
+    if (OF.archetypes.length) { const fc = ofCard("When it comes in");
       for (const a of OF.archetypes) { const cur = (o.fit = o.fit || {})[a.id] || { level: "no", note: "" }, r = el("div", "offit"); const set = (k, v) => { o.fit[a.id] = { level: cur.level, note: cur.note, [k]: v }; cur[k] = v; };
         r.append(el("b", "", a.name || "Unnamed"), ofSeg(OF_LV, cur.level, (v) => set("level", v)), ofIn(cur.note, "Why, in a few words", (v) => set("note", v))); fc.append(r); }
       box.append(fc); }
@@ -4745,7 +4748,7 @@
       { label: "Delete", warn: true, run: () => ofSure(a.name, () => { OF.archetypes = OF.archetypes.filter((x) => x !== a); for (const o of OF.offers) if (o.fit) delete o.fit[a.id]; }) }]));
     const head = el("div", "ofhead"); head.append(el("span", "mono ofl", "Kind of client"), ofIn(a.name, "Name", (v) => { a.name = v; }, "ofname"), ofTa(a.summary, "What they sell and how the money comes in", (v) => { a.summary = v; })); box.append(head);
     for (const [k, title, ph] of [["examples", "Examples", "Clients like this"], ["signals", "How to tell", "What a prospect like this says or has"], ["needs", "What usually hurts", "What they need most"], ["notes", "Notes", "Anything else"]]) { const c = ofCard(title); c.append(ofTa(a[k], ph, (v) => { a[k] = v; })); box.append(c); }
-    const fc = ofCard("What fits");
+    const fc = ofCard("What to sell them, in order");
     for (const o of OF.offers) { const cur = (o.fit = o.fit || {})[a.id] || { level: "no", note: "" }, r = el("div", "offit"); const set = (k, v) => { o.fit[a.id] = { level: cur.level, note: cur.note, [k]: v }; cur[k] = v; };
       r.append(el("b", "", o.name || "Unnamed"), ofSeg(OF_LV, cur.level, (v) => set("level", v)), ofIn(cur.note, "Why, in a few words", (v) => set("note", v))); fc.append(r); }
     box.append(fc);
