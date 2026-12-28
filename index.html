@@ -695,6 +695,16 @@
   .tkgo { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: rgba(var(--ink-rgb),.07); } .tkgo svg { width: 20px; height: 20px; fill: currentColor; } .tkrow.on .tkgo { background: var(--orange); color: #fff; } .tkrow.on .tkn { font-weight: 600; } .tkrow:active .tkgo { transform: scale(.92); } .tkent b { font-weight: 500; font-variant-numeric: tabular-nums; }
   .tkmo { border-top: 1px solid rgba(var(--ink-rgb),.08); } .tkmo summary { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 14px 0; cursor: pointer; -webkit-tap-highlight-color: transparent; } .tkmo summary::-webkit-details-marker { display: none; }
   .tkyr > .tkmo { margin-left: 14px; }
+  .pjln > .pwfold { grid-template-columns: minmax(0, 1fr); justify-items: stretch; border-top: 0; gap: 0; } .pwfold > .clnote { justify-self: start; } .pwfold b { text-align: left; } .pwfold .pwrow:first-child { border-top: 0; }
+  .tkcard.pwcard { padding: 20px 18px; } .tkcard.pwsec { padding: 16px 18px; } .pwcard { display: grid; gap: 14px; justify-items: start; } .pwcard > b { font-size: 21px; font-weight: 500; letter-spacing: -.02em; } .pwcard .hform { width: 100%; } .pwmsg { margin: 0; color: var(--orange); font-size: 15px; line-height: 1.4; } .pwmsg:empty { display: none; }
+  .pwbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; } .pwbar input { font: inherit; font-size: 17px; border: 0; outline: 0; border-radius: 999px; padding: 14px 20px; background: var(--white); color: var(--ink); min-width: 0; -webkit-appearance: none; }
+  .pwsecs { display: grid; gap: 10px; min-width: 0; } .pwsec > summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 30px; -webkit-tap-highlight-color: transparent; } .pwsec > summary::-webkit-details-marker { display: none; } .pwsec > summary b { font-weight: 500; font-size: 19px; letter-spacing: -.02em; }
+  .pwlist { display: grid; min-width: 0; } .pwrow { display: grid; gap: 8px; padding: 14px 0; min-width: 0; border-top: 1px solid rgba(var(--ink-rgb),.08); } .pwsec .pwlist { margin-top: 12px; } .pwh { display: flex; justify-content: space-between; align-items: center; gap: 10px; } .pwh b { font-weight: 500; font-size: 16px; min-width: 0; overflow-wrap: anywhere; }
+  .pwc { display: grid; grid-template-columns: 74px minmax(0, 1fr) auto; align-items: center; gap: 10px; text-align: left; background: var(--fog); border-radius: 14px; padding: 13px 14px; min-height: 46px; width: 100%; min-width: 0; transition: transform .15s, background .2s; } .pwc:active { transform: scale(.985); } .pwc .mono { font-size: 9.5px; opacity: .6; } .pwc em { font-style: normal; } .pwc.ok { background: var(--orange); color: #1D1D1B; } .pwc.ok em { opacity: 1; }
+  .pwv { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; } .pwp { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px; align-items: center; } .pweye { font-size: 10px; opacity: .65; padding: 14px 8px; min-height: 44px; justify-self: start; } .pwn { margin: 0; font-size: 14px; line-height: 1.5; opacity: .75; white-space: pre-wrap; overflow-wrap: anywhere; -webkit-user-select: text; user-select: text; }
+  .pworig > summary { cursor: pointer; font-size: 10px; opacity: .6; padding: 16px 0; list-style: none; } .pwrec { font-family: var(--mono); font-size: 17px; line-height: 1.6; background: var(--fog); border-radius: 16px; padding: 16px; overflow-wrap: anywhere; -webkit-user-select: text; user-select: text; } .pwmk { font-size: 10px; opacity: .65; padding: 10px 2px; justify-self: start; }
+  .pwimp { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid rgba(var(--ink-rgb),.08); } .pwimp.off .pwimt { opacity: .4; } .pwimt { display: grid; gap: 2px; text-align: left; min-width: 0; padding: 4px 0; } .pwimt b { font-weight: 500; font-size: 16px; overflow-wrap: anywhere; } .pwimt small { font-size: 13px; opacity: .65; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .pwimt small.bad { color: var(--orange); opacity: 1; }
+  .pwsave { position: sticky; bottom: calc(12px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; z-index: 3; }
   .tkmt { display: grid; } .tkmt span { font-size: 16px; } .tkmt span::after { content: " ▾"; opacity: .4; font-size: 12px; } .tkmo[open] > summary .tkmt span::after { content: " ▴"; } .tkmt small { font-size: 11.5px; opacity: .55; } .tkmo summary b { font-size: 20px; font-weight: 500; font-variant-numeric: tabular-nums; } .tkmo[open] { padding-bottom: 8px; } .tkmo .tkbar { border-top: 0; padding: 6px 0 6px 12px; }
   .tktag { font-style: normal; font-family: var(--mono); font-size: 9px; letter-spacing: .05em; text-transform: uppercase; opacity: .5; margin-left: 8px; } .tkbar.over .tkb i { background: var(--orange); } .tkbar.over .tkbh b, .tkover { color: var(--orange); } .tkover { font-size: 12.5px; }
   .tkbar { padding: 9px 0; border-top: 1px solid rgba(var(--ink-rgb),.08); display: grid; gap: 6px; } .tkbh { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; align-items: baseline; } .tkbh span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .tkbh b { font-weight: 500; } .tkbh small { grid-column: 2; justify-self: end; font-size: 11px; opacity: .5; }
@@ -1610,6 +1620,7 @@
     <!-- To-do (Zach, Dec 15): a checklist per client, in stack rank order. -->
     <section class="screen" id="todo"><div class="fnav"><button class="home" id="todoback" aria-label="Back to 3iM">3iM</button></div><div id="todomain" style="display:grid;gap:12px;min-width:0"></div><div id="todobar" class="tdbar"></div></section>
     <section class="screen" id="time"><div class="fnav"><button class="home" id="tkback" aria-label="Back to 3iM">3iM</button></div><div id="tkmain" style="display:grid;gap:12px;min-width:0"></div></section>
+    <section class="screen" id="pw"><div class="fnav"><button class="home" id="pwback" aria-label="Back to 3iM">3iM</button></div><div id="pwmain" style="display:grid;gap:12px;min-width:0"></div></section>
     <section class="screen" id="proj"><div class="fnav"><button class="home" id="pjback" aria-label="Back to 3iM">3iM</button></div><div id="pjmain" style="display:grid;gap:12px"></div></section>
     <!-- THE BUREAU, preview (Zach, Dec 8). -->
     <section class="screen" id="bu"><div class="fnav"><button class="home" id="buback" aria-label="Back to 3iM">3iM</button><span class="bupre" id="bupre">Preview · sample data</span></div><div class="bugrid" id="bumain"></div></section>
@@ -1742,7 +1753,7 @@
   let token = qs.get("t");
   const $ = (id) => document.getElementById(id);
   const SCR_FROM = {}; // which screen each one was opened from, for the swipe-back preview (Dec 21)
-  const show = (id) => { { const cur = document.querySelector(".screen.on"); if (cur && cur.id !== id && cur.id !== "load") SCR_FROM[id] = cur.id; } document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("on", s.id === id)); document.body.classList.toggle("wide", id === "map"); document.body.classList.toggle("bu-dock", id === "bu" && !!BU && !BU.room); document.body.classList.toggle("fin", /^(payday|paydone|insights|paysettings|home|ranks|load|proj|sav|cl|sol|bu|todo|time|bl|ap|signin|sp|ex|of|nf)$/.test(id)); document.body.classList.toggle("fab", !!(ME && ME.id === "zach") && !/^(load|sol|intro|rank|result|sent|signin)$/.test(id)); try { fabPlace(); } catch {} if (id !== "map" && document.body.classList.contains("full")) $("zfull").click(); window.scrollTo(0, 0); };
+  const show = (id) => { { const cur = document.querySelector(".screen.on"); if (cur && cur.id !== id && cur.id !== "load") SCR_FROM[id] = cur.id; } document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("on", s.id === id)); document.body.classList.toggle("wide", id === "map"); document.body.classList.toggle("bu-dock", id === "bu" && !!BU && !BU.room); document.body.classList.toggle("fin", /^(payday|paydone|insights|paysettings|home|ranks|load|proj|sav|cl|sol|bu|todo|time|pw|bl|ap|signin|sp|ex|of|nf)$/.test(id)); document.body.classList.toggle("fab", !!(ME && ME.id === "zach") && !/^(load|sol|intro|rank|result|sent|signin)$/.test(id)); try { fabPlace(); } catch {} if (id !== "map" && document.body.classList.contains("full")) $("zfull").click(); window.scrollTo(0, 0); };
   const pad = (n) => String(n).padStart(2, "0");
   const store = { get: (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 
@@ -2070,7 +2081,7 @@
   // The layout is one setting in the person's own store (pstore, "layout"), so Zach's and Sam's are separate and
   // each follows its owner across devices. It only ever holds ids, names and order.
   const HDEF = [["s3im", "3iM"], ["stime", "Your time"], ["sfin", "Personal finances"]];
-  const HIDS = { "Bureau": "bureau", "Clients": "clients", "Notifications": "push", "Expenses": "expenses", "View as Sam": "viewsam", "Build list": "build", "Rank tasks": "rank", "To-do": "todo", "Time": "time", "Mind map": "map", "Pay Day": "payday", "Projections": "proj", "Insights": "insights", "Savings": "savings" };
+  const HIDS = { "Bureau": "bureau", "Clients": "clients", "Notifications": "push", "Expenses": "expenses", "View as Sam": "viewsam", "Build list": "build", "Rank tasks": "rank", "To-do": "todo", "Time": "time", "Passwords": "passwords", "Mind map": "map", "Pay Day": "payday", "Projections": "proj", "Insights": "insights", "Savings": "savings" };
   let HL = pstore.get("layout"), HT = {}, hDrawn = false, hlPulled = false;
   const HO = { edit: false, down: null, drag: null, lp: null, noClick: false };
   // The saved layout fitted to the tiles that exist right now: a tile it has never seen goes to the end of its own
@@ -2394,6 +2405,7 @@
       "3iM",
       { name: "Bureau", k: "bureau comms team channels rooms messages sam bots approvals", mark: HM.bureau, hot: !!H.approvals || unMsgs() > 0, n: unMsgs() + (H.approvals || 0), st: H.approvals ? H.approvals + " to approve" : unMsgs() ? unMsgs() + " new" : "", go: () => { AP_WAITING = H.approvals || 0; buOpen(); } },
       { name: "Clients", k: "clients client roster accounts ads roas brief owed", mark: HM.clients, go: () => clOpen() },
+      { name: "Passwords", k: "passwords password manager logins accounts vault keychain credentials", mark: '<rect x="24" y="46" width="52" height="36" rx="8"/><path d="M34 46V34a16 16 0 0 1 32 0v12"/><path d="M50 60v8"/>', go: () => pwOpen() },
       { name: "Expenses", k: "expenses costs bills spending subscriptions software ai tokens settings money 3im", mark: '<path d="M30 20h40v62l-7-5-6 5-7-5-6 5-7-5-7 5z"/><path d="M40 38h20M40 50h20M40 62h12"/>', go: () => exOpen() },
       { name: "Build list", k: "build list to build roadmap unfinished todo bureau schematics", mark: '<path d="M26 28h48M26 50h48M26 72h30"/><path d="M68 66l6 6 10-12"/>', go: () => blOpen() },
       // REVIEW (Dec 21): on his laptop only, opens the review page (the app at phone or desktop size, with notes).
@@ -5619,6 +5631,229 @@
     if (!TK.entries.length) ec.append(el("div", "tdpnone mono", "Nothing tracked yet"));
     box.append(ec);
   }
+  // PASSWORDS (Zach, Dec 28: "a password manager for me with sections for each client where I can copy passwords easily
+  // by clicking on them"). Everything is sealed on this device before it leaves it. A random key does the sealing; that
+  // key is wrapped twice, by a passphrase only he knows and by a recovery key he keeps. What Sol stores is scrambled text
+  // (solari/vault.ts), so no bot, no database and no Claude session can open one. Rules this code keeps: a password is
+  // never put on the page until he taps Show, never cached, never logged, and never part of what Sol is shown (.pwx).
+  // PW-PARSE-START (scripts/test_engine.sh runs this block by itself)
+  const pwText = (html) => String(html || "").replace(/<\s*br\s*\/?>/gi, "\n").replace(/<\/(p|div|li|h\d|tr|blockquote|pre)>/gi, "\n").replace(/<\/t[dh]>/gi, "\t").replace(/<[^>]+>/g, "")
+    .replace(/&nbsp;|\u00a0/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16))).replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n))).replace(/&apos;/g, "'").replace(/&amp;/g, "&")
+    .replace(/[\ufeff\u200b-\u200d]/g, "").split("\n").map((l) => l.replace(/[ \t]+$/, "")).join("\n").replace(/\n{3,}/g, "\n\n").trim();
+  const PW_USER = "user\\s?names?|user\\s?id|user|log\\s?in(?:\\s?email)?|e-?mail(?:\\s?address)?|account|acct", PW_PASS = "pass\\s?words?|pass\\s?codes?|pass\\s?phrase|pass|pwd?|p\\/w|pin(?:\\s?code)?", PW_URL = "url|web\\s?site|site|link";
+  const PW_MAIL = /^[^\s@,;:|]+@[^\s@]+\.[a-z]{2,}$/i, PW_WEB = /^(https?:\/\/\S+|(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|net|org|io|co|us|app|shop|store|me|tv|ai|dev|edu|gov)(?:\/\S*)?)$/i;
+  /** Accounts out of a block of typed notes: labelled lines, "Site: user / pass", a name with two lines under it, tables.
+   *  What it can't place is handed back in `rest`, never dropped. Pure. */
+  function pwAccounts(text) {
+    const out = [], rest = [], lines = String(text || "").split("\n").map((l) => l.replace(/^\s*(?:[-*\u2022\u25cf\u25aa]|\d{1,2}[.)])\s+/, "").replace(/\s+$/, "").replace(/^ +/, ""));
+    let cur = {}, want = null, ownLine = false;
+    const has = () => cur.user || cur.pass, trimSep = (v) => v.replace(/^[\s:=]+/, "").replace(/\s*(?:[|/,;\u2013\u2014-]\s*)?$/, "").trim();
+    const flush = (keep) => { if (has()) out.push(cur); else for (const t of [cur.title, cur.url].filter(Boolean)) { if (out.length && t === cur.title) out[out.length - 1].note = [out[out.length - 1].note, t].filter(Boolean).join("\n"); else rest.push(t); } cur = keep && cur.title ? { title: cur.title } : {}; want = null; };
+    const set = (k, v) => { if (!v) { want = k; return; } want = null; if (k === "url") { if (cur.pass && cur.url) flush(); cur.url = v; return; } if (cur[k] || (k === "user" && cur.pass)) flush(true); cur[k] = v; };
+    const title = (t) => { t = t.replace(/\s*[:\u2013\u2014-]\s*$/, "").trim(); if (!t || t === cur.title) return; if (has()) flush(); else if (cur.title) { rest.push(cur.title); cur = {}; } cur.title = t; };
+    const label = new RegExp("(^|[\\s(|/,;])(" + [PW_USER, PW_PASS, PW_URL].join("|") + ")\\s*(?:[:=]|\\s[\\u2013\\u2014-]\\s)\\s*", "gi"), kind = (w) => new RegExp("^(?:" + PW_PASS + ")$", "i").test(w) ? "pass" : new RegExp("^(?:" + PW_URL + ")$", "i").test(w) ? "url" : "user";
+    const isTok = (l) => !!l && !/\s/.test(l) && l.length >= 3, next = (i) => { for (let j = i + 1; j < lines.length; j++) if (lines[j].trim()) return lines[j].trim(); return ""; };
+    for (let i = 0; i < lines.length; i++) {
+      const l = lines[i].trim(); if (!l) continue;
+      if (want && !new RegExp("^(?:" + [PW_USER, PW_PASS, PW_URL].join("|") + ")\\s*[:=]", "i").test(l)) { const k = want; want = null; set(k, l); continue; }
+      // Labelled: "Username: x", "Password - y", or both on a line. What sits before the first label names the account.
+      const marks = [...l.matchAll(label)];
+      if (marks.length) {
+        const head = l.slice(0, marks[0].index).replace(/[\s:|,(\u2013\u2014-]+$/, "").trim(); if (head && !new RegExp("^(?:" + PW_USER + "|" + PW_URL + ")$", "i").test(head)) title(head);
+        marks.forEach((m, n) => { const from = m.index + m[0].length, raw = l.slice(from, n + 1 < marks.length ? marks[n + 1].index : undefined), k = kind(m[2]); let v = n + 1 < marks.length ? trimSep(raw) : raw.trim();
+          if (k === "url" && !v) return; if ((k === "url" && !PW_WEB.test(v)) || (/^acc/i.test(m[2]) && v && !PW_MAIL.test(v))) return title(v); const two = k === "user" && marks.length === 1 && v.match(/^(\S+@\S+\.[a-z]{2,})\s*(?:[|/,]|\s[-\u2013]\s|\s)\s*(\S+)$/i); if (two) { set("user", two[1]); set("pass", two[2]); } else set(k, v); });
+        continue;
+      }
+      const bare = l.match(new RegExp("^(" + PW_PASS + ")\\s+(\\S+)$", "i")), alone = l.match(new RegExp("^(" + PW_USER + "|" + PW_PASS + ")$", "i"));
+      if (bare && !/^(is|for|to|and|reset|manager)$/i.test(bare[2])) { set("pass", bare[2]); continue; }
+      if (alone && next(i)) { if (kind(alone[1]) === "pass" || cur.title || /user|mail/i.test(alone[1])) { want = kind(alone[1]); continue; } }
+      if (PW_WEB.test(l)) { if (cur.pass) flush(); if (cur.url) rest.push(cur.url); cur.url = l; continue; }
+      if (PW_MAIL.test(l)) { set("user", l); continue; }
+      // "user@x.com / secret", "Shopify: user / secret", "Shopify - user - secret", or a table's row.
+      const cells = l.split(/\t+/).map((x) => x.trim()).filter(Boolean);
+      const parts = cells.length > 1 ? cells : l.split(/\s+[|/\u2013\u2014-]\s+|\s*\|\s*/).map((x) => x.trim()).filter(Boolean), lead = l.match(/^([^:]{2,40}):\s+(.+)$/);
+      const pair = (a) => { if (a.length === 2 && (PW_MAIL.test(a[0]) || (isTok(a[0]) && isTok(a[1]) && cells.length > 1))) return [null, a[0], a[1]]; if (a.length === 3 && isTok(a[1])) return a; return null; };
+      let hit = pair(parts);
+      if (!hit && lead) { const b = lead[2].split(/\s+[|/,\u2013\u2014-]\s+|\s*[|/,]\s+|\s+/).filter(Boolean); if (b.length === 2 && isTok(b[0]) && isTok(b[1]) && (PW_MAIL.test(b[0]) || /[\d!@#$%^&*]/.test(b[1]))) hit = [lead[1], b[0], b[1]]; }
+      if (!hit) { const b = l.split(/\s*[,/|]\s+|\s+/).filter(Boolean); if (b.length === 2 && PW_MAIL.test(b[0])) hit = [null, b[0], b[1]]; }
+      if (hit) { if (/^(user|email|login|password|pass)/i.test(hit[1]) && /^(pass|pw|pin)/i.test(hit[2])) continue; if (hit[0]) { title(hit[0]); ownLine = false; } else if (has()) flush(ownLine); set("user", hit[1]); set("pass", hit[2]); continue; }
+      if (isTok(l) && !/:$/.test(l)) { if (cur.user && !cur.pass) { cur.pass = l; continue; } if (cur.title && !has() && isTok(next(i)) && !PW_WEB.test(next(i))) { cur.user = l; continue; } }
+      title(l); ownLine = true;
+    }
+    flush(); return { accounts: out, rest };
+  }
+  /** One Monday task as accounts. It handles both ways he kept them: a group of tasks, each one account with the password
+   *  in its description, and one task whose updates hold a whole list. `text` keeps every word of it. Pure. */
+  function pwFromItem(it) {
+    const generic = /^(?:.{0,30}\s)?(pass\s?words?|log\s?ins?|credentials?|accounts?)(\s(list|info|doc))?$/i, name = String(it.item || "").trim(), labelled = {}, loose = [];
+    for (const c of it.cols || []) { const t = String(c.text || "").trim(), h = String(c.title || "").trim(); if (!t) continue;
+      if (new RegExp("^(?:" + PW_PASS + ")$", "i").test(h)) labelled.pass = t; else if (new RegExp("^(?:" + PW_USER + ")$", "i").test(h)) labelled.user = t; else if (new RegExp("^(?:" + PW_URL + ")$", "i").test(h) || c.type === "link") labelled.url = (t.match(/https?:\/\/\S+/) || [t])[0];
+      else if (/^(text|long_text|email|phone|numbers|doc)$/.test(c.type || "")) loose.push(t); }
+    const blocks = [...loose, it.desc, ...(it.notes || []).slice().reverse().map((n) => pwText(n.html))].map((x) => String(x || "").trim()).filter(Boolean);
+    const got = [], rest = []; for (const b of blocks) { const r = pwAccounts(b); got.push(...r.accounts); rest.push(...r.rest); }
+    if (labelled.pass || labelled.user) { const one = got.length === 1 && (!got[0].pass || !labelled.pass) ? got[0] : (got.unshift({}), got[0]); Object.assign(one, { ...labelled, ...one }); } else if (labelled.url && got.length === 1 && !got[0].url) got[0].url = labelled.url;
+    const text = [[it.board, it.group, it.parent, name].filter(Boolean).join(" > "), ...(it.cols || []).filter((c) => /^(text|long_text|email|phone|numbers|link|doc)$/.test(c.type || "")).map((c) => c.title + ": " + c.text), it.desc, ...(it.notes || []).slice().reverse().map((n) => pwText(n.html))].filter(Boolean).join("\n\n");
+    const named = name && !generic.test(name); let list = got;
+    if (it.why !== "text" && !list.length && named) { const only = blocks.length === 1 && !/\s/.test(blocks[0]) ? blocks[0] : ""; list = [{ title: name, pass: only, note: only ? "" : blocks.join("\n\n") }]; rest.length = 0; }
+    if (it.why === "text") list = list.filter((a) => a.pass);
+    if (named && list.length === 1) { const a = list[0]; if (a.title && a.title !== name) a.note = [a.title, a.note].filter(Boolean).join("\n"); a.title = name; if (rest.length) a.note = [a.note, ...rest].filter(Boolean).join("\n"); }
+    return { accounts: list.map((a) => ({ title: a.title || (named ? name : "") || a.url || a.user || "Untitled", user: a.user || "", pass: a.pass || "", url: a.url || "", note: a.note || "", check: !a.pass })), text };
+  }
+  // PW-PARSE-END
+  const pwB = (u8) => { let s = ""; for (const x of new Uint8Array(u8)) s += String.fromCharCode(x); return btoa(s); }, pwU = (b) => Uint8Array.from(atob(b), (c) => c.charCodeAt(0)), pwEnc = new TextEncoder(), pwDec = new TextDecoder();
+  const PW_ITER = 600000;
+  async function pwKek(secret, salt, iter) { const k = await crypto.subtle.importKey("raw", pwEnc.encode(secret.normalize("NFKC")), "PBKDF2", false, ["deriveKey"]); return crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt, iterations: iter }, k, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]); }
+  async function pwWrapOne(raw, secret, what) { const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: pwEnc.encode("bureau-vault:" + what) }, await pwKek(secret, salt, PW_ITER), raw); return { salt: pwB(salt), iv: pwB(iv), ct: pwB(ct) }; }
+  async function pwUnwrap(wrap, secret, what) { const p = wrap[what]; return new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: pwU(p.iv), additionalData: pwEnc.encode("bureau-vault:" + what) }, await pwKek(secret, pwU(p.salt), wrap.iter), pwU(p.ct))); }
+  const pwKey = (raw) => crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["encrypt", "decrypt"]);
+  async function pwSeal(x, key) { const iv = crypto.getRandomValues(new Uint8Array(12)), { id, rev, ...body } = x, ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: pwEnc.encode("bureau-vault:item:" + id) }, key || PWK, pwEnc.encode(JSON.stringify(body))); return { id, rev: rev || 0, iv: pwB(iv), ct: pwB(ct) }; }
+  async function pwOpenOne(s, key) { const t = await crypto.subtle.decrypt({ name: "AES-GCM", iv: pwU(s.iv), additionalData: pwEnc.encode("bureau-vault:item:" + s.id) }, key || PWK, pwU(s.ct)); return { ...JSON.parse(pwDec.decode(t)), id: s.id, rev: s.rev }; }
+  const PW_ABC = "ABCDEFGHJKMNPQRSTVWXYZ23456789", pwRecovery = () => { const g = []; for (let i = 0; i < 7; i++) { let s = ""; while (s.length < 5) { const b = crypto.getRandomValues(new Uint8Array(1))[0]; if (b < 240) s += PW_ABC[b % 30]; } g.push(s); } return g.join("-"); }, pwNormRec = (s) => String(s).toUpperCase().replace(/[^A-Z0-9]/g, "").replace(/(.{5})(?=.)/g, "$1-");
+  let PW = null, PWK = null, PWD = null, pwUsed = 0, pwHid = 0, PW_Q = "", pwDemo = null, pwBusy = false; const PW_SHUT = new Set(), PW_SHOW = new Set();
+  const pwOn = () => $("pw").classList.contains("on"), pwCan = () => !VIEW_AS && !!ME && ME.id !== "sam";
+  async function pwCall(body) {
+    if (demo) { pwDemo = pwDemo || { wrap: null, items: [] }; if (!body) return JSON.parse(JSON.stringify(pwDemo)); if (body.op === "init" || body.op === "rewrap") pwDemo.wrap = body.wrap; if (body.op === "put") for (const x of body.items) { pwDemo.items = pwDemo.items.filter((y) => y.id !== x.id); pwDemo.items.push({ ...x, rev: x.rev + 1 }); } if (body.op === "del") pwDemo.items = pwDemo.items.filter((y) => y.id !== body.id); if (body.op === "boards") return { boards: [] }; return { ok: true }; }
+    const r = await fetch(API + "?vault=1&" + AUTH, body ? { method: "POST", cache: "no-store", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : { cache: "no-store" }), j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || "Can't reach the passwords right now."); return j;
+  }
+  function pwLock(why) { if (!PWK) return; PWK = null; PWD = null; PW_SHOW.clear(); PW_Q = ""; document.querySelectorAll(".pwsheet").forEach((x) => { const o = x.closest(".hsheet"); if (o) o.remove(); }); if (pwOn()) pwDraw(); document.querySelectorAll(".pwfold").forEach((x) => x.dispatchEvent(new Event("pwredraw"))); if (why) toast(why); }
+  // It locks by itself: 10 minutes without a tap, or 5 minutes in another app (long enough to paste and come back).
+  for (const e of ["pointerdown", "keydown"]) addEventListener(e, () => { pwUsed = Date.now(); }, { passive: true, capture: true });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) pwHid = Date.now(); else if (PWK && !pwBusy && pwHid && Date.now() - pwHid > 5 * 60e3) pwLock(); });
+  setInterval(() => { if (PWK && !pwBusy && (Date.now() - pwUsed > 10 * 60e3 || (document.hidden && Date.now() - pwHid > 5 * 60e3))) pwLock(); }, 15000);
+  async function pwFill(raw) { PWK = await pwKey(raw); pwUsed = Date.now(); const got = [], bad = []; for (const s of PW.items) { try { got.push(await pwOpenOne(s)); } catch { bad.push(s.id); } } PWD = got; if (bad.length) toast(bad.length + (bad.length === 1 ? " entry" : " entries") + " wouldn't open. Nothing was changed."); }
+  const pwNorm = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  function pwRoster() { try { const c = demo ? CL_DEMO : JSON.parse(localStorage.getItem("bureau.clients") || "null"); return c ? { live: (c.clients || []).map((x) => x.client), past: (c.archived || []).map((x) => x.client) } : { live: [], past: [] }; } catch { return { live: [], past: [] }; } }
+  async function pwRosterFresh() { if (demo) return; try { const j = await clGet("clients=1", "bureau.clients"); if (j && j.clients) localStorage.setItem("bureau.clients", JSON.stringify(j)); } catch {} }
+  /** The client a Monday board belongs to: the roster's own spelling, a longer name it shortens, or the board's name. */
+  function pwClient(board) { const R = pwRoster(), all = [...R.live, "3iM", ...R.past], k = pwNorm(board); if (/^(passwords?|logins?)$/.test(k)) return "3iM"; const hit = all.find((n) => pwNorm(n) === k); if (hit) return hit; const near = all.filter((n) => k.length >= 4 && pwNorm(n).startsWith(k)); return near.length === 1 ? near[0] : board; }
+  function pwPassForm(o) {
+    // Real password fields with a name on them, so the phone's own keychain can keep the passphrase and fill it with Face ID.
+    const f = el("form", "hform pwx"), u = el("input"); u.type = "text"; u.autocomplete = "username"; u.value = "3iM passwords"; u.hidden = true; u.tabIndex = -1; f.append(u);
+    const box = (label, ac) => { const i = el("input"); i.type = "password"; i.autocomplete = ac; i.required = true; i.placeholder = label; i.setAttribute("aria-label", label); i.autocapitalize = "off"; f.append(i); return i; };
+    const a = box(o.fresh ? "New passphrase" : "Passphrase", o.fresh ? "new-password" : "current-password"), b = o.fresh ? box("Same again", "new-password") : null, msg = el("p", "pwmsg", ""), ok = el("button", "pill hot", o.go); msg.setAttribute("role", "alert"); f.append(msg, ok);
+    f.onsubmit = async (e) => { e.preventDefault(); if (ok.disabled) return; msg.textContent = ""; if (b) { if (a.value.length < 12) { msg.textContent = "Make it at least 12 characters. Four random words works well."; return; } if (a.value !== b.value) { msg.textContent = "Those two don't match."; return; } }
+      ok.disabled = true; ok.textContent = "One second"; try { await o.run(a.value); ok.disabled = false; ok.textContent = o.go; } catch (er) { msg.textContent = er && er.name === "OperationError" ? "That isn't the passphrase." : (er && er.message) || "That didn't work."; ok.disabled = false; ok.textContent = o.go; a.select(); } };
+    return f;
+  }
+  const pwUnlock = (secret, what) => pwUnwrap(PW.wrap, secret, what || "pass").then(pwFill);
+  function pwUnlockSheet(then) { hSheet((c) => { c.classList.add("pwsheet"); c.append(el("b", "", "Unlock passwords"), pwPassForm({ go: "Unlock", run: async (v) => { await pwUnlock(v); hSheetClose(); then(); } })); setTimeout(() => { const i = c.querySelector("input[type=password]"); if (i) i.focus(); }, 60); }); }
+  /** Seal the master key again under a new passphrase and a new recovery key. He proves he has the recovery key first. */
+  function pwNewKeys(raw, op, pass, done) {
+    const rec = pwRecovery();
+    hSheet((c) => { c.classList.add("pwsheet"); const o = c.parentElement; o.addEventListener("click", (e) => { if (e.target === o) { e.stopImmediatePropagation(); toast("Save the recovery key first."); } }, true);
+      c.append(el("b", "", "Your recovery key"), el("p", "pjnote", "If you ever forget the passphrase, this is the only way back in. I can't reset it and neither can any bot. Keep it somewhere that isn't this app: your iPhone's Passwords app, or on paper."), el("div", "pwrec pwx", rec));
+      const cp = el("button", "pill", "Copy it"); cp.type = "button"; cp.onclick = () => { copyText(rec); buzz(8); cp.textContent = "Copied"; };
+      const f = el("form", "hform pwx"), i = el("input"); i.placeholder = "Type its last 5 characters"; i.setAttribute("aria-label", "The recovery key's last 5 characters"); i.autocomplete = "off"; i.autocapitalize = "characters"; const m = el("p", "pwmsg", ""), ok = el("button", "pill hot", "I saved it");
+      f.append(i, m, ok); f.onsubmit = async (e) => { e.preventDefault(); if (i.value.trim().toUpperCase() !== rec.slice(-5)) { m.textContent = "That's not the end of the key above."; return; } ok.disabled = true; ok.textContent = "One second";
+        try { const wrap = { v: 1, iter: PW_ITER, pass: await pwWrapOne(raw, pass, "pass"), rec: await pwWrapOne(raw, rec, "rec") }; await pwUnwrap(wrap, pass, "pass"); await pwUnwrap(wrap, rec, "rec"); await pwCall({ op, wrap }); PW.wrap = wrap; hSheetClose(); await done(); } catch (er) { m.textContent = er.message || "That didn't save. Try again."; ok.disabled = false; ok.textContent = "I saved it"; } };
+      c.append(cp, f); });
+  }
+  $("pwback").onclick = () => { if (PWI) { PWI = null; return pwDraw(); } history.replaceState(null, "", location.pathname + location.search); home(); };
+  async function pwOpen() {
+    $("scope").textContent = "Passwords"; history.replaceState(null, "", "#passwords");
+    if (!pwCan()) return home();
+    if (!PW || !PWK) { try { PW = await withLoader(pwCall()); } catch (e) { return fail(e.message || "Can't reach Sol.", "Check your connection and reload"); } }
+    pwRosterFresh(); pwDraw(); show("pw");
+  }
+  async function pwSave(list) {
+    const sealed = []; for (const x of list) sealed.push(await pwSeal(x));
+    for (let i = 0; i < sealed.length; i += 100) await pwCall({ op: "put", items: sealed.slice(i, i + 100) });
+    for (const x of list) { const n = { ...x, rev: (x.rev || 0) + 1 }, at = PWD.findIndex((y) => y.id === x.id); if (at < 0) PWD.push(n); else PWD[at] = n; const s = { ...sealed.find((y) => y.id === x.id), rev: n.rev }, k = PW.items.findIndex((y) => y.id === x.id); if (k < 0) PW.items.push(s); else PW.items[k] = s; }
+  }
+  function pwEdit(x, client, redraw, onSave) {
+    const R = pwRoster(), names = [...new Set([...R.live, "3iM", ...R.past, ...(PWD || []).map((y) => y.client), ...(x ? [x.client] : [])])];
+    hSheet((c) => { c.classList.add("pwsheet", "pwx"); c.append(el("b", "", x ? "Edit" : "Add a password")); const f = el("form", "hform tdwhen"), fields = {};
+      const lab = (t, n) => { const w = el("label", "tdf"), tp = el("span", "tdfl"); tp.append(el("span", "", t)); w.append(tp, n); f.append(w); return n; };
+      const who = el("select"); for (const n of names) { const o = el("option", "", n); o.value = n; who.append(o); } who.value = x ? x.client : client || names[0]; lab("Client", who);
+      for (const [k, t, ph] of [["title", "What it's for", "Shopify"], ["user", "Username", ""], ["pass", "Password", ""], ["url", "Website", ""]]) { const i = el("input"); i.value = x ? x[k] || "" : ""; i.placeholder = ph; i.autocomplete = "off"; i.autocapitalize = "off"; i.spellcheck = false; i.setAttribute("autocorrect", "off"); i.dataset.k = k; fields[k] = lab(t, i); }
+      const mk = el("button", "pwmk mono", "Make one up"); mk.type = "button"; mk.onclick = () => { const abc = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*?"; let s = ""; while (s.length < 20) { const b = crypto.getRandomValues(new Uint8Array(1))[0]; if (b < abc.length * Math.floor(256 / abc.length)) s += abc[b % abc.length]; } fields.pass.value = s; }; fields.pass.after(mk);
+      const n = el("textarea"); n.rows = 3; n.value = x ? x.note || "" : ""; n.dataset.k = "note"; fields.note = lab("Notes", n);
+      const row = el("div", "hbtns"), cancel = el("button", "pill", "Cancel"), ok = el("button", "pill hot", "Save"); cancel.type = "button"; cancel.onclick = hSheetClose; row.append(cancel, ok); f.append(row); c.append(f);
+      f.onsubmit = async (e) => { e.preventDefault(); const v = { client: who.value, title: fields.title.value.trim() || fields.user.value.trim() || "Untitled", user: fields.user.value.trim(), pass: fields.pass.value, url: fields.url.value.trim(), note: fields.note.value.trim() };
+        if (onSave) { onSave(v); hSheetClose(); return redraw(); }
+        ok.disabled = true; ok.textContent = "Saving"; try { await pwSave([{ ...(x || { id: crypto.randomUUID(), rev: 0, at: new Date().toISOString() }), ...v }]); hSheetClose(); redraw(); toast("Saved."); } catch (er) { ok.disabled = false; ok.textContent = "Save"; toast(er.message); } }; });
+  }
+  function pwCopy(v, what, btn) { if (copyText(v)) { buzz(10); btn.classList.add("ok"); const t = btn.querySelector("em"); const was = t.textContent; t.textContent = "Copied"; setTimeout(() => { btn.classList.remove("ok"); t.textContent = was; }, 1400); } else toast("Couldn't copy the " + what + "."); }
+  /** One account: tap the username or the password and it's on the clipboard. The dots hold everything else. */
+  function pwRow(x, redraw) {
+    const r = el("div", "pwrow pwx"), h = el("div", "pwh"), open = PW_SHOW.has(x.id); h.append(el("b", "", x.title));
+    const site = /^https?:\/\//i.test(x.url) ? x.url : /^[a-z0-9.-]+\.[a-z]{2,}(\/|$)/i.test(x.url || "") ? "https://" + x.url : "";
+    h.append(moreBtn(() => [...(x.kind === "original" ? [] : [{ label: "Edit", run: () => pwEdit(x, null, redraw) }]), ...(site ? [{ label: "Open the site", run: () => window.open(site, "_blank", "noopener") }] : []),
+      { label: "Delete", warn: true, run: () => hSheet((c) => { c.classList.add("pwsheet"); c.append(el("b", "", "Delete " + x.title + "?"), el("p", "pjnote", "It comes off every device.")); const row = el("div", "hbtns"), no = el("button", "pill", "Keep it"), yes = el("button", "pill hot", "Delete"); no.onclick = hSheetClose; yes.onclick = async () => { try { await pwCall({ op: "del", id: x.id }); PWD = PWD.filter((y) => y.id !== x.id); PW.items = PW.items.filter((y) => y.id !== x.id); hSheetClose(); redraw(); } catch (e) { toast(e.message); } }; row.append(no, yes); c.append(row); }) }]));
+    r.append(h);
+    const btn = (k, label, shown) => { const b = el("button", "pwc"); b.type = "button"; b.append(el("span", "mono", label), el("span", "pwv", shown), el("em", "mono", "Copy")); b.setAttribute("aria-label", "Copy the " + label.toLowerCase() + " for " + x.title); b.onclick = () => pwCopy(x[k], label.toLowerCase(), b); return b; };
+    if (x.user) r.append(btn("user", "Username", x.user));
+    if (x.pass) { const w = el("div", "pwp"), eye = el("button", "mono pweye", open ? "Hide" : "Show"); eye.type = "button"; eye.setAttribute("aria-label", (open ? "Hide" : "Show") + " the password for " + x.title); eye.onclick = () => { if (open) PW_SHOW.delete(x.id); else PW_SHOW.add(x.id); r.replaceWith(pwRow(x, redraw)); }; w.append(btn("pass", "Password", open ? x.pass : "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022"), eye); r.append(w); }
+    if (x.text || x.note) { const long = x.text || x.note; if (x.text && !open) { const b = el("button", "mono pweye", "Show the note"); b.type = "button"; b.onclick = () => { PW_SHOW.add(x.id); r.replaceWith(pwRow(x, redraw)); }; r.append(b); } else { r.append(el("p", "pwn", long)); if (x.text) { const b = el("button", "mono pweye", "Hide the note"); b.type = "button"; b.onclick = () => { PW_SHOW.delete(x.id); r.replaceWith(pwRow(x, redraw)); }; r.append(b); } } }
+    return r;
+  }
+  const pwSort = (a, b) => a.title.localeCompare(b.title);
+  function pwList(items, redraw) { const l = el("div", "pwlist"), main = items.filter((x) => x.kind !== "original").sort(pwSort), orig = items.filter((x) => x.kind === "original").sort(pwSort); for (const x of main) l.append(pwRow(x, redraw));
+    if (orig.length) { const d = el("details", "pworig"), s = el("summary", "mono", "Original notes from Monday (" + orig.length + ")"); d.append(s); for (const x of orig) d.append(pwRow(x, redraw)); l.append(d); } return l; }
+  /** The Passwords fold on a client's own page. */
+  function pwFold(client) {
+    const w = el("div", "pwfold"), draw = () => { w.innerHTML = ""; const add = el("button", "clnote", "Add a password"); add.type = "button";
+      if (!PWK) { const b = el("button", "clnote", "Unlock"); b.type = "button"; b.onclick = async () => { try { if (!PW) PW = await pwCall(); } catch (e) { return toast(e.message); } if (!PW.wrap) return pwOpen(); pwUnlockSheet(draw); }; w.append(b); return; }
+      add.onclick = () => pwEdit(null, client, draw); w.append(add); const mine = PWD.filter((x) => pwNorm(x.client) === pwNorm(client)); w.append(mine.length ? pwList(mine, draw) : el("div", "tdpnone mono", "None saved for them yet")); };
+    w.addEventListener("pwredraw", draw); draw(); return w;
+  }
+  function pwDraw() {
+    const box = $("pwmain"); box.innerHTML = ""; if (PWI) return pwReview(box);
+    const top = el("div", "pdtop"); top.append(el("h1", "", "Passwords"));
+    if (!PW.wrap) { box.append(top); const c = el("section", "tkcard pwcard"); c.append(el("b", "", "Pick a passphrase"), el("p", "pjnote", "It locks everything here before it leaves this device. Only you will know it: Sol, the other bots and Claude store scrambled text they can't open. When your phone offers to save it, say yes and Face ID will fill it in."),
+        pwPassForm({ fresh: true, go: "Next", run: async (v) => { const raw = crypto.getRandomValues(new Uint8Array(32)); pwNewKeys(raw, "init", v, async () => { await pwFill(raw); pwDraw(); }); } })); box.append(c); return; }
+    if (!PWK) { box.append(top); const c = el("section", "tkcard pwcard"); c.append(el("b", "", "Locked"), pwPassForm({ go: "Unlock", run: async (v) => { await pwUnlock(v); pwDraw(); } }));
+      const lost = el("button", "mono pweye", "Forgot it? Use the recovery key"); lost.type = "button"; lost.onclick = () => hSheet((s) => { s.classList.add("pwsheet"); s.append(el("b", "", "Recovery key")); const f = el("form", "hform pwx"), i = el("input"), m = el("p", "pwmsg", ""), ok = el("button", "pill hot", "Open"); i.autocomplete = "off"; i.autocapitalize = "characters"; i.setAttribute("aria-label", "Recovery key"); f.append(i, m, ok); s.append(f);
+        f.onsubmit = async (e) => { e.preventDefault(); ok.disabled = true; try { const raw = await pwUnwrap(PW.wrap, pwNormRec(i.value), "rec"); hSheet((n) => { n.classList.add("pwsheet"); n.append(el("b", "", "Pick a new passphrase"), pwPassForm({ fresh: true, go: "Next", run: async (v) => { pwNewKeys(raw, "rewrap", v, async () => { await pwFill(raw); pwDraw(); }); } })); }); } catch { m.textContent = "That key didn't open it."; ok.disabled = false; } }; });
+      c.append(lost); box.append(c); return; }
+    top.append(moreBtn(() => [{ label: "Lock now", run: () => pwLock() }, { label: "Bring in from Monday", run: pwMonday }, { label: "Change the passphrase", run: () => hSheet((c) => { c.classList.add("pwsheet"); c.append(el("b", "", "Your passphrase now"), pwPassForm({ go: "Next", run: async (v) => { const raw = await pwUnwrap(PW.wrap, v, "pass"); hSheet((n) => { n.classList.add("pwsheet"); n.append(el("b", "", "Pick a new passphrase"), pwPassForm({ fresh: true, go: "Next", run: async (nv) => { pwNewKeys(raw, "rewrap", nv, async () => { toast("Changed. The old recovery key no longer works."); pwDraw(); }); } })); }); } })); }) }]));
+    box.append(top);
+    const bar = el("div", "pwbar"), q = el("input"), add = el("button", "pill hot", "Add"); q.type = "search"; q.placeholder = "Search"; q.setAttribute("aria-label", "Search passwords"); q.autocomplete = "off"; q.value = PW_Q; add.type = "button"; add.onclick = () => pwEdit(null, null, pwDraw); bar.append(q, add); box.append(bar);
+    if (!PWD.length) { const c = el("section", "tkcard pwcard"), b = el("button", "pill hot", "Bring in from Monday"); b.type = "button"; b.onclick = pwMonday; c.append(el("b", "", "Nothing here yet"), el("p", "pjnote", "I can read every password group, task and note on your Monday boards, archived ones too, and sort them into accounts. It happens on this device and you check the list before anything saves."), b); box.append(c); }
+    const list = el("div", "pwsecs"); box.append(list);
+    const draw = () => { list.innerHTML = ""; const w = PW_Q.trim().toLowerCase(), hit = (x) => !w || [x.client, x.title, x.user, x.url, x.note].some((v) => String(v || "").toLowerCase().includes(w)), R = pwRoster(), by = new Map();
+      for (const x of PWD) if (hit(x)) { if (!by.has(x.client)) by.set(x.client, []); by.get(x.client).push(x); }
+      const order = [...R.live, "3iM", ...R.past], rank = (n) => { const i = order.findIndex((o) => pwNorm(o) === pwNorm(n)); return i < 0 ? 1e4 : i; };
+      for (const [n, xs] of [...by].sort((a, b) => rank(a[0]) - rank(b[0]) || a[0].localeCompare(b[0]))) { const d = el("details", "tkcard pwsec"), s = el("summary"), c = xs.filter((x) => x.kind !== "original").length; s.append(el("b", "", n), el("span", "mono", c + "")); d.append(s, pwList(xs, () => pwDraw())); d.open = w ? true : PW_SHUT.has(n); d.ontoggle = () => { if (w) return; if (d.open) PW_SHUT.add(n); else PW_SHUT.delete(n); }; list.append(d); }
+      if (PWD.length && !by.size) list.append(el("div", "empty lede", "Nothing matches.")); };
+    q.oninput = () => { PW_Q = q.value; draw(); }; draw();
+  }
+  // BRINGING THEM IN FROM MONDAY. Sol hands this device one board's password notes at a time and keeps nothing. This page
+  // sorts them into accounts, he checks the list, and only then are they sealed and sent back. Each source note is kept
+  // whole too, sealed, so anything the sorting got wrong is still there word for word.
+  let PWI = null;
+  async function pwMonday() {
+    pwBusy = true; const c = hSheet((s) => { s.classList.add("pwsheet"); s.append(el("b", "", "Reading Monday"), el("p", "pjnote", "Getting the list of boards"), el("div", "bkbar")); }), say = (t) => { const p = c.querySelector(".pjnote"); if (p) p.textContent = t; }, live = () => c.isConnected;
+    try {
+      await pwRosterFresh(); const { boards } = await pwCall({ op: "boards" }), rows = [], missed = []; let read = 0;
+      for (let i = 0; i < boards.length && live(); i++) { say("Board " + (i + 1) + " of " + boards.length + ": " + boards[i].name); let j = null; for (let t = 0; t < 3 && !j; t++) { try { j = await pwCall({ op: "monday", board: boards[i].id }); } catch { await new Promise((r) => setTimeout(r, 1500 * (t + 1))); } } if (j) { rows.push(...j.rows); read += j.read; } else missed.push(boards[i].name); }
+      if (!live() || !PWK) return; const had = new Set(PWD.map((x) => [x.src, x.title, x.user, x.pass].join("\u0001"))), found = [], orig = [], seen = new Set();
+      for (const r of rows) { const p = pwFromItem(r), client = pwClient(r.board), src = "monday:" + r.id; if (!had.has([src, r.item || "Note", undefined, undefined].join("\u0001"))) orig.push({ client, title: r.item || "Note", kind: "original", text: p.text, src });
+        for (const a of p.accounts) { const k = [client, a.title, a.user, a.pass].join("\u0001"); if (seen.has(k) || had.has([src, a.title, a.user, a.pass].join("\u0001"))) continue; seen.add(k); found.push({ ...a, client, src, on: true }); } }
+      PWI = { found, orig, missed, boards: boards.length, read, open: new Set() }; hSheetClose(); pwDraw(); scrollTo(0, 0);
+    } catch (e) { hSheetClose(); toast(e.message || "Couldn't read Monday."); } finally { pwBusy = false; pwUsed = Date.now(); }
+  }
+  function pwReview(box) {
+    const I = PWI, on = I.found.filter((x) => x.on), chk = I.found.filter((x) => x.check).length; const top = el("div", "pdtop"); top.append(el("h1", "", "Check these")); box.append(top);
+    box.append(el("p", "pjnote", I.found.length + " accounts from " + I.boards + " boards." + (chk ? " " + chk + " had no password I could pick out, so look at those first." : "") + " Tap one to fix it, or untick it to leave it out. The " + I.orig.length + " original notes are saved whole either way."));
+    if (I.missed.length) box.append(el("p", "pjnote bad", "Couldn't read: " + I.missed.join(", ") + ". Run this again later to pick them up."));
+    const by = new Map(); for (const x of I.found) { if (!by.has(x.client)) by.set(x.client, []); by.get(x.client).push(x); }
+    for (const [n, xs] of [...by].sort((a, b) => a[0].localeCompare(b[0]))) { const d = el("section", "tkcard pwx"); d.append(el("div", "tkh", n));
+      for (const x of xs.sort((a, b) => !!b.check - !!a.check || pwSort(a, b))) { const r = el("div", "pwimp" + (x.on ? "" : " off")), t = el("button", "pwimt"); t.type = "button"; t.append(el("b", "", x.title), el("small", "", x.user || "No username"), el("small", x.pass ? "" : "bad", x.pass ? (I.open.has(x) ? x.pass : "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022") : "No password found")); t.onclick = () => pwEdit(x, null, pwDraw, (v) => { Object.assign(x, v); x.check = !x.pass; });
+        const eye = el("button", "mono pweye", I.open.has(x) ? "Hide" : "Show"); eye.type = "button"; eye.onclick = () => { if (I.open.has(x)) I.open.delete(x); else I.open.add(x); const y = scrollY; pwDraw(); scrollTo(0, y); };
+        r.append(ckBtn(x.on, () => { x.on = !x.on; const y = scrollY; pwDraw(); scrollTo(0, y); }, "Bring in " + x.title), t); if (x.pass) r.append(eye); d.append(r); }
+      box.append(d); }
+    const bar = el("div", "pwsave"), no = el("button", "pill", "Cancel"), go = el("button", "pill hot", "Save " + on.length); no.type = go.type = "button"; no.onclick = () => { PWI = null; pwDraw(); };
+    go.onclick = async () => { go.disabled = true; go.textContent = "Saving"; pwBusy = true; const at = new Date().toISOString(), list = [...on.map(({ on: _o, check: _c, ...x }) => x), ...I.orig].map((x) => ({ ...x, id: crypto.randomUUID(), rev: 0, at }));
+      try { if (list.length) await pwSave(list);
+        // Proof it's all there: read it back from Sol, open every one, and match it to what was meant to be saved.
+        const back = await pwCall(), ids = new Map(back.items.map((s) => [s.id, s])); let good = 0; for (const x of list) { const s = ids.get(x.id); if (!s) continue; const y = await pwOpenOne(s); if (["client", "title", "user", "pass", "text", "note"].every((k) => (x[k] || "") === (y[k] || ""))) good++; }
+        if (good !== list.length) throw new Error("Saved, but only " + good + " of " + list.length + " read back right. Keep Monday open and tell Claude.");
+        PWI = null; pwDraw(); scrollTo(0, 0); toast("Saved " + on.length + " accounts and " + I.orig.length + " original notes, and opened each one again to check."); }
+      catch (e) { go.disabled = false; go.textContent = "Save " + on.length; toast(e.message || "Couldn't save."); } finally { pwBusy = false; pwUsed = Date.now(); } };
+    bar.append(no, go); box.append(bar);
+  }
   // THE PERSONAL LIST (Zach, Dec 25: "a personal list which is all the non-business tasks on my cal"): the one-off
   // things on his own calendars, in his Personal ranking's order. Checking one off takes it off his calendar, which is
   // how a personal thing is done. Its order is changed by a Personal ranking (Re-rank), not by dragging.
@@ -7364,13 +7599,13 @@
     const pick = (n) => n && n.closest && n.closest("button, a, input, select, textarea, label, li, tr, td, th, .htile, .spit, .spday, .sphero, .pjhero2, .tm, .room, .bub, .bb, .card, h1, h2, h3, p, b, strong, span, section, div");
     const tally = new Map(), samp = [...pts.filter((_, i) => i % 3 === 0)];
     for (let i = 1; i < 5; i++) for (let j = 1; j < 5; j++) samp.push([x0 + (x1 - x0) * i / 5, y0 + (y1 - y0) * j / 5]);
-    for (const [x, y] of samp) { const n = pick(document.elementFromPoint(x, y)); if (!n || n === document.body || n.closest(".ptlayer, #solbar, #solfab")) continue; tally.set(n, (tally.get(n) || 0) + 1); }
+    for (const [x, y] of samp) { const n = pick(document.elementFromPoint(x, y)); if (!n || n === document.body || n.closest(".ptlayer, #solbar, #solfab, .pwx, #pw")) continue; tally.set(n, (tally.get(n) || 0) + 1); }
     // The smallest element that holds most of what was marked.
     const box = { x0, y0, x1, y1 }, inBox = (r) => r.width && r.height && r.left < box.x1 && r.right > box.x0 && r.top < box.y1 && r.bottom > box.y0;
     let target = null, best = -1;
     for (const [n, c] of tally) { const r = n.getBoundingClientRect(), area = r.width * r.height, cover = Math.min(1, ((x1 - x0) * (y1 - y0)) / Math.max(1, area)); const sc = c * (0.5 + cover); if (sc > best) { best = sc; target = n; } }
     const words = []; const tw = document.createTreeWalker(document.querySelector(".screen.on") || document.body, NodeFilter.SHOW_TEXT);
-    for (let t = tw.nextNode(); t && words.join(" ").length < 700; t = tw.nextNode()) { const v = t.nodeValue.replace(/\s+/g, " ").trim(); if (!v || !t.parentElement || t.parentElement.closest(".ptlayer")) continue; const rg = document.createRange(); rg.selectNodeContents(t); if ([...rg.getClientRects()].some(inBox)) words.push(v); }
+    for (let t = tw.nextNode(); t && words.join(" ").length < 700; t = tw.nextNode()) { const v = t.nodeValue.replace(/\s+/g, " ").trim(); if (!v || !t.parentElement || t.parentElement.closest(".ptlayer, .pwx, #pw, .pwfold")) continue; const rg = document.createRange(); rg.selectNodeContents(t); if ([...rg.getClientRects()].some(inBox)) words.push(v); }
     const scr = document.querySelector(".screen.on"), h1 = scr && scr.querySelector("h1"), path = [];
     for (let n = target; n && n !== scr && n.nodeType === 1 && path.length < 6; n = n.parentElement) path.unshift(n.tagName.toLowerCase() + (n.id ? "#" + n.id : "") + (n.classList.length ? "." + [...n.classList].slice(0, 2).join(".") : ""));
     const title = (h1 && h1.textContent.trim()) || (scr && scr.id === "home" ? "Home" : "") || ($("scope") && $("scope").textContent.trim()) || (scr && scr.id) || "";
@@ -7667,6 +7902,7 @@
       fold("What's going on", d.log.length + "", PJ_ACC[1], (d.no_contract ? [] : [add]).concat(d.log.map((l) => line(l.text, "", { wrap: true, bad: l.kind === "alert", sub: [CL_KIND[l.kind] || String(l.kind).replace(/_/g, " "), ago(l.at)].concat(l.who && !/^(sol|meta)$/.test(l.who) ? [l.who] : []) }))), true); }
     if (!d.past || d.tasks.length) fold("Open tasks", d.tasks.length + "", PJ_ACC[2], d.tasks.length ? d.tasks.map((t) => line(t.title, t.minutes ? t.minutes + "m" : "", { wrap: true, sub: t.at ? pjDay(new Date(t.at).toLocaleDateString("en-CA")) : t.deadline ? "Due " + pjDay(t.deadline) : "Not scheduled" })) : [line("Nothing open", "")], false);
     if (d.friction) fold("How they are to work with", "", "#9a9a9a", [line("Friction", (d.friction.friction ?? "·") + "/5"), line("Neediness", (d.friction.neediness ?? "·") + "/5"), ...(d.friction.why ? [line(d.friction.why, "", { wrap: true })] : [])], false);
+    if (pwCan()) fold("Passwords", "", "#9a9a9a", [pwFold(d.client)], false);
     if (d.contacts.length) fold("Contacts", d.contacts.length + "", "#9a9a9a", d.contacts.map((e) => line(e, "")), false);
     box.append(folds);
     const links = el("div", "cllinks");
@@ -7728,7 +7964,7 @@
   const RELOAD = {
     home: () => demo ? home() : Promise.all([homeGet(), hlPull()]).then(([j]) => { homeNext = j; return home(); }),
     ranks: () => demo ? ranksOpen() : homeGet().then((j) => { HD = j; ranksOpen(); }),
-    todo: () => todoOpen(), time: () => tkGet().then(() => tkDraw()), proj: () => projOpen(), sav: () => savOpen(), bl: () => blOpen(), of: () => ofOpen(), ap: () => apOpen(AP_FROM_BU),
+    todo: () => todoOpen(), time: () => tkGet().then(() => tkDraw()), pw: () => pwOpen(), proj: () => projOpen(), sav: () => savOpen(), bl: () => blOpen(), of: () => ofOpen(), ap: () => apOpen(AP_FROM_BU),
     cl: () => CL_AT === "list" ? clOpen() : clPage(CL_AT),
     sol: () => { if (demo) return null; clearTimeout(chPoll); return chTick(); },
     bu: () => BU && BU.room && BU.room.startsWith("room:") ? rmLoad(BU.room.slice(5)).then((j) => { if (RM) { RM.msgs = j.messages; RM.busy = j.busy; rmDraw(); } }) : !BU.room && BU.tab === "rooms" ? roomsLoad().then(() => buDraw()) : BU && BU.room && BU.room.startsWith("desk:") ? deskLoad(BU.room.slice(5)).then((j) => { if (DK) { DK.msgs = j.messages; DK.busy = j.busy; deskDraw(); } }) : teamLoad().then(() => buDraw()),
@@ -7983,7 +8219,7 @@
   // while he is in the middle of something: typing, a sheet open, a payday, a ranking, a thread.
   const BORN = Date.parse(document.lastModified) || Date.now(); let verAt = 0, verNew = false;
   const verBusy = () => { const a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true; if ([...document.querySelectorAll("textarea, input[type=text], input:not([type])")].some((x) => x.value && x.offsetParent)) return true;
-    if (document.querySelector(".hsheet, .msheet, .mhold.on, .apstamp")) return true; const on = (document.querySelector(".screen.on") || {}).id; return /^(payday|paysettings|intro|rank|result|signin|load|map)$/.test(on || "") || !!TH; };
+    if (document.querySelector(".hsheet, .msheet, .mhold.on, .apstamp")) return true; const on = (document.querySelector(".screen.on") || {}).id; return /^(payday|paysettings|intro|rank|result|signin|load|map)$/.test(on || "") || !!TH || !!PWK || pwBusy; };
   async function verCheck() {
     if (demo || location.protocol === "file:" || document.hidden || Date.now() - verAt < 60000) return; verAt = Date.now();
     try { const r = await fetch(location.pathname + "?v=" + Date.now(), { method: "HEAD", cache: "no-store" }), lm = Date.parse(r.headers.get("last-modified") || ""); if (r.ok && lm && lm > BORN + 5000) verNew = true; } catch {}
@@ -7997,7 +8233,7 @@
     const fin = /^#(payday|insights|paysettings)$/.test(location.hash) ? location.hash.slice(1) : null;
     if (demo) { const d = qs.get("demo"); return d === "signin" ? signinOpen() : d === "sam" ? home() : d === "home" ? home() : d === "map" ? openMap() : d === "practice" ? practiceStart() : d === "projections" ? projOpen() : d === "todo" ? todoOpen() : d === "time" ? tkOpen() : d === "clients" ? clOpen() : d === "sol" ? solOpen() : d === "bureau" ? buOpen() : d === "client" ? clPage("Client B") : d === "savings" ? savOpen() : d === "build" ? blOpen() : d === "expenses" ? exOpen() : d === "offers" ? ofOpen() : d === "approvals" ? apOpen() : /^(payday|insights|paysettings)$/.test(d) ? finOpen(d) : loadSession(); }
     if (token) return loadSession();
-    if (key) return location.hash === "#map" ? openMap() : location.hash === "#practice" ? practiceStart() : location.hash === "#projections" ? projOpen() : /^#(todo|projects)$/.test(location.hash) ? todoOpen() : location.hash === "#time" ? tkOpen() : location.hash === "#sol" ? solOpen() : location.hash === "#bureau" ? buOpen() : location.hash === "#clients" ? clOpen() : location.hash.startsWith("#client/") ? clPage(decodeURIComponent(location.hash.slice(8))) : location.hash === "#savings" ? savOpen() : location.hash === "#build" ? blOpen() : location.hash === "#notifications" ? nfOpen() : location.hash === "#expenses" ? exOpen() : location.hash === "#offers" ? ofOpen() : location.hash === "#approvals" ? apOpen() : fin ? finOpen(fin) : home();
+    if (key) return location.hash === "#map" ? openMap() : location.hash === "#practice" ? practiceStart() : location.hash === "#projections" ? projOpen() : /^#(todo|projects)$/.test(location.hash) ? todoOpen() : location.hash === "#time" ? tkOpen() : location.hash === "#passwords" ? pwOpen() : location.hash === "#sol" ? solOpen() : location.hash === "#bureau" ? buOpen() : location.hash === "#clients" ? clOpen() : location.hash.startsWith("#client/") ? clPage(decodeURIComponent(location.hash.slice(8))) : location.hash === "#savings" ? savOpen() : location.hash === "#build" ? blOpen() : location.hash === "#notifications" ? nfOpen() : location.hash === "#expenses" ? exOpen() : location.hash === "#offers" ? ofOpen() : location.hash === "#approvals" ? apOpen() : fin ? finOpen(fin) : home();
     // No link and no ranking: this is someone arriving to sign in, or already signed in on this device.
     if (ME) return home();
     signinOpen();
