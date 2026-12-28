@@ -682,6 +682,18 @@
   .mdrow { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid rgba(var(--ink-rgb),.08); cursor: pointer; -webkit-tap-highlight-color: transparent; } .mdrow .ck2 { pointer-events: none; }
   .mdt { display: grid; min-width: 0; } .mdname { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .mdt small { font-size: 11.5px; opacity: .55; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .mdam { display: grid; justify-items: end; } .mdam b { font-weight: 500; font-variant-numeric: tabular-nums; } .mdam small { font-size: 11px; opacity: .55; }
   .mdrow.off .mdname, .mdrow.off .mdam b { text-decoration: line-through; opacity: .4; } .mdrow.off small { opacity: .3; } .mdfoot { padding: 4px 6px 0; }
+  #time .pdtop { display: flex; justify-content: space-between; align-items: center; }
+  .tklead { background: var(--white); border-radius: 26px; padding: 22px 20px 20px; display: grid; gap: 6px; justify-items: start; } .tklead.on { border: 2px solid var(--orange); } .tklead .mono { font-size: 10px; opacity: .6; } .tklead.on .mono { color: var(--orange); opacity: 1; }
+  .tkname { font-size: 24px; font-weight: 600; letter-spacing: -.02em; } .tkclock { font-family: var(--serif); font-style: italic; font-size: 64px; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; } .tklead small { font-size: 13px; opacity: .6; } .tkstop { margin-top: 10px; padding: 14px 34px; font-size: 17px; }
+  .tkstrip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .tkstrip .pjtile { background: var(--white); border-radius: 20px; padding: 14px; display: grid; gap: 4px; } .tkstrip .pjtile .mono { font-size: 9.5px; opacity: .55; } .tkstrip .pjtile b { font-weight: 500; font-size: 17px; }
+  .tkcard { background: var(--white); border-radius: 26px; padding: 6px 18px 10px; } .tkh { font-size: 16px; font-weight: 600; padding: 14px 0 6px; } .tksub { font-size: 10px; opacity: .55; padding-bottom: 8px; }
+  .tkrow, .tkent { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; padding: 13px 0; border-top: 1px solid rgba(var(--ink-rgb),.08); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .tkt { display: grid; min-width: 0; } .tkn { font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .tkt small { font-size: 11.5px; opacity: .55; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tkgo { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: rgba(var(--ink-rgb),.07); } .tkgo svg { width: 20px; height: 20px; fill: currentColor; } .tkrow.on .tkgo { background: var(--orange); color: #fff; } .tkrow.on .tkn { font-weight: 600; } .tkrow:active .tkgo { transform: scale(.92); } .tkent b { font-weight: 500; font-variant-numeric: tabular-nums; }
+  .tkmo { border-top: 1px solid rgba(var(--ink-rgb),.08); } .tkmo summary { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 14px 0; cursor: pointer; -webkit-tap-highlight-color: transparent; } .tkmo summary::-webkit-details-marker { display: none; }
+  .tkmt { display: grid; } .tkmt span { font-size: 16px; } .tkmt span::after { content: " ▾"; opacity: .4; font-size: 12px; } .tkmo[open] .tkmt span::after { content: " ▴"; } .tkmt small { font-size: 11.5px; opacity: .55; } .tkmo summary b { font-size: 20px; font-weight: 500; font-variant-numeric: tabular-nums; } .tkmo[open] { padding-bottom: 8px; } .tkmo .tkbar { border-top: 0; padding: 6px 0 6px 12px; }
+  .tkbar { padding: 9px 0; border-top: 1px solid rgba(var(--ink-rgb),.08); display: grid; gap: 6px; } .tkbh { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; align-items: baseline; } .tkbh span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .tkbh b { font-weight: 500; } .tkbh small { grid-column: 2; justify-self: end; font-size: 11px; opacity: .5; }
+  .tkb { position: relative; height: 8px; border-radius: 8px; background: rgba(var(--ink-rgb),.06); overflow: hidden; } .tkb i, .tkb u { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 8px; } .tkb u { background: rgba(var(--ink-rgb),.14); } .tkb i { background: var(--ink); height: 8px; } .tkdel { margin-top: 6px; color: var(--orange); }
   .pjnote { margin: 4px 0 0; font-size: 11.5px; line-height: 1.4; opacity: .6; }
   .pjkd summary { list-style: none; display: grid; gap: 6px; cursor: pointer; } .pjkd summary::-webkit-details-marker { display: none; }
   .pjkd summary .mono::after { content: "  ▾"; opacity: .7; } .pjkd[open] summary .mono::after { content: "  ▴"; }
@@ -1578,6 +1590,7 @@
     <!-- Projections (Zach, Dec 1): the Totals tab of the 3iM Clients sheet, read live every time it opens. -->
     <!-- To-do (Zach, Dec 15): a checklist per client, in stack rank order. -->
     <section class="screen" id="todo"><div class="fnav"><button class="home" id="todoback" aria-label="Back to 3iM">3iM</button></div><div id="todomain" style="display:grid;gap:12px;min-width:0"></div><div id="todobar" class="tdbar"></div></section>
+    <section class="screen" id="time"><div class="fnav"><button class="home" id="tkback" aria-label="Back to 3iM">3iM</button></div><div id="tkmain" style="display:grid;gap:12px;min-width:0"></div></section>
     <section class="screen" id="proj"><div class="fnav"><button class="home" id="pjback" aria-label="Back to 3iM">3iM</button></div><div id="pjmain" style="display:grid;gap:12px"></div></section>
     <!-- THE BUREAU, preview (Zach, Dec 8). -->
     <section class="screen" id="bu"><div class="fnav"><button class="home" id="buback" aria-label="Back to 3iM">3iM</button><span class="bupre" id="bupre">Preview · sample data</span></div><div class="bugrid" id="bumain"></div></section>
@@ -1710,7 +1723,11 @@
   let token = qs.get("t");
   const $ = (id) => document.getElementById(id);
   const SCR_FROM = {}; // which screen each one was opened from, for the swipe-back preview (Dec 21)
+<<<<<<< HEAD
   const show = (id) => { { const cur = document.querySelector(".screen.on"); if (cur && cur.id !== id && cur.id !== "load") SCR_FROM[id] = cur.id; } document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("on", s.id === id)); document.body.classList.toggle("wide", id === "map"); document.body.classList.toggle("bu-dock", id === "bu" && !!BU && !BU.room); document.body.classList.toggle("fin", /^(payday|paydone|insights|paysettings|home|ranks|load|proj|sav|cl|sol|bu|todo|bl|ap|signin|sp|ex|of|nf)$/.test(id)); document.body.classList.toggle("fab", !!(ME && ME.id === "zach") && !/^(load|sol|intro|rank|result|sent|signin)$/.test(id)); try { fabPlace(); } catch {} if (id !== "map" && document.body.classList.contains("full")) $("zfull").click(); window.scrollTo(0, 0); };
+=======
+  const show = (id) => { { const cur = document.querySelector(".screen.on"); if (cur && cur.id !== id && cur.id !== "load") SCR_FROM[id] = cur.id; } document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("on", s.id === id)); document.body.classList.toggle("wide", id === "map"); document.body.classList.toggle("bu-dock", id === "bu" && !!BU && !BU.room); document.body.classList.toggle("fin", /^(payday|paydone|insights|paysettings|home|ranks|load|proj|sav|cl|sol|bu|todo|time|bl|ap|signin|sp|ex|nf)$/.test(id)); document.body.classList.toggle("fab", !!(ME && ME.id === "zach") && !/^(load|sol|intro|rank|result|sent|signin)$/.test(id)); try { fabPlace(); } catch {} if (id !== "map" && document.body.classList.contains("full")) $("zfull").click(); window.scrollTo(0, 0); };
+>>>>>>> 4bc4340 (Time: clock in and out per client in the app, Monday's hours read from the app's own log (Zach, Dec 27))
   const pad = (n) => String(n).padStart(2, "0");
   const store = { get: (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 
@@ -2038,7 +2055,11 @@
   // The layout is one setting in the person's own store (pstore, "layout"), so Zach's and Sam's are separate and
   // each follows its owner across devices. It only ever holds ids, names and order.
   const HDEF = [["s3im", "3iM"], ["stime", "Your time"], ["sfin", "Personal finances"]];
+<<<<<<< HEAD
   const HIDS = { "Bureau": "bureau", "Clients": "clients", "Notifications": "push", "Expenses": "expenses", "Offers": "offers", "View as Sam": "viewsam", "Build list": "build", "Rank tasks": "rank", "To-do": "todo", "Mind map": "map", "Pay Day": "payday", "Projections": "proj", "Insights": "insights", "Savings": "savings" };
+=======
+  const HIDS = { "Bureau": "bureau", "Clients": "clients", "Notifications": "push", "Expenses": "expenses", "View as Sam": "viewsam", "Build list": "build", "Rank tasks": "rank", "To-do": "todo", "Time": "time", "Mind map": "map", "Pay Day": "payday", "Projections": "proj", "Insights": "insights", "Savings": "savings" };
+>>>>>>> 4bc4340 (Time: clock in and out per client in the app, Monday's hours read from the app's own log (Zach, Dec 27))
   let HL = pstore.get("layout"), HT = {}, hDrawn = false, hlPulled = false;
   const HO = { edit: false, down: null, drag: null, lp: null, noClick: false };
   // The saved layout fitted to the tiles that exist right now: a tile it has never seen goes to the end of its own
@@ -2368,6 +2389,7 @@
       "Your time",
       { name: "Rank tasks", k: "stack rank rank tasks everything priorities clients", mark: HM.rank, hot: !!(H.unranked || resume), st: resume ? "Resume" : H.unranked ? H.unranked + " new" : "", go: ranksOpen },
       { name: "To-do", k: "to-do todo to do list checklist tasks clients open everything", mark: HM.todo, go: todoOpen },
+      { name: "Time", k: "time timer tracking hours clock monday track start stop", mark: '<circle cx="50" cy="54" r="30"/><path d="M50 36v18l12 8"/><path d="M42 16h16"/>', hot: !!(TK && TK.running), st: TK && TK.running ? tkShort(Date.now() - Date.parse(TK.running.started_at)) + " \u00b7 " + TK.running.client : "", go: tkOpen },
       { name: "Mind map", k: "mind map map areas spaces head", mark: HM.map, go: openMap },
       "Personal finances",
       { name: "Projections", k: "projections forecast future totals monthly family earnings", mark: HM.proj, go: projOpen },
@@ -2378,7 +2400,7 @@
     // What Sam has (Dec 20). The rest of Zach's screens aren't his: Pay Day, Projections, Insights, Savings, Expenses,
     // Roster, Build list, View as Sam. Bureau, Rank tasks, Mind map, Clients and Notifications join as each is built on
     // his data.
-    const SAM_TILES = new Set(["Bureau", "Clients", "Notifications", "Rank tasks", "To-do", "Mind map", "My pay"]);
+    const SAM_TILES = new Set(["Bureau", "Clients", "Notifications", "Rank tasks", "To-do", "Time", "Mind map", "My pay"]);
     for (let i = T.length - 1; i >= 0; i--) { const t = T[i]; if (typeof t === "string") continue; if (SAM ? !SAM_TILES.has(t.name) : t.sam) T.splice(i, 1); }
     for (let i = T.length - 1; i >= 0; i--) if (typeof T[i] === "string" && (i === T.length - 1 || typeof T[i + 1] === "string")) T.splice(i, 1); // no empty sections
     // Each tile gets a fixed id and the section it starts in; where it is drawn is his layout's call (hDraw).
@@ -5410,6 +5432,130 @@
     } catch (e) { toast(e.message); }
     btn.disabled = false; btn.textContent = "Re-rank";
   }
+  // THE TIMER (Zach, Dec 27: "let's get 3iM to replace Monday now"). His time tracking the way he did it in Monday:
+  // one timer per client, started and stopped by hand, never per task. Tap a client to start; whatever was running
+  // stops. The card on top counts up live and has Stop. Under it: today, this week and this month; this month by
+  // client beside last month; and the latest entries, each of which opens to fix its times or delete it. Add time
+  // puts in a stretch he forgot to track. Everything Monday held is in the same log, so the totals carry on from it.
+  let TK = null, tkT = null, tkAt = 0; const TK_OPEN = new Set();
+  const tkOn = () => $("time").classList.contains("on");
+  const tkShort = (ms) => { const m = Math.max(0, Math.floor(ms / 60000)); return Math.floor(m / 60) + ":" + String(m % 60).padStart(2, "0"); };
+  const tkClock = (ms) => { const sN = Math.max(0, Math.floor(ms / 1000)); return Math.floor(sN / 3600) + ":" + String(Math.floor(sN / 60) % 60).padStart(2, "0") + ":" + String(sN % 60).padStart(2, "0"); };
+  const tkHrs = (h) => { const m = Math.round(h * 60); return m < 60 ? m + " min" : Math.floor(m / 60) + " hr" + (m % 60 ? " " + (m % 60) : ""); };
+  const TK_DEMO = () => { const n = Date.now(), e = (c, ago, mins, id) => ({ id, client: c, started_at: new Date(n - ago * 60000).toISOString(), ended_at: new Date(n - (ago - mins) * 60000).toISOString(), note: "", source: "app" });
+    return { now: new Date(n).toISOString(), running: null, recent: ["Northwind", "Acme"], targets: [["Northwind", "client"], ["Acme", "client"], ["Globex", "client"], ["3iM", "3im"], ["Initech", "client"]].map(([name, kind]) => ({ name, kind })),
+      totals: { label: { month: "2026-12", last: "2026-11" }, all: { today: 1.5, week: 9.25, month: 41.5, last: 52 }, rows: [{ client: "Northwind", today: 1, week: 5, month: 22, last: 30 }, { client: "Acme", today: .5, week: 3, month: 12.5, last: 14 }, { client: "3iM", today: 0, week: 1.25, month: 7, last: 8 }] },
+      months: [{ month: new Date().toISOString().slice(0, 7), total: 41.5, rows: [{ client: "Northwind", hours: 22, sessions: 20 }, { client: "Acme", hours: 12.5, sessions: 11 }, { client: "3iM", hours: 7, sessions: 9 }] }, { month: "2026-11", total: 52, rows: [{ client: "Northwind", hours: 30, sessions: 30 }, { client: "Acme", hours: 14, sessions: 12 }, { client: "3iM", hours: 8, sessions: 6 }] }],
+      entries: [e("Northwind", 200, 60, 1), e("Acme", 120, 30, 2), e("Northwind", 1500, 95, 3)] }; };
+  async function tkGet() {
+    if (demo) { TK = TK || TK_DEMO(); return TK; }
+    const r = await fetch(API + "?timer=1&" + AUTH), j = await r.json().catch(() => null);
+    if (!r.ok || !j || !j.targets) throw new Error((j && j.error) || "Couldn't load your time.");
+    TK = j; tkAt = Date.now(); return j;
+  }
+  async function tkDo(body) {
+    if (demo) { const n = new Date().toISOString();
+      if (body.op === "start") { if (TK.running) TK.entries.unshift({ id: Date.now(), client: TK.running.client, started_at: TK.running.started_at, ended_at: n, note: "", source: "app" }); TK.running = { id: 99, client: body.client, started_at: n }; }
+      if (body.op === "stop" && TK.running) { TK.entries.unshift({ id: Date.now(), client: TK.running.client, started_at: TK.running.started_at, ended_at: body.at || n, note: "", source: "app" }); TK.running = null; }
+      if (body.op === "delete") TK.entries = TK.entries.filter((x) => x.id !== body.id);
+      if (body.op === "add") TK.entries.unshift({ id: Date.now(), client: body.client, started_at: body.start, ended_at: body.end, note: "", source: "manual" });
+      if (body.op === "edit") { const x = TK.entries.find((y) => y.id === body.id); if (x) { if (body.start) x.started_at = body.start; if (body.end) x.ended_at = body.end; } }
+      return TK; }
+    const r = await fetch(API + "?timer=1&" + AUTH, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }), j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.targets) throw new Error(j.error || "That didn't save.");
+    TK = j; tkAt = Date.now(); return j;
+  }
+  // Kept fresh in the background so the home tile can say what's running: when the app opens, when he comes back to
+  // it, and when the live signal says something changed.
+  function tkRefresh() { if (demo || !AUTH || !ME || document.hidden) return; tkGet().then(() => { if (tkOn()) tkDraw(); else tkTile(); }).catch(() => {}); }
+  function tkTile() {
+    const t = [...document.querySelectorAll("#hgrid .htile")].find((b) => b.dataset.item === "time"); if (!t) return;
+    const run = TK && TK.running; let st = t.querySelector(".hst"); t.classList.toggle("hot", !!run);
+    if (run && !st) { st = el("span", "hst", ""); t.append(st); } if (!run && st) st.remove();
+    if (run) st.textContent = tkShort(Date.now() - Date.parse(run.started_at)) + " \u00b7 " + run.client;
+  }
+  setTimeout(tkRefresh, 3500); document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - tkAt > 20000) tkRefresh(); });
+  setInterval(() => { if (TK && TK.running && !document.hidden) { if (tkOn()) { const c = document.querySelector("#tkmain .tkclock"); if (c) c.textContent = tkClock(Date.now() - Date.parse(TK.running.started_at)); } else tkTile(); } }, 1000);
+  $("tkback").onclick = () => { history.replaceState(null, "", location.pathname + location.search); home(); };
+  async function tkOpen() {
+    $("scope").textContent = "Time"; history.replaceState(null, "", "#time");
+    if (TK) { tkDraw(); show("time"); if (!demo) tkGet().then(() => { if (tkOn()) tkDraw(); }).catch(() => {}); return; }
+    try { await withLoader(tkGet()); } catch (e) { return fail(e.message || "Can't reach Sol.", "Check your connection and reload"); }
+    tkDraw(); show("time");
+  }
+  async function tkStart(name, btn) {
+    if (btn) btn.disabled = true; buzz(10);
+    // Show it at once; the server's read follows.
+    const was = TK.running; TK.running = { id: -1, client: name, started_at: new Date().toISOString() }; tkDraw(); scrollTo({ top: 0, behavior: "smooth" });
+    try { await tkDo({ op: "start", client: name }); tkDraw(); } catch (e) { TK.running = was; tkDraw(); toast(e.message); }
+  }
+  async function tkStop(at) { buzz(10); const was = TK.running; TK.running = null; tkDraw(); try { await tkDo({ op: "stop", at }); tkDraw(); } catch (e) { TK.running = was; tkDraw(); toast(e.message); } }
+  const tkLocal = (iso) => { const d = new Date(iso), p = (n) => String(n).padStart(2, "0"); return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + "T" + p(d.getHours()) + ":" + p(d.getMinutes()); };
+  function tkEdit(x) {
+    // x: an entry to change, or null to add time he forgot to track. Times are in the phone's own time.
+    hSheet((c) => {
+      c.append(el("b", "", x ? x.client : "Add time"));
+      const f = el("form", "hform tdwhen"), lab = (t, i) => { const w = el("label", "tdf"), top = el("span", "tdfl"); top.append(el("span", "", t)); w.append(top, i); f.append(w); return i; };
+      let who = null;
+      if (!x) { who = el("select"); for (const t of TK.targets) { const o = el("option", "", t.name); o.value = t.name; who.append(o); } lab("For", who); }
+      const s = el("input"), e = el("input"); s.type = e.type = "datetime-local"; s.required = e.required = true;
+      const now = new Date(); s.value = tkLocal(x ? x.started_at : new Date(now - 3600e3).toISOString()); e.value = tkLocal(x ? x.ended_at : now.toISOString()); e.max = tkLocal(new Date(Date.now() + 60000).toISOString());
+      lab("Started", s); lab("Ended", e);
+      const sum = el("span", "mono hcl", ""), calc = () => { const ms = new Date(e.value) - new Date(s.value); sum.textContent = ms > 0 ? tkHrs(ms / 36e5) : "The end has to be after the start."; }; s.oninput = e.oninput = calc; calc(); f.append(sum);
+      const row = el("div", "hbtns"), cancel = el("button", "pill", "Cancel"), ok = el("button", "pill hot", x ? "Save" : "Add"); cancel.type = "button"; cancel.onclick = hSheetClose; row.append(cancel, ok); f.append(row);
+      if (x) { const del = el("button", "pill ghost tkdel", "Delete this entry"); del.type = "button"; let armed = false; del.onclick = async () => { if (!armed) { armed = true; del.textContent = "Tap again to delete"; setTimeout(() => { armed = false; del.textContent = "Delete this entry"; }, 3000); return; } hSheetClose(); try { await tkDo({ op: "delete", id: x.id }); tkDraw(); toast("Deleted."); } catch (er) { toast(er.message); } }; f.append(del); }
+      c.append(f);
+      f.onsubmit = async (ev) => { ev.preventDefault(); const a = new Date(s.value), b = new Date(e.value); if (!(b > a)) return toast("The end has to be after the start.");
+        ok.disabled = true; ok.textContent = "Saving";
+        try { await tkDo(x ? { op: "edit", id: x.id, start: a.toISOString(), end: b.toISOString() } : { op: "add", client: who.value, start: a.toISOString(), end: b.toISOString() }); hSheetClose(); tkDraw(); toast(x ? "Saved." : "Added " + tkHrs((b - a) / 36e5) + "."); }
+        catch (er) { ok.disabled = false; ok.textContent = x ? "Save" : "Add"; toast(er.message); } };
+    });
+  }
+  function tkDraw() {
+    const box = $("tkmain"); if (!box || !TK) return; box.innerHTML = "";
+    const top = el("div", "pdtop"); top.append(el("span", ""), moreBtn(() => [{ label: "Add time I forgot to track", run: () => tkEdit(null) }, { label: "Time something else", run: () => hRename("What is it for?", "", "", (v) => { if (v.trim()) tkStart(v.trim()); }) }])); box.append(top);
+    const T = TK.totals, run = TK.running, mine = (n) => (T.rows.find((r) => r.client.toLowerCase() === n.toLowerCase()) || {});
+    const lead = el("section", "tklead" + (run ? " on" : ""));
+    if (run) {
+      const ms = Date.now() - Date.parse(run.started_at), long = ms > 10 * 3600e3;
+      const stop = el("button", "pill hot tkstop", "Stop"); stop.type = "button"; stop.onclick = () => tkStop();
+      lead.append(el("span", "mono", "Running"), el("b", "tkname", run.client), el("div", "tkclock", tkClock(ms)), el("small", "", "Since " + new Date(run.started_at).toLocaleString("en-US", { weekday: long ? "short" : undefined, hour: "numeric", minute: "2-digit" })), stop);
+      if (long) { const fix = el("button", "pill ghost", "I stopped earlier"); fix.type = "button"; fix.onclick = () => hSheet((c) => { c.append(el("b", "", "When did you stop?")); const f = el("form", "hform tdwhen"), i = el("input"); i.type = "datetime-local"; i.required = true; i.min = tkLocal(run.started_at); i.max = tkLocal(new Date().toISOString()); i.value = tkLocal(new Date(Date.parse(run.started_at) + 3600e3).toISOString()); const w = el("label", "tdf"); w.append(i); const row = el("div", "hbtns"), ok = el("button", "pill hot", "Stop it there"); row.append(ok); f.append(w, row); c.append(f); f.onsubmit = (e) => { e.preventDefault(); const at = new Date(i.value); if (!(at > new Date(run.started_at))) return toast("That's before it started."); hSheetClose(); tkStop(at.toISOString()); }; });
+        lead.append(el("p", "pjnote", "This has been running over 10 hours."), fix); }
+    } else lead.append(el("span", "mono", "Nothing running"), el("b", "tkname", tkHrs(T.all.today) + " today"), el("small", "", "Tap a client to start."));
+    box.append(lead);
+    const strip = el("div", "tkstrip"); for (const [k, l] of [["today", "Today"], ["week", "This week"], ["month", "This month"]]) { const t = el("div", "pjtile"); t.append(el("span", "mono", l), el("b", "", tkHrs(T.all[k]))); strip.append(t); } box.append(strip);
+    // Start: what he used last first, then everything in the roster's order.
+    const startCard = el("section", "tkcard"), seen = new Set(); startCard.append(el("div", "tkh", "Start a timer"));
+    const order = [...TK.recent.map((n) => TK.targets.find((t) => t.name.toLowerCase() === n.toLowerCase())).filter(Boolean), ...TK.targets];
+    for (const t of order) { const k = t.name.toLowerCase(); if (seen.has(k)) continue; seen.add(k);
+      const on = run && run.client.toLowerCase() === k, r = el("button", "tkrow" + (on ? " on" : "")); r.type = "button"; r.dataset.name = t.name;
+      const tx = el("span", "tkt"); tx.append(el("span", "tkn", t.name), el("small", "", (mine(t.name).month ? tkHrs(mine(t.name).month) + " this month" : "Nothing yet this month")));
+      const go = el("span", "tkgo"); go.innerHTML = on ? '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5v11l9-5.5z"/></svg>';
+      r.append(tx, go); r.setAttribute("aria-label", (on ? "Stop " : "Start ") + t.name); r.onclick = () => on ? tkStop() : tkStart(t.name, r); startCard.append(r); }
+    box.append(startCard);
+    // Month by month (Zach, Dec 27: "I want those to all fold up under a total monthly number"): each month is one
+    // line with its total; open it for every client's hours that month. This month starts open.
+    const mc = el("section", "tkcard tkmonths"); mc.append(el("div", "tkh", "By month"));
+    for (const [idx, m] of (TK.months || []).entries()) {
+      const d = el("details", "tkmo"), sm = el("summary"), name = new Date(m.month + "-15T12:00:00").toLocaleDateString("en-US", { month: "long", year: m.month.slice(0, 4) === String(new Date().getFullYear()) ? undefined : "numeric" });
+      d.open = TK_OPEN.has(m.month) || (idx === 0 && !TK_OPEN.has("-" + m.month)); d.ontoggle = () => { if (d.open) { TK_OPEN.add(m.month); TK_OPEN.delete("-" + m.month); } else { TK_OPEN.delete(m.month); TK_OPEN.add("-" + m.month); } };
+      const st = el("span", "tkmt"); st.append(el("span", "", name), el("small", "", idx === 0 ? "so far" : m.rows.length + (m.rows.length === 1 ? " client" : " clients")));
+      sm.append(st, el("b", "", tkHrs(m.total))); d.append(sm);
+      const max = Math.max(...m.rows.map((r) => r.hours), .01);
+      for (const r of m.rows) { const row = el("div", "tkbar"), b = el("div", "tkb"), f = el("i"); f.style.width = (r.hours / max * 100) + "%"; b.append(f); const hd = el("div", "tkbh"); hd.append(el("span", "", r.client), el("b", "", tkHrs(r.hours))); row.append(hd, b); d.append(row); }
+      if (!m.rows.length) d.append(el("div", "tdpnone mono", "Nothing tracked yet this month"));
+      mc.append(d);
+    }
+    box.append(mc);
+    // The latest entries; tap one to fix it.
+    const ec = el("section", "tkcard"); ec.append(el("div", "tkh", "Latest"));
+    for (const x of TK.entries.slice(0, 15)) { const a = new Date(x.started_at), b = new Date(x.ended_at), r = el("button", "tkent"); r.type = "button";
+      const tx = el("span", "tkt"); tx.append(el("span", "tkn", x.client), el("small", "", a.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }) + " \u00b7 " + a.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) + " to " + b.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) + (x.source === "monday" ? " \u00b7 from Monday" : x.source === "manual" ? " \u00b7 added" : "")));
+      r.append(tx, el("b", "", tkHrs((b - a) / 36e5))); r.onclick = () => tkEdit(x); ec.append(r); }
+    if (!TK.entries.length) ec.append(el("div", "tdpnone mono", "Nothing tracked yet"));
+    box.append(ec);
+  }
   // THE PERSONAL LIST (Zach, Dec 25: "a personal list which is all the non-business tasks on my cal"): the one-off
   // things on his own calendars, in his Personal ranking's order. Checking one off takes it off his calendar, which is
   // how a personal thing is done. Its order is changed by a Personal ranking (Re-rank), not by dragging.
@@ -7457,7 +7603,11 @@
   const RELOAD = {
     home: () => demo ? home() : Promise.all([homeGet(), hlPull()]).then(([j]) => { homeNext = j; return home(); }),
     ranks: () => demo ? ranksOpen() : homeGet().then((j) => { HD = j; ranksOpen(); }),
+<<<<<<< HEAD
     todo: () => todoOpen(), proj: () => projOpen(), sav: () => savOpen(), bl: () => blOpen(), of: () => ofOpen(), ap: () => apOpen(AP_FROM_BU),
+=======
+    todo: () => todoOpen(), time: () => tkGet().then(() => tkDraw()), proj: () => projOpen(), sav: () => savOpen(), bl: () => blOpen(), ap: () => apOpen(AP_FROM_BU),
+>>>>>>> 4bc4340 (Time: clock in and out per client in the app, Monday's hours read from the app's own log (Zach, Dec 27))
     cl: () => CL_AT === "list" ? clOpen() : clPage(CL_AT),
     sol: () => { if (demo) return null; clearTimeout(chPoll); return chTick(); },
     bu: () => BU && BU.room && BU.room.startsWith("room:") ? rmLoad(BU.room.slice(5)).then((j) => { if (RM) { RM.msgs = j.messages; RM.busy = j.busy; rmDraw(); } }) : !BU.room && BU.tab === "rooms" ? roomsLoad().then(() => buDraw()) : BU && BU.room && BU.room.startsWith("desk:") ? deskLoad(BU.room.slice(5)).then((j) => { if (DK) { DK.msgs = j.messages; DK.busy = j.busy; deskDraw(); } }) : teamLoad().then(() => buDraw()),
@@ -7687,6 +7837,7 @@
     clearTimeout(kickT); kickT = setTimeout(() => {
       unPoll(); try { if (hereOn()) herePing(true); } catch {}
       try { convResume(); if (TH) thLoad(); } catch {}
+      try { tkRefresh(); } catch {}
       try { if (chOpen || sbOpen) chTick(); } catch {}
       try { if ($("ap").classList.contains("on") && ME && ME.id === "zach" && key && !document.querySelector("#apmain .stamped")) apOpen(AP_FROM_BU, true); } catch {}
     }, 250);
@@ -7708,9 +7859,15 @@
   setTimeout(unPoll, 2500); // first check shortly after the app opens
   async function boot() {
     const fin = /^#(payday|insights|paysettings)$/.test(location.hash) ? location.hash.slice(1) : null;
+<<<<<<< HEAD
     if (demo) { const d = qs.get("demo"); return d === "signin" ? signinOpen() : d === "sam" ? home() : d === "home" ? home() : d === "map" ? openMap() : d === "practice" ? practiceStart() : d === "projections" ? projOpen() : d === "todo" ? todoOpen() : d === "clients" ? clOpen() : d === "sol" ? solOpen() : d === "bureau" ? buOpen() : d === "client" ? clPage("Client B") : d === "savings" ? savOpen() : d === "build" ? blOpen() : d === "expenses" ? exOpen() : d === "offers" ? ofOpen() : d === "approvals" ? apOpen() : /^(payday|insights|paysettings)$/.test(d) ? finOpen(d) : loadSession(); }
     if (token) return loadSession();
     if (key) return location.hash === "#map" ? openMap() : location.hash === "#practice" ? practiceStart() : location.hash === "#projections" ? projOpen() : /^#(todo|projects)$/.test(location.hash) ? todoOpen() : location.hash === "#sol" ? solOpen() : location.hash === "#bureau" ? buOpen() : location.hash === "#clients" ? clOpen() : location.hash.startsWith("#client/") ? clPage(decodeURIComponent(location.hash.slice(8))) : location.hash === "#savings" ? savOpen() : location.hash === "#build" ? blOpen() : location.hash === "#notifications" ? nfOpen() : location.hash === "#expenses" ? exOpen() : location.hash === "#offers" ? ofOpen() : location.hash === "#approvals" ? apOpen() : fin ? finOpen(fin) : home();
+=======
+    if (demo) { const d = qs.get("demo"); return d === "signin" ? signinOpen() : d === "sam" ? home() : d === "home" ? home() : d === "map" ? openMap() : d === "practice" ? practiceStart() : d === "projections" ? projOpen() : d === "todo" ? todoOpen() : d === "time" ? tkOpen() : d === "clients" ? clOpen() : d === "sol" ? solOpen() : d === "bureau" ? buOpen() : d === "client" ? clPage("Client B") : d === "savings" ? savOpen() : d === "build" ? blOpen() : d === "expenses" ? exOpen() : d === "approvals" ? apOpen() : /^(payday|insights|paysettings)$/.test(d) ? finOpen(d) : loadSession(); }
+    if (token) return loadSession();
+    if (key) return location.hash === "#map" ? openMap() : location.hash === "#practice" ? practiceStart() : location.hash === "#projections" ? projOpen() : /^#(todo|projects)$/.test(location.hash) ? todoOpen() : location.hash === "#time" ? tkOpen() : location.hash === "#sol" ? solOpen() : location.hash === "#bureau" ? buOpen() : location.hash === "#clients" ? clOpen() : location.hash.startsWith("#client/") ? clPage(decodeURIComponent(location.hash.slice(8))) : location.hash === "#savings" ? savOpen() : location.hash === "#build" ? blOpen() : location.hash === "#notifications" ? nfOpen() : location.hash === "#expenses" ? exOpen() : location.hash === "#approvals" ? apOpen() : fin ? finOpen(fin) : home();
+>>>>>>> 4bc4340 (Time: clock in and out per client in the app, Monday's hours read from the app's own log (Zach, Dec 27))
     // No link and no ranking: this is someone arriving to sign in, or already signed in on this device.
     if (ME) return home();
     signinOpen();
