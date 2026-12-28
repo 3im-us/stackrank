@@ -4662,10 +4662,12 @@
   const ofTa = (val, ph, on) => { const t = el("textarea"); t.rows = 1; t.value = val || ""; t.placeholder = ph; t.setAttribute("aria-label", ph); const fit = () => { t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; }; t.oninput = () => { on(t.value); fit(); ofLater(); }; requestAnimationFrame(fit); return t; };
   const ofSeg = (opts, cur, on, after) => { const s = el("div", "seg"); for (const [v, l] of opts) { const b = el("button", v === cur ? "on" : "", l); b.type = "button"; b.onclick = () => { s.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b)); on(v); ofLater(); buzz(4); if (after) after(); }; s.append(b); } return s; };
   const ofCard = (title) => { const c = el("div", "ofcard"); if (title) c.append(el("span", "mono ofl", title)); return c; };
-  const ofX = (what, run) => { const b = el("button", "ofx", "\u00d7"); b.type = "button"; b.setAttribute("aria-label", "Remove " + what); b.onclick = () => { run(); ofLater(); ofDraw(); }; return b; };
+  const ofX = (what, run) => { const b = el("button", "ofx", "\u00d7"); b.type = "button"; b.setAttribute("aria-label", "Remove " + what); b.onclick = () => ofSure(what, run, true); return b; };
   const ofAdd = (label, run) => { const b = el("button", "sadd", label); b.type = "button"; b.onclick = () => { run(); ofLater(); ofDraw(); }; return b; };
   const ofGo = (at) => { OF_AT = at; ofDraw(); scrollTo(0, 0); };
-  const ofSure = (name, run) => hSheet((c) => { const m = el("div", "msheet"), y = el("button", "warn", "Delete " + (name || "this")), n = el("button", "", "Keep it"); y.type = n.type = "button"; y.onclick = () => { hSheetClose(); run(); ofLater(); OF_AT = null; ofDraw(); }; n.onclick = hSheetClose; m.append(y, n); c.append(m); });
+  // Nothing here is deleted on one tap (Zach, Dec 27, after losing a rule by accident): every delete asks first, naming
+  // what goes. `stay` keeps him on the screen he is on (a tier or a case inside an offer); otherwise he lands on the list.
+  const ofSure = (name, run, stay) => hSheet((c) => { const m = el("div", "msheet"), y = el("button", "warn", "Delete " + (name || "this")), n = el("button", "", "Keep it"); y.type = n.type = "button"; y.onclick = () => { hSheetClose(); run(); ofLater(); if (!stay) OF_AT = null; ofDraw(); }; n.onclick = hSheetClose; m.append(n, y); c.append(m); });
   const ofMove = (list, x, by, same) => { const sib = list.filter(same), i = sib.indexOf(x), y = sib[i + by]; if (!y) return; const a = list.indexOf(x), b = list.indexOf(y); list[a] = y; list[b] = x; ofLater(); ofDraw(); };
   function ofNew(parent) { const o = { id: ofId("o"), parent: parent || null, name: "", status: "draft", summary: "", tiers: [], upside: { kind: "none", rate: null, optional: false, note: "" }, included: "", excluded: "", fit: {}, sam: [], notes: "" }; OF.offers.push(o); ofGo({ kind: "offer", id: o.id }); setTimeout(() => { const i = document.querySelector("#of .ofname"); if (i) i.focus(); }, 60); }
   function ofNewArch() { const a = { id: ofId("a"), name: "", summary: "", examples: "", signals: "", needs: "", notes: "" }; OF.archetypes.push(a); ofGo({ kind: "arch", id: a.id }); setTimeout(() => { const i = document.querySelector("#of .ofname"); if (i) i.focus(); }, 60); }
@@ -4675,7 +4677,7 @@
       c.append(el("span", "mono hcl", "Rate or rule"));
       const f = el("div", "hform ofrf"), two = el("div", "two"), done = el("button", "pill hot", "Done"), del = el("button", "pill", "Delete"), row = el("div", "hbtns"); done.type = del.type = "button";
       two.append(ofNum(r.amount, "$", (v) => { r.amount = v; }), ofIn(r.unit, "a day, an hour\u2026", (v) => { r.unit = v; }));
-      done.onclick = () => { hSheetClose(); ofDraw(); }; del.onclick = () => { OF.rules.splice(OF.rules.indexOf(r), 1); ofLater(); hSheetClose(); ofDraw(); };
+      done.onclick = () => { hSheetClose(); ofDraw(); }; del.onclick = () => ofSure(r.label || "this rate or rule", () => { OF.rules.splice(OF.rules.indexOf(r), 1); }, true);
       row.append(del, done); f.append(ofIn(r.label, "What it is", (v) => { r.label = v; }), two, ofIn(r.note, "A note", (v) => { r.note = v; }), ofSeg(OF_ST, r.status, (v) => { r.status = v; }), row); c.append(f);
     });
   }
@@ -4737,7 +4739,7 @@
     if (parent && !o.tiers.length) pr.append(el("p", "", "Priced by " + (parent.name || "its offer") + "."));
     for (const t of o.tiers) {
       const b = el("div", "oft"), hd = el("div", "ofhd"), up = el("div", "ofrow"), mo = el("div", "ofrow");
-      hd.append(ofIn(t.name, "Tier name", (v) => { t.name = v; }), ofX(t.name || "tier", () => { o.tiers.splice(o.tiers.indexOf(t), 1); }));
+      hd.append(ofIn(t.name, "Tier name", (v) => { t.name = v; }), ofX(t.name ? "the " + t.name + " tier" : "this tier", () => { o.tiers.splice(o.tiers.indexOf(t), 1); }));
       up.append(el("span", "", "Up front"), ofNum(t.upfront, "$", (v) => { t.upfront = v; }), ofIn(t.upfront_note, "Note", (v) => { t.upfront_note = v; }));
       mo.append(el("span", "", "Monthly"), ofNum(t.monthly, "$", (v) => { t.monthly = v; }), ofIn(t.monthly_note, "Note", (v) => { t.monthly_note = v; }));
       b.append(hd, up, mo, ofIn(t.note, "What this tier is", (v) => { t.note = v; })); pr.append(b);
@@ -4760,7 +4762,7 @@
     const sc = ofCard("Included"); sc.append(ofTa(o.included, "One thing per line", (v) => { o.included = v; }), el("span", "mono ofl", "Not included"), ofTa(o.excluded, "One thing per line", (v) => { o.excluded = v; })); box.append(sc);
     const sm = ofCard("Sam's pay");
     for (const s of o.sam = o.sam || []) { const r = el("div", "ofsam"), n = ofIn(s.note, "Note", (v) => { s.note = v; }, "nt");
-      r.append(ofIn(s.case, "When", (v) => { s.case = v; }), ofNum(s.pct, "%", (v) => { s.pct = v == null ? null : Math.min(100, v); }), ofX(s.case || "case", () => { o.sam.splice(o.sam.indexOf(s), 1); }), n); sm.append(r); }
+      r.append(ofIn(s.case, "When", (v) => { s.case = v; }), ofNum(s.pct, "%", (v) => { s.pct = v == null ? null : Math.min(100, v); }), ofX(s.case ? "\u201c" + s.case + "\u201d" : "this case", () => { o.sam.splice(o.sam.indexOf(s), 1); }), n); sm.append(r); }
     sm.append(ofAdd("+ Add a case", () => { o.sam.push({ id: ofId("s"), case: "", pct: null, note: "" }); })); box.append(sm);
     const nc = ofCard("Notes"); nc.append(ofTa(o.notes, "Anything else", (v) => { o.notes = v; })); box.append(nc);
   }
