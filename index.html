@@ -695,6 +695,7 @@
   .tkgo { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: rgba(var(--ink-rgb),.07); } .tkgo svg { width: 20px; height: 20px; fill: currentColor; } .tkrow.on .tkgo { background: var(--orange); color: #fff; } .tkrow.on .tkn { font-weight: 600; } .tkrow:active .tkgo { transform: scale(.92); } .tkent b { font-weight: 500; font-variant-numeric: tabular-nums; }
   .tkmo { border-top: 1px solid rgba(var(--ink-rgb),.08); } .tkmo summary { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 14px 0; cursor: pointer; -webkit-tap-highlight-color: transparent; } .tkmo summary::-webkit-details-marker { display: none; }
   .tkyr > .tkmo { margin-left: 14px; }
+  #cl .pdtop:has(.clpw) { display: flex; justify-content: space-between; align-items: center; gap: 12px; } .clpw { padding: 12px 18px; font-size: 15px; }
   .pjln > .flbox { grid-template-columns: minmax(0, 1fr); border-top: 0; gap: 0; } .flbox > .clnote { justify-self: start; margin-bottom: 6px; } .flrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; border-top: 1px solid rgba(var(--ink-rgb),.07); } .flb { display: grid; gap: 3px; text-align: left; min-width: 0; padding: 12px 0; min-height: 48px; } .pjln .flb b { font-size: 15px; font-weight: 500; text-align: left; overflow-wrap: anywhere; } .flb small { font-size: 12.5px; opacity: .6; overflow-wrap: anywhere; } .flb.busy { opacity: .45; }
   .mdg { font-size: 9.5px; opacity: .55; padding: 14px 0 4px; } .mdit { border-top: 1px solid rgba(var(--ink-rgb),.07); } .mdit > summary { list-style: none; cursor: pointer; padding: 12px 0; font-size: 15px; overflow-wrap: anywhere; } .mdit > summary::-webkit-details-marker { display: none; } .mdit small { font-size: 9.5px; opacity: .55; } .mdit .pwn { padding: 2px 0 12px; }
   .pjln > .pwfold { grid-template-columns: minmax(0, 1fr); justify-items: stretch; border-top: 0; gap: 0; } .pwfold > .clnote { justify-self: start; } .pwfold b { text-align: left; } .pwfold .pwrow:first-child { border-top: 0; }
@@ -1623,7 +1624,7 @@
     <!-- To-do (Zach, Dec 15): a checklist per client, in stack rank order. -->
     <section class="screen" id="todo"><div class="fnav"><button class="home" id="todoback" aria-label="Back to 3iM">3iM</button></div><div id="todomain" style="display:grid;gap:12px;min-width:0"></div><div id="todobar" class="tdbar"></div></section>
     <section class="screen" id="time"><div class="fnav"><button class="home" id="tkback" aria-label="Back to 3iM">3iM</button></div><div id="tkmain" style="display:grid;gap:12px;min-width:0"></div></section>
-    <section class="screen" id="pw"><div class="fnav"><button class="home" id="pwback" aria-label="Back to 3iM">3iM</button></div><div id="pwmain" style="display:grid;gap:12px;min-width:0"></div></section>
+    <section class="screen" id="pw"><div class="fnav"><button class="home" id="pwback" aria-label="Back to Clients">3iM</button></div><div id="pwmain" style="display:grid;gap:12px;min-width:0"></div></section>
     <section class="screen" id="proj"><div class="fnav"><button class="home" id="pjback" aria-label="Back to 3iM">3iM</button></div><div id="pjmain" style="display:grid;gap:12px"></div></section>
     <!-- THE BUREAU, preview (Zach, Dec 8). -->
     <section class="screen" id="bu"><div class="fnav"><button class="home" id="buback" aria-label="Back to 3iM">3iM</button><span class="bupre" id="bupre">Preview · sample data</span></div><div class="bugrid" id="bumain"></div></section>
@@ -2084,7 +2085,7 @@
   // The layout is one setting in the person's own store (pstore, "layout"), so Zach's and Sam's are separate and
   // each follows its owner across devices. It only ever holds ids, names and order.
   const HDEF = [["s3im", "3iM"], ["stime", "Your time"], ["sfin", "Personal finances"]];
-  const HIDS = { "Bureau": "bureau", "Clients": "clients", "Notifications": "push", "Expenses": "expenses", "View as Sam": "viewsam", "Build list": "build", "Rank tasks": "rank", "To-do": "todo", "Time": "time", "Passwords": "passwords", "Mind map": "map", "Pay Day": "payday", "Projections": "proj", "Insights": "insights", "Savings": "savings" };
+  const HIDS = { "Bureau": "bureau", "Clients": "clients", "Notifications": "push", "Expenses": "expenses", "View as Sam": "viewsam", "Build list": "build", "Rank tasks": "rank", "To-do": "todo", "Time": "time", "Mind map": "map", "Pay Day": "payday", "Projections": "proj", "Insights": "insights", "Savings": "savings" };
   let HL = pstore.get("layout"), HT = {}, hDrawn = false, hlPulled = false;
   const HO = { edit: false, down: null, drag: null, lp: null, noClick: false };
   // The saved layout fitted to the tiles that exist right now: a tile it has never seen goes to the end of its own
@@ -2408,7 +2409,6 @@
       "3iM",
       { name: "Bureau", k: "bureau comms team channels rooms messages sam bots approvals", mark: HM.bureau, hot: !!H.approvals || unMsgs() > 0, n: unMsgs() + (H.approvals || 0), st: H.approvals ? H.approvals + " to approve" : unMsgs() ? unMsgs() + " new" : "", go: () => { AP_WAITING = H.approvals || 0; buOpen(); } },
       { name: "Clients", k: "clients client roster accounts ads roas brief owed", mark: HM.clients, go: () => clOpen() },
-      { name: "Passwords", k: "passwords password manager logins accounts vault keychain credentials", mark: '<rect x="24" y="46" width="52" height="36" rx="8"/><path d="M34 46V34a16 16 0 0 1 32 0v12"/><path d="M50 60v8"/>', go: () => pwOpen() },
       { name: "Expenses", k: "expenses costs bills spending subscriptions software ai tokens settings money 3im", mark: '<path d="M30 20h40v62l-7-5-6 5-7-5-6 5-7-5-7 5z"/><path d="M40 38h20M40 50h20M40 62h12"/>', go: () => exOpen() },
       { name: "Build list", k: "build list to build roadmap unfinished todo bureau schematics", mark: '<path d="M26 28h48M26 50h48M26 72h30"/><path d="M68 66l6 6 10-12"/>', go: () => blOpen() },
       // REVIEW (Dec 21): on his laptop only, opens the review page (the app at phone or desktop size, with notes).
@@ -5783,7 +5783,7 @@
         try { const wrap = { v: 1, iter: PW_ITER, pass: await pwWrapOne(raw, pass, "pass"), rec: await pwWrapOne(raw, rec, "rec") }; await pwUnwrap(wrap, pass, "pass"); await pwUnwrap(wrap, rec, "rec"); await pwCall({ op, wrap }); PW.wrap = wrap; hSheetClose(); await done(); } catch (er) { m.textContent = er.message || "That didn't save. Try again."; ok.disabled = false; ok.textContent = "I saved it"; } };
       c.append(cp, f); });
   }
-  $("pwback").onclick = () => { if (PWI) { PWI = null; return pwDraw(); } history.replaceState(null, "", location.pathname + location.search); home(); };
+  $("pwback").onclick = () => { if (PWI) { PWI = null; return pwDraw(); } clOpen(); };
   async function pwOpen() {
     $("scope").textContent = "Passwords"; history.replaceState(null, "", "#passwords");
     if (!pwCan()) return home();
@@ -7731,7 +7731,10 @@
   }
   function clList(D) {
     const box = $("clmain"); box.innerHTML = "";
-    const top = el("div", "pdtop"); top.append(el("h1", "", "Clients")); box.append(top);
+    const top = el("div", "pdtop"); top.append(el("h1", "", "Clients"));
+    // Passwords live in Clients (Zach, Dec 28): every client's in one searchable list here, and each client's own on its page.
+    if (pwCan()) { const pw = el("button", "pill clpw", "Passwords"); pw.type = "button"; pw.onclick = () => pwOpen(); top.append(pw); }
+    box.append(top);
     const list = el("div", "cllist");
     let grp = null;
     const rows = [...D.clients].sort((x, y) => (x.owner === "sam") - (y.owner === "sam"));
