@@ -817,10 +817,14 @@
   .tdnone { display: grid; gap: 9px; padding: 8px 18px; font-size: 14.5px; line-height: 1.45; } .tdnone span { opacity: .6; } .tdnone .mono { font-size: 9.5px; }
   /* Home: the app grid. */
   #home.on { display: flex; flex-direction: column; gap: 34px; padding-bottom: 130px; }
-  /* Home's top row (Zach, Dec 21 review): no 3iM mark, just subtle Settings dots on the right. */
+  /* Home's top row: no 3iM mark, only room above the grid. */
   .hset { display: flex; justify-content: flex-end; padding-top: 10px; min-height: 40px; }
-  .hset .more { background: none; box-shadow: none; opacity: .5; position: relative; }
-  .hset .more.dot::after { content: ""; position: absolute; top: 9px; right: 8px; width: 7px; height: 7px; border-radius: 50%; background: var(--orange); }
+  /* Settings (Dec 28): grouped rows, the way an iPhone's are. */
+  #st.on { display: grid; gap: 14px; align-content: start; } #stmain { display: grid; align-content: start; gap: 22px; min-width: 0; padding-bottom: 60px; } .stg { background: var(--white); border-radius: 22px; overflow: hidden; }
+  .strow { display: flex; align-items: center; gap: 13px; width: 100%; min-height: 54px; padding: 0 16px 0 14px; text-align: left; position: relative; } .strow:active, .stme:active { background: rgba(var(--ink-rgb),.05); }
+  .strow + .strow::before { content: ""; position: absolute; top: 0; left: 57px; right: 0; height: 1px; background: rgba(var(--ink-rgb),.09); } .stic { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; flex: none; color: #fff; } .stic svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .stl { flex: 1; min-width: 0; font-size: 17px; letter-spacing: -.015em; } .stv { font-size: 15px; opacity: .5; white-space: nowrap; } .stv.warn { color: var(--orange); opacity: 1; } .stch { width: 8px; height: 8px; border-right: 2px solid currentColor; border-top: 2px solid currentColor; transform: rotate(45deg); opacity: .28; flex: none; }
+  .strow.act { justify-content: center; } .strow.act .stl { flex: none; color: var(--orange); } .stme { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; background: var(--white); border-radius: 22px; padding: 14px 16px; } .stme .orb { width: 58px; height: 58px; flex: none; } .sttx { flex: 1; min-width: 0; display: grid; gap: 2px; } .sttx b { font-weight: 500; font-size: 20px; letter-spacing: -.02em; } .sttx small { font-size: 14px; opacity: .55; }
   .hmark { font-family: var(--serif); font-style: italic; font-size: 34px; line-height: 1; letter-spacing: -.02em; padding-top: 18px; }
   .hbar { display: flex; align-items: center; gap: 14px; background: var(--white); border-radius: 999px; padding: 8px 8px 8px 22px; box-shadow: 0 1px 0 rgba(var(--shadow-rgb),.06), 0 18px 40px -24px rgba(var(--shadow-rgb),.35); cursor: text; }
   .hbar .sol { width: 14px; height: 14px; background: var(--orange); transform: rotate(45deg); border-radius: 3px; flex: none; animation: hbreathe 3.6s ease-in-out infinite; }
@@ -833,7 +837,7 @@
   .hbar.typing .hgo { opacity: 1; }
   .hask { display: none; align-items: center; gap: 12px; background: var(--white); border-radius: 20px; padding: 16px 18px; font-size: 16px; }
   .hask.on { display: flex; } .hask i { width: 10px; height: 10px; background: var(--orange); transform: rotate(45deg); border-radius: 2px; flex: none; } .hask span { opacity: .7; }
-  .hgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .hgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
   /* Approvals inbox (Dec 17): everything waiting on his yes; two taps to decide. */
   #apmain { display: grid; gap: 12px; max-width: 640px; margin: 0 auto; width: 100%; }
   .apit { background: var(--white); border-radius: 20px; padding: 18px; display: grid; gap: 8px; text-align: left; }
@@ -921,7 +925,7 @@
   .hopt { text-align: left; font-size: 17px; padding: 15px 16px; border-radius: 16px; background: var(--fog); } .hopt:active { transform: scale(.98); }
   .hform { display: grid; gap: 14px; } .hform input { font: inherit; font-size: 19px; border: 0; outline: 0; border-radius: 16px; padding: 15px 16px; background: var(--fog); color: var(--ink); min-width: 0; }
   .hbtns { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; } .hbtns .pill { padding: 12px 18px; border-radius: 999px; background: var(--fog); font-size: 15px; } .hbtns .pill.hot { background: var(--ink); color: var(--fog); }
-  .hfcard { width: min(100%, 460px); background: var(--fog); } .hfcard .hgrid { grid-template-columns: repeat(3, 1fr); gap: 12px; } .hftop { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 6px; } .hftop b { font-weight: 500; font-size: 21px; letter-spacing: -.02em; } .hfren { font-size: 10px; opacity: .55; padding: 6px 2px; }
+  .hfcard { width: min(100%, 460px); background: var(--fog); } .hfcard .hgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; } .hftop { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 6px; } .hftop b { font-weight: 500; font-size: 21px; letter-spacing: -.02em; } .hfren { font-size: 10px; opacity: .55; padding: 6px 2px; }
   /* Signing in (app spec step 2), and the home of someone whose app is still being built. */
   #signin.on { display: flex; flex-direction: column; gap: 28px; } .sgn { display: grid; gap: 14px; max-width: 420px; background: var(--white); border-radius: 28px; padding: 24px; } .sgn[hidden] { display: none; }
   .sgn b { font-weight: 500; font-size: 26px; letter-spacing: -.025em; } .sgp { font-size: 15.5px; line-height: 1.45; opacity: .7; }
@@ -929,7 +933,7 @@
   .sgn .pill { background: var(--ink); color: var(--fog); } .sgalt { justify-self: start; font-size: 10px; opacity: .55; padding: 6px 2px; text-decoration: underline dotted; text-underline-offset: 4px; }
   .samhi { grid-column: 1 / -1; display: grid; gap: 12px; background: var(--white); border-radius: 28px; padding: 24px; } .samhi b { font-weight: 500; font-size: 26px; letter-spacing: -.025em; } .samhi p { font-size: 16px; line-height: 1.5; opacity: .75; } .samhi .mono { justify-self: start; font-size: 10px; opacity: .55; padding: 6px 2px; text-decoration: underline dotted; text-underline-offset: 4px; }
   #ranks.on { display: grid; gap: 16px; align-content: start; }
-  @media (min-width: 700px) { .hgrid { grid-template-columns: repeat(5, 1fr); gap: 16px; } .htile b { font-size: 16px; } #home.on { gap: 40px; } .hmark { font-size: 44px; padding-top: 28px; } }
+  @media (min-width: 700px) { .hgrid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; } .htile b { font-size: 16px; } #home.on { gap: 40px; } .hmark { font-size: 44px; padding-top: 28px; } }
   @media (max-width: 699px) {
     .hdock { position: fixed; left: 12px; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); z-index: 20; }
     .hbar kbd { display: none; } .hbar input { font-size: 17px; }
@@ -1615,7 +1619,7 @@
     <!-- Home (Zach, Nov 30: the app grid, Quiet). One bar to ask Sol or go anywhere, and a tile per tool. A tile turns
          orange only when it needs him; nothing else on the page talks. -->
     <section class="screen" id="home">
-      <div class="hset" id="hset"></div>
+      <div class="hset"></div>
       <div class="hbarx glass" id="hbarx"><span>Drag to move. Drop on a tile to make a folder. Tap to rename or hide.</span><button class="mono" id="hreset">Reset</button><button class="pill" id="hdone">Done</button></div>
       <button class="halert" id="halert" type="button" hidden></button>
       <div class="hgrid" id="hgrid"></div>
@@ -1650,6 +1654,7 @@
     <section class="screen" id="sp"><div class="fnav"><button class="home" id="spback" aria-label="Back to 3iM">3iM</button></div><div id="spmain"></div></section>
     <section class="screen" id="ex"><div class="fnav"><button class="home" id="exback" aria-label="Back to 3iM">3iM</button></div><div id="exmain"></div></section>
     <section class="screen" id="of"><div class="fnav"><button class="home" id="ofback" aria-label="Back">3iM</button></div><div id="ofmain"></div></section>
+    <section class="screen" id="st"><div class="fnav"><button class="home" id="stback" aria-label="Back to 3iM">3iM</button></div><div id="stmain"></div></section>
     <section class="screen" id="nf"><div class="fnav"><button class="home" id="nfback" aria-label="Back to 3iM">3iM</button></div><div id="nfmain"></div></section>
     <section class="screen" id="bl"><div class="fnav"><button class="home" id="blback" aria-label="Back to 3iM">3iM</button></div><div id="blmain"></div></section>
     <section class="screen" id="sav"><div class="fnav"><button class="home" id="svback" aria-label="Back to 3iM">3iM</button></div><div id="svmain" style="display:grid;gap:14px"></div></section>
@@ -1759,7 +1764,7 @@
   let token = qs.get("t");
   const $ = (id) => document.getElementById(id);
   const SCR_FROM = {}; // which screen each one was opened from, for the swipe-back preview (Dec 21)
-  const show = (id) => { { const cur = document.querySelector(".screen.on"); if (cur && cur.id !== id && cur.id !== "load") SCR_FROM[id] = cur.id; } document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("on", s.id === id)); document.body.classList.toggle("wide", id === "map"); document.body.classList.toggle("bu-dock", id === "bu" && !!BU && !BU.room); document.body.classList.toggle("fin", /^(payday|paydone|insights|paysettings|home|ranks|load|proj|sav|cl|sol|bu|todo|time|pw|bl|ap|signin|sp|ex|of|nf)$/.test(id)); document.body.classList.toggle("fab", !!(ME && ME.id === "zach") && !/^(load|sol|intro|rank|result|sent|signin)$/.test(id)); try { fabPlace(); } catch {} if (id !== "map" && document.body.classList.contains("full")) $("zfull").click(); window.scrollTo(0, 0); };
+  const show = (id) => { { const cur = document.querySelector(".screen.on"); if (cur && cur.id !== id && cur.id !== "load") SCR_FROM[id] = cur.id; } document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("on", s.id === id)); document.body.classList.toggle("wide", id === "map"); document.body.classList.toggle("bu-dock", id === "bu" && !!BU && !BU.room); document.body.classList.toggle("fin", /^(payday|paydone|insights|paysettings|home|ranks|load|proj|sav|cl|sol|bu|todo|time|pw|bl|ap|signin|sp|ex|of|nf|st)$/.test(id)); document.body.classList.toggle("fab", !!(ME && ME.id === "zach") && !/^(load|sol|intro|rank|result|sent|signin)$/.test(id)); try { fabPlace(); } catch {} if (id !== "map" && document.body.classList.contains("full")) $("zfull").click(); window.scrollTo(0, 0); };
   const pad = (n) => String(n).padStart(2, "0");
   const store = { get: (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 
@@ -2086,15 +2091,15 @@
   // tile to make a folder. Tiles, folders and section names can be renamed, and a tile can be hidden and brought back.
   // The layout is one setting in the person's own store (pstore, "layout"), so Zach's and Sam's are separate and
   // each follows its owner across devices. It only ever holds ids, names and order.
-  const HDEF = [["s3im", "3iM"], ["stime", "Your time"], ["sfin", "Personal finances"]];
-  const HIDS = { "Bureau": "bureau", "Clients": "clients", "Notifications": "push", "Expenses": "expenses", "View as Sam": "viewsam", "Build list": "build", "Rank tasks": "rank", "To-do": "todo", "Time": "time", "Mind map": "map", "Pay Day": "payday", "Projections": "proj", "Insights": "insights", "Savings": "savings" };
+  const HDEF = [["s3im", "3iM"], ["stime", "Your time"], ["sfin", "Personal finances"], ["sset", "Settings"]];
+  const HIDS = { "Bureau": "bureau", "Clients": "clients", "Notifications": "push", "Expenses": "expenses", "View as Sam": "viewsam", "Build list": "build", "Rank tasks": "rank", "To-do": "todo", "Time": "time", "Mind map": "map", "Pay Day": "payday", "Projections": "proj", "Insights": "insights", "Savings": "savings", "Settings": "settings" };
   let HL = pstore.get("layout"), HT = {}, hDrawn = false, hlPulled = false;
   const HO = { edit: false, down: null, drag: null, lp: null, noClick: false };
   // The saved layout fitted to the tiles that exist right now: a tile it has never seen goes to the end of its own
   // section, a folder left with one tile becomes that tile again, and nothing is ever shown twice.
   function hlNorm() {
     const src = HL && Array.isArray(HL.secs) && HL.secs.length ? HL : { secs: HDEF.map(([id, name]) => ({ id, name, items: [] })) };
-    const L = { secs: [], hidden: (HL && Array.isArray(HL.hidden) ? HL.hidden : []).filter((x, i, a) => typeof x === "string" && a.indexOf(x) === i), names: { ...((HL && HL.names) || {}) } };
+    const L = { secs: [], hidden: (HL && Array.isArray(HL.hidden) ? HL.hidden : []).filter((x, i, a) => typeof x === "string" && x !== "settings" && a.indexOf(x) === i), names: { ...((HL && HL.names) || {}) } };
     const seen = new Set(L.hidden), ok = (id) => typeof id === "string" && HT[id] && !seen.has(id) && (seen.add(id), true);
     for (const s of src.secs) {
       const items = [];
@@ -2106,6 +2111,8 @@
       }
       L.secs.push({ id: String(s.id), name: String(s.name || "").slice(0, 40) || "Section", items });
     }
+    // A section added since he last arranged home goes at the bottom.
+    for (const [id, name] of HDEF) if (!L.secs.some((s) => s.id === id)) L.secs.push({ id, name, items: [] });
     for (const id of Object.keys(HT)) if (!seen.has(id)) { seen.add(id); (L.secs.find((s) => s.id === HT[id].sec) || L.secs[0]).items.push(id); }
     return L;
   }
@@ -2194,7 +2201,7 @@
       } else {
         add("Rename", () => hRenameTile(id));
         if (at.folder) add("Move out of \u201c" + at.folder.name + "\u201d", () => { at.folder.items = at.folder.items.filter((x) => x !== id); at.s.items.splice(at.s.items.indexOf(at.folder) + 1, 0, id); hlSave(L); hSheetClose(); hDraw(); });
-        add("Hide", () => { L.hidden.push(id); hlSave(L); hSheetClose(); hDraw(); toast("Hidden. It's at the bottom of this screen.", { label: "Undo", go: () => { const M = hlNorm(); M.hidden = M.hidden.filter((x) => x !== id); hlSave(M); hDraw(); } }); });
+        if (id !== "settings") add("Hide", () => { L.hidden.push(id); hlSave(L); hSheetClose(); hDraw(); toast("Hidden. It's at the bottom of this screen.", { label: "Undo", go: () => { const M = hlNorm(); M.hidden = M.hidden.filter((x) => x !== id); hlSave(M); hDraw(); } }); });
         add("Open", () => { hSheetClose(); hEdit(false); HT[id].go(c); });
       }
     });
@@ -2330,24 +2337,50 @@
   $("sgback").onclick = signinOpen;
   // The home of a signed-in person who is not Zach. Their own tasks, clients, pay and rooms are built in later steps
   // of the app spec; until then this says so plainly and shows nothing of Zach's.
-  // SETTINGS (Zach, Dec 21 review): Notifications, View as Sam, the tour and signing out live behind subtle dots at the
-  // top right of home, not as tiles. The dots carry a small orange dot while notifications are off on this device.
-  function homeSettings() {
-    const box = $("hset"); box.innerHTML = ""; const SAM = !!(ME && ME.id !== "zach");
-    const off = pushCan() && !PUSH_ON;
-    const items = () => [
-      { label: off ? "Notifications: turn on" : "Notifications", run: () => nfOpen() },
-      // 3iM's own settings (Zach only): what it sells and what it charges. Not a tile; it is set up, not used daily.
-      ...(!SAM && (key || demo) && !VIEW_AS ? [{ label: "Offers and pricing", run: () => ofOpen() }] : []),
-      ...(!SAM && key && !VIEW_AS ? [{ label: "View as Sam", run: () => { location.href = location.pathname + "?k=" + encodeURIComponent(key) + "&as=sam"; } }] : []),
-      ...(SAM ? [{ label: "Show the tour", run: () => tour(true) }] : []),
-      ...(VIEW_AS ? [{ label: "Stop viewing as Sam", run: () => location.replace(location.pathname + "?k=" + encodeURIComponent(key)) }] : []),
-      ...(SAM && !VIEW_AS ? [{ label: "Sign out", warn: true, run: async () => { if (!demo && AUTH) { try { await fetch(API + "?signout=1&" + AUTH, { method: "POST" }); } catch {} } try { localStorage.removeItem("bureau.session"); } catch {} location.replace(location.pathname); } }] : []),
-    ];
-    const b = moreBtn(items); b.dataset.items = items().map((x) => x.label).join("|");
-    b.setAttribute("aria-label", "Settings"); b.id = "hsetbtn"; if (off) b.classList.add("dot");
-    box.append(b);
+  // SETTINGS (Zach, Dec 28: "a bottom section on the home page that's settings with a normal settings block that takes
+  // you to a more traditional settings menu, like settings on an iPhone"). You at the top, then grouped rows, each with
+  // an icon, what it is, its value now and a chevron. A row opens its own screen, and back from there comes here.
+  const stAway = () => pushCan() && !PUSH_ON;
+  const ST_IC = { bell: '<path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5z"/><path d="M10.3 20.5h3.4"/>', tag: '<path d="M4 12.5V5h7.5l8 8-7.5 7.5z"/><circle cx="8" cy="9" r="1.1"/>', cash: '<rect x="3.5" y="6.5" width="17" height="11" rx="2"/><circle cx="12" cy="12" r="2.4"/>', eye: '<path d="M3 12s3.4-5.5 9-5.5S21 12 21 12s-3.4 5.5-9 5.5S3 12 3 12z"/><circle cx="12" cy="12" r="2.3"/>',
+    grid: '<rect x="4.5" y="4.5" width="6" height="6" rx="1.5"/><rect x="13.5" y="4.5" width="6" height="6" rx="1.5"/><rect x="4.5" y="13.5" width="6" height="6" rx="1.5"/><rect x="13.5" y="13.5" width="6" height="6" rx="1.5"/>', sync: '<path d="M19 12a7 7 0 1 1-2.2-5.1"/><path d="M19.4 3.8v3.9h-3.9"/>', map: '<circle cx="12" cy="12" r="8"/><path d="M14.8 9.2l-1.6 4-4 1.6 1.6-4z"/>', out: '<path d="M13 5H6v14h7"/><path d="M10.5 12H20m-3.2-3.2L20 12l-3.2 3.2"/>' };
+  function stGroups() {
+    const SAM = !!(ME && ME.id !== "zach"), mine = !SAM && !VIEW_AS;
+    const go = (q) => { location.href = location.pathname + "?k=" + encodeURIComponent(key) + q; };
+    return [
+      [{ id: "notifications", label: "Notifications", icon: "bell", color: "#E74B25", value: stAway() ? "Off on this device" : "", warn: stAway(), run: () => nfOpen() }],
+      // 3iM's own settings, Zach only: what it sells and charges, and the numbers Pay Day runs on.
+      mine && (key || demo) ? [{ id: "offers", label: "Offers and pricing", icon: "tag", color: "#1F8A5B", run: () => ofOpen() }, { id: "payday", label: "Pay Day", icon: "cash", color: "#5D7FC0", run: () => finOpen("paysettings") }] : [],
+      [{ id: "arrange", label: "Arrange home", icon: "grid", color: "#6E6A6B", run: () => { history.replaceState(null, "", location.pathname + location.search); home(); hEdit(true); } },
+        ...(mine && key ? [{ id: "viewsam", label: "View as Sam", icon: "eye", color: "#6E6A6B", run: () => go("&as=sam") }] : []),
+        ...(SAM ? [{ id: "tour", label: "Show the tour", icon: "map", color: "#5D7FC0", run: () => { history.replaceState(null, "", location.pathname + location.search); home(); tour(true); } }] : [])],
+      [{ id: "update", label: "Check for an update", icon: "sync", color: "#6E6A6B", value: new Date(BORN).toLocaleDateString("en-US", { month: "short", day: "numeric" }), run: stUpdate }],
+      VIEW_AS ? [{ id: "stopview", label: "Stop viewing as Sam", act: true, run: () => location.replace(location.pathname + "?k=" + encodeURIComponent(key)) }] : [],
+      SAM && !VIEW_AS ? [{ id: "signout", label: "Sign out", act: true, run: async () => { if (!demo && AUTH) { try { await fetch(API + "?signout=1&" + AUTH, { method: "POST" }); } catch {} } try { localStorage.removeItem("bureau.session"); } catch {} location.replace(location.pathname); } }] : [],
+    ].filter((g) => g.length);
   }
+  // Ask the site now whether a newer copy of the app is up, instead of waiting for the app's own check.
+  async function stUpdate() {
+    if (demo) return toast("You have the newest version.");
+    try { const r = await withLoader(fetch(location.pathname + "?v=" + Date.now(), { method: "HEAD", cache: "no-store" })), lm = Date.parse(r.headers.get("last-modified") || ""); if (!r.ok || !lm) throw 0; if (lm > BORN + 5000) return location.reload(); toast("You have the newest version."); } catch { toast("Couldn't check. Try again when you're online."); }
+  }
+  const stOn = () => $("st").classList.contains("on");
+  function stDraw() {
+    const box = $("stmain"); box.innerHTML = ""; box.append(el("h1", "nfh", "Settings"));
+    const meT = TEAM && tmById(ME ? ME.id : "zach"), pf = el("button", "stme"); pf.type = "button"; pf.dataset.id = "profile";
+    if (meT) { const t = el("span", "sttx"); t.append(el("b", "", meT.name), el("small", "", meT.title || "Name, title and photo")); pf.append(tmAvatar(meT), t, el("i", "stch")); pf.setAttribute("aria-label", "Your name, title and photo"); if (VIEW_AS) pf.disabled = true; else pf.onclick = profMenu; box.append(pf); }
+    for (const g of stGroups()) { const c = el("div", "stg");
+      for (const x of g) { const b = el("button", "strow" + (x.act ? " act" : "")); b.type = "button"; b.dataset.id = x.id; b.onclick = x.run;
+        if (x.icon) { const i = el("span", "stic"); i.style.background = x.color; i.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ST_IC[x.icon] + "</svg>"; b.append(i); }
+        b.append(el("span", "stl", x.label)); if (x.value) b.append(el("span", "stv" + (x.warn ? " warn" : ""), x.value)); if (!x.act) b.append(el("i", "stch")); c.append(b); }
+      box.append(c); }
+  }
+  function stOpen() {
+    $("scope").textContent = "Settings"; history.replaceState(null, "", "#settings"); stDraw(); show("st");
+    if (!TEAM) teamLoad().then(() => { if (stOn()) stDraw(); }).catch(() => {});
+  }
+  $("stback").onclick = () => { history.replaceState(null, "", location.pathname + location.search); home(); };
+  // Back from a screen that Settings opened goes to Settings; from anywhere else, home.
+  const stBack = (id) => { if (SCR_FROM[id] === "st") return stOpen(); history.replaceState(null, "", location.pathname + location.search); home(); };
   // SAM'S FIRST-LOGIN TOUR (Zach, Dec 17 app spec: "A first-login tour that walks Sam through the app"). Shown once
   // per person, after his store is read (so a second device doesn't show it again); "Show the tour" replays it.
   const TOUR = [
@@ -2425,11 +2458,13 @@
       { name: "Pay Day", k: "pay day payday money paycheck transfer cards", mark: HM.pay, hot: f.ready && f.status !== "finished", st: f.status === "open" ? "In progress" : f.ready && f.status !== "finished" ? "Ready" : "", go: () => finOpen("payday") },
       // Insights lives behind Pay Day's three dots only (Zach, Dec 20); the home grid keeps Pay Day, Projections, Savings.
       { name: "Savings", k: "savings goals save emergency retirement 401k stocks", mark: HM.save, go: savOpen },
-      { name: "My pay", k: "my pay paycheck payday clients my share", mark: HM.pay, go: () => spOpen(), sam: true }];
+      { name: "My pay", k: "my pay paycheck payday clients my share", mark: HM.pay, go: () => spOpen(), sam: true },
+      "Settings",
+      { name: "Settings", k: "settings preferences notifications offers pricing sign out profile", mark: '<circle cx="50" cy="50" r="11"/><path d="M45 22h10l2 9 8 4 9-4 6 9-7 6v8l7 6-6 9-9-4-8 4-2 9H45l-2-9-8-4-9 4-6-9 7-6v-8l-7-6 6-9 9 4 8-4z"/>', st: stAway() ? "Muted" : "", go: () => stOpen() }];
     // What Sam has (Dec 20). The rest of Zach's screens aren't his: Pay Day, Projections, Insights, Savings, Expenses,
     // Roster, Build list, View as Sam. Bureau, Rank tasks, Mind map, Clients and Notifications join as each is built on
     // his data.
-    const SAM_TILES = new Set(["Bureau", "Clients", "Notifications", "Rank tasks", "To-do", "Time", "Mind map", "My pay"]);
+    const SAM_TILES = new Set(["Bureau", "Clients", "Notifications", "Rank tasks", "To-do", "Time", "Mind map", "My pay", "Settings"]);
     for (let i = T.length - 1; i >= 0; i--) { const t = T[i]; if (typeof t === "string") continue; if (SAM ? !SAM_TILES.has(t.name) : t.sam) T.splice(i, 1); }
     for (let i = T.length - 1; i >= 0; i--) if (typeof T[i] === "string" && (i === T.length - 1 || typeof T[i + 1] === "string")) T.splice(i, 1); // no empty sections
     // Each tile gets a fixed id and the section it starts in; where it is drawn is his layout's call (hDraw).
@@ -2440,7 +2475,6 @@
       if (al.length) { b.append(el("span", "mono k", "ALERT"), el("span", "", al[0].client + " " + al[0].what + (al.length > 1 ? ", and " + (al.length - 1) + " more" : "") + ".")); b.onclick = () => { buOpen(); BU.tab = "rooms"; BU.room = "room:alerts"; buDraw(); }; } }
     if (!hlPulled) { hlPulled = true; hlPull(); }
     if ($("samfoot")) $("samfoot").remove();
-    homeSettings();
     if (SAM && TOUR_READY) setTimeout(() => tour(false), 400);
     show("home");
   }
@@ -3505,7 +3539,7 @@
     document.querySelectorAll("#payday .ftabs, #paydone .ftabs, #insights .ftabs, #paysettings .ftabs").forEach((t) => {
       t.innerHTML = "";
       const hm = el("button", "home", "3iM"); hm.setAttribute("aria-label", "Back to 3iM");
-      hm.onclick = () => { history.replaceState(null, "", location.pathname + location.search); home(); };
+      hm.onclick = () => (t.closest("#paysettings") ? stBack("paysettings") : (history.replaceState(null, "", location.pathname + location.search), home()));
       const items = () => [...[["payday", "Pay Day"], ["insights", "Insights"], ["paysettings", "Settings"]].map(([id, label]) => ({ label, on: id === cur, run: () => finOpen(id) })),
         ...(cur === "payday" && typeof pdTools === "function" ? pdTools() : [])];
       t.append(hm, moreBtn(items));
@@ -4895,7 +4929,7 @@
       if (left.length) ofPut(fc, ofAddRow("Add a step", () => hSheet((c) => { c.append(el("span", "mono hcl", "Add to the path")); const m = el("div", "msheet"); for (const o of left) { const b = el("button", "", ofStepName(o)); b.type = "button"; b.onclick = () => { hSheetClose(); a.path.push({ offer: o.id, note: "" }); ofLater(); ofDraw(); }; m.append(b); } c.append(m); })));
       box.append(fc); }
   }
-  $("ofback").onclick = () => { if (OF_STACK.length) return ofBack(); OF_EDIT = false; if (ofDirty) ofSave(); history.replaceState(null, "", location.pathname + location.search); home(); };
+  $("ofback").onclick = () => { if (OF_STACK.length) return ofBack(); OF_EDIT = false; if (ofDirty) ofSave(); stBack("of"); };
   // THE NOTIFICATIONS CENTER (app spec step 5; Zach, Dec 18): for each person and room, whether it reaches his phone
   // any time, only in work hours, or not at all (it's still in the app). Kept on the server per person (push.ts).
   const NF_DEMO = { kinds: [["dm:sol", "Sol", "People", "on"], ["dm:teller", "Teller", "People", "on"], ["dm:dex", "Dex", "People", "on"], ["dm:thursday", "Thursday", "People", "on"], ["dm:sam", "Sam", "People", "on"],
@@ -4932,7 +4966,7 @@
     }
     box.append(el("p", "nfp nfq", "Work hours means your hours. Outside them, only Any time reaches your phone."));
   }
-  $("nfback").onclick = () => { history.replaceState(null, "", location.pathname + location.search); home(); };
+  $("nfback").onclick = () => stBack("nf");
   async function pushOn() {
     try {
       const perm = await Notification.requestPermission();
@@ -6592,13 +6626,14 @@
   }
   function profMenu() { personCard(ME ? ME.id : "zach", true); }
   function tmMenu(id) { if (!TEAM || !TEAM.canEdit) { const t = tmById(id); if (t) tmOpen(id); return; } personCard(id, false); }
+  const tmRedraw = () => (stOn() ? stDraw() : buDraw());
   async function tmSave(id, change) {
     const t = tmById(id);
-    if (demo) { if ("name" in change) t.name = change.name || BU_WHO[id]; if ("title" in change) t.title = change.title || BU_ROLE[id]; if ("photo" in change) t.photo = change.photo; buDraw(); return; }
+    if (demo) { if ("name" in change) t.name = change.name || BU_WHO[id]; if ("title" in change) t.title = change.title || BU_ROLE[id]; if ("photo" in change) t.photo = change.photo; tmRedraw(); return; }
     try {
       const r = await fetch(API + "?team=1&" + AUTH, { method: "POST", body: JSON.stringify({ id, ...change }) }); const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || "Couldn't save that.");
-      await teamLoad(); buDraw();
+      await teamLoad(); tmRedraw();
     } catch (e) { toast(e.message); }
   }
   // A NEW PHOTO (Zach, Dec 18): drop one in or pick one, then move and zoom it inside the circle and save. What is
@@ -6650,7 +6685,7 @@
         try {
           const blob = await new Promise((res) => cv.toBlob(res, "image/jpeg", 0.92)); void f;
           if (room && demo) { close(); return rmPhotoSave(room, null, URL.createObjectURL(blob)); }
-          if (demo) { const t = tmById(id); if (t) t.photo = URL.createObjectURL(blob); close(); buDraw(); return; }
+          if (demo) { const t = tmById(id); if (t) t.photo = URL.createObjectURL(blob); close(); tmRedraw(); return; }
           const up = await fileUp(new File([blob], "photo.jpg", { type: "image/jpeg" }), "photo");
           if (room) { await rmPhotoSave(room, up.path); close(); return; }
           await tmSave(id, { photo: up.path }); close(); toast("Photo saved.");
@@ -8053,7 +8088,7 @@
   const RELOAD = {
     home: () => demo ? home() : Promise.all([homeGet(), hlPull()]).then(([j]) => { homeNext = j; return home(); }),
     ranks: () => demo ? ranksOpen() : homeGet().then((j) => { HD = j; ranksOpen(); }),
-    todo: () => todoOpen(), time: () => tkGet().then(() => tkDraw()), pw: () => pwOpen(), proj: () => projOpen(), sav: () => savOpen(), bl: () => blOpen(), of: () => ofOpen(), ap: () => apOpen(AP_FROM_BU),
+    st: () => stOpen(), todo: () => todoOpen(), time: () => tkGet().then(() => tkDraw()), pw: () => pwOpen(), proj: () => projOpen(), sav: () => savOpen(), bl: () => blOpen(), of: () => ofOpen(), ap: () => apOpen(AP_FROM_BU),
     cl: () => CL_AT === "list" ? clOpen() : clPage(CL_AT),
     sol: () => { if (demo) return null; clearTimeout(chPoll); return chTick(); },
     bu: () => BU && BU.room && BU.room.startsWith("room:") ? rmLoad(BU.room.slice(5)).then((j) => { if (RM) { RM.msgs = j.messages; RM.busy = j.busy; rmDraw(); } }) : !BU.room && BU.tab === "rooms" ? roomsLoad().then(() => buDraw()) : BU && BU.room && BU.room.startsWith("desk:") ? deskLoad(BU.room.slice(5)).then((j) => { if (DK) { DK.msgs = j.messages; DK.busy = j.busy; deskDraw(); } }) : teamLoad().then(() => buDraw()),
@@ -8322,7 +8357,7 @@
     const fin = /^#(payday|insights|paysettings)$/.test(location.hash) ? location.hash.slice(1) : null;
     if (demo) { const d = qs.get("demo"); return d === "signin" ? signinOpen() : d === "sam" ? home() : d === "home" ? home() : d === "map" ? openMap() : d === "practice" ? practiceStart() : d === "projections" ? projOpen() : d === "todo" ? todoOpen() : d === "time" ? tkOpen() : d === "clients" ? clOpen() : d === "sol" ? solOpen() : d === "bureau" ? buOpen() : d === "client" ? clPage("Client B") : d === "savings" ? savOpen() : d === "build" ? blOpen() : d === "expenses" ? exOpen() : d === "offers" ? ofOpen() : d === "approvals" ? apOpen() : /^(payday|insights|paysettings)$/.test(d) ? finOpen(d) : loadSession(); }
     if (token) return loadSession();
-    if (key) return location.hash === "#map" ? openMap() : location.hash === "#practice" ? practiceStart() : location.hash === "#projections" ? projOpen() : /^#(todo|projects)$/.test(location.hash) ? todoOpen() : location.hash === "#time" ? tkOpen() : location.hash === "#passwords" ? pwOpen() : location.hash === "#sol" ? solOpen() : location.hash === "#bureau" ? buOpen() : location.hash === "#clients" ? clOpen() : location.hash.startsWith("#client/") ? clPage(decodeURIComponent(location.hash.slice(8))) : location.hash === "#savings" ? savOpen() : location.hash === "#build" ? blOpen() : location.hash === "#notifications" ? nfOpen() : location.hash === "#expenses" ? exOpen() : location.hash === "#offers" ? ofOpen() : location.hash === "#approvals" ? apOpen() : fin ? finOpen(fin) : home();
+    if (key) return location.hash === "#map" ? openMap() : location.hash === "#practice" ? practiceStart() : location.hash === "#projections" ? projOpen() : /^#(todo|projects)$/.test(location.hash) ? todoOpen() : location.hash === "#time" ? tkOpen() : location.hash === "#passwords" ? pwOpen() : location.hash === "#sol" ? solOpen() : location.hash === "#bureau" ? buOpen() : location.hash === "#clients" ? clOpen() : location.hash.startsWith("#client/") ? clPage(decodeURIComponent(location.hash.slice(8))) : location.hash === "#savings" ? savOpen() : location.hash === "#build" ? blOpen() : location.hash === "#notifications" ? nfOpen() : location.hash === "#settings" ? stOpen() : location.hash === "#expenses" ? exOpen() : location.hash === "#offers" ? ofOpen() : location.hash === "#approvals" ? apOpen() : fin ? finOpen(fin) : home();
     // No link and no ranking: this is someone arriving to sign in, or already signed in on this device.
     if (ME) return home();
     signinOpen();
