@@ -695,6 +695,8 @@
   .tkgo { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: rgba(var(--ink-rgb),.07); } .tkgo svg { width: 20px; height: 20px; fill: currentColor; } .tkrow.on .tkgo { background: var(--orange); color: #fff; } .tkrow.on .tkn { font-weight: 600; } .tkrow:active .tkgo { transform: scale(.92); } .tkent b { font-weight: 500; font-variant-numeric: tabular-nums; }
   .tkmo { border-top: 1px solid rgba(var(--ink-rgb),.08); } .tkmo summary { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 14px 0; cursor: pointer; -webkit-tap-highlight-color: transparent; } .tkmo summary::-webkit-details-marker { display: none; }
   .tkyr > .tkmo { margin-left: 14px; }
+  .pjln > .flbox { grid-template-columns: minmax(0, 1fr); border-top: 0; gap: 0; } .flbox > .clnote { justify-self: start; margin-bottom: 6px; } .flrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; border-top: 1px solid rgba(var(--ink-rgb),.07); } .flb { display: grid; gap: 3px; text-align: left; min-width: 0; padding: 12px 0; min-height: 48px; } .pjln .flb b { font-size: 15px; font-weight: 500; text-align: left; overflow-wrap: anywhere; } .flb small { font-size: 12.5px; opacity: .6; overflow-wrap: anywhere; } .flb.busy { opacity: .45; }
+  .mdg { font-size: 9.5px; opacity: .55; padding: 14px 0 4px; } .mdit { border-top: 1px solid rgba(var(--ink-rgb),.07); } .mdit > summary { list-style: none; cursor: pointer; padding: 12px 0; font-size: 15px; overflow-wrap: anywhere; } .mdit > summary::-webkit-details-marker { display: none; } .mdit small { font-size: 9.5px; opacity: .55; } .mdit .pwn { padding: 2px 0 12px; }
   .pjln > .pwfold { grid-template-columns: minmax(0, 1fr); justify-items: stretch; border-top: 0; gap: 0; } .pwfold > .clnote { justify-self: start; } .pwfold b { text-align: left; } .pwfold .pwrow:first-child { border-top: 0; }
   .tkcard.pwcard { padding: 20px 18px; } .tkcard.pwsec { padding: 16px 18px; } .pwcard { display: grid; gap: 14px; justify-items: start; } .pwcard > b { font-size: 21px; font-weight: 500; letter-spacing: -.02em; } .pwcard .hform { width: 100%; } .pwmsg { margin: 0; color: var(--orange); font-size: 15px; line-height: 1.4; } .pwmsg:empty { display: none; }
   .pwbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; } .pwbar input { font: inherit; font-size: 17px; border: 0; outline: 0; border-radius: 999px; padding: 14px 20px; background: var(--white); color: var(--ink); min-width: 0; -webkit-appearance: none; }
@@ -1442,13 +1444,14 @@
   .ofbar { height: 6px; border-radius: 99px; background: var(--fog); overflow: hidden; } .ofbar i { display: block; height: 100%; border-radius: 99px; background: var(--ink); } .ofbar.over i { background: var(--orange); } .ofcl .ov { color: var(--orange); }
   /* The read-first Offers screen (second pass): rows you tap, one small sheet to edit, a table for the tiers. */
   .oftb { display: grid; } .oftr { display: grid; grid-template-columns: 1.2fr .95fr 1fr 1fr .68fr .72fr; gap: 6px; align-items: baseline; padding: 11px 0; border: 0; border-top: 1px solid rgba(var(--ink-rgb),.07); background: none; color: inherit; font: inherit; font-size: 14.5px; font-variant-numeric: tabular-nums; text-align: left; width: 100%; }
+  .ofq { margin-top: 12px; width: 100%; padding: 14px; border-radius: 999px; background: var(--ink); color: var(--white); font-size: 15px; } .ofqt { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 14px 4px 4px; font-size: 16px; } .ofqt span { opacity: .6; text-align: right; font-size: 14px; align-self: center; } .ofqt .s { grid-column: 1 / -1; text-align: left; }
   .oftd { display: block; width: 100%; border: 0; background: none; font: inherit; text-align: left; color: inherit; padding: 0 0 12px; margin-top: -4px; font-size: 14px; line-height: 1.4; opacity: .6; white-space: pre-line; } .oftd.none { opacity: .35; } button.oftd { cursor: pointer; }
   .oftr.hh { border-top: 0; padding: 4px 0 6px; font-family: var(--mono); font-size: 9.5px; letter-spacing: .05em; text-transform: uppercase; opacity: .5; } .oftr .r { text-align: right; } .oftr .nm { font-weight: 500; } button.oftr { cursor: pointer; }
   .ofc .oftb { margin: 2px 0; } .ofln { display: flex; justify-content: space-between; gap: 12px; font-size: 15.5px; padding: 3px 0; } .ofln span:last-child { text-align: right; opacity: .8; }
   .ofsec { padding-top: 4px; padding-bottom: 4px; } .ofsec > .h span:first-child { font-family: var(--mono); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; opacity: .9; } .ofsec > .oftb { padding-top: 8px; }
   .ofr { width: 100%; cursor: pointer; } div.ofr { cursor: default; } .ofsec > .ofr:first-child { border-top: 0; } .ofr .s { opacity: .6; font-size: 14px; line-height: 1.4; } .ofr .oflong { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-line; }
   .ofadd .n, .ofadd .v { opacity: .5; }
-  .ofw { text-decoration: underline dotted; text-underline-offset: 4px; text-decoration-thickness: 1.5px; cursor: pointer; } .fnav .ofdone { margin-left: auto; padding: 11px 18px; font-size: 14px; background: var(--ink); color: var(--white); } .fnav .ofdone + .more { margin-left: 0; }
+  .ofw { text-decoration: underline dotted; text-underline-offset: 4px; text-decoration-thickness: 1.5px; cursor: pointer; } .fnav .ofdone { margin-left: auto; padding: 11px 18px; font-size: 14px; background: var(--ink); color: var(--white); } .fnav .ofdone + .more { margin-left: 0; } .fnav .ofdone.ofgo { background: var(--white); color: var(--ink); }
   #of.ofedit button.ofr .v::after, #of.ofedit button.oftr span:last-child::after { content: ""; }
   .ofhead { display: grid; gap: 8px; justify-items: start; } .ofh { display: grid; gap: 6px; border: 0; background: none; padding: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; } .ofh .nfh { margin: 2px 0 0; } .ofh .s { font-size: 16px; opacity: .65; line-height: 1.4; }
   .ofstb { border: 0; background: none; padding: 4px 0; cursor: pointer; } .ofstb .ofst:not(.live) { background: var(--white); }
@@ -4640,9 +4643,9 @@
   const OF_DEMO = { rev: null, labels: {},
     archetypes: [{ id: "a", name: "Kind A", summary: "Sells one kind of thing.", examples: "Sample client", signals: "", needs: "", notes: "", path: [{ offer: "one", note: "Where the money starts." }, { offer: "two", note: "" }] }, { id: "b", name: "Kind B", summary: "Sells another kind of thing.", examples: "", signals: "", needs: "", notes: "", path: [{ offer: "two", note: "" }] }],
     offers: [
-      { id: "one", parent: null, name: "Sample offer", status: "live", summary: "What it is, in a sentence.", tiers: [{ id: "s", name: "Small", note: "", upfront: 100, monthly: 50, hours_min: null, hours_max: 5, min_spend: 10, commission_rate: .1 }, { id: "l", name: "Large", note: "Everything in Small, plus a second thing.", upfront: 100, monthly: 90, hours_min: 5, hours_max: 10, min_spend: 20, commission_rate: .08 }], upside: { kind: "ad_spend", rate: .1, optional: false, note: "" }, covers: [{ id: "c1", title: "Retainer", text: "One thing and another thing." }], sam: [{ id: "s1", case: "Sample case", pct: 50, note: "" }], notes: "" },
+      { id: "one", parent: null, name: "Sample offer", status: "live", summary: "What it is, in a sentence.", tiers: [{ id: "s", name: "Small", note: "", upfront: 100, monthly: 50, hours_min: null, hours_max: 5, min_spend: 10, commission_rate: .1 }, { id: "l", name: "Large", note: "Everything in Small, plus a second thing.", upfront: 100, monthly: 90, hours_min: 5, hours_max: 10, min_spend: 20, commission_rate: .08 }], upside: { kind: "ad_spend", rate: .1, optional: false, note: "" }, covers: [{ id: "c1", title: "Retainer", text: "One thing and another thing." }], sam: [{ id: "s1", case: "Sample case", value: "50%", pct: 50, note: "" }], notes: "" },
       { id: "two", parent: null, name: "Sample builds", status: "draft", summary: "Things built once, then looked after.", tiers: [{ id: "b", name: "The build", note: "", upfront: 500, monthly: null }], upside: { kind: "none", rate: null, optional: false, note: "" }, covers: [], sam: [], notes: "" },
-      { id: "two-a", parent: "two", name: "Sample build", status: "draft", summary: "", tiers: [], upside: { kind: "none", rate: null, optional: false, note: "" }, covers: [], sam: [], notes: "" }],
+      { id: "two-a", parent: "two", name: "Sample build", status: "draft", summary: "Does one useful thing by itself.", tiers: [{ id: "build", name: "", note: "", upfront: null, monthly: 50, build_hours: 20 }], upside: { kind: "none", rate: null, optional: false, note: "" }, covers: [], sam: [], notes: "" }],
     rules: [{ id: "r", label: "Sample rate", amount: 10, unit: "an hour", note: "", status: "live" }] };
   // How the screen works (Zach, Dec 27, after two versions he called a mess): it READS like a rate card. Nothing on it
   // changes on a tap until he turns on Edit (the three dots), because it is system settings, not a form. In Edit,
@@ -4659,6 +4662,29 @@
   const ofPut = (p, ...xs) => { for (const x of xs) if (x) p.append(x); return p; };
   // WHAT TO SELL A KIND OF CLIENT (Zach, Dec 27): a kind has a path, the offers in the order to sell them with a line
   // on why each. An offer not on it is not for that kind. The client's own page says what it has and what is next.
+  // A SYSTEM WE CAN BUILD (Zach, Dec 27: show what we offer, what it does, predicted hours and what it costs, so a
+  // quote is easy). A menu item keeps its numbers in one tier: build_hours, upfront (the build price when he sets
+  // one; otherwise the hours at the build rate) and monthly (looking after it).
+  const ofBuildRate = () => { const r = (OF.rules.find((x) => x.id === "build-rate") || {}).amount, h = (OF.rules.find((x) => x.id === "hourly") || {}).amount; return Number(r) > 0 ? Number(r) : Number(h) > 0 ? Number(h) * 1.5 : 225; };
+  const ofItem = (k, make) => { let t = (k.tiers || [])[0]; if (!t && make) { t = { id: "build", name: "", note: "", upfront: null, monthly: null, hours_min: null, hours_max: null, min_spend: null, commission_rate: null, build_hours: null }; k.tiers = [t]; } return t || {}; };
+  const ofItemPrice = (k) => { const t = ofItem(k); return t.upfront != null ? t.upfront : t.build_hours ? Math.round(t.build_hours * ofBuildRate() / 50) * 50 : null; };
+  const ofItemEdit = (o, k) => { const t = ofItem(k, true); ofEdit(k.name || "New system", [{ l: "Name", t: "text", get: () => k.name, set: (v) => { k.name = v; } }, { l: "What it does", t: "area", get: () => k.summary, set: (v) => { k.summary = v; } },
+    { l: "Predicted hours to build", half: true, t: "num", get: () => t.build_hours, set: (v) => { t.build_hours = v; } }, { l: "Monthly, to look after it", half: true, t: "num", get: () => t.monthly, set: (v) => { t.monthly = v; }, ph: "$" },
+    { l: "Build price (blank: the hours at " + money(ofBuildRate(), false) + " an hour)", t: "num", get: () => t.upfront, set: (v) => { t.upfront = v; }, ph: "$" },
+    { l: "Can it be quoted yet", t: "pick", opts: OF_ST, get: () => k.status, set: (v) => { k.status = v; } }],
+    { del: () => { OF.offers = OF.offers.filter((x) => x !== k); for (const a of OF.archetypes) a.path = (a.path || []).filter((st) => st.offer !== k.id); }, delName: k.name || "this system" }); };
+  // Pick the systems a prospect wants and read the total: build hours, build price and the monthly. Copy puts it in words.
+  function ofQuote(o) {
+    const kids = ofKids(o.id), on = new Set();
+    hSheet((c) => { c.append(el("span", "mono hcl", "A quote for " + (o.name || "this"))); const m = el("div", "msheet"), tot = el("div", "ofqt");
+      const sum = () => { const ks = kids.filter((k) => on.has(k.id)), hrs = ks.reduce((a, k) => a + (ofItem(k).build_hours || 0), 0), up = ks.reduce((a, k) => a + (ofItemPrice(k) || 0), 0), mo = ks.reduce((a, k) => a + (ofItem(k).monthly || 0), 0); return { ks, hrs, up, mo }; };
+      const draw = () => { const s = sum(); tot.innerHTML = ""; if (!s.ks.length) return tot.append(el("span", "s", "Tap what they want.")); tot.append(el("b", "", money(s.up, false) + " to build"), el("span", "", s.hrs ? "about " + s.hrs + " hours" : ""), el("b", "", s.mo ? money(s.mo, false) + " a month after" : ""), el("span", "", "")); };
+      for (const k of kids) { const p = ofItemPrice(k), t = ofItem(k), b = el("button", "", (k.name || "Unnamed") + (p != null ? " \u00b7 " + money(p, false) : "") + (t.monthly ? " + " + money(t.monthly, false) + "/mo" : "")); b.type = "button"; b.onclick = () => { on.has(k.id) ? on.delete(k.id) : on.add(k.id); b.classList.toggle("on", on.has(k.id)); buzz(4); draw(); }; m.append(b); }
+      const row = el("div", "hbtns"), cp = el("button", "pill hot", "Copy"); cp.type = "button";
+      cp.onclick = async () => { const s = sum(); if (!s.ks.length) return toast("Pick at least one."); const txt = s.ks.map((k) => "- " + (k.name || "Unnamed") + (k.summary ? ": " + k.summary : "") + (ofItemPrice(k) != null ? " (" + money(ofItemPrice(k), false) + ")" : "")).join("\n") + "\n\nBuild: " + money(s.up, false) + (s.hrs ? ", about " + s.hrs + " hours" : "") + (s.mo ? "\nMonthly after launch: " + money(s.mo, false) : "");
+        try { await navigator.clipboard.writeText(txt); toast("Copied."); } catch { toast("Couldn\u2019t copy here."); } };
+      row.append(cp); draw(); c.append(m, tot, row); });
+  }
   const ofPathOf = (a) => (a.path = a.path || []).map((st) => ({ st, o: OF.offers.find((o) => o.id === st.offer) })).filter((x) => x.o);
   const ofStepName = (o) => { const p = o.parent && OF.offers.find((x) => x.id === o.parent); return (p ? (p.name || "Unnamed") + ": " : "") + (o.name || "Unnamed"); };
   const OF_UP = [["none", "None"], ["ad_spend", "% of ad spend"], ["attributed_revenue", "% of attributed revenue"], ["profit_share", "Profit share"], ["other", "Something else"]];
@@ -4716,8 +4742,8 @@
   const ofTextRow = (lbl, get, set, title) => get() || OF_EDIT ? ofRow(lbl, "", get() || "Tap to add", () => ofText(title, "", get, set, true), true) : null;
   const ofAddRow = (label, run) => { if (!OF_EDIT) return null; const r = el("button", "spit ofr ofadd"); r.type = "button"; r.append(el("span", "n", label), el("span", "v", "+")); r.onclick = run; return r; };
   // The three dots on every Offers screen start with Edit; while editing there is a Done beside them.
-  const ofDots = (nav, read, edit) => { if (OF_EDIT) { const d = el("button", "pill ofdone", "Done"); d.type = "button"; d.onclick = () => { OF_EDIT = false; buzz(4); ofDraw(); }; nav.append(d); }
-    nav.append(moreBtn(() => OF_EDIT ? [{ label: "Done editing", run: () => { OF_EDIT = false; ofDraw(); } }, ...edit] : [{ label: "Edit", run: () => { OF_EDIT = true; ofDraw(); } }, ...read])); };
+  const ofDots = (nav, read, edit) => { const d = el("button", "pill ofdone" + (OF_EDIT ? "" : " ofgo"), OF_EDIT ? "Done" : "Edit"); d.type = "button"; d.onclick = () => { OF_EDIT = !OF_EDIT; buzz(4); ofDraw(); }; nav.append(d);
+    const items = OF_EDIT ? edit : read; if (items.length) nav.append(moreBtn(() => items)); };
   // Nothing here is deleted on one tap (he lost a rule by accident): every delete asks first, naming what goes.
   const ofSure = (name, run, stay) => hSheet((c) => { const m = el("div", "msheet"), y = el("button", "warn", "Delete " + (name || "this")), n = el("button", "", "Keep it"); y.type = n.type = "button"; y.onclick = () => { hSheetClose(); run(); ofLater(); if (!stay) OF_STACK.pop(); ofDraw(); }; n.onclick = () => { hSheetClose(); ofDraw(); }; m.append(n, y); c.append(m); });
   const ofMove = (list, x, by, same) => { const sib = list.filter(same), i = sib.indexOf(x), y = sib[i + by]; if (!y) return; const a = list.indexOf(x), b = list.indexOf(y); list[a] = y; list[b] = x; ofLater(); ofDraw(); };
@@ -4758,7 +4784,9 @@
     { l: "Charged", t: "pick", opts: [["always", "Always"], ["optional", "Only if agreed"]], get: () => (u.optional ? "optional" : "always"), set: (v) => { u.optional = v === "optional"; } }, { l: "Anything to add", t: "area", get: () => u.note, set: (v) => { u.note = v; } }]); };
   // When to sell an offer to a kind of client: pick one of the four, and a few words on why.
 
-  const ofSamEdit = (o, s) => ofEdit("Sam's pay", [{ l: "When", t: "text", get: () => s.case, set: (v) => { s.case = v; } }, { l: "Sam's share, %", t: "num", get: () => s.pct, set: (v) => { s.pct = v == null ? null : Math.min(100, v); } }, { l: "Note", t: "area", get: () => s.note, set: (v) => { s.note = v; } }],
+  const ofSamVal = (s) => s.value || (s.pct == null ? "" : s.pct + "%");
+  const ofSamEdit = (o, s) => ofEdit(ofL("s.sam", "Sam\u2019s pay"), [{ l: "What it is for", t: "text", get: () => s.case, set: (v) => { s.case = v; }, ph: "The build fee, the care plan, a client he finds" }, { l: "What Sam gets", t: "text", get: () => ofSamVal(s), set: (v) => { s.value = v.trim().slice(0, 60); s.pct = null; }, ph: "50%, $500 flat, 10 to 15% finder\u2019s fee" }, { l: "Note", t: "area", get: () => s.note, set: (v) => { s.note = v; } },
+    { l: "Order", t: "pick", opts: [["up", "Move earlier"], ["down", "Move later"]], get: () => "", set: (v) => { const i = o.sam.indexOf(s), j = i + (v === "up" ? -1 : 1); if (j < 0 || j >= o.sam.length) return; o.sam[i] = o.sam[j]; o.sam[j] = s; }, close: true }],
     { del: () => { o.sam.splice(o.sam.indexOf(s), 1); }, delName: s.case ? "\u201c" + s.case + "\u201d" : "this case" });
   function ofDraw() {
     const box = $("ofmain"), at = ofAt(); box.innerHTML = ""; $("of").classList.toggle("ofedit", OF_EDIT);
@@ -4805,9 +4833,15 @@
       { del: () => { pts.splice(pts.indexOf(c), 1); }, delName: c.title ? "\u201c" + c.title + "\u201d" : "this point" });
     if (pts.length || OF_EDIT) { const cov = ofSec(["s.covers", "What it covers"]); for (const c of pts) cov.append(ofRow(c.title || "Untitled", "", c.text || (OF_EDIT ? "Tap to add" : ""), () => point(c), true));
       ofPut(cov, ofAddRow("Add a point", () => { const c = { id: ofId("c"), title: "", text: "" }; pts.push(c); ofLater(); ofDraw(); point(c); })); box.append(cov); }
-    if (!parent && ofKids(o.id).length) { const kc = ofSec(["s.menu", "What we can build"]); for (const k of ofKids(o.id)) { const b = el("button", "spit ofr"); b.type = "button"; b.append(el("span", "n", k.name || "Unnamed"), el("span", "v", k.status === "live" ? ofL("st.live", "Live") : ofL("st.draft", "Draft"))); if (k.summary) b.append(el("span", "s", k.summary)); b.onclick = () => ofGo({ kind: "offer", id: k.id }); kc.append(b); } ofPut(kc, ofAddRow("Add an item", () => ofNew(o.id))); box.append(kc); }
-    if ((o.sam || []).length || OF_EDIT) { const sm = ofSec(["s.sam", "Sam\u2019s pay"]); for (const s of o.sam = o.sam || []) sm.append(ofRow(s.case || "Unnamed", s.pct == null ? "" : s.pct + "%", s.note, () => ofSamEdit(o, s)));
-      ofPut(sm, ofAddRow("Add a case", () => { const s = { id: ofId("s"), case: "", pct: null, note: "" }; o.sam.push(s); ofLater(); ofDraw(); ofSamEdit(o, s); })); box.append(sm); }
+    if (!parent && ofKids(o.id).length) { const kids = ofKids(o.id), kc = ofSec(["s.menu", "What we can build"]), tb = el("div", "oftb"), tpl = "1.5fr .7fr 1fr .9fr", hd = el("div", "oftr hh"); hd.style.gridTemplateColumns = tpl; hd.append(el("span", "", ""), ofWord("th.bhours", "Hours", "r"), ofWord("th.build", "Build", "r"), ofWord("th.care", "Monthly", "r")); tb.append(hd);
+      for (const k of kids) { const t = ofItem(k), p = ofItemPrice(k), r = el(OF_EDIT ? "button" : "div", "oftr"); r.style.gridTemplateColumns = tpl; r.append(el("span", "nm", k.name || "Unnamed"), el("span", "r", t.build_hours ? String(t.build_hours) : "\u2013"), el("span", "r", p == null ? "\u2013" : money(p, false)), el("span", "r", t.monthly ? money(t.monthly, false) : "\u2013")); tb.append(r);
+        const d = k.summary || OF_EDIT ? el(OF_EDIT ? "button" : "div", "oftd" + (k.summary ? "" : " none"), k.summary || "Tap to say what it does") : null; if (d) tb.append(d);
+        if (OF_EDIT) for (const x of [r, d]) { x.type = "button"; x.onclick = () => ofItemEdit(o, k); } }
+      kc.append(tb); ofPut(kc, ofAddRow("Add a system", () => { const k = { id: ofId("o"), parent: o.id, name: "", status: "draft", summary: "", tiers: [], upside: { kind: "none", rate: null, optional: false, note: "" }, covers: [], goals: "", sam: [], notes: "" }; OF.offers.push(k); ofLater(); ofDraw(); ofItemEdit(o, k); }));
+      if (!OF_EDIT && kids.some((k) => ofItemPrice(k) != null)) { const q = el("button", "pill ofq", "Build a quote"); q.type = "button"; q.onclick = () => ofQuote(o); kc.append(q); }
+      box.append(kc); }
+    if ((o.sam || []).length || OF_EDIT) { const sm = ofSec(["s.sam", "Sam\u2019s pay"]); for (const s of o.sam = o.sam || []) sm.append(ofRow(s.case || "Unnamed", ofSamVal(s), s.note, () => ofSamEdit(o, s)));
+      ofPut(sm, ofAddRow("Add a case", () => { const s = { id: ofId("s"), case: "", value: "", pct: null, note: "" }; o.sam.push(s); ofLater(); ofDraw(); ofSamEdit(o, s); })); box.append(sm); }
     const mc = ofSec("");
     if (!parent && (o.goals || OF_EDIT)) mc.append(ofRow(["r.goals", "Campaign goals"], "", (o.goals || "").split("\n").map((x) => x.trim()).filter(Boolean).join(" \u00b7 ") || "Tap to add", () => ofText(ofL("r.goals", "Campaign goals"), "One goal per line", () => o.goals, (v) => { o.goals = v; }, true), true));
     ofPut(mc, ofTextRow(["r.notes", "Notes"], () => o.notes, (v) => { o.notes = v; }, ofL("r.notes", "Notes"))); if (mc.children.length) box.append(mc);
@@ -5826,18 +5860,19 @@
   async function pwMonday() {
     pwBusy = true; const c = hSheet((s) => { s.classList.add("pwsheet"); s.append(el("b", "", "Reading Monday"), el("p", "pjnote", "Getting the list of boards"), el("div", "bkbar")); }), say = (t) => { const p = c.querySelector(".pjnote"); if (p) p.textContent = t; }, live = () => c.isConnected;
     try {
-      await pwRosterFresh(); const { boards } = await pwCall({ op: "boards" }), rows = [], missed = []; let read = 0;
-      for (let i = 0; i < boards.length && live(); i++) { say("Board " + (i + 1) + " of " + boards.length + ": " + boards[i].name); let j = null; for (let t = 0; t < 3 && !j; t++) { try { j = await pwCall({ op: "monday", board: boards[i].id }); } catch { await new Promise((r) => setTimeout(r, 1500 * (t + 1))); } } if (j) { rows.push(...j.rows); read += j.read; } else missed.push(boards[i].name); }
+      await pwRosterFresh(); const { boards } = await pwCall({ op: "boards" }), rows = [], missed = [], shut = []; let read = 0;
+      for (let i = 0; i < boards.length && live(); i++) { say("Board " + (i + 1) + " of " + boards.length + ": " + boards[i].name); let j = null; for (let t = 0; t < 3 && !j; t++) { try { j = await pwCall({ op: "monday", board: boards[i].id }); } catch { await new Promise((r) => setTimeout(r, 1500 * (t + 1))); } } if (j) { rows.push(...j.rows); read += j.read; if (j.closed) shut.push(boards[i].name); } else missed.push(boards[i].name); }
       if (!live() || !PWK) return; const had = new Set(PWD.map((x) => [x.src, x.title, x.user, x.pass].join("\u0001"))), found = [], orig = [], seen = new Set();
       for (const r of rows) { const p = pwFromItem(r), client = pwClient(r.board), src = "monday:" + r.id; if (!had.has([src, r.item || "Note", undefined, undefined].join("\u0001"))) orig.push({ client, title: r.item || "Note", kind: "original", text: p.text, src });
         for (const a of p.accounts) { const k = [client, a.title, a.user, a.pass].join("\u0001"); if (seen.has(k) || had.has([src, a.title, a.user, a.pass].join("\u0001"))) continue; seen.add(k); found.push({ ...a, client, src, on: true }); } }
-      PWI = { found, orig, missed, boards: boards.length, read, open: new Set() }; hSheetClose(); pwDraw(); scrollTo(0, 0);
+      PWI = { found, orig, missed, shut, boards: boards.length, read, open: new Set() }; hSheetClose(); pwDraw(); scrollTo(0, 0);
     } catch (e) { hSheetClose(); toast(e.message || "Couldn't read Monday."); } finally { pwBusy = false; pwUsed = Date.now(); }
   }
   function pwReview(box) {
     const I = PWI, on = I.found.filter((x) => x.on), chk = I.found.filter((x) => x.check).length; const top = el("div", "pdtop"); top.append(el("h1", "", "Check these")); box.append(top);
     box.append(el("p", "pjnote", I.found.length + " accounts from " + I.boards + " boards." + (chk ? " " + chk + " had no password I could pick out, so look at those first." : "") + " Tap one to fix it, or untick it to leave it out. The " + I.orig.length + " original notes are saved whole either way."));
     if (I.missed.length) box.append(el("p", "pjnote bad", "Couldn't read: " + I.missed.join(", ") + ". Run this again later to pick them up."));
+    if (I.shut.some((n) => /pass|login/i.test(n))) box.append(el("p", "pjnote bad", "Monday won't open an archived doc, and you have one called " + I.shut.filter((n) => /pass|login/i.test(n)).join(", ") + ". Restore it in Monday (Archive, then Restore) and run this again; what's already saved won't double up."));
     const by = new Map(); for (const x of I.found) { if (!by.has(x.client)) by.set(x.client, []); by.get(x.client).push(x); }
     for (const [n, xs] of [...by].sort((a, b) => a[0].localeCompare(b[0]))) { const d = el("section", "tkcard pwx"); d.append(el("div", "tkh", n));
       for (const x of xs.sort((a, b) => !!b.check - !!a.check || pwSort(a, b))) { const r = el("div", "pwimp" + (x.on ? "" : " off")), t = el("button", "pwimt"); t.type = "button"; t.append(el("b", "", x.title), el("small", "", x.user || "No username"), el("small", x.pass ? "" : "bad", x.pass ? (I.open.has(x) ? x.pass : "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022") : "No password found")); t.onclick = () => pwEdit(x, null, pwDraw, (v) => { Object.assign(x, v); x.check = !x.pass; });
@@ -7653,7 +7688,7 @@
     { client: "Client D", owner: "zach", status: "ended", retainer: 0, commission: "8% of ad spend", est: 300, next_renewal: "2026-12-17", billing: "qbo_manual", owed: 0, overdue: false, alerts: 0, spend7: 900, roas7: 1.9, spend_prev7: 1200, roas_prev7: 2.0, has_ads: true }] };
   function clDemoDetail(name) {
     if (/^Old/.test(name)) return { client: name, owner: "zach", status: "ended", no_contract: true, past: { left: "2026-11-05", reason: "Low on cash", outlook: "Maybe back", retainer: 500, commission: null, renews: "9th" }, time: { hours: 19.2, sessions: 54, first: "2025-06-25T15:00:00Z", last: "2026-10-13T15:00:00Z", months: [{ month: "2026-10", hours: 4 }, { month: "2025-06", hours: 15.2 }] },
-      contract: { retainer: 500 }, payments: { open: [] }, earned: [], ads: { has: false, daily: [] }, log: [], tasks: [], contacts: [], brief: null, links: [], at: new Date().toISOString() };
+      contract: { retainer: 500 }, payments: { open: [] }, earned: [], ads: { has: false, daily: [] }, log: [], tasks: [], contacts: [], brief: null, links: [], files: [{ id: "f1", name: "Brand guide.pdf", type: "pdf", size: 10515226, place: "Assets > Logos", source: "monday", made_at: "2025-06-25T15:00:00Z" }], monday: [{ id: "1", board: "Old Client", grp: "Finished", item: "Spring launch", parent: null, cols: [], descr: "Went live on the 4th", notes: [{ by: "Zach Knell", at: "2025-07-01T15:00:00Z", text: "Client loved it." }] }], at: new Date().toISOString() };
     const c = CL_DEMO.clients.find((x) => x.client === name) || CL_DEMO.clients[0], daily = [];
     for (let i = 29; i >= 0; i--) { const d = new Date(Date.now() - (i + 1) * 864e5).toLocaleDateString("en-CA"), sp = 700 + Math.round(Math.sin(i / 3) * 150 + (i % 5) * 20); daily.push({ date: d, spend: sp, value: Math.round(sp * (2.4 + Math.cos(i / 4) * .6)) }); }
     const win = (sp, ro) => ({ spend: sp, value: ro ? sp * ro : 0, purchases: Math.round(sp / 40), roas: ro, days: 7 });
@@ -7731,8 +7766,34 @@
         if (/maybe/i.test(c.outlook || "")) sub.append(el("span", "clchip", "Maybe back")); b.append(sub); b.onclick = () => clPage(c.client); al.append(b); }
       f.append(al); box.append(f);
     }
+    // Names that hold files or old Monday notes but aren't clients: 3iM itself, the ventures, old boards.
+    if (D.others && D.others.length) { const f = el("details", "clarch"), sm = el("summary"); sm.append(el("b", "", "Everything else"), el("span", "mono", D.others.length + "")); f.append(sm); f.open = CL_OTH; f.ontoggle = () => { CL_OTH = f.open; }; const al = el("div", "cllist");
+      for (const c of D.others) { const b = el("button", "clrow"); b.type = "button"; b.append(el("span", "clnm", c.client), el("span", "clv", "")); const sub = el("div", "clsub"); sub.append(el("span", "", [c.files ? c.files + (c.files === 1 ? " file" : " files") : "", c.notes ? c.notes + (c.notes === 1 ? " note" : " notes") : ""].filter(Boolean).join(" \u00b7 "))); b.append(sub); b.onclick = () => clPage(c.client); al.append(b); }
+      f.append(al); box.append(f); }
   }
-  let CL_ARCH = false;
+  let CL_ARCH = false, CL_OTH = false;
+  const flSize = (n) => n >= 1e9 ? (n / 1e9).toFixed(2) + " GB" : n >= 1e6 ? (n / 1e6).toFixed(1) + " MB" : n >= 1e3 ? Math.round(n / 1e3) + " KB" : n + " bytes";
+  // FILES (Zach, Dec 28): the originals, same size as they went in. A tap downloads one.
+  async function flGet(x, btn) {
+    if (demo) return toast("Files download in the real app."); btn.classList.add("busy");
+    try { const r = await fetch(API + "?cfile=" + encodeURIComponent(x.id) + "&" + AUTH, { cache: "no-store" }), j = await r.json(); if (!r.ok) throw new Error(j.error); const a = el("a"); a.href = j.url || API + "?cfile=" + encodeURIComponent(x.id) + "&whole=1&" + AUTH; a.download = x.name; a.rel = "noopener"; document.body.append(a); a.click(); a.remove(); buzz(8); }
+    catch (e) { toast((e && e.message) || "Couldn't get that file."); } btn.classList.remove("busy");
+  }
+  function flList(d) {
+    const w = el("div", "flbox"), draw = () => { w.innerHTML = ""; const add = el("button", "clnote", "Add a file"), pick = el("input"); add.type = "button"; pick.type = "file"; pick.multiple = true; pick.hidden = true; add.onclick = () => pick.click();
+      pick.onchange = async () => { for (const f of [...pick.files]) { add.disabled = true; add.textContent = "Adding " + f.name; try { if (demo) throw new Error("Files go up in the real app."); const r = await fetch(API + "?cfile=" + encodeURIComponent(d.client) + "&name=" + encodeURIComponent(f.name) + "&size=" + f.size + "&" + AUTH, { method: "POST", headers: { "Content-Type": "application/octet-stream" }, body: f }), j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "That didn't go up."); d.files.unshift({ id: j.id, name: f.name, type: (f.name.match(/\.(\w+)$/) || ["", ""])[1], size: j.size, place: null, source: "app", made_at: new Date().toISOString() }); } catch (e) { toast(e.message); } } draw(); };
+      w.append(add, pick);
+      for (const x of d.files) { const r = el("div", "flrow"), b = el("button", "flb"); b.type = "button"; b.append(el("b", "", x.name), el("small", "", [flSize(Number(x.size)), x.made_at ? new Date(x.made_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "", x.place || ""].filter(Boolean).join(" \u00b7 "))); b.setAttribute("aria-label", "Download " + x.name); b.onclick = () => flGet(x, b);
+        r.append(b, moreBtn([{ label: "Download", run: () => flGet(x, b) }, { label: "Take it off", warn: true, run: () => hSheet((c) => { c.append(el("b", "", "Take " + x.name + " off?")); const row = el("div", "hbtns"), no = el("button", "pill", "Keep it"), yes = el("button", "pill hot", "Take it off"); no.onclick = hSheetClose; yes.onclick = async () => { hSheetClose(); try { if (!demo) { const q = await fetch(API + "?cfile=" + encodeURIComponent(x.id) + "&off=1&" + AUTH, { method: "POST" }); if (!q.ok) throw new Error("Couldn't take that off."); } d.files = d.files.filter((y) => y !== x); draw(); } catch (e) { toast(e.message); } }; row.append(no, yes); c.append(row); }) }])); w.append(r); }
+      if (!d.files.length) w.append(el("div", "tdpnone mono", "No files yet")); };
+    draw(); return w;
+  }
+  // What each Monday task said, by the group it sat in.
+  function mdList(rows) {
+    const w = el("div", "flbox"), by = new Map(); for (const r of rows) { const g = [r.board, r.grp].filter(Boolean).join(" \u00b7 "); if (!by.has(g)) by.set(g, []); by.get(g).push(r); }
+    for (const [g, xs] of by) { w.append(el("div", "mdg mono", g)); for (const r of xs) { const t = el("details", "mdit"), s = el("summary", "", (r.parent ? r.parent + " > " : "") + r.item); t.append(s); t.ontoggle = () => { if (t.children.length > 1) return; const body = [r.descr, ...r.cols.filter((c) => /^(text|long_text|link|doc|email|phone)$/.test(c.type)).map((c) => c.title + ": " + c.text)].filter(Boolean).join("\n"); if (body) t.append(el("p", "pwn", body)); for (const n of r.notes) t.append(el("small", "mono", [n.by, n.at ? new Date(n.at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : ""].filter(Boolean).join(" \u00b7 ")), el("p", "pwn", n.text)); }; w.append(t); } }
+    return w;
+  }
   const clMon = (iso) => new Date(iso).toLocaleDateString("en-US", { month: "short", year: "numeric" });
   const clSpan = (a, b) => clMon(a) === clMon(b) ? clMon(a) : clMon(a) + " to " + clMon(b);
   const clLeft = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v) ? new Date(v + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : v;
@@ -7824,7 +7885,7 @@
     // Header: name, whose, status, next renewal.
     const head = el("section", "clhead"); head.append(el("h1", "", d.client));
     const chips = el("div", "clsub");
-    if (!d.past || d.owner === "sam") chips.append(el("span", "clchip", d.owner === "sam" && ME.id !== "sam" ? "Sam's client" : "Your client"));
+    if (!(d.past || d.other) || d.owner === "sam") chips.append(el("span", "clchip", d.owner === "sam" && ME.id !== "sam" ? "Sam's client" : "Your client"));
     // THE DEAL (Dec 27): the tier this client pays for (tap to set it; Custom until he does) and this month's hours
     // against what that buys.
     if (d.deal) { const dl = d.deal, tb = el("button", "clchip cltier", dl.label); tb.type = "button"; tb.setAttribute("aria-label", "Change the tier"); tb.onclick = () => clTier(d); chips.append(tb);
@@ -7842,14 +7903,15 @@
     const card = el("section", "pjfc"); card.style.padding = "12px"; card.style.display = "grid"; card.style.gap = "10px";
     const tiles = el("div", "pjtiles");
     const tile = (k, v, cls) => { const t = el("div", "pjtile " + (cls || "")); t.append(el("span", "mono", k), el("b", "", v)); tiles.append(t); };
-    if (d.past) { const was = c.retainer || d.past.retainer; tile("Hours", d.time.hours ? tkHrs(d.time.hours) : "None"); tile("Last worked", d.time.last ? clMon(d.time.last) : "\u00b7"); tile("Paid a month", was ? money(was, false) : "\u00b7"); tile("Sessions", d.time.sessions || "\u00b7"); }
+    if (d.other) { tile("Files", (d.files || []).length || "None"); tile("Monday notes", (d.monday || []).length || "None"); if (d.time.hours) { tile("Hours", tkHrs(d.time.hours)); tile("Last worked", clMon(d.time.last)); } }
+    else if (d.past) { const was = c.retainer || d.past.retainer; tile("Hours", d.time.hours ? tkHrs(d.time.hours) : "None"); tile("Last worked", d.time.last ? clMon(d.time.last) : "\u00b7"); tile("Paid a month", was ? money(was, false) : "\u00b7"); tile("Sessions", d.time.sessions || "\u00b7"); }
     else if (d.pay) { tile("A month to you", money(d.pay.sam, false)); tile("Zach's cut", money(d.pay.zach, false)); }
     else {
     tile("A month to 3iM", money((c.retainer || 0) + (c.est || 0), false));
     const owed = pay.open.reduce((s, o) => s + (Number(o.amount) || 0), 0);
     tile("Owed now", owed ? money(owed, false) : "Nothing", owed && pay.open.some((o) => o.due < new Date().toLocaleDateString("en-CA")) ? "bad" : "");
     }
-    if (d.past) { /* its four are above */ }
+    if (d.past || d.other) { /* its four are above */ }
     else if (a.has) {
       const p7 = pctCh(a.last7.roas, a.prev7.roas);
       tile("ROAS · 7 days", roasTxt(a.last7.roas), p7 == null ? "" : p7 >= 0 ? "good" : "bad");
@@ -7900,8 +7962,10 @@
     if (d.brief) fold("Brief", "Updated " + ago(d.brief.updated), "#9a9a9a", clBrief(d), true);
     if (!d.no_contract || d.log.length) { const add = el("button", "clnote", "Add a note"); add.type = "button"; add.onclick = () => clNote(d.client);
       fold("What's going on", d.log.length + "", PJ_ACC[1], (d.no_contract ? [] : [add]).concat(d.log.map((l) => line(l.text, "", { wrap: true, bad: l.kind === "alert", sub: [CL_KIND[l.kind] || String(l.kind).replace(/_/g, " "), ago(l.at)].concat(l.who && !/^(sol|meta)$/.test(l.who) ? [l.who] : []) }))), true); }
-    if (!d.past || d.tasks.length) fold("Open tasks", d.tasks.length + "", PJ_ACC[2], d.tasks.length ? d.tasks.map((t) => line(t.title, t.minutes ? t.minutes + "m" : "", { wrap: true, sub: t.at ? pjDay(new Date(t.at).toLocaleDateString("en-CA")) : t.deadline ? "Due " + pjDay(t.deadline) : "Not scheduled" })) : [line("Nothing open", "")], false);
+    if (!(d.past || d.other) || d.tasks.length) fold("Open tasks", d.tasks.length + "", PJ_ACC[2], d.tasks.length ? d.tasks.map((t) => line(t.title, t.minutes ? t.minutes + "m" : "", { wrap: true, sub: t.at ? pjDay(new Date(t.at).toLocaleDateString("en-CA")) : t.deadline ? "Due " + pjDay(t.deadline) : "Not scheduled" })) : [line("Nothing open", "")], false);
     if (d.friction) fold("How they are to work with", "", "#9a9a9a", [line("Friction", (d.friction.friction ?? "·") + "/5"), line("Neediness", (d.friction.neediness ?? "·") + "/5"), ...(d.friction.why ? [line(d.friction.why, "", { wrap: true })] : [])], false);
+    if (d.files && ME.id !== "sam") fold("Files", d.files.length + "", PJ_ACC[3], [flList(d)], !!d.other);
+    if (d.monday && d.monday.length) fold("From Monday", d.monday.length + "", "#9a9a9a", [mdList(d.monday)], false);
     if (pwCan()) fold("Passwords", "", "#9a9a9a", [pwFold(d.client)], false);
     if (d.contacts.length) fold("Contacts", d.contacts.length + "", "#9a9a9a", d.contacts.map((e) => line(e, "")), false);
     box.append(folds);
