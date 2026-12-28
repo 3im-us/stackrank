@@ -1432,6 +1432,18 @@
   .ofcl .p { font-size: 16px; } .ofcl .s { font-size: 13.5px; opacity: .55; line-height: 1.4; } .ofcl .mv { font-size: 14px; color: var(--orange); }
   .oftier { font-family: var(--mono); font-size: 10px; letter-spacing: .05em; text-transform: uppercase; padding: 7px 11px; border: 0; border-radius: 99px; background: var(--fog); color: var(--ink); white-space: nowrap; cursor: pointer; } .oftier.guess { box-shadow: inset 0 0 0 1.2px rgba(var(--ink-rgb),.3); background: none; }
   .ofbar { height: 6px; border-radius: 99px; background: var(--fog); overflow: hidden; } .ofbar i { display: block; height: 100%; border-radius: 99px; background: var(--ink); } .ofbar.over i { background: var(--orange); } .ofcl .ov { color: var(--orange); }
+  /* The read-first Offers screen (second pass): rows you tap, one small sheet to edit, a table for the tiers. */
+  .oftb { display: grid; } .oftr { display: grid; grid-template-columns: 1.25fr 1.15fr 1fr 1fr .62fr; gap: 8px; align-items: baseline; padding: 11px 0; border: 0; border-top: 1px solid rgba(var(--ink-rgb),.07); background: none; color: inherit; font: inherit; font-size: 15.5px; text-align: left; width: 100%; }
+  .oftr.hh { border-top: 0; padding: 4px 0 6px; font-family: var(--mono); font-size: 9.5px; letter-spacing: .05em; text-transform: uppercase; opacity: .5; } .oftr .r { text-align: right; } .oftr .nm { font-weight: 500; } button.oftr { cursor: pointer; }
+  .ofc .oftb { margin: 2px 0; } .ofln { display: flex; justify-content: space-between; gap: 12px; font-size: 15.5px; padding: 3px 0; } .ofln span:last-child { text-align: right; opacity: .8; }
+  .ofsec { padding-top: 4px; padding-bottom: 4px; } .ofsec > .h span:first-child { font-family: var(--mono); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; opacity: .9; } .ofsec > .oftb { padding-top: 8px; }
+  .ofr { width: 100%; cursor: pointer; } div.ofr { cursor: default; } .ofsec > .ofr:first-child { border-top: 0; } .ofr .s { opacity: .6; font-size: 14px; line-height: 1.4; } .ofr .oflong { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-line; }
+  .ofadd .n, .ofadd .v { opacity: .5; }
+  .ofhead { display: grid; gap: 8px; justify-items: start; } .ofh { display: grid; gap: 6px; border: 0; background: none; padding: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; } .ofh .nfh { margin: 2px 0 0; } .ofh .s { font-size: 16px; opacity: .65; line-height: 1.4; }
+  .ofstb { border: 0; background: none; padding: 4px 0; cursor: pointer; } .ofstb .ofst:not(.live) { background: var(--white); }
+  .ofed { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 10px; } .ofld { display: grid; gap: 6px; grid-column: 1 / -1; min-width: 0; } .ofld.half { grid-column: auto; } .ofed > .hbtns { grid-column: 1 / -1; } .ofld > span { font-family: var(--mono); font-size: 10px; letter-spacing: .05em; text-transform: uppercase; opacity: .55; }
+  .ofed input, .ofed textarea { font: inherit; font-size: 17px; line-height: 1.4; border: 0; outline: 0; border-radius: 14px; padding: 13px 14px; background: var(--fog); color: var(--ink); width: 100%; min-width: 0; resize: none; -webkit-appearance: none; appearance: none; display: block; }
+  .ofpick { display: flex; flex-wrap: wrap; gap: 6px; } .ofpick button { border: 0; border-radius: 99px; padding: 11px 15px; background: var(--fog); color: var(--ink); font: inherit; font-size: 15px; cursor: pointer; } .ofpick button.on { background: var(--ink); color: var(--white); }
   .ofrf { display: grid; gap: 10px; } .ofrf .two { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 8px; } .ofrf .seg { background: var(--fog); justify-self: start; } .ofrf input { font-size: 17px; padding: 13px 14px; }
   #exmain .exbars { height: 140px; padding: 14px 18px 12px; border-radius: 22px; }
   #exmain .exbar { border: 0; background: none; padding: 0; color: inherit; font: inherit; cursor: pointer; } #exmain .exbar small { font-size: 11px; font-weight: 500; min-height: 14px; }
@@ -4621,20 +4633,27 @@
     clients: [{ client: "Client A", owner: "zach", offer_id: "one", tier_id: "s", offer: "Sample offer", tier: "Small", set: true, floor: null, cap: 5, hours: 6.4, last: 5.8, prev: 6.1, over: true, move: "Large hours two months running" },
       { client: "Client B", owner: "zach", offer_id: "one", tier_id: "l", offer: "Sample offer", tier: "Large", set: false, floor: 5, cap: 10, hours: 3.2, last: 7.5, prev: 8, over: false, move: null },
       { client: "Client C", owner: "sam", offer_id: "two", tier_id: "b", offer: "Sample builds", tier: "The build", set: true, floor: null, cap: null, hours: 1.5, last: 2, prev: 0, over: false, move: null }] };
-  let OF = null, OF_TAB = "offers", OF_AT = null, ofT = null, ofBusy = false, ofDirty = false;
-  // The order we sell things to a kind of client (Zach, Dec 27: most clients should do all of it, so the question is
-  // what comes first, not whether it fits). Stored as core, yes, sometimes, no.
-  const OF_LV = [["core", "Lead with"], ["yes", "Add next"], ["sometimes", "Later"], ["no", "Handled"]]; // short on the buttons; the legend says it in full
+  // How the screen works (Zach, Dec 27, after the first version: "a huge mess... not at all intuitive"): it READS like a
+  // rate card, and he taps the one thing he wants to change, which opens a small sheet for just that. No forms on the
+  // page. Two views, Offers and Clients; the kinds of client and the grid of what to sell each are behind the three
+  // dots. OF_STACK is where he is: empty is the list, then an offer, a menu item under it, the kinds, one kind, the grid.
+  let OF = null, OF_TAB = "offers", OF_STACK = [], ofT = null, ofBusy = false, ofDirty = false;
+  // The order we sell things to a kind of client (most clients should do all of it, so the question is what comes
+  // first, not whether it fits). Stored as core, yes, sometimes, no.
+  const OF_LV = [["core", "Lead with"], ["yes", "Add next"], ["sometimes", "Later"], ["no", "Handled"]];
   const ofLvName = (v) => (OF_LV.find((x) => x[0] === v) || OF_LV[3])[1];
   const OF_UP = [["none", "None"], ["ad_spend", "% of ad spend"], ["attributed_revenue", "% of attributed revenue"], ["profit_share", "Profit share"], ["other", "Something else"]];
   const OF_ST = [["draft", "Draft"], ["live", "Live"]];
   const ofId = (p) => p + "-" + Math.random().toString(36).slice(2, 8);
   const ofNumOf = (v) => { const n = parseFloat(String(v ?? "").replace(/[$,%\s]/g, "")); return isFinite(n) && n >= 0 ? n : null; };
   const ofKids = (id) => OF.offers.filter((o) => o.parent === id), ofLevel = (o, a) => (o.fit && o.fit[a.id] && o.fit[a.id].level) || "no";
+  const ofAt = () => OF_STACK[OF_STACK.length - 1] || null;
+  const ofGo = (at) => { OF_STACK.push(at); ofDraw(); scrollTo(0, 0); };
+  const ofBack = () => { OF_STACK.pop(); ofDraw(); scrollTo(0, 0); };
   async function ofSave() {
     if (demo || !OF) return; clearTimeout(ofT); ofDirty = false; ofBusy = true;
     try { const r = await fetch(API + "?offers=1&k=" + encodeURIComponent(key), { method: "POST", body: JSON.stringify({ offers: OF.offers, archetypes: OF.archetypes, rules: OF.rules, rev: OF.rev }) });
-      const j = await r.json(); if (!r.ok) throw new Error(j.error); OF.rev = j.rev; if (j.clients) { OF.clients = j.clients; if (!OF_AT && OF_TAB === "clients") ofDraw(); } }
+      const j = await r.json(); if (!r.ok) throw new Error(j.error); OF.rev = j.rev; if (j.clients) { OF.clients = j.clients; if (!ofAt() && OF_TAB === "clients" && !document.querySelector(".hsheet")) ofDraw(); } }
     catch (e) { toast((e && e.message) || "That didn't save."); }
     finally { ofBusy = false; if (ofDirty) ofLater(); }
   }
@@ -4644,125 +4663,184 @@
     if (ofDirty) await ofSave();
     if (demo) OF = OF || structuredClone(OF_DEMO);
     else { try { const r = await withLoader(fetch(API + "?offers=1&k=" + encodeURIComponent(key))); const j = await r.json(); if (!r.ok || !j.offers) throw new Error(j.error); OF = j; } catch (e) { return toast((e && e.message) || "Couldn't load the offers."); } }
-    if (OF_AT && !(OF_AT.kind === "offer" ? OF.offers : OF.archetypes).some((x) => x.id === OF_AT.id)) OF_AT = null;
+    OF_STACK = OF_STACK.filter((at) => !at.id || (at.kind === "offer" ? OF.offers : OF.archetypes).some((x) => x.id === at.id));
     ofDraw(); show("of");
   }
-  // What an offer costs, in one line: the range of its monthly prices, what is paid up front, and the upside.
-  function ofPrice(o) {
-    const src = o.tiers.length || !o.parent ? o : OF.offers.find((x) => x.id === o.parent) || o, out = [];
-    const span = (ns, tail) => { if (!ns.length) return; const lo = Math.min(...ns), hi = Math.max(...ns); out.push((lo === hi ? money(lo, false) : money(lo, false) + " to " + money(hi, false)) + tail); };
-    span(src.tiers.map((t) => t.monthly).filter((n) => n != null), " a month"); span(src.tiers.map((t) => t.upfront).filter((n) => n != null), " up front");
-    const u = src.upside || {}; if (u.kind && u.kind !== "none") { const pct = u.rate ? Math.round(u.rate * 1000) / 10 + "% " : ""; out.push((u.kind === "ad_spend" ? pct + "of ad spend" : u.kind === "attributed_revenue" ? pct + "of attributed revenue" : u.kind === "profit_share" ? (pct ? pct + "profit share" : "Profit share") : pct ? pct + "upside" : "Upside") + (u.optional ? ", optional" : "")); }
-    return out.join(" \u00b7 ");
-  }
+  const ofPct = (r) => r ? Math.round(r * 1000) / 10 + "%" : "";
+  const ofCut = (u) => !u || !u.kind || u.kind === "none" ? "" : (u.kind === "ad_spend" ? (ofPct(u.rate) + " of ad spend").trim() : u.kind === "attributed_revenue" ? (ofPct(u.rate) + " of attributed revenue").trim() : u.kind === "profit_share" ? (u.rate ? ofPct(u.rate) + " profit share" : "Profit share") : u.rate ? ofPct(u.rate) : "Something else") + (u.optional ? ", optional" : "");
   const ofHours = (t) => t.hours_max != null && !t.hours_min ? "Under " + t.hours_max : t.hours_max != null ? t.hours_min + " to " + t.hours_max : t.hours_min != null ? t.hours_min + "+" : "";
-  // An offer's tiers as a table (tier, hours a month, monthly, setup, our cut), once its tiers have hours on them; the
-  // minimum ad spend under it. Tiers without hours (a build, a care plan) stay as the one line of ofPrice.
-  function ofTiers(o) {
-    if (!o.tiers.some((t) => t.hours_max != null || t.hours_min != null)) return null;
-    const w = el("div", "oftw"), g = el("div", "oftt"), u = o.upside || {}, pct = (r) => r ? Math.round(r * 1000) / 10 + "%" : "";
-    for (const h of ["", "Hours", "Monthly", "Setup", "Cut"]) g.append(el("span", "hh" + (h && h !== "Hours" ? " r" : ""), h));
-    for (const t of o.tiers) g.append(el("span", "nm", t.name || "Unnamed"), el("span", "", ofHours(t)), el("span", "r", t.monthly == null ? "" : money(t.monthly, false)), el("span", "r", t.upfront == null ? "" : money(t.upfront, false)), el("span", "r", u.kind && u.kind !== "none" ? pct(t.commission_rate || u.rate) : ""));
-    w.append(g);
-    const ms = [...new Set(o.tiers.map((t) => t.min_spend).filter((n) => n != null))], rule = OF.rules.find((r) => r.id === "min-ad-spend" && r.amount != null);
-    const spend = ms.length ? (ms.length === 1 ? money(ms[0], false) : money(Math.min(...ms), false) + " to " + money(Math.max(...ms), false)) + " a day" : u.kind === "ad_spend" && rule ? money(rule.amount, false) + " " + (rule.unit || "a day") : "";
-    if (spend || (u.kind && u.kind !== "none")) { const txt = [spend ? "Minimum ad spend " + spend : "", u.kind === "ad_spend" ? "cut is of ad spend" : u.kind === "attributed_revenue" ? "cut is of attributed revenue" : ""].filter(Boolean).join(" \u00b7 "), l = el("span", "s", txt.charAt(0).toUpperCase() + txt.slice(1)); l.style.paddingTop = "8px"; l.style.display = "block"; w.append(l); }
+  const ofHasHours = (o) => o.tiers.some((t) => t.hours_max != null || t.hours_min != null);
+  // One tier's price in words, for tiers that aren't hours-a-month (a build, a care plan).
+  const ofTierPrice = (t) => [t.monthly != null ? money(t.monthly, false) + " a month" : "", t.upfront != null ? money(t.upfront, false) + " up front" : ""].filter(Boolean).join(" \u00b7 ");
+  const ofStatus = (x) => el("span", "ofst" + (x.status === "live" ? " live" : ""), x.status === "live" ? "Live" : "Draft");
+  const ofMinSpend = (o) => { const ms = [...new Set(o.tiers.map((t) => t.min_spend).filter((n) => n != null))], rule = OF.rules.find((r) => r.id === "min-ad-spend" && r.amount != null);
+    return ms.length ? (ms.length === 1 ? money(ms[0], false) : money(Math.min(...ms), false) + " to " + money(Math.max(...ms), false)) + " a day" : (o.upside || {}).kind === "ad_spend" && rule ? money(rule.amount, false) + " " + (rule.unit || "a day") : ""; };
+  // The tiers as a table: tier, hours a month, monthly, setup, our cut. `tap` makes each row a button.
+  function ofTable(o, tap) {
+    const w = el("div", "oftb"), u = o.upside || {}, hd = el("div", "oftr hh");
+    for (const h of ["", "Hours", "Monthly", "Setup", "Cut"]) hd.append(el("span", h && h !== "Hours" ? "r" : "", h)); w.append(hd);
+    for (const t of o.tiers) { const r = el(tap ? "button" : "div", "oftr"); if (tap) { r.type = "button"; r.onclick = () => tap(t); }
+      r.append(el("span", "nm", t.name || "Unnamed"), el("span", "", ofHours(t)), el("span", "r", t.monthly == null ? "\u2013" : money(t.monthly, false)), el("span", "r", t.upfront == null ? "\u2013" : money(t.upfront, false)), el("span", "r", u.kind && u.kind !== "none" ? ofPct(t.commission_rate || u.rate) : "")); w.append(r); }
     return w;
   }
-  const ofChips = (o, all) => { const w = el("div", "ofchips"); for (const a of OF.archetypes) { const lv = ofLevel(o, a); if (lv === "no" || (lv === "sometimes" && !all)) continue; w.append(el("span", "ofchip" + (lv === "core" ? " core" : lv === "sometimes" ? " dim" : ""), a.name)); } return w; };
-  const ofStatus = (x) => el("span", "ofst" + (x.status === "live" ? " live" : ""), x.status === "live" ? "Live" : "Draft");
-  // The small pieces every editor is made of. Each writes straight into the catalog and saves a moment later.
-  const ofIn = (val, ph, on, cls) => { const i = el("input", cls || ""); i.value = val ?? ""; i.placeholder = ph; i.autocomplete = "off"; i.setAttribute("aria-label", ph); i.oninput = () => { on(i.value); ofLater(); }; return i; };
-  const ofNum = (val, ph, on) => { const i = el("input"); i.inputMode = "decimal"; i.value = val == null ? "" : String(val); i.placeholder = ph; i.autocomplete = "off"; i.setAttribute("aria-label", ph); i.oninput = () => { on(ofNumOf(i.value)); ofLater(); }; return i; };
-  const ofTa = (val, ph, on) => { const t = el("textarea"); t.rows = 1; t.value = val || ""; t.placeholder = ph; t.setAttribute("aria-label", ph); const fit = () => { t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; }; t.oninput = () => { on(t.value); fit(); ofLater(); }; requestAnimationFrame(fit); return t; };
-  const ofSeg = (opts, cur, on, after) => { const s = el("div", "seg"); for (const [v, l] of opts) { const b = el("button", v === cur ? "on" : "", l); b.type = "button"; b.onclick = () => { s.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b)); on(v); ofLater(); buzz(4); if (after) after(); }; s.append(b); } return s; };
-  const ofCard = (title) => { const c = el("div", "ofcard"); if (title) c.append(el("span", "mono ofl", title)); return c; };
-  const ofX = (what, run) => { const b = el("button", "ofx", "\u00d7"); b.type = "button"; b.setAttribute("aria-label", "Remove " + what); b.onclick = () => ofSure(what, run, true); return b; };
-  const ofAdd = (label, run) => { const b = el("button", "sadd", label); b.type = "button"; b.onclick = () => { run(); ofLater(); ofDraw(); }; return b; };
-  const ofGo = (at) => { OF_AT = at; ofDraw(); scrollTo(0, 0); };
-  // Nothing here is deleted on one tap (Zach, Dec 27, after losing a rule by accident): every delete asks first, naming
-  // what goes. `stay` keeps him on the screen he is on (a tier or a case inside an offer); otherwise he lands on the list.
-  const ofSure = (name, run, stay) => hSheet((c) => { const m = el("div", "msheet"), y = el("button", "warn", "Delete " + (name || "this")), n = el("button", "", "Keep it"); y.type = n.type = "button"; y.onclick = () => { hSheetClose(); run(); ofLater(); if (!stay) OF_AT = null; ofDraw(); }; n.onclick = hSheetClose; m.append(n, y); c.append(m); });
+  // The pieces a page is made of: a titled card, a row in it (what, its value, a quiet line under), a row that adds.
+  const ofSec = (title) => { const c = el("div", "spday ofsec"); if (title) { const h = el("div", "h"); h.append(el("span", "", title), el("span", "", "")); c.append(h); } return c; };
+  const ofRow = (n, v, s, tap, long) => { const r = el(tap ? "button" : "div", "spit ofr"); if (tap) { r.type = "button"; r.onclick = tap; } r.append(el("span", "n", n), el("span", "v", v || "")); if (s) r.append(el("span", "s" + (long ? " oflong" : ""), s)); return r; };
+  const ofAddRow = (label, run) => { const r = el("button", "spit ofr ofadd"); r.type = "button"; r.append(el("span", "n", label), el("span", "v", "+")); r.onclick = run; return r; };
+  // Nothing here is deleted on one tap (he lost a rule by accident): every delete asks first, naming what goes.
+  const ofSure = (name, run, stay) => hSheet((c) => { const m = el("div", "msheet"), y = el("button", "warn", "Delete " + (name || "this")), n = el("button", "", "Keep it"); y.type = n.type = "button"; y.onclick = () => { hSheetClose(); run(); ofLater(); if (!stay) OF_STACK.pop(); ofDraw(); }; n.onclick = () => { hSheetClose(); ofDraw(); }; m.append(n, y); c.append(m); });
   const ofMove = (list, x, by, same) => { const sib = list.filter(same), i = sib.indexOf(x), y = sib[i + by]; if (!y) return; const a = list.indexOf(x), b = list.indexOf(y); list[a] = y; list[b] = x; ofLater(); ofDraw(); };
-  function ofNew(parent) { const o = { id: ofId("o"), parent: parent || null, name: "", status: "draft", summary: "", tiers: [], upside: { kind: "none", rate: null, optional: false, note: "" }, included: "", excluded: "", goals: "", fit: {}, sam: [], notes: "" }; OF.offers.push(o); ofGo({ kind: "offer", id: o.id }); setTimeout(() => { const i = document.querySelector("#of .ofname"); if (i) i.focus(); }, 60); }
-  function ofNewArch() { const a = { id: ofId("a"), name: "", summary: "", examples: "", signals: "", needs: "", notes: "" }; OF.archetypes.push(a); ofGo({ kind: "arch", id: a.id }); setTimeout(() => { const i = document.querySelector("#of .ofname"); if (i) i.focus(); }, 60); }
-  // A rate or rule is small enough to edit in a sheet over the list.
-  function ofRule(r) {
-    hSheet((c) => {
-      c.append(el("span", "mono hcl", "Rate or rule"));
-      const f = el("div", "hform ofrf"), two = el("div", "two"), done = el("button", "pill hot", "Done"), del = el("button", "pill", "Delete"), row = el("div", "hbtns"); done.type = del.type = "button";
-      two.append(ofNum(r.amount, "$", (v) => { r.amount = v; }), ofIn(r.unit, "a day, an hour\u2026", (v) => { r.unit = v; }));
-      done.onclick = () => { hSheetClose(); ofDraw(); }; del.onclick = () => ofSure(r.label || "this rate or rule", () => { OF.rules.splice(OF.rules.indexOf(r), 1); }, true);
-      row.append(del, done); f.append(ofIn(r.label, "What it is", (v) => { r.label = v; }), two, ofIn(r.note, "A note", (v) => { r.note = v; }), ofSeg(OF_ST, r.status, (v) => { r.status = v; }), row); c.append(f);
+  // THE ONE EDITOR: a small sheet for the thing he tapped. fields: { l label, t text|num|pct|area|pick, get, set, ph,
+  // opts (for pick), close (a pick that finishes the sheet) }. Everything saves as he types; Done just closes.
+  function ofEdit(title, fields, o) {
+    o = o || {};
+    const card = hSheet((c) => {
+      c.append(el("span", "mono hcl", title)); const f = el("div", "ofed");
+      for (const fd of fields) {
+        const w = el(fd.t === "pick" ? "div" : "label", "ofld" + (fd.half ? " half" : "")); if (fd.l) w.append(el("span", "", fd.l));
+        if (fd.t === "pick") { const m = el("div", "ofpick"); for (const [v, l] of fd.opts) { const b = el("button", v === fd.get() ? "on" : "", l); b.type = "button";
+            b.onclick = () => { fd.set(v); ofLater(); buzz(4); m.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b)); if (fd.close) { hSheetClose(); ofDraw(); } }; m.append(b); } w.append(m); f.append(w); continue; }
+        const i = el(fd.t === "area" ? "textarea" : "input"), cur = fd.get(); i.autocomplete = "off"; if (fd.ph) i.placeholder = fd.ph;
+        if (fd.t === "num" || fd.t === "pct") { i.inputMode = "decimal"; i.value = cur == null ? "" : String(fd.t === "pct" ? Math.round(cur * 10000) / 100 : cur); i.oninput = () => { const n = ofNumOf(i.value); fd.set(n == null ? null : fd.t === "pct" ? (n > 100 ? null : n / 100) : n); ofLater(); }; }
+        else { const fit = () => { if (fd.t !== "area") return; i.style.height = "auto"; i.style.height = Math.min(i.scrollHeight, Math.round(innerHeight * .42)) + "px"; }; i.value = cur || ""; if (fd.t === "area") { i.rows = 3; requestAnimationFrame(fit); } i.oninput = () => { fd.set(i.value); ofLater(); fit(); }; }
+        w.append(i); f.append(w);
+      }
+      const row = el("div", "hbtns"), done = el("button", "pill hot", "Done"); done.type = "button"; done.onclick = () => { hSheetClose(); ofDraw(); };
+      if (o.del) { const d = el("button", "pill", "Delete"); d.type = "button"; d.onclick = () => ofSure(o.delName, o.del, o.stay !== false); row.append(d); }
+      row.append(done); f.append(row); c.append(f);
     });
+    card.parentElement.addEventListener("click", (e) => { if (e.target === card.parentElement) setTimeout(ofDraw, 0); }); // tapped away: show what he changed
   }
-  // Put a client on a tier: every tier of every offer that has tiers, the one it is on marked. "Go by what they pay"
-  // takes his choice away again.
+  const ofText = (title, label, get, set, area, ph) => ofEdit(title, [{ l: label, t: area ? "area" : "text", get, set, ph }]);
+  function ofNew(parent) { const o = { id: ofId("o"), parent: parent || null, name: "", status: "draft", summary: "", tiers: [], upside: { kind: "none", rate: null, optional: false, note: "" }, included: "", excluded: "", goals: "", fit: {}, sam: [], notes: "" }; OF.offers.push(o); ofLater(); ofGo({ kind: "offer", id: o.id }); ofName(o, parent ? "New item" : "New offer"); }
+  function ofNewArch() { const a = { id: ofId("a"), name: "", summary: "", examples: "", signals: "", needs: "", notes: "" }; OF.archetypes.push(a); ofLater(); ofGo({ kind: "arch", id: a.id }); ofEdit("New kind of client", [{ l: "Name", t: "text", get: () => a.name, set: (v) => { a.name = v; } }, { l: "What they sell", t: "area", get: () => a.summary, set: (v) => { a.summary = v; } }]); }
+  const ofName = (o, title) => ofEdit(title || "Offer", [{ l: "Name", t: "text", get: () => o.name, set: (v) => { o.name = v; } }, { l: "What it is, in a sentence", t: "area", get: () => o.summary, set: (v) => { o.summary = v; } }]);
+  const ofRule = (r) => ofEdit("Rate or rule", [{ l: "What it is", t: "text", get: () => r.label, set: (v) => { r.label = v; } }, { l: "Amount", half: true, t: "num", get: () => r.amount, set: (v) => { r.amount = v; }, ph: "$" }, { l: "Per", half: true, t: "text", get: () => r.unit, set: (v) => { r.unit = v; }, ph: "a day, an hour\u2026" },
+    { l: "Note", t: "area", get: () => r.note, set: (v) => { r.note = v; } }, { t: "pick", opts: OF_ST, get: () => r.status, set: (v) => { r.status = v; } }], { del: () => { OF.rules.splice(OF.rules.indexOf(r), 1); }, delName: r.label || "this rate or rule" });
+  const ofTierEdit = (o, t) => ofEdit(t.name || "Tier", [{ l: "Name", t: "text", get: () => t.name, set: (v) => { t.name = v; } },
+    { l: "Monthly", half: true, t: "num", get: () => t.monthly, set: (v) => { t.monthly = v; }, ph: "$" }, { l: "Setup", half: true, t: "num", get: () => t.upfront, set: (v) => { t.upfront = v; }, ph: "$" },
+    { l: "Hours from", half: true, t: "num", get: () => t.hours_min, set: (v) => { t.hours_min = v; }, ph: "0" }, { l: "Hours cap", half: true, t: "num", get: () => t.hours_max, set: (v) => { t.hours_max = v; }, ph: "None" },
+    { l: "Min spend a day", half: true, t: "num", get: () => t.min_spend, set: (v) => { t.min_spend = v; }, ph: "The rule" }, { l: "Our cut, %", half: true, t: "pct", get: () => t.commission_rate, set: (v) => { t.commission_rate = v; }, ph: "The offer\u2019s" }], { del: () => { o.tiers.splice(o.tiers.indexOf(t), 1); }, delName: t.name ? "the " + t.name + " tier" : "this tier" });
+  const ofTierNew = (o) => { const t = { id: ofId("t"), name: "", note: "", upfront: null, upfront_note: "", monthly: null, monthly_note: "", hours_min: null, hours_max: null, min_spend: null, commission_rate: null }; o.tiers.push(t); ofLater(); ofDraw(); ofTierEdit(o, t); };
+  const ofCutEdit = (o) => { const u = o.upside = o.upside || { kind: "none", rate: null, optional: false, note: "" }; ofEdit("Our cut", [{ t: "pick", opts: OF_UP, get: () => u.kind, set: (v) => { u.kind = v; } }, { l: "Rate, %", t: "pct", get: () => u.rate, set: (v) => { u.rate = v; } },
+    { t: "pick", opts: [["always", "Always"], ["optional", "Optional"]], get: () => (u.optional ? "optional" : "always"), set: (v) => { u.optional = v === "optional"; } }, { l: "Of what, and when", t: "area", get: () => u.note, set: (v) => { u.note = v; } }]); };
+  // When to sell an offer to a kind of client: pick one of the four, and a few words on why.
+  const ofFitEdit = (o, a, title) => { const cur = () => (o.fit = o.fit || {})[a.id] || { level: "no", note: "" }, put = (k, v) => { o.fit[a.id] = { ...cur(), [k]: v }; };
+    ofEdit(title, [{ t: "pick", opts: OF_LV.map(([v, l]) => [v, v === "no" ? "Already handled" : l]), get: () => cur().level, set: (v) => put("level", v) }, { l: "Why, in a few words", t: "text", get: () => cur().note, set: (v) => put("note", v) }]); };
+  const ofSamEdit = (o, s) => ofEdit("Sam's pay", [{ l: "When", t: "text", get: () => s.case, set: (v) => { s.case = v; } }, { l: "Sam's share, %", t: "num", get: () => s.pct, set: (v) => { s.pct = v == null ? null : Math.min(100, v); } }, { l: "Note", t: "area", get: () => s.note, set: (v) => { s.note = v; } }],
+    { del: () => { o.sam.splice(o.sam.indexOf(s), 1); }, delName: s.case ? "\u201c" + s.case + "\u201d" : "this case" });
+  // Put a client on a tier: every tier of every offer that has tiers, the one it is on marked.
   function ofAssign(r) {
     const set = async (offer_id, tier_id) => {
       if (demo) { const o = OF.offers.find((x) => x.id === offer_id), t = o && o.tiers.find((x) => x.id === tier_id); Object.assign(r, t ? { offer_id, tier_id, offer: o.name, tier: t.name, set: true, cap: t.hours_max ?? null, floor: t.hours_min || null, over: t.hours_max != null && r.hours > t.hours_max } : { set: false }); return ofDraw(); }
       try { const res = await withLoader(fetch(API + "?offers=1&assign=1&k=" + encodeURIComponent(key), { method: "POST", body: JSON.stringify({ client: r.client, offer_id, tier_id }) })); const j = await res.json(); if (!res.ok) throw new Error(j.error); OF.clients = j.clients; ofDraw(); }
       catch (e) { toast((e && e.message) || "That didn't save."); }
     };
-    hSheet((c) => { c.append(el("span", "mono hcl", r.client)); const m = el("div", "msheet");
+    hSheet((c) => { c.append(el("span", "mono hcl", r.client + "\u2019s tier")); const m = el("div", "msheet");
       for (const o of OF.offers.filter((x) => !x.parent && x.tiers.length)) for (const t of o.tiers) { const b = el("button", r.set && r.offer_id === o.id && r.tier_id === t.id ? "on" : "", (o.name || "Offer") + " \u00b7 " + (t.name || "Unnamed")); b.type = "button"; b.onclick = () => { hSheetClose(); set(o.id, t.id); }; m.append(b); }
       if (r.set) { const b = el("button", "", "Go by what they pay"); b.type = "button"; b.onclick = () => { hSheetClose(); set(null, null); }; m.append(b); }
       c.append(m); });
   }
   function ofDraw() {
-    const box = $("ofmain"); box.innerHTML = "";
+    const box = $("ofmain"), at = ofAt(); box.innerHTML = "";
     const nav = document.querySelector("#of .fnav"); nav.querySelector(".more")?.remove();
-    if (OF_AT && OF_AT.kind === "offer") return ofDrawOffer(box, nav, OF.offers.find((o) => o.id === OF_AT.id));
-    if (OF_AT && OF_AT.kind === "arch") return ofDrawArch(box, nav, OF.archetypes.find((a) => a.id === OF_AT.id));
-    nav.append(moreBtn(() => [{ label: "Add an offer", run: () => ofNew(null) }, { label: "Add a kind of client", run: ofNewArch },
+    if (at && at.kind === "offer") return ofDrawOffer(box, nav, OF.offers.find((o) => o.id === at.id));
+    if (at && at.kind === "arch") return ofDrawArch(box, nav, OF.archetypes.find((a) => a.id === at.id));
+    if (at && at.kind === "kinds") return ofDrawKinds(box, nav);
+    if (at && at.kind === "fit") return ofDrawFit(box);
+    nav.append(moreBtn(() => [{ label: "Kinds of client", run: () => ofGo({ kind: "kinds" }) }, { label: "What to sell each kind", run: () => ofGo({ kind: "fit" }) }, { label: "Add an offer", run: () => ofNew(null) },
       { label: "Add a rate or rule", run: () => { const r = { id: ofId("r"), label: "", amount: null, unit: "", note: "", status: "draft" }; OF.rules.push(r); ofLater(); ofDraw(); ofRule(r); } }]));
     box.append(el("h1", "nfh", "Offers"));
-    const tabs = el("div", "seg"); for (const [v, l] of [["offers", "Offers"], ["clients", "Clients"], ["who", "Kinds"], ["fit", "Fit"]]) { const b = el("button", v === OF_TAB ? "on" : "", l); b.type = "button"; b.onclick = () => { OF_TAB = v; buzz(4); ofDraw(); }; tabs.append(b); }
+    const tabs = el("div", "seg"); for (const [v, l] of [["offers", "Offers"], ["clients", "Clients"]]) { const b = el("button", v === OF_TAB ? "on" : "", l); b.type = "button"; b.onclick = () => { OF_TAB = v; buzz(4); ofDraw(); }; tabs.append(b); }
     box.append(tabs);
-    const tops = OF.offers.filter((o) => !o.parent);
-    if (OF_TAB === "offers") {
-      for (const o of tops) {
-        const c = el("div", "ofc"), t = el("div", "t"); c.setAttribute("role", "button"); c.tabIndex = 0; t.append(el("b", "", o.name || "Unnamed"), ofStatus(o)); c.append(t);
-        const tt = ofTiers(o); if (tt) c.append(tt); else { const p = ofPrice(o); if (p) c.append(el("span", "p", p)); }
-        if (o.summary) c.append(el("span", "s", o.summary));
-        c.append(ofChips(o)); c.onclick = () => ofGo({ kind: "offer", id: o.id });
-        const kids = ofKids(o.id);
-        if (kids.length) { const kl = el("div", "ofkids"); for (const k of kids) { const r = el("button", "ofkid"); r.type = "button"; r.append(el("span", "n", k.name || "Unnamed"), ofStatus(k), ofChips(k)); r.onclick = (e) => { e.stopPropagation(); ofGo({ kind: "offer", id: k.id }); }; kl.append(r); } c.append(kl); }
-        box.append(c);
-      }
-      if (OF.rules.length) { const c = el("div", "spday"), h = el("div", "h"); h.append(el("span", "", "Rates and rules"), el("span", "", "")); c.append(h);
-        for (const r of OF.rules) { const row = el("button", "spit"); row.type = "button"; row.append(el("span", "n", r.label || "Unnamed"), el("span", "v", (r.amount == null ? "" : money(r.amount, false) + " ") + (r.unit || "")), el("span", "s", [r.status === "live" ? "" : "Draft", r.note].filter(Boolean).join(" \u00b7 "))); row.onclick = () => ofRule(r); c.append(row); }
-        box.append(c); }
-      return;
-    }
     if (OF_TAB === "clients") {
-      // CLIENTS: each current client on its tier, this month's hours against the tier's cap. Over the cap, or two months
-      // running in another tier's hours, comes first. Tap the tier to change it.
+      // Each current client on its tier, this month's hours against the tier's cap. Over the cap comes first.
       const cs = OF.clients || [];
       if (!cs.length) box.append(el("p", "nfp", "No current clients."));
       for (const r of cs) {
         const c = el("div", "ofcl"), t = el("div", "t"), tb = el("button", "oftier" + (r.set ? "" : " guess"), r.tier || "No tier"); tb.type = "button";
         tb.setAttribute("aria-label", "Change " + r.client + "'s tier"); tb.onclick = () => ofAssign(r); t.append(el("b", "", r.client), tb); c.append(t);
         const p = el("span", "p"); p.append(r.cap != null ? r.hours + " of " + r.cap + " hours" : r.hours + " hours this month");
-        if (r.over) { const o = el("span", "ov", " \u00b7 over by " + Math.round((r.hours - r.cap) * 10) / 10); p.append(o); }
+        if (r.over) p.append(el("span", "ov", " \u00b7 over by " + Math.round((r.hours - r.cap) * 10) / 10));
         c.append(p);
         if (r.cap != null) { const bar = el("div", "ofbar" + (r.over ? " over" : "")), fill = el("i"); fill.style.width = Math.max(2, Math.min(100, Math.round(r.hours / r.cap * 100))) + "%"; bar.append(fill); c.append(bar); }
-        c.append(el("span", "s", [r.offer, "Last month " + r.last, "before that " + r.prev, r.owner === "sam" ? "Sam's" : "", r.set ? "" : "tier read from what they pay"].filter(Boolean).join(" \u00b7 ")));
         if (r.move) c.append(el("span", "mv", r.move + "."));
+        c.append(el("span", "s", ["Last month " + r.last, "before that " + r.prev, r.owner === "sam" ? "Sam\u2019s" : ""].filter(Boolean).join(" \u00b7 ")));
         box.append(c);
       }
       return;
     }
-    if (OF_TAB === "who") {
-      for (const a of OF.archetypes) {
-        const c = el("div", "ofc"), t = el("div", "t"); c.setAttribute("role", "button"); c.tabIndex = 0; t.append(el("b", "", a.name || "Unnamed")); c.append(t);
-        if (a.summary) c.append(el("span", "p", a.summary)); if (a.examples) c.append(el("span", "s", a.examples));
-        const w = el("div", "ofchips"); for (const lv of ["core", "yes", "sometimes"]) for (const o of OF.offers) if (ofLevel(o, a) === lv) w.append(el("span", "ofchip" + (lv === "core" ? " core" : lv === "sometimes" ? " dim" : ""), o.name || "Unnamed"));
-        c.append(w); c.onclick = () => ofGo({ kind: "arch", id: a.id }); box.append(c);
-      }
-      return;
+    for (const o of OF.offers.filter((x) => !x.parent)) {
+      const c = el("div", "ofc"), t = el("div", "t"); c.setAttribute("role", "button"); c.tabIndex = 0; t.append(el("b", "", o.name || "Unnamed"), ofStatus(o)); c.append(t);
+      if (ofHasHours(o)) { c.append(ofTable(o)); const ms = ofMinSpend(o); if (ms) c.append(el("span", "s", "Minimum ad spend " + ms)); }
+      else { for (const tr of o.tiers) { const r = el("div", "ofln"); r.append(el("span", "", tr.name || "Unnamed"), el("span", "", ofTierPrice(tr) || "\u2013")); c.append(r); } const cut = ofCut(o.upside); if (cut) c.append(el("span", "s", cut)); }
+      const kids = ofKids(o.id); if (kids.length) c.append(el("span", "s", kids.map((k) => k.name || "Unnamed").join(" \u00b7 ")));
+      c.onclick = () => ofGo({ kind: "offer", id: o.id }); box.append(c);
     }
-    // FIT: every offer against every kind of client. Tap a mark to step it: lead with, add next, later, already handled.
+    if (OF.rules.length) { const c = ofSec("Rates and rules"); for (const r of OF.rules) c.append(ofRow(r.label || "Unnamed", (r.amount == null ? "" : money(r.amount, false) + " ") + (r.unit || ""), r.status === "live" ? "" : "Draft", () => ofRule(r))); box.append(c); }
+  }
+  function ofDrawOffer(box, nav, o) {
+    if (!o) { OF_STACK.pop(); return ofDraw(); }
+    const parent = o.parent ? OF.offers.find((x) => x.id === o.parent) : null, same = (x) => (x.parent || null) === (o.parent || null);
+    nav.append(moreBtn(() => [{ label: "Add a tier", run: () => ofTierNew(o) }, { label: "Move up", run: () => ofMove(OF.offers, o, -1, same) }, { label: "Move down", run: () => ofMove(OF.offers, o, 1, same) },
+      { label: "Make a copy", run: () => { const c = structuredClone(o); c.id = ofId("o"); c.name = (o.name || "Unnamed") + " copy"; c.status = "draft"; OF.offers.splice(OF.offers.indexOf(o) + 1, 0, c); ofLater(); OF_STACK.pop(); ofGo({ kind: "offer", id: c.id }); } },
+      { label: "Delete", warn: true, run: () => ofSure(o.name, () => { OF.offers = OF.offers.filter((x) => x !== o && x.parent !== o.id); }) }]));
+    // The top: its name, whether it is live, and the sentence on what it is. Tap the name to change either.
+    const head = el("div", "ofhead"), h = el("button", "ofh"), st = el("button", "ofstb"); h.type = st.type = "button";
+    if (parent) head.append(el("span", "mono ofl", parent.name));
+    h.append(el("h1", "nfh", o.name || "Unnamed")); if (o.summary) h.append(el("span", "s", o.summary)); h.onclick = () => ofName(o);
+    st.append(ofStatus(o)); st.setAttribute("aria-label", "Draft or live"); st.onclick = () => ofEdit(o.name || "Offer", [{ l: "Only Live offers can be quoted", t: "pick", opts: OF_ST, get: () => o.status, set: (v) => { o.status = v; }, close: true }]);
+    head.append(h, st); box.append(head);
+    // The rate card.
+    const u = o.upside || {};
+    if (o.tiers.length || !parent) {
+      const pc = ofSec("");
+      if (ofHasHours(o)) pc.append(ofTable(o, (t) => ofTierEdit(o, t)));
+      else for (const t of o.tiers) pc.append(ofRow(t.name || "Unnamed", ofTierPrice(t) || "\u2013", [ofHours(t) ? ofHours(t) + " hours" : "", t.note].filter(Boolean).join(" \u00b7 "), () => ofTierEdit(o, t)));
+      if (!o.tiers.length) pc.append(ofAddRow("Add a tier", () => ofTierNew(o)));
+      pc.append(ofRow("Our cut", ofCut(u) || "None", u.kind !== "none" ? u.note : "", () => ofCutEdit(o), true));
+      const rule = OF.rules.find((r) => r.id === "min-ad-spend"), ms = ofMinSpend(o); if (ms) pc.append(ofRow("Minimum ad spend", ms, "", rule && !o.tiers.some((t) => t.min_spend != null) ? () => ofRule(rule) : null));
+      box.append(pc);
+    } else { const pc = ofSec(""); pc.append(ofRow("Priced by " + (parent.name || "its offer"), "", "", null), ofAddRow("Give it its own prices", () => ofTierNew(o))); box.append(pc); }
+    // What each fee covers. When every tier says the same thing it is shown, and changed, once.
+    const cov = ofSec("What it covers");
+    for (const [k, amt, label] of [["monthly_note", "monthly", "The monthly"], ["upfront_note", "upfront", "The setup"]]) {
+      const ts = o.tiers.filter((t) => t[amt] != null || t[k]); if (!ts.length) continue;
+      if (new Set(ts.map((t) => t[k] || "")).size === 1) cov.append(ofRow(label, "", ts[0][k] || "Tap to say what it covers", () => ofText(label, "What it covers", () => ts[0][k], (v) => { for (const t of ts) t[k] = v; }, true), true));
+      else for (const t of ts) cov.append(ofRow(label + ", " + (t.name || "Unnamed"), "", t[k] || "Tap to say what it covers", () => ofText(label + ", " + (t.name || "tier"), "What it covers", () => t[k], (v) => { t[k] = v; }, true), true));
+    }
+    cov.append(ofRow("Included", "", o.included || "Tap to add", () => ofText("Included", "One thing per line", () => o.included, (v) => { o.included = v; }, true), true),
+      ofRow("Not included", "", o.excluded || "Tap to add", () => ofText("Not included", "One thing per line", () => o.excluded, (v) => { o.excluded = v; }, true), true));
+    box.append(cov);
+    if (!parent) { const kc = ofSec("On its menu"); for (const k of ofKids(o.id)) kc.append(ofRow(k.name || "Unnamed", k.status === "live" ? "Live" : "Draft", k.summary, () => ofGo({ kind: "offer", id: k.id }))); kc.append(ofAddRow("Add an item", () => ofNew(o.id))); if (ofKids(o.id).length || !o.tiers.length || !ofHasHours(o)) box.append(kc); }
+    if (OF.archetypes.length) { const fc = ofSec("When to sell it"); for (const a of OF.archetypes) { const cur = (o.fit || {})[a.id] || { level: "no", note: "" }; fc.append(ofRow(a.name || "Unnamed", cur.level === "no" ? "Already handled" : ofLvName(cur.level), cur.note, () => ofFitEdit(o, a, (o.name || "This") + " for " + (a.name || "this kind")))); } box.append(fc); }
+    const sm = ofSec("Sam\u2019s pay"); for (const s of o.sam = o.sam || []) sm.append(ofRow(s.case || "Unnamed", s.pct == null ? "" : s.pct + "%", s.note, () => ofSamEdit(o, s)));
+    sm.append(ofAddRow("Add a case", () => { const s = { id: ofId("s"), case: "", pct: null, note: "" }; o.sam.push(s); ofLater(); ofDraw(); ofSamEdit(o, s); })); box.append(sm);
+    const mc = ofSec("");
+    if (!parent) mc.append(ofRow("Campaign goals", "", (o.goals || "").split("\n").map((x) => x.trim()).filter(Boolean).join(" \u00b7 ") || "Tap to add", () => ofText("Campaign goals", "One goal per line", () => o.goals, (v) => { o.goals = v; }, true), true));
+    mc.append(ofRow("Notes", "", o.notes || "Tap to add", () => ofText("Notes", "Notes", () => o.notes, (v) => { o.notes = v; }, true), true)); box.append(mc);
+  }
+  function ofDrawKinds(box, nav) {
+    nav.append(moreBtn(() => [{ label: "Add a kind of client", run: ofNewArch }]));
+    box.append(el("h1", "nfh", "Kinds of client"));
+    for (const a of OF.archetypes) { const c = el("div", "ofc"), t = el("div", "t"); c.setAttribute("role", "button"); c.tabIndex = 0; t.append(el("b", "", a.name || "Unnamed")); c.append(t);
+      if (a.summary) c.append(el("span", "p", a.summary)); if (a.examples) c.append(el("span", "s", a.examples));
+      const lead = OF.offers.filter((o) => ofLevel(o, a) === "core").map((o) => o.name || "Unnamed"); if (lead.length) c.append(el("span", "s", "Lead with " + lead.join(", ")));
+      c.onclick = () => ofGo({ kind: "arch", id: a.id }); box.append(c); }
+  }
+  function ofDrawArch(box, nav, a) {
+    if (!a) { OF_STACK.pop(); return ofDraw(); }
+    nav.append(moreBtn(() => [{ label: "Move up", run: () => ofMove(OF.archetypes, a, -1, () => true) }, { label: "Move down", run: () => ofMove(OF.archetypes, a, 1, () => true) },
+      { label: "Delete", warn: true, run: () => ofSure(a.name, () => { OF.archetypes = OF.archetypes.filter((x) => x !== a); for (const o of OF.offers) if (o.fit) delete o.fit[a.id]; }) }]));
+    const head = el("div", "ofhead"), h = el("button", "ofh"); h.type = "button"; head.append(el("span", "mono ofl", "Kind of client"));
+    h.append(el("h1", "nfh", a.name || "Unnamed")); if (a.summary) h.append(el("span", "s", a.summary));
+    h.onclick = () => ofEdit("Kind of client", [{ l: "Name", t: "text", get: () => a.name, set: (v) => { a.name = v; } }, { l: "What they sell", t: "area", get: () => a.summary, set: (v) => { a.summary = v; } }]); head.append(h); box.append(head);
+    const c = ofSec(""); for (const [k, title] of [["examples", "Examples"], ["signals", "How to tell"], ["needs", "What usually hurts"], ["notes", "Notes"]]) c.append(ofRow(title, "", a[k] || "Tap to add", () => ofText(title, title, () => a[k], (v) => { a[k] = v; }, true), true)); box.append(c);
+    const fc = ofSec("What to sell them"); for (const o of OF.offers) { const cur = (o.fit || {})[a.id] || { level: "no", note: "" }; fc.append(ofRow((o.parent ? "\u2013 " : "") + (o.name || "Unnamed"), cur.level === "no" ? "Already handled" : ofLvName(cur.level), cur.note, () => ofFitEdit(o, a, (o.name || "This") + " for " + (a.name || "this kind")))); } box.append(fc);
+  }
+  // Every offer against every kind of client. Tap a mark to step it: lead with, add next, later, already handled.
+  function ofDrawFit(box) {
+    box.append(el("h1", "nfh", "What to sell each kind"));
     const g = el("div", "ofgrid"), cols = "minmax(0, 1fr) repeat(" + OF.archetypes.length + ", 56px)", hd = el("div", "ofgr ofgh"); hd.style.gridTemplateColumns = cols;
     hd.append(el("span", "n", "\u00a0")); for (const a of OF.archetypes) hd.append(el("span", "c", a.name)); g.append(hd);
     const line = (o, kid) => { const r = el("div", "ofgr " + (kid ? "kid" : "top")); r.style.gridTemplateColumns = cols; r.append(el("span", "n", o.name || "Unnamed"));
@@ -4770,65 +4848,11 @@
         b.onclick = () => { const now = ofLevel(o, a), next = OF_LV[(OF_LV.findIndex((x) => x[0] === now) + 1) % OF_LV.length][0]; o.fit = o.fit || {}; o.fit[a.id] = { level: next, note: (o.fit[a.id] && o.fit[a.id].note) || "" }; b.className = "ofm " + next; b.setAttribute("aria-label", (o.name || "Offer") + " for " + a.name + ": " + ofLvName(next)); buzz(4); ofLater(); };
         r.append(b); }
       g.append(r); };
-    for (const o of tops) { line(o, false); for (const k of ofKids(o.id)) line(k, true); }
+    for (const o of OF.offers.filter((x) => !x.parent)) { line(o, false); for (const k of ofKids(o.id)) line(k, true); }
     box.append(g);
     const leg = el("div", "ofleg"); for (const [v, l] of OF_LV) { const s = el("span"); s.append(el("i", v), v === "no" ? "Already handled" : l); leg.append(s); } box.append(leg);
   }
-  function ofDrawOffer(box, nav, o) {
-    if (!o) { OF_AT = null; return ofDraw(); }
-    const parent = o.parent ? OF.offers.find((x) => x.id === o.parent) : null, same = (x) => (x.parent || null) === (o.parent || null);
-    nav.append(moreBtn(() => [{ label: "Move up", run: () => ofMove(OF.offers, o, -1, same) }, { label: "Move down", run: () => ofMove(OF.offers, o, 1, same) },
-      { label: "Make a copy", run: () => { const c = structuredClone(o); c.id = ofId("o"); c.name = (o.name || "Unnamed") + " copy"; c.status = "draft"; OF.offers.splice(OF.offers.indexOf(o) + 1, 0, c); ofLater(); ofGo({ kind: "offer", id: c.id }); } },
-      { label: "Delete", warn: true, run: () => ofSure(o.name, () => { OF.offers = OF.offers.filter((x) => x !== o && x.parent !== o.id); }) }]));
-    const head = el("div", "ofhead"); if (parent) head.append(el("span", "mono ofl", parent.name));
-    head.append(ofIn(o.name, "Name", (v) => { o.name = v; }, "ofname"), ofSeg(OF_ST, o.status, (v) => { o.status = v; }), ofTa(o.summary, "What it is, in a sentence", (v) => { o.summary = v; })); box.append(head);
-    const pr = ofCard("Pricing");
-    if (parent && !o.tiers.length) pr.append(el("p", "", "Priced by " + (parent.name || "its offer") + "."));
-    for (const t of o.tiers) {
-      const b = el("div", "oft"), hd = el("div", "ofhd"), up = el("div", "ofrow"), mo = el("div", "ofrow");
-      hd.append(ofIn(t.name, "Tier name", (v) => { t.name = v; }), ofX(t.name ? "the " + t.name + " tier" : "this tier", () => { o.tiers.splice(o.tiers.indexOf(t), 1); }));
-      up.append(el("span", "", "Up front"), ofNum(t.upfront, "$", (v) => { t.upfront = v; }));
-      mo.append(el("span", "", "Monthly"), ofNum(t.monthly, "$", (v) => { t.monthly = v; }));
-      const hr = el("div", "ofrow"), sp = el("div", "ofrow");
-      hr.append(el("span", "", "Hours"), ofNum(t.hours_min, "From", (v) => { t.hours_min = v; }), ofNum(t.hours_max, "Up to (the cap), a month", (v) => { t.hours_max = v; }));
-      sp.append(el("span", "", "Spend"), ofNum(t.min_spend, "$ a day", (v) => { t.min_spend = v; }), ofNum(t.commission_rate == null ? null : Math.round(t.commission_rate * 10000) / 100, "Cut %", (v) => { t.commission_rate = v == null || v > 100 ? null : v / 100; }));
-      b.append(hd, hr, mo, ofTa(t.monthly_note, "What the monthly covers", (v) => { t.monthly_note = v; }), up, ofTa(t.upfront_note, "What the up-front fee covers", (v) => { t.upfront_note = v; }), sp, ofIn(t.note, "What this tier is", (v) => { t.note = v; })); pr.append(b);
-    }
-    pr.append(ofAdd(parent && !o.tiers.length ? "+ Give it its own prices" : "+ Add a tier", () => { o.tiers.push({ id: ofId("t"), name: "", note: "", upfront: null, upfront_note: "", monthly: null, monthly_note: "", hours_min: null, hours_max: null, min_spend: null, commission_rate: null }); })); box.append(pr);
-    if (!parent || o.tiers.length) {
-      const u = o.upside = o.upside || { kind: "none", rate: null, optional: false, note: "" }, uc = ofCard("Upside"), sel = el("select"); sel.setAttribute("aria-label", "Upside");
-      for (const [v, l] of OF_UP) sel.append(new Option(l, v)); sel.value = u.kind; sel.onchange = () => { u.kind = sel.value; ofLater(); ofDraw(); }; uc.append(sel);
-      if (u.kind !== "none") { const r = el("div", "ofrow"); r.append(el("span", "", "Rate"), ofNum(u.rate == null ? null : Math.round(u.rate * 10000) / 100, "%", (v) => { u.rate = v == null || v > 100 ? null : v / 100; }), ofIn(u.note, "Of what, and when", (v) => { u.note = v; }));
-        uc.append(r, ofSeg([["always", "Always"], ["optional", "Optional"]], u.optional ? "optional" : "always", (v) => { u.optional = v === "optional"; })); }
-      box.append(uc);
-    }
-    if (OF.archetypes.length) { const fc = ofCard("When it comes in");
-      for (const a of OF.archetypes) { const cur = (o.fit = o.fit || {})[a.id] || { level: "no", note: "" }, r = el("div", "offit"); const set = (k, v) => { o.fit[a.id] = { level: cur.level, note: cur.note, [k]: v }; cur[k] = v; };
-        r.append(el("b", "", a.name || "Unnamed"), ofSeg(OF_LV, cur.level, (v) => set("level", v)), ofIn(cur.note, "Why, in a few words", (v) => set("note", v))); fc.append(r); }
-      box.append(fc); }
-    if (!parent) { const kc = ofCard("On its menu"), kids = ofKids(o.id);
-      for (const k of kids) { const r = el("button", "ofkid"); r.type = "button"; r.append(el("span", "n", k.name || "Unnamed"), ofStatus(k), ofChips(k)); r.onclick = () => ofGo({ kind: "offer", id: k.id }); kc.append(r); }
-      const add = el("button", "sadd", "+ Add an item"); add.type = "button"; add.onclick = () => ofNew(o.id); kc.append(add); box.append(kc); }
-    if (!parent) { const gc = ofCard("Campaign goals"); gc.append(ofTa(o.goals, "One goal per line: purchases, leads, bookings\u2026", (v) => { o.goals = v; })); box.append(gc); }
-    const sc = ofCard("Included"); sc.append(ofTa(o.included, "One thing per line", (v) => { o.included = v; }), el("span", "mono ofl", "Not included"), ofTa(o.excluded, "One thing per line", (v) => { o.excluded = v; })); box.append(sc);
-    const sm = ofCard("Sam's pay");
-    for (const s of o.sam = o.sam || []) { const r = el("div", "ofsam"), n = ofIn(s.note, "Note", (v) => { s.note = v; }, "nt");
-      r.append(ofIn(s.case, "When", (v) => { s.case = v; }), ofNum(s.pct, "%", (v) => { s.pct = v == null ? null : Math.min(100, v); }), ofX(s.case ? "\u201c" + s.case + "\u201d" : "this case", () => { o.sam.splice(o.sam.indexOf(s), 1); }), n); sm.append(r); }
-    sm.append(ofAdd("+ Add a case", () => { o.sam.push({ id: ofId("s"), case: "", pct: null, note: "" }); })); box.append(sm);
-    const nc = ofCard("Notes"); nc.append(ofTa(o.notes, "Anything else", (v) => { o.notes = v; })); box.append(nc);
-  }
-  function ofDrawArch(box, nav, a) {
-    if (!a) { OF_AT = null; return ofDraw(); }
-    nav.append(moreBtn(() => [{ label: "Move up", run: () => ofMove(OF.archetypes, a, -1, () => true) }, { label: "Move down", run: () => ofMove(OF.archetypes, a, 1, () => true) },
-      { label: "Delete", warn: true, run: () => ofSure(a.name, () => { OF.archetypes = OF.archetypes.filter((x) => x !== a); for (const o of OF.offers) if (o.fit) delete o.fit[a.id]; }) }]));
-    const head = el("div", "ofhead"); head.append(el("span", "mono ofl", "Kind of client"), ofIn(a.name, "Name", (v) => { a.name = v; }, "ofname"), ofTa(a.summary, "What they sell and how the money comes in", (v) => { a.summary = v; })); box.append(head);
-    for (const [k, title, ph] of [["examples", "Examples", "Clients like this"], ["signals", "How to tell", "What a prospect like this says or has"], ["needs", "What usually hurts", "What they need most"], ["notes", "Notes", "Anything else"]]) { const c = ofCard(title); c.append(ofTa(a[k], ph, (v) => { a[k] = v; })); box.append(c); }
-    const fc = ofCard("What to sell them, in order");
-    for (const o of OF.offers) { const cur = (o.fit = o.fit || {})[a.id] || { level: "no", note: "" }, r = el("div", "offit"); const set = (k, v) => { o.fit[a.id] = { level: cur.level, note: cur.note, [k]: v }; cur[k] = v; };
-      r.append(el("b", "", o.name || "Unnamed"), ofSeg(OF_LV, cur.level, (v) => set("level", v)), ofIn(cur.note, "Why, in a few words", (v) => set("note", v))); fc.append(r); }
-    box.append(fc);
-  }
-  $("ofback").onclick = () => { if (OF_AT) { OF_AT = null; ofDraw(); return scrollTo(0, 0); } if (ofDirty) ofSave(); history.replaceState(null, "", location.pathname + location.search); home(); };
+  $("ofback").onclick = () => { if (OF_STACK.length) return ofBack(); if (ofDirty) ofSave(); history.replaceState(null, "", location.pathname + location.search); home(); };
   // THE NOTIFICATIONS CENTER (app spec step 5; Zach, Dec 18): for each person and room, whether it reaches his phone
   // any time, only in work hours, or not at all (it's still in the app). Kept on the server per person (push.ts).
   const NF_DEMO = { kinds: [["dm:sol", "Sol", "People", "on"], ["dm:teller", "Teller", "People", "on"], ["dm:dex", "Dex", "People", "on"], ["dm:thursday", "Thursday", "People", "on"], ["dm:sam", "Sam", "People", "on"],
