@@ -7904,6 +7904,21 @@
     pulseOn = false;
   }
   document.addEventListener("visibilitychange", () => { if (document.hidden) { try { pulseCtl && pulseCtl.abort(); } catch {} } else pulseLoop(); });
+  // STAYING CURRENT (Zach, Dec 27: "I'm not seeing where the time tracking lives"; his phone was still on a copy of the
+  // app from before it was built). A Home Screen app keeps the page it opened with until it is fully closed, so new
+  // work never showed until he did that. Now, each time he comes back to the app (and every 10 minutes while it is
+  // open) it asks the site whether a newer page is up, and if so reloads itself, on the screen he was on. It waits
+  // while he is in the middle of something: typing, a sheet open, a payday, a ranking, a thread.
+  const BORN = Date.parse(document.lastModified) || Date.now(); let verAt = 0, verNew = false;
+  const verBusy = () => { const a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true; if ([...document.querySelectorAll("textarea, input[type=text], input:not([type])")].some((x) => x.value && x.offsetParent)) return true;
+    if (document.querySelector(".hsheet, .msheet, .mhold.on, .apstamp")) return true; const on = (document.querySelector(".screen.on") || {}).id; return /^(payday|paysettings|intro|rank|result|signin|load|map)$/.test(on || "") || !!TH; };
+  async function verCheck() {
+    if (demo || location.protocol === "file:" || document.hidden || Date.now() - verAt < 60000) return; verAt = Date.now();
+    try { const r = await fetch(location.pathname + "?v=" + Date.now(), { method: "HEAD", cache: "no-store" }), lm = Date.parse(r.headers.get("last-modified") || ""); if (r.ok && lm && lm > BORN + 5000) verNew = true; } catch {}
+    if (verNew && !verBusy()) location.reload();
+  }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) { verAt = Math.min(verAt, Date.now() - 60000); verCheck(); } });
+  setInterval(verCheck, 10 * 60e3); setTimeout(verCheck, 8000);
   setTimeout(pulseLoop, 3000);
   setTimeout(unPoll, 2500); // first check shortly after the app opens
   async function boot() {
