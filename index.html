@@ -630,6 +630,8 @@
   .chbar button:disabled { opacity: .3; } .chbar button:active:not(:disabled) { transform: scale(.93); }
   /* CLIENTS (Zach, Dec 8): a list, then one page per client in the same dashboard style as Projections. */
   .cllist { display: grid; gap: 10px; }
+  .clarch { margin-top: 26px; } .clarch > summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; -webkit-tap-highlight-color: transparent; } .clarch > summary::-webkit-details-marker { display: none; }
+  .clarch > summary b { font-weight: 500; font-size: 18px; } .clarch > summary b::after { content: " \25BE"; opacity: .4; font-size: 12px; } .clarch[open] > summary b::after { content: " \25B4"; } .clarch .cllist { margin-top: 4px; }
   .clrow { background: var(--white); border-radius: 22px; padding: 16px 18px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 14px; align-items: center; text-align: left; width: 100%; animation: rise .5s cubic-bezier(.2,.85,.2,1) both; transition: transform .2s; }
   .clrow:active { transform: scale(.985); }
   .clrow .clnm { font-size: 19px; font-weight: 500; letter-spacing: -.02em; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -692,7 +694,8 @@
   .tkt { display: grid; min-width: 0; } .tkn { font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .tkt small { font-size: 11.5px; opacity: .55; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .tkgo { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: rgba(var(--ink-rgb),.07); } .tkgo svg { width: 20px; height: 20px; fill: currentColor; } .tkrow.on .tkgo { background: var(--orange); color: #fff; } .tkrow.on .tkn { font-weight: 600; } .tkrow:active .tkgo { transform: scale(.92); } .tkent b { font-weight: 500; font-variant-numeric: tabular-nums; }
   .tkmo { border-top: 1px solid rgba(var(--ink-rgb),.08); } .tkmo summary { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 14px 0; cursor: pointer; -webkit-tap-highlight-color: transparent; } .tkmo summary::-webkit-details-marker { display: none; }
-  .tkmt { display: grid; } .tkmt span { font-size: 16px; } .tkmt span::after { content: " ▾"; opacity: .4; font-size: 12px; } .tkmo[open] .tkmt span::after { content: " ▴"; } .tkmt small { font-size: 11.5px; opacity: .55; } .tkmo summary b { font-size: 20px; font-weight: 500; font-variant-numeric: tabular-nums; } .tkmo[open] { padding-bottom: 8px; } .tkmo .tkbar { border-top: 0; padding: 6px 0 6px 12px; }
+  .tkyr > .tkmo { margin-left: 14px; }
+  .tkmt { display: grid; } .tkmt span { font-size: 16px; } .tkmt span::after { content: " ▾"; opacity: .4; font-size: 12px; } .tkmo[open] > summary .tkmt span::after { content: " ▴"; } .tkmt small { font-size: 11.5px; opacity: .55; } .tkmo summary b { font-size: 20px; font-weight: 500; font-variant-numeric: tabular-nums; } .tkmo[open] { padding-bottom: 8px; } .tkmo .tkbar { border-top: 0; padding: 6px 0 6px 12px; }
   .tktag { font-style: normal; font-family: var(--mono); font-size: 9px; letter-spacing: .05em; text-transform: uppercase; opacity: .5; margin-left: 8px; } .tkbar.over .tkb i { background: var(--orange); } .tkbar.over .tkbh b, .tkover { color: var(--orange); } .tkover { font-size: 12.5px; }
   .tkbar { padding: 9px 0; border-top: 1px solid rgba(var(--ink-rgb),.08); display: grid; gap: 6px; } .tkbh { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; align-items: baseline; } .tkbh span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .tkbh b { font-weight: 500; } .tkbh small { grid-column: 2; justify-self: end; font-size: 11px; opacity: .5; }
   .tkb { position: relative; height: 8px; border-radius: 8px; background: rgba(var(--ink-rgb),.06); overflow: hidden; } .tkb i, .tkb u { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 8px; } .tkb u { background: rgba(var(--ink-rgb),.14); } .tkb i { background: var(--ink); height: 8px; } .tkdel { margin-top: 6px; color: var(--orange); }
@@ -5587,6 +5590,10 @@
     // Month by month (Zach, Dec 27: "I want those to all fold up under a total monthly number"): each month is one
     // line with its total; open it for every client's hours that month. This month starts open.
     const mc = el("section", "tkcard tkmonths"); mc.append(el("div", "tkh", "By month"));
+    // Earlier years fold up under one line each, so three years of months isn't one long list (Dec 28).
+    const yNow = new Date().toLocaleDateString("en-CA").slice(0, 4), years = new Map(), yearBox = (y) => { if (years.has(y)) return years.get(y);
+      const ms = TK.months.filter((x) => x.month.slice(0, 4) === y), yd = el("details", "tkmo tkyr"), ys = el("summary"), yt = el("span", "tkmt"); yt.append(el("span", "", y), el("small", "", ms.length + (ms.length === 1 ? " month" : " months")));
+      ys.append(yt, el("b", "", tkHrs(ms.reduce((a, x) => a + x.total, 0)))); yd.append(ys); yd.open = TK_OPEN.has(y); yd.ontoggle = (e) => { if (e.target !== yd) return; if (yd.open) TK_OPEN.add(y); else TK_OPEN.delete(y); }; mc.append(yd); years.set(y, yd); return yd; };
     for (const [idx, m] of (TK.months || []).entries()) {
       const d = el("details", "tkmo"), sm = el("summary"), name = new Date(m.month + "-15T12:00:00").toLocaleDateString("en-US", { month: "long", year: m.month.slice(0, 4) === String(new Date().getFullYear()) ? undefined : "numeric" });
       d.open = TK_OPEN.has(m.month) || (idx === 0 && !TK_OPEN.has("-" + m.month)); d.ontoggle = () => { if (d.open) { TK_OPEN.add(m.month); TK_OPEN.delete("-" + m.month); } else { TK_OPEN.delete(m.month); TK_OPEN.add("-" + m.month); } };
@@ -5601,7 +5608,7 @@
         hd.append(nm, el("b", "", tkHrs(r.hours) + (cap != null ? " of " + cap : ""))); row.append(hd, b);
         if (over) row.append(el("small", "tkover", "Over by " + tkHrs(r.hours - cap))); d.append(row); }
       if (!m.rows.length) d.append(el("div", "tdpnone mono", "Nothing tracked yet this month"));
-      mc.append(d);
+      (idx && m.month.slice(0, 4) !== yNow ? yearBox(m.month.slice(0, 4)) : mc).append(d);
     }
     box.append(mc);
     // The latest entries; tap one to fix it.
@@ -7404,12 +7411,14 @@
   // The list: every client, what they're worth a month, how their ads did this week against last, and anything owed
   // or flagged. Tap one for its page: money, ads, what's going on, open tasks, the brief, contacts and links. Sol reads
   // it all live (solari/clients.ts); the page draws its last copy first, like the home screen.
-  const CL_DEMO = { clients: [
+  const CL_DEMO = { archived: [{ client: "Old Client", owner: "zach", left: "2026-11-05", outlook: "Maybe back", hours: 19.2, first: "2025-06-25T15:00:00Z", last: "2026-10-13T15:00:00Z" }, { client: "Older Client", owner: null, left: null, outlook: null, hours: 0, first: null, last: null }], clients: [
     { client: "Client A", owner: "zach", status: "confirmed", retainer: 1500, commission: "5% of ad spend", est: 820, next_renewal: "2026-12-16", billing: "qbo_manual", owed: 0, overdue: false, alerts: 0, spend7: 6120, roas7: 3.4, spend_prev7: 5800, roas_prev7: 3.1, has_ads: true, deal: { set: true, offer_id: "o", tier_id: "t", label: "Standard", cap: 10, hours: 12.5, over: true, like: "Heavy" } },
     { client: "Client B", owner: "zach", status: "confirmed", retainer: 2000, commission: "10% of Meta-attributed revenue", est: 1450, next_renewal: "2026-12-26", billing: "billcom", owed: 1820, overdue: true, alerts: 1, spend7: 4300, roas7: 2.2, spend_prev7: 4100, roas_prev7: 2.8, has_ads: true },
     { client: "Client C", owner: "sam", status: "confirmed", retainer: 1000, commission: null, est: null, next_renewal: "2027-01-01", billing: "transfer", owed: 0, overdue: false, alerts: 0, spend7: 0, roas7: null, spend_prev7: 0, roas_prev7: null, has_ads: false },
     { client: "Client D", owner: "zach", status: "ended", retainer: 0, commission: "8% of ad spend", est: 300, next_renewal: "2026-12-17", billing: "qbo_manual", owed: 0, overdue: false, alerts: 0, spend7: 900, roas7: 1.9, spend_prev7: 1200, roas_prev7: 2.0, has_ads: true }] };
   function clDemoDetail(name) {
+    if (/^Old/.test(name)) return { client: name, owner: "zach", status: "ended", no_contract: true, past: { left: "2026-11-05", reason: "Low on cash", outlook: "Maybe back", retainer: 500, commission: null, renews: "9th" }, time: { hours: 19.2, sessions: 54, first: "2025-06-25T15:00:00Z", last: "2026-10-13T15:00:00Z", months: [{ month: "2026-10", hours: 4 }, { month: "2025-06", hours: 15.2 }] },
+      contract: { retainer: 500 }, payments: { open: [] }, earned: [], ads: { has: false, daily: [] }, log: [], tasks: [], contacts: [], brief: null, links: [], at: new Date().toISOString() };
     const c = CL_DEMO.clients.find((x) => x.client === name) || CL_DEMO.clients[0], daily = [];
     for (let i = 29; i >= 0; i--) { const d = new Date(Date.now() - (i + 1) * 864e5).toLocaleDateString("en-CA"), sp = 700 + Math.round(Math.sin(i / 3) * 150 + (i % 5) * 20); daily.push({ date: d, spend: sp, value: Math.round(sp * (2.4 + Math.cos(i / 4) * .6)) }); }
     const win = (sp, ro) => ({ spend: sp, value: ro ? sp * ro : 0, purchases: Math.round(sp / 40), roas: ro, days: 7 });
@@ -7477,7 +7486,21 @@
     });
     if (!D.clients.length) list.append(el("div", "empty lede", "No clients on the roster."));
     box.append(list);
+    // ARCHIVED (Zach, Dec 28): everyone who was a client. Shut until he opens it; it stays how he left it.
+    if (D.archived === null) box.append(el("p", "pjnote", "Couldn't read the archived clients just now. Pull down to try again."));
+    else if (D.archived && D.archived.length) {
+      const f = el("details", "clarch"), sm = el("summary"); sm.append(el("b", "", "Archived"), el("span", "mono", D.archived.length + "")); f.append(sm); f.open = CL_ARCH; f.ontoggle = () => { CL_ARCH = f.open; };
+      const al = el("div", "cllist");
+      for (const c of D.archived) { const b = el("button", "clrow"); b.type = "button"; b.append(el("span", "clnm", c.client), el("span", "clv", c.hours ? tkHrs(c.hours) : ""));
+        const sub = el("div", "clsub"); if (c.first) sub.append(el("span", "", clSpan(c.first, c.last))); else if (c.left) sub.append(el("span", "", "Left " + clLeft(c.left))); else sub.append(el("span", "", "Before time tracking"));
+        if (/maybe/i.test(c.outlook || "")) sub.append(el("span", "clchip", "Maybe back")); b.append(sub); b.onclick = () => clPage(c.client); al.append(b); }
+      f.append(al); box.append(f);
+    }
   }
+  let CL_ARCH = false;
+  const clMon = (iso) => new Date(iso).toLocaleDateString("en-US", { month: "short", year: "numeric" });
+  const clSpan = (a, b) => clMon(a) === clMon(b) ? clMon(a) : clMon(a) + " to " + clMon(b);
+  const clLeft = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v) ? new Date(v + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : v;
   let CL_SNAP = null; // the client list as it looked, shown under a swipe back from a client page
   async function clPage(name) {
     if (CL_AT === "list" && $("cl").classList.contains("on")) CL_SNAP = $("cl").cloneNode(true);
@@ -7566,7 +7589,7 @@
     // Header: name, whose, status, next renewal.
     const head = el("section", "clhead"); head.append(el("h1", "", d.client));
     const chips = el("div", "clsub");
-    chips.append(el("span", "clchip", d.owner === "sam" && ME.id !== "sam" ? "Sam's client" : "Your client"));
+    if (!d.past || d.owner === "sam") chips.append(el("span", "clchip", d.owner === "sam" && ME.id !== "sam" ? "Sam's client" : "Your client"));
     // THE DEAL (Dec 27): the tier this client pays for (tap to set it; Custom until he does) and this month's hours
     // against what that buys.
     if (d.deal) { const dl = d.deal, tb = el("button", "clchip cltier", dl.label); tb.type = "button"; tb.setAttribute("aria-label", "Change the tier"); tb.onclick = () => clTier(d); chips.append(tb);
@@ -7574,7 +7597,8 @@
       if (dl.over && dl.like) chips.append(el("span", "clchip bad", /^past /.test(dl.like) ? "Past the top tier" : dl.like + " hours")); }
     if (d.deal && d.fit_choices && d.fit_choices.kinds.length) { const dl = d.deal, fb = el("button", "clchip cltier", dl.kind_name ? [dl.kind_name, dl.has && dl.has.length ? "Has " + dl.has.map((x) => x.name).join(", ") : "", dl.next ? "Next: " + dl.next.name : "Has everything on its path"].filter(Boolean).join(" \u00b7 ") : "Set what kind of client");
       fb.type = "button"; fb.setAttribute("aria-label", "Kind of client and what to sell next"); fb.onclick = () => clFit(d); chips.append(fb); }
-    if (d.status === "ended") chips.append(el("span", "clchip bad", "Leaving · last invoice " + pjDay(d.final_renewal)));
+    if (d.past) { chips.append(el("span", "clchip", "Archived")); if (d.time.first) chips.append(el("span", "clchip", clSpan(d.time.first, d.time.last))); if (d.past.left) chips.append(el("span", "clchip", "Left " + clLeft(d.past.left))); if (/maybe/i.test(d.past.outlook || "")) chips.append(el("span", "clchip", "Maybe back")); }
+    else if (d.status === "ended") chips.append(el("span", "clchip bad", "Leaving · last invoice " + pjDay(d.final_renewal)));
     else if (d.status === "paused") chips.append(el("span", "clchip", "Paused"));
     else if (c.next_renewal) chips.append(el("span", "clchip", "Renews " + pjDay(c.next_renewal)));
     if (pay && pay.open.some((o) => o.due < new Date().toLocaleDateString("en-CA"))) chips.append(el("span", "clchip bad", "Overdue"));
@@ -7583,13 +7607,15 @@
     const card = el("section", "pjfc"); card.style.padding = "12px"; card.style.display = "grid"; card.style.gap = "10px";
     const tiles = el("div", "pjtiles");
     const tile = (k, v, cls) => { const t = el("div", "pjtile " + (cls || "")); t.append(el("span", "mono", k), el("b", "", v)); tiles.append(t); };
-    if (d.pay) { tile("A month to you", money(d.pay.sam, false)); tile("Zach's cut", money(d.pay.zach, false)); }
+    if (d.past) { const was = c.retainer || d.past.retainer; tile("Hours", d.time.hours ? tkHrs(d.time.hours) : "None"); tile("Last worked", d.time.last ? clMon(d.time.last) : "\u00b7"); tile("Paid a month", was ? money(was, false) : "\u00b7"); tile("Sessions", d.time.sessions || "\u00b7"); }
+    else if (d.pay) { tile("A month to you", money(d.pay.sam, false)); tile("Zach's cut", money(d.pay.zach, false)); }
     else {
     tile("A month to 3iM", money((c.retainer || 0) + (c.est || 0), false));
     const owed = pay.open.reduce((s, o) => s + (Number(o.amount) || 0), 0);
     tile("Owed now", owed ? money(owed, false) : "Nothing", owed && pay.open.some((o) => o.due < new Date().toLocaleDateString("en-CA")) ? "bad" : "");
     }
-    if (a.has) {
+    if (d.past) { /* its four are above */ }
+    else if (a.has) {
       const p7 = pctCh(a.last7.roas, a.prev7.roas);
       tile("ROAS · 7 days", roasTxt(a.last7.roas), p7 == null ? "" : p7 >= 0 ? "good" : "bad");
       tile("Spend · 30 days", money(a.last30.spend, false));
@@ -7606,8 +7632,15 @@
     };
     const line = (name, val, opt = {}) => { const x = el("div", (opt.bad ? "neg " : "") + (opt.wrap ? "clwrap" : "")); x.append(el("span", "nm", name), el("b", "", val)); if (opt.sub) { const sb = el("div", "sub"); for (const p of [].concat(opt.sub)) sb.append(typeof p === "string" ? el("span", "", p) : p); x.append(sb); } return x; };
     const ago = (iso) => { const h = (Date.now() - new Date(iso)) / 36e5; return h < 1 ? "just now" : h < 24 ? Math.round(h) + "h ago" : Math.round(h / 24) + "d ago"; };
+    if (d.past) {
+      const P = d.past, how = []; if (P.left) how.push(line("Left", clLeft(P.left))); if (P.reason) how.push(line(P.reason, "", { wrap: true, sub: "Why" })); if (P.outlook) how.push(line(P.outlook, "", { wrap: true, sub: "Outlook" }));
+      if (P.retainer) how.push(line("Retainer", money(P.retainer, false) + "/mo")); if (P.commission) how.push(line("Commission", P.commission)); if (P.renews) how.push(line("Renewed on the", P.renews));
+      fold("How it ended", "", "#9a9a9a", how.length ? how : [line("Nothing was written down about it", "")], true);
+      if (d.time.months.length) fold("Hours", tkHrs(d.time.hours), PJ_ACC[2], d.time.months.map((m) => line(new Date(m.month + "-15T12:00:00").toLocaleDateString("en-US", { month: "long", year: "numeric" }), tkHrs(m.hours))), false);
+    }
     // Money (Zach only; Sam's version will leave this fold out).
-    if (d.pay) {
+    if (d.no_contract) { /* gone before there were contract records: the sheet's terms are above */ }
+    else if (d.pay) {
       const pl = [line("The client pays", money(d.pay.month, false) + "/mo"), line("Your share", money(d.pay.sam, false), { sub: Math.round(d.pay.split * 100) + "%" }), line("Zach's cut", money(d.pay.zach, false)),
         line(c.commission || "No commission", "", { wrap: true, sub: "Commission" })];
       for (const u of d.pay.upcoming) pl.push(line("Payday " + pjDay(u.payday), money(u.sam, false), { sub: "Client pays " + money(u.pays, false) + " · Zach " + money(u.zach, false) }));
@@ -7630,9 +7663,9 @@
     }
     // THE RECORD (Dec 21): the brief by section, then the trail behind it. Both are the same record the bots and his Claude chats read and write.
     if (d.brief) fold("Brief", "Updated " + ago(d.brief.updated), "#9a9a9a", clBrief(d), true);
-    { const add = el("button", "clnote", "Add a note"); add.type = "button"; add.onclick = () => clNote(d.client);
-      fold("What's going on", d.log.length + "", PJ_ACC[1], [add].concat(d.log.map((l) => line(l.text, "", { wrap: true, bad: l.kind === "alert", sub: [CL_KIND[l.kind] || String(l.kind).replace(/_/g, " "), ago(l.at)].concat(l.who && !/^(sol|meta)$/.test(l.who) ? [l.who] : []) }))), true); }
-    fold("Open tasks", d.tasks.length + "", PJ_ACC[2], d.tasks.length ? d.tasks.map((t) => line(t.title, t.minutes ? t.minutes + "m" : "", { wrap: true, sub: t.at ? pjDay(new Date(t.at).toLocaleDateString("en-CA")) : t.deadline ? "Due " + pjDay(t.deadline) : "Not scheduled" })) : [line("Nothing open", "")], false);
+    if (!d.no_contract || d.log.length) { const add = el("button", "clnote", "Add a note"); add.type = "button"; add.onclick = () => clNote(d.client);
+      fold("What's going on", d.log.length + "", PJ_ACC[1], (d.no_contract ? [] : [add]).concat(d.log.map((l) => line(l.text, "", { wrap: true, bad: l.kind === "alert", sub: [CL_KIND[l.kind] || String(l.kind).replace(/_/g, " "), ago(l.at)].concat(l.who && !/^(sol|meta)$/.test(l.who) ? [l.who] : []) }))), true); }
+    if (!d.past || d.tasks.length) fold("Open tasks", d.tasks.length + "", PJ_ACC[2], d.tasks.length ? d.tasks.map((t) => line(t.title, t.minutes ? t.minutes + "m" : "", { wrap: true, sub: t.at ? pjDay(new Date(t.at).toLocaleDateString("en-CA")) : t.deadline ? "Due " + pjDay(t.deadline) : "Not scheduled" })) : [line("Nothing open", "")], false);
     if (d.friction) fold("How they are to work with", "", "#9a9a9a", [line("Friction", (d.friction.friction ?? "·") + "/5"), line("Neediness", (d.friction.neediness ?? "·") + "/5"), ...(d.friction.why ? [line(d.friction.why, "", { wrap: true })] : [])], false);
     if (d.contacts.length) fold("Contacts", d.contacts.length + "", "#9a9a9a", d.contacts.map((e) => line(e, "")), false);
     box.append(folds);
