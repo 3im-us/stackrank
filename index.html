@@ -636,6 +636,7 @@
   .clrow .clv { font-variant-numeric: tabular-nums; font-weight: 500; font-size: 17px; text-align: right; white-space: nowrap; }
   .clrow .clsub { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-family: var(--mono); font-size: 9.5px; opacity: .7; }
   .clgrp { font-family: var(--mono); font-size: 10px; opacity: .5; padding: 10px 4px 0; text-transform: uppercase; letter-spacing: .06em; }
+  button.cltier { border: 0; font: inherit; color: inherit; cursor: pointer; box-shadow: inset 0 0 0 1.2px rgba(var(--ink-rgb),.3); background: none; }
   .clchip { padding: 2px 7px; border-radius: 99px; background: var(--fog); white-space: nowrap; } .clchip.bad { background: rgba(231,75,37,.14); color: var(--orange); } .clchip.good { background: rgba(28,138,78,.12); color: var(--green); }
   .clhead { background: var(--white); border-radius: 26px; padding: 18px 20px; display: grid; gap: 12px; animation: rise .55s cubic-bezier(.2,.85,.2,1) both; min-width: 0; }
   .clhead h1 { font-size: clamp(34px, 8vw, 56px); line-height: 1; overflow-wrap: anywhere; }
@@ -692,6 +693,7 @@
   .tkgo { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: rgba(var(--ink-rgb),.07); } .tkgo svg { width: 20px; height: 20px; fill: currentColor; } .tkrow.on .tkgo { background: var(--orange); color: #fff; } .tkrow.on .tkn { font-weight: 600; } .tkrow:active .tkgo { transform: scale(.92); } .tkent b { font-weight: 500; font-variant-numeric: tabular-nums; }
   .tkmo { border-top: 1px solid rgba(var(--ink-rgb),.08); } .tkmo summary { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 14px 0; cursor: pointer; -webkit-tap-highlight-color: transparent; } .tkmo summary::-webkit-details-marker { display: none; }
   .tkmt { display: grid; } .tkmt span { font-size: 16px; } .tkmt span::after { content: " ▾"; opacity: .4; font-size: 12px; } .tkmo[open] .tkmt span::after { content: " ▴"; } .tkmt small { font-size: 11.5px; opacity: .55; } .tkmo summary b { font-size: 20px; font-weight: 500; font-variant-numeric: tabular-nums; } .tkmo[open] { padding-bottom: 8px; } .tkmo .tkbar { border-top: 0; padding: 6px 0 6px 12px; }
+  .tktag { font-style: normal; font-family: var(--mono); font-size: 9px; letter-spacing: .05em; text-transform: uppercase; opacity: .5; margin-left: 8px; } .tkbar.over .tkb i { background: var(--orange); } .tkbar.over .tkbh b, .tkover { color: var(--orange); } .tkover { font-size: 12.5px; }
   .tkbar { padding: 9px 0; border-top: 1px solid rgba(var(--ink-rgb),.08); display: grid; gap: 6px; } .tkbh { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; align-items: baseline; } .tkbh span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .tkbh b { font-weight: 500; } .tkbh small { grid-column: 2; justify-self: end; font-size: 11px; opacity: .5; }
   .tkb { position: relative; height: 8px; border-radius: 8px; background: rgba(var(--ink-rgb),.06); overflow: hidden; } .tkb i, .tkb u { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 8px; } .tkb u { background: rgba(var(--ink-rgb),.14); } .tkb i { background: var(--ink); height: 8px; } .tkdel { margin-top: 6px; color: var(--orange); }
   .pjnote { margin: 4px 0 0; font-size: 11.5px; line-height: 1.4; opacity: .6; }
@@ -4629,15 +4631,12 @@
       { id: "one", parent: null, name: "Sample offer", status: "live", summary: "What it is, in a sentence.", tiers: [{ id: "s", name: "Small", note: "", upfront: 100, upfront_note: "", monthly: 50, monthly_note: "", hours_min: null, hours_max: 5, min_spend: null, commission_rate: null }, { id: "l", name: "Large", note: "", upfront: 100, upfront_note: "", monthly: 90, monthly_note: "", hours_min: 5, hours_max: 10, min_spend: null, commission_rate: .08 }], upside: { kind: "ad_spend", rate: .1, optional: false, note: "" }, included: "One thing\nAnother thing", excluded: "", fit: { a: { level: "core", note: "" }, b: { level: "yes", note: "" } }, sam: [{ id: "s1", case: "Sample case", pct: 50, note: "" }], notes: "" },
       { id: "two", parent: null, name: "Sample builds", status: "draft", summary: "Things built once, then looked after.", tiers: [{ id: "b", name: "The build", note: "", upfront: 500, upfront_note: "Floor", monthly: null, monthly_note: "" }], upside: { kind: "none", rate: null, optional: false, note: "" }, included: "", excluded: "", fit: { a: { level: "sometimes", note: "" }, b: { level: "core", note: "" } }, sam: [], notes: "" },
       { id: "two-a", parent: "two", name: "Sample build", status: "draft", summary: "", tiers: [], upside: { kind: "none", rate: null, optional: false, note: "" }, included: "", excluded: "", fit: { a: { level: "no", note: "" }, b: { level: "core", note: "" } }, sam: [], notes: "" }],
-    rules: [{ id: "r", label: "Sample rate", amount: 10, unit: "an hour", note: "", status: "live" }],
-    clients: [{ client: "Client A", owner: "zach", offer_id: "one", tier_id: "s", offer: "Sample offer", tier: "Small", set: true, floor: null, cap: 5, hours: 6.4, last: 5.8, prev: 6.1, over: true, move: "Large hours two months running" },
-      { client: "Client B", owner: "zach", offer_id: "one", tier_id: "l", offer: "Sample offer", tier: "Large", set: false, floor: 5, cap: 10, hours: 3.2, last: 7.5, prev: 8, over: false, move: null },
-      { client: "Client C", owner: "sam", offer_id: "two", tier_id: "b", offer: "Sample builds", tier: "The build", set: true, floor: null, cap: null, hours: 1.5, last: 2, prev: 0, over: false, move: null }] };
+    rules: [{ id: "r", label: "Sample rate", amount: 10, unit: "an hour", note: "", status: "live" }] };
   // How the screen works (Zach, Dec 27, after the first version: "a huge mess... not at all intuitive"): it READS like a
   // rate card, and he taps the one thing he wants to change, which opens a small sheet for just that. No forms on the
-  // page. Two views, Offers and Clients; the kinds of client and the grid of what to sell each are behind the three
-  // dots. OF_STACK is where he is: empty is the list, then an offer, a menu item under it, the kinds, one kind, the grid.
-  let OF = null, OF_TAB = "offers", OF_STACK = [], ofT = null, ofBusy = false, ofDirty = false;
+  // page. It is only the rate card: the kinds of client and the grid of what to sell each are behind the three dots, and
+  // each client's tier and hours live on Clients and Time, where he already looks. OF_STACK is where he is: empty is the list, then an offer, a menu item under it, the kinds, one kind, the grid.
+  let OF = null, OF_STACK = [], ofT = null, ofBusy = false, ofDirty = false;
   // The order we sell things to a kind of client (most clients should do all of it, so the question is what comes
   // first, not whether it fits). Stored as core, yes, sometimes, no.
   const OF_LV = [["core", "Lead with"], ["yes", "Add next"], ["sometimes", "Later"], ["no", "Handled"]];
@@ -4653,7 +4652,7 @@
   async function ofSave() {
     if (demo || !OF) return; clearTimeout(ofT); ofDirty = false; ofBusy = true;
     try { const r = await fetch(API + "?offers=1&k=" + encodeURIComponent(key), { method: "POST", body: JSON.stringify({ offers: OF.offers, archetypes: OF.archetypes, rules: OF.rules, rev: OF.rev }) });
-      const j = await r.json(); if (!r.ok) throw new Error(j.error); OF.rev = j.rev; if (j.clients) { OF.clients = j.clients; if (!ofAt() && OF_TAB === "clients" && !document.querySelector(".hsheet")) ofDraw(); } }
+      const j = await r.json(); if (!r.ok) throw new Error(j.error); OF.rev = j.rev; }
     catch (e) { toast((e && e.message) || "That didn't save."); }
     finally { ofBusy = false; if (ofDirty) ofLater(); }
   }
@@ -4729,18 +4728,6 @@
     ofEdit(title, [{ t: "pick", opts: OF_LV.map(([v, l]) => [v, v === "no" ? "Already handled" : l]), get: () => cur().level, set: (v) => put("level", v) }, { l: "Why, in a few words", t: "text", get: () => cur().note, set: (v) => put("note", v) }]); };
   const ofSamEdit = (o, s) => ofEdit("Sam's pay", [{ l: "When", t: "text", get: () => s.case, set: (v) => { s.case = v; } }, { l: "Sam's share, %", t: "num", get: () => s.pct, set: (v) => { s.pct = v == null ? null : Math.min(100, v); } }, { l: "Note", t: "area", get: () => s.note, set: (v) => { s.note = v; } }],
     { del: () => { o.sam.splice(o.sam.indexOf(s), 1); }, delName: s.case ? "\u201c" + s.case + "\u201d" : "this case" });
-  // Put a client on a tier: every tier of every offer that has tiers, the one it is on marked.
-  function ofAssign(r) {
-    const set = async (offer_id, tier_id) => {
-      if (demo) { const o = OF.offers.find((x) => x.id === offer_id), t = o && o.tiers.find((x) => x.id === tier_id); Object.assign(r, t ? { offer_id, tier_id, offer: o.name, tier: t.name, set: true, cap: t.hours_max ?? null, floor: t.hours_min || null, over: t.hours_max != null && r.hours > t.hours_max } : { set: false }); return ofDraw(); }
-      try { const res = await withLoader(fetch(API + "?offers=1&assign=1&k=" + encodeURIComponent(key), { method: "POST", body: JSON.stringify({ client: r.client, offer_id, tier_id }) })); const j = await res.json(); if (!res.ok) throw new Error(j.error); OF.clients = j.clients; ofDraw(); }
-      catch (e) { toast((e && e.message) || "That didn't save."); }
-    };
-    hSheet((c) => { c.append(el("span", "mono hcl", r.client + "\u2019s tier")); const m = el("div", "msheet");
-      for (const o of OF.offers.filter((x) => !x.parent && x.tiers.length)) for (const t of o.tiers) { const b = el("button", r.set && r.offer_id === o.id && r.tier_id === t.id ? "on" : "", (o.name || "Offer") + " \u00b7 " + (t.name || "Unnamed")); b.type = "button"; b.onclick = () => { hSheetClose(); set(o.id, t.id); }; m.append(b); }
-      if (r.set) { const b = el("button", "", "Go by what they pay"); b.type = "button"; b.onclick = () => { hSheetClose(); set(null, null); }; m.append(b); }
-      c.append(m); });
-  }
   function ofDraw() {
     const box = $("ofmain"), at = ofAt(); box.innerHTML = "";
     const nav = document.querySelector("#of .fnav"); nav.querySelector(".more")?.remove();
@@ -4751,25 +4738,6 @@
     nav.append(moreBtn(() => [{ label: "Kinds of client", run: () => ofGo({ kind: "kinds" }) }, { label: "What to sell each kind", run: () => ofGo({ kind: "fit" }) }, { label: "Add an offer", run: () => ofNew(null) },
       { label: "Add a rate or rule", run: () => { const r = { id: ofId("r"), label: "", amount: null, unit: "", note: "", status: "draft" }; OF.rules.push(r); ofLater(); ofDraw(); ofRule(r); } }]));
     box.append(el("h1", "nfh", "Offers"));
-    const tabs = el("div", "seg"); for (const [v, l] of [["offers", "Offers"], ["clients", "Clients"]]) { const b = el("button", v === OF_TAB ? "on" : "", l); b.type = "button"; b.onclick = () => { OF_TAB = v; buzz(4); ofDraw(); }; tabs.append(b); }
-    box.append(tabs);
-    if (OF_TAB === "clients") {
-      // Each current client on its tier, this month's hours against the tier's cap. Over the cap comes first.
-      const cs = OF.clients || [];
-      if (!cs.length) box.append(el("p", "nfp", "No current clients."));
-      for (const r of cs) {
-        const c = el("div", "ofcl"), t = el("div", "t"), tb = el("button", "oftier" + (r.set ? "" : " guess"), r.tier || "No tier"); tb.type = "button";
-        tb.setAttribute("aria-label", "Change " + r.client + "'s tier"); tb.onclick = () => ofAssign(r); t.append(el("b", "", r.client), tb); c.append(t);
-        const p = el("span", "p"); p.append(r.cap != null ? r.hours + " of " + r.cap + " hours" : r.hours + " hours this month");
-        if (r.over) p.append(el("span", "ov", " \u00b7 over by " + Math.round((r.hours - r.cap) * 10) / 10));
-        c.append(p);
-        if (r.cap != null) { const bar = el("div", "ofbar" + (r.over ? " over" : "")), fill = el("i"); fill.style.width = Math.max(2, Math.min(100, Math.round(r.hours / r.cap * 100))) + "%"; bar.append(fill); c.append(bar); }
-        if (r.move) c.append(el("span", "mv", r.move + "."));
-        c.append(el("span", "s", ["Last month " + r.last, "before that " + r.prev, r.owner === "sam" ? "Sam\u2019s" : ""].filter(Boolean).join(" \u00b7 ")));
-        box.append(c);
-      }
-      return;
-    }
     for (const o of OF.offers.filter((x) => !x.parent)) {
       const c = el("div", "ofc"), t = el("div", "t"); c.setAttribute("role", "button"); c.tabIndex = 0; t.append(el("b", "", o.name || "Unnamed"), ofStatus(o)); c.append(t);
       if (ofHasHours(o)) { c.append(ofTable(o)); const ms = ofMinSpend(o); if (ms) c.append(el("span", "s", "Minimum ad spend " + ms)); }
@@ -5523,7 +5491,8 @@
     return { now: new Date(n).toISOString(), running: null, recent: ["Northwind", "Acme"], targets: [["Northwind", "client"], ["Acme", "client"], ["Globex", "client"], ["3iM", "3im"], ["Initech", "client"]].map(([name, kind]) => ({ name, kind })),
       totals: { label: { month: "2026-12", last: "2026-11" }, all: { today: 1.5, week: 9.25, month: 41.5, last: 52 }, rows: [{ client: "Northwind", today: 1, week: 5, month: 22, last: 30 }, { client: "Acme", today: .5, week: 3, month: 12.5, last: 14 }, { client: "3iM", today: 0, week: 1.25, month: 7, last: 8 }] },
       months: [{ month: new Date().toISOString().slice(0, 7), total: 41.5, rows: [{ client: "Northwind", hours: 22, sessions: 20 }, { client: "Acme", hours: 12.5, sessions: 11 }, { client: "3iM", hours: 7, sessions: 9 }] }, { month: "2026-11", total: 52, rows: [{ client: "Northwind", hours: 30, sessions: 30 }, { client: "Acme", hours: 14, sessions: 12 }, { client: "3iM", hours: 8, sessions: 6 }] }],
-      entries: [e("Northwind", 200, 60, 1), e("Acme", 120, 30, 2), e("Northwind", 1500, 95, 3)] }; };
+      entries: [e("Northwind", 200, 60, 1), e("Acme", 120, 30, 2), e("Northwind", 1500, 95, 3)],
+      caps: { northwind: { label: "Heavy", cap: 15 }, acme: { label: "Custom", cap: 13.3 }, globex: { label: "Small", cap: 5 } }, bands: [{ name: "Small", max: 5 }, { name: "Standard", max: 10 }, { name: "Heavy", max: 15 }] }; };
   async function tkGet() {
     if (demo) { TK = TK || TK_DEMO(); return TK; }
     const r = await fetch(API + "?timer=1&" + AUTH), j = await r.json().catch(() => null);
@@ -5620,7 +5589,13 @@
       const st = el("span", "tkmt"); st.append(el("span", "", name), el("small", "", idx === 0 ? "so far" : m.rows.length + (m.rows.length === 1 ? " client" : " clients")));
       sm.append(st, el("b", "", tkHrs(m.total))); d.append(sm);
       const max = Math.max(...m.rows.map((r) => r.hours), .01);
-      for (const r of m.rows) { const row = el("div", "tkbar"), b = el("div", "tkb"), f = el("i"); f.style.width = (r.hours / max * 100) + "%"; b.append(f); const hd = el("div", "tkbh"); hd.append(el("span", "", r.client), el("b", "", tkHrs(r.hours))); row.append(hd, b); d.append(row); }
+      // A client's bar is its hours against what its deal buys (its tier's cap, or for a Custom deal what it pays at his
+      // hourly floor), orange once it is over; anything without a cap is drawn against the month's biggest, as before.
+      for (const r of m.rows) { const cp = (TK.caps || {})[r.client.toLowerCase().replace(/[^a-z0-9]/g, "")], cap = cp && cp.cap != null ? cp.cap : null, over = cap != null && r.hours > cap;
+        const row = el("div", "tkbar" + (over ? " over" : "")), b = el("div", "tkb"), f = el("i"); f.style.width = Math.min(100, cap != null ? r.hours / cap * 100 : r.hours / max * 100) + "%"; b.append(f);
+        const hd = el("div", "tkbh"), nm = el("span", "", r.client); if (cp) nm.append(el("em", "tktag", cp.label));
+        hd.append(nm, el("b", "", tkHrs(r.hours) + (cap != null ? " of " + cap : ""))); row.append(hd, b);
+        if (over) row.append(el("small", "tkover", "Over by " + tkHrs(r.hours - cap))); d.append(row); }
       if (!m.rows.length) d.append(el("div", "tdpnone mono", "Nothing tracked yet this month"));
       mc.append(d);
     }
@@ -7426,7 +7401,7 @@
   // or flagged. Tap one for its page: money, ads, what's going on, open tasks, the brief, contacts and links. Sol reads
   // it all live (solari/clients.ts); the page draws its last copy first, like the home screen.
   const CL_DEMO = { clients: [
-    { client: "Client A", owner: "zach", status: "confirmed", retainer: 1500, commission: "5% of ad spend", est: 820, next_renewal: "2026-12-16", billing: "qbo_manual", owed: 0, overdue: false, alerts: 0, spend7: 6120, roas7: 3.4, spend_prev7: 5800, roas_prev7: 3.1, has_ads: true },
+    { client: "Client A", owner: "zach", status: "confirmed", retainer: 1500, commission: "5% of ad spend", est: 820, next_renewal: "2026-12-16", billing: "qbo_manual", owed: 0, overdue: false, alerts: 0, spend7: 6120, roas7: 3.4, spend_prev7: 5800, roas_prev7: 3.1, has_ads: true, deal: { set: true, offer_id: "o", tier_id: "t", label: "Standard", cap: 10, hours: 12.5, over: true, like: "Heavy" } },
     { client: "Client B", owner: "zach", status: "confirmed", retainer: 2000, commission: "10% of Meta-attributed revenue", est: 1450, next_renewal: "2026-12-26", billing: "billcom", owed: 1820, overdue: true, alerts: 1, spend7: 4300, roas7: 2.2, spend_prev7: 4100, roas_prev7: 2.8, has_ads: true },
     { client: "Client C", owner: "sam", status: "confirmed", retainer: 1000, commission: null, est: null, next_renewal: "2027-01-01", billing: "transfer", owed: 0, overdue: false, alerts: 0, spend7: 0, roas7: null, spend_prev7: 0, roas_prev7: null, has_ads: false },
     { client: "Client D", owner: "zach", status: "ended", retainer: 0, commission: "8% of ad spend", est: 300, next_renewal: "2026-12-17", billing: "qbo_manual", owed: 0, overdue: false, alerts: 0, spend7: 900, roas7: 1.9, spend_prev7: 1200, roas_prev7: 2.0, has_ads: true }] };
@@ -7434,7 +7409,8 @@
     const c = CL_DEMO.clients.find((x) => x.client === name) || CL_DEMO.clients[0], daily = [];
     for (let i = 29; i >= 0; i--) { const d = new Date(Date.now() - (i + 1) * 864e5).toLocaleDateString("en-CA"), sp = 700 + Math.round(Math.sin(i / 3) * 150 + (i % 5) * 20); daily.push({ date: d, spend: sp, value: Math.round(sp * (2.4 + Math.cos(i / 4) * .6)) }); }
     const win = (sp, ro) => ({ spend: sp, value: ro ? sp * ro : 0, purchases: Math.round(sp / 40), roas: ro, days: 7 });
-    return { client: c.client, owner: c.owner, status: c.status, final_renewal: c.status === "ended" ? c.next_renewal : null,
+    return { deal: c.deal || { set: false, offer_id: null, tier_id: null, label: "Custom", cap: 8.4, hours: 3.5, over: false, like: null }, tier_choices: [{ offer_id: "o", tier_id: "s", label: "Sample offer \u00b7 Small" }, { offer_id: "o", tier_id: "t", label: "Sample offer \u00b7 Standard" }],
+      client: c.client, owner: c.owner, status: c.status, final_renewal: c.status === "ended" ? c.next_renewal : null,
       contract: { retainer: c.retainer, commission: c.commission, renew_day: 16, next_renewal: c.next_renewal, billing: c.billing, sam_split: c.owner === "sam" ? 0.5 : null, term_start: "2025-06-16", est: c.est },
       payments: { status: c.overdue ? "late" : "ok", days_late: c.overdue ? 4 : 0, usual_days: 3, open: c.owed ? [{ ref: "#1301", date: "2026-11-26", due: "2026-12-03", amount: c.owed }] : [] },
       earned: [{ month: "2026-11", to_zach: 2240, retainer: 1500, commission: 740, estimated: false }, { month: "2026-10", to_zach: 2110, retainer: 1500, commission: 610, estimated: false }],
@@ -7482,6 +7458,7 @@
       const month = c.pay ? c.pay.sam : (c.retainer || 0) + (c.est || 0);
       b.append(el("span", "clnm", c.client), el("span", "clv", month ? money(month, false) + "/mo" + (c.pay ? " to you" : "") : ""));
       const sub = el("div", "clsub");
+      if (c.deal) { sub.append(el("span", "clchip", c.deal.label)); if (c.deal.over) sub.append(el("span", "clchip bad", "Over its hours")); }
       if (c.status === "ended") sub.append(el("span", "clchip bad", "Leaving " + pjDay(c.next_renewal)));
       else if (c.status === "paused") sub.append(el("span", "clchip", "Paused"));
       if (c.overdue) sub.append(el("span", "clchip bad", c.owed ? money(c.owed, false) + " overdue" : "Payment late")); else if (c.owed) sub.append(el("span", "clchip", money(c.owed, false) + " invoiced"));
@@ -7552,6 +7529,17 @@
       setTimeout(() => t.focus(), 50);
     });
   }
+  // Put this client on a tier from the rate card, or back to Custom (its own deal, held to what it pays).
+  function clTier(d) {
+    const set = async (offer_id, tier_id, label) => {
+      if (demo) { d.deal = { ...d.deal, set: !!tier_id, label: tier_id ? label.split(" \u00b7 ").pop() : "Custom" }; return clDetail(d); }
+      try { const r = await withLoader(fetch(API + "?offers=1&assign=1&k=" + encodeURIComponent(key), { method: "POST", body: JSON.stringify({ client: d.client, offer_id, tier_id }) })); const j = await r.json(); if (!r.ok) throw new Error(j.error); d.deal = j.deal; clDetail(d); }
+      catch (e) { toast((e && e.message) || "That didn't save."); }
+    };
+    hSheet((c) => { c.append(el("span", "mono hcl", d.client + "\u2019s tier")); const m = el("div", "msheet");
+      for (const t of d.tier_choices || []) { const b = el("button", d.deal && d.deal.set && d.deal.offer_id === t.offer_id && d.deal.tier_id === t.tier_id ? "on" : "", t.label); b.type = "button"; b.onclick = () => { hSheetClose(); set(t.offer_id, t.tier_id, t.label); }; m.append(b); }
+      const cu = el("button", d.deal && !d.deal.set ? "on" : "", "Custom, its own deal"); cu.type = "button"; cu.onclick = () => { hSheetClose(); set(null, null, ""); }; m.append(cu); c.append(m); });
+  }
   function clDetail(d) {
     const box = $("clmain"); box.innerHTML = "";
     const c = d.contract, a = d.ads, pay = d.payments;
@@ -7559,6 +7547,11 @@
     const head = el("section", "clhead"); head.append(el("h1", "", d.client));
     const chips = el("div", "clsub");
     chips.append(el("span", "clchip", d.owner === "sam" && ME.id !== "sam" ? "Sam's client" : "Your client"));
+    // THE DEAL (Dec 27): the tier this client pays for (tap to set it; Custom until he does) and this month's hours
+    // against what that buys.
+    if (d.deal) { const dl = d.deal, tb = el("button", "clchip cltier", dl.label); tb.type = "button"; tb.setAttribute("aria-label", "Change the tier"); tb.onclick = () => clTier(d); chips.append(tb);
+      if (dl.cap != null) chips.append(el("span", "clchip" + (dl.over ? " bad" : ""), dl.hours + " of " + dl.cap + " hours this month")); else if (dl.hours) chips.append(el("span", "clchip", dl.hours + " hours this month"));
+      if (dl.over && dl.like) chips.append(el("span", "clchip bad", /^past /.test(dl.like) ? "Past the top tier" : dl.like + " hours")); }
     if (d.status === "ended") chips.append(el("span", "clchip bad", "Leaving · last invoice " + pjDay(d.final_renewal)));
     else if (d.status === "paused") chips.append(el("span", "clchip", "Paused"));
     else if (c.next_renewal) chips.append(el("span", "clchip", "Renews " + pjDay(c.next_renewal)));
