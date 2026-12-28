@@ -1383,6 +1383,38 @@
   .exrow { display: grid; grid-template-columns: 1fr auto auto; gap: 4px 12px; align-items: baseline; padding: 11px 14px; border-radius: 16px; background: var(--white); cursor: pointer; }
   .exrow .n { font-size: 15px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .exrow .s { font-size: 11px; opacity: .55; grid-column: 1; }
   #exmain { display: grid; gap: 12px; } .exty { font-size: 14px; opacity: .55; padding-top: 2px; }
+  /* OFFERS (Zach only, Dec 27): what 3iM sells, what it costs and who each thing is for. */
+  #of.on { display: grid; gap: 10px; align-content: start; } #ofmain { display: grid; gap: 12px; } #ofmain > .seg { justify-self: start; }
+  .ofc { display: grid; gap: 8px; padding: 18px; border-radius: 22px; background: var(--white); text-align: left; border: 0; color: inherit; font: inherit; cursor: pointer; width: 100%; }
+  .ofc .t { display: flex; align-items: center; justify-content: space-between; gap: 10px; } .ofc .t b { font-size: 20px; font-weight: 500; letter-spacing: -.02em; }
+  .ofc .p { font-size: 16px; line-height: 1.35; } .ofc .s { font-size: 14px; opacity: .55; line-height: 1.4; }
+  .ofst { font-family: var(--mono); font-size: 9.5px; letter-spacing: .06em; text-transform: uppercase; padding: 4px 8px; border-radius: 99px; background: var(--fog); color: rgba(var(--ink-rgb),.6); white-space: nowrap; } .ofst.live { background: rgba(28,138,78,.12); color: var(--green); }
+  .ofchips { display: flex; flex-wrap: wrap; gap: 6px; } .ofchip { font-size: 12.5px; padding: 4px 10px; border-radius: 99px; background: var(--fog); } .ofchip.core { background: var(--ink); color: var(--white); } .ofchip.dim { opacity: .5; }
+  .ofkids { display: grid; border-top: 1px solid rgba(var(--ink-rgb),.07); margin-top: 4px; }
+  .ofkid { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; align-items: center; padding: 12px 0; border: 0; border-top: 1px solid rgba(var(--ink-rgb),.07); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; } .ofkid:first-child { border-top: 0; } .ofkid:last-child { padding-bottom: 0; }
+  .ofkid .n { font-size: 16px; } .ofkid .ofchips { grid-column: 1 / -1; }
+  .ofcard { display: grid; gap: 10px; padding: 18px; border-radius: 22px; background: var(--white); } .ofl { font-size: 10px; letter-spacing: .06em; text-transform: uppercase; opacity: .55; }
+  .ofcard .seg { background: var(--fog); justify-self: start; flex-wrap: wrap; border-radius: 18px; } .ofcard .seg button.on { background: var(--ink); color: var(--white); }
+  #of input, #of textarea, #of select { font: inherit; font-size: 16px; border: 0; outline: 0; border-radius: 12px; padding: 11px 12px; background: var(--fog); color: var(--ink); width: 100%; min-width: 0; resize: none; }
+  #of input, #of textarea { -webkit-appearance: none; appearance: none; } #of textarea { display: block; line-height: 1.4; overflow: hidden; }
+  #of input:focus, #of textarea:focus, #of select:focus { box-shadow: 0 0 0 2px rgba(var(--ink-rgb),.22); }
+  #of .ofname { font-size: 30px; font-weight: 500; letter-spacing: -.02em; background: none; padding: 6px 2px 0; border-radius: 0; box-shadow: none; }
+  .ofhead { display: grid; gap: 10px; } .ofhead .seg { justify-self: start; }
+  .oft { display: grid; gap: 6px; padding: 12px 0 0; border-top: 1px solid rgba(var(--ink-rgb),.07); } .ofl + .oft { border-top: 0; padding-top: 0; }
+  .ofhd { display: grid; grid-template-columns: 1fr 34px; gap: 6px; align-items: center; } .ofx { width: 34px; height: 34px; border-radius: 50%; border: 0; background: none; color: inherit; opacity: .4; font-size: 20px; line-height: 1; padding: 0; }
+  .ofrow { display: grid; grid-template-columns: 70px 100px minmax(0, 1fr); gap: 6px; align-items: center; } .ofrow > span { font-size: 13px; opacity: .6; }
+  .offit { display: grid; gap: 6px; padding: 12px 0 0; border-top: 1px solid rgba(var(--ink-rgb),.07); } .ofl + .offit { border-top: 0; padding-top: 0; } .offit > b { font-size: 16px; font-weight: 500; }
+  .ofsam { display: grid; grid-template-columns: minmax(0, 1fr) 72px 34px; gap: 6px; align-items: center; padding: 12px 0 0; border-top: 1px solid rgba(var(--ink-rgb),.07); } .ofl + .ofsam { border-top: 0; padding-top: 0; } .ofsam .nt { grid-column: 1 / -1; }
+  .ofcard > p { margin: 0; font-size: 15px; opacity: .6; }
+  .ofgrid { display: grid; padding: 6px 16px; border-radius: 22px; background: var(--white); }
+  .ofgr { display: grid; align-items: center; border-top: 1px solid rgba(var(--ink-rgb),.07); min-height: 50px; } .ofgr.ofgh { border-top: 0; min-height: 38px; }
+  .ofgr .n { font-size: 15px; padding-right: 8px; min-width: 0; } .ofgr.kid .n { padding-left: 14px; font-size: 14px; opacity: .7; } .ofgr.top .n { font-weight: 500; }
+  .ofgr .c { font-family: var(--mono); font-size: 9.5px; letter-spacing: .04em; text-transform: uppercase; text-align: center; opacity: .55; }
+  .ofm { justify-self: center; width: 44px; height: 44px; border: 0; background: none; display: grid; place-items: center; padding: 0; cursor: pointer; } .ofm i { display: block; border-radius: 50%; }
+  .ofm.core i, .ofleg .core { width: 16px; height: 16px; background: var(--ink); } .ofm.yes i, .ofleg .yes { width: 16px; height: 16px; box-shadow: inset 0 0 0 2px var(--ink); }
+  .ofm.sometimes i, .ofleg .sometimes { width: 6px; height: 6px; background: rgba(var(--ink-rgb),.45); } .ofm.no i, .ofleg .no { width: 10px; height: 2px; border-radius: 0; background: rgba(var(--ink-rgb),.2); }
+  .ofleg { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12.5px; color: rgba(var(--ink-rgb),.6); padding: 0 6px; } .ofleg span { display: inline-flex; align-items: center; gap: 7px; } .ofleg i { display: block; border-radius: 50%; }
+  .ofrf { display: grid; gap: 10px; } .ofrf .two { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 8px; } .ofrf .seg { background: var(--fog); justify-self: start; } .ofrf input { font-size: 17px; padding: 13px 14px; }
   #exmain .exbars { height: 140px; padding: 14px 18px 12px; border-radius: 22px; }
   #exmain .exbar { border: 0; background: none; padding: 0; color: inherit; font: inherit; cursor: pointer; } #exmain .exbar small { font-size: 11px; font-weight: 500; min-height: 14px; }
   .spit .exmo.x { display: none; } .spit.open .exmo.x { display: grid; }
@@ -1568,6 +1600,7 @@
     <section class="screen" id="ap"><div class="fnav"><button class="home" id="apback" aria-label="Back to 3iM">3iM</button></div><div id="apmain"></div></section>
     <section class="screen" id="sp"><div class="fnav"><button class="home" id="spback" aria-label="Back to 3iM">3iM</button></div><div id="spmain"></div></section>
     <section class="screen" id="ex"><div class="fnav"><button class="home" id="exback" aria-label="Back to 3iM">3iM</button></div><div id="exmain"></div></section>
+    <section class="screen" id="of"><div class="fnav"><button class="home" id="ofback" aria-label="Back">3iM</button></div><div id="ofmain"></div></section>
     <section class="screen" id="nf"><div class="fnav"><button class="home" id="nfback" aria-label="Back to 3iM">3iM</button></div><div id="nfmain"></div></section>
     <section class="screen" id="bl"><div class="fnav"><button class="home" id="blback" aria-label="Back to 3iM">3iM</button></div><div id="blmain"></div></section>
     <section class="screen" id="sav"><div class="fnav"><button class="home" id="svback" aria-label="Back to 3iM">3iM</button></div><div id="svmain" style="display:grid;gap:14px"></div></section>
@@ -1677,7 +1710,7 @@
   let token = qs.get("t");
   const $ = (id) => document.getElementById(id);
   const SCR_FROM = {}; // which screen each one was opened from, for the swipe-back preview (Dec 21)
-  const show = (id) => { { const cur = document.querySelector(".screen.on"); if (cur && cur.id !== id && cur.id !== "load") SCR_FROM[id] = cur.id; } document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("on", s.id === id)); document.body.classList.toggle("wide", id === "map"); document.body.classList.toggle("bu-dock", id === "bu" && !!BU && !BU.room); document.body.classList.toggle("fin", /^(payday|paydone|insights|paysettings|home|ranks|load|proj|sav|cl|sol|bu|todo|bl|ap|signin|sp|ex|nf)$/.test(id)); document.body.classList.toggle("fab", !!(ME && ME.id === "zach") && !/^(load|sol|intro|rank|result|sent|signin)$/.test(id)); try { fabPlace(); } catch {} if (id !== "map" && document.body.classList.contains("full")) $("zfull").click(); window.scrollTo(0, 0); };
+  const show = (id) => { { const cur = document.querySelector(".screen.on"); if (cur && cur.id !== id && cur.id !== "load") SCR_FROM[id] = cur.id; } document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("on", s.id === id)); document.body.classList.toggle("wide", id === "map"); document.body.classList.toggle("bu-dock", id === "bu" && !!BU && !BU.room); document.body.classList.toggle("fin", /^(payday|paydone|insights|paysettings|home|ranks|load|proj|sav|cl|sol|bu|todo|bl|ap|signin|sp|ex|of|nf)$/.test(id)); document.body.classList.toggle("fab", !!(ME && ME.id === "zach") && !/^(load|sol|intro|rank|result|sent|signin)$/.test(id)); try { fabPlace(); } catch {} if (id !== "map" && document.body.classList.contains("full")) $("zfull").click(); window.scrollTo(0, 0); };
   const pad = (n) => String(n).padStart(2, "0");
   const store = { get: (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 
@@ -2005,7 +2038,7 @@
   // The layout is one setting in the person's own store (pstore, "layout"), so Zach's and Sam's are separate and
   // each follows its owner across devices. It only ever holds ids, names and order.
   const HDEF = [["s3im", "3iM"], ["stime", "Your time"], ["sfin", "Personal finances"]];
-  const HIDS = { "Bureau": "bureau", "Clients": "clients", "Notifications": "push", "Expenses": "expenses", "View as Sam": "viewsam", "Build list": "build", "Rank tasks": "rank", "To-do": "todo", "Mind map": "map", "Pay Day": "payday", "Projections": "proj", "Insights": "insights", "Savings": "savings" };
+  const HIDS = { "Bureau": "bureau", "Clients": "clients", "Notifications": "push", "Expenses": "expenses", "Offers": "offers", "View as Sam": "viewsam", "Build list": "build", "Rank tasks": "rank", "To-do": "todo", "Mind map": "map", "Pay Day": "payday", "Projections": "proj", "Insights": "insights", "Savings": "savings" };
   let HL = pstore.get("layout"), HT = {}, hDrawn = false, hlPulled = false;
   const HO = { edit: false, down: null, drag: null, lp: null, noClick: false };
   // The saved layout fitted to the tiles that exist right now: a tile it has never seen goes to the end of its own
@@ -2328,6 +2361,7 @@
       { name: "Bureau", k: "bureau comms team channels rooms messages sam bots approvals", mark: HM.bureau, hot: !!H.approvals || unMsgs() > 0, n: unMsgs() + (H.approvals || 0), st: H.approvals ? H.approvals + " to approve" : unMsgs() ? unMsgs() + " new" : "", go: () => { AP_WAITING = H.approvals || 0; buOpen(); } },
       { name: "Clients", k: "clients client roster accounts ads roas brief owed", mark: HM.clients, go: () => clOpen() },
       { name: "Expenses", k: "expenses costs bills spending subscriptions software ai tokens settings money 3im", mark: '<path d="M30 20h40v62l-7-5-6 5-7-5-6 5-7-5-7 5z"/><path d="M40 38h20M40 50h20M40 62h12"/>', go: () => exOpen() },
+      { name: "Offers", k: "offers pricing prices packages services retainer tiers archetypes client types builds bespoke operator sam splits rates", mark: '<path d="M22 52V24h28l30 30-26 26z"/><circle cx="39" cy="41" r="5"/>', go: () => ofOpen() },
       { name: "Build list", k: "build list to build roadmap unfinished todo bureau schematics", mark: '<path d="M26 28h48M26 50h48M26 72h30"/><path d="M68 66l6 6 10-12"/>', go: () => blOpen() },
       // REVIEW (Dec 21): on his laptop only, opens the review page (the app at phone or desktop size, with notes).
       ...(key && !VIEW_AS && innerWidth >= 900 ? [{ name: "Review", k: "review notes feedback changes viewer", mark: '<path d="M30 70l6-18 30-30 12 12-30 30z"/><path d="M60 28l12 12"/>', go: () => { location.href = "review.html?k=" + encodeURIComponent(key); } }] : []), // same window, so the desktop app switches in place (Dec 21)
@@ -4553,6 +4587,170 @@
   }
 
   $("exback").onclick = () => { history.replaceState(null, "", location.pathname + location.search); home(); };
+  // OFFERS (Zach, Dec 27; his key only, Sam never has it): what 3iM sells, what each thing costs, who it is for, and
+  // what Sam makes on it. It is the catalog itself (enclave.offers and its two sister tables, _shared/offers.ts), so what
+  // he changes here is what the bots read. Three ways to look at it: the offers, the kinds of client, and the grid of
+  // which offer fits which kind. A row is a draft until he makes it live; only live rows may be quoted.
+  const OF_DEMO = { rev: null,
+    archetypes: [{ id: "a", name: "Kind A", summary: "Sells one kind of thing.", examples: "Sample client", signals: "", needs: "", notes: "" }, { id: "b", name: "Kind B", summary: "Sells another kind of thing.", examples: "", signals: "", needs: "", notes: "" }],
+    offers: [
+      { id: "one", parent: null, name: "Sample offer", status: "live", summary: "What it is, in a sentence.", tiers: [{ id: "s", name: "Small", note: "", upfront: 100, upfront_note: "", monthly: 50, monthly_note: "" }, { id: "l", name: "Large", note: "", upfront: 100, upfront_note: "", monthly: 90, monthly_note: "" }], upside: { kind: "ad_spend", rate: .1, optional: false, note: "" }, included: "One thing\nAnother thing", excluded: "", fit: { a: { level: "core", note: "" }, b: { level: "yes", note: "" } }, sam: [{ id: "s1", case: "Sample case", pct: 50, note: "" }], notes: "" },
+      { id: "two", parent: null, name: "Sample builds", status: "draft", summary: "Things built once, then looked after.", tiers: [{ id: "b", name: "The build", note: "", upfront: 500, upfront_note: "Floor", monthly: null, monthly_note: "" }], upside: { kind: "none", rate: null, optional: false, note: "" }, included: "", excluded: "", fit: { a: { level: "sometimes", note: "" }, b: { level: "core", note: "" } }, sam: [], notes: "" },
+      { id: "two-a", parent: "two", name: "Sample build", status: "draft", summary: "", tiers: [], upside: { kind: "none", rate: null, optional: false, note: "" }, included: "", excluded: "", fit: { a: { level: "no", note: "" }, b: { level: "core", note: "" } }, sam: [], notes: "" }],
+    rules: [{ id: "r", label: "Sample rate", amount: 10, unit: "an hour", note: "", status: "live" }] };
+  let OF = null, OF_TAB = "offers", OF_AT = null, ofT = null, ofBusy = false, ofDirty = false;
+  const OF_LV = [["core", "Core"], ["yes", "Yes"], ["sometimes", "Sometimes"], ["no", "No"]];
+  const OF_UP = [["none", "None"], ["ad_spend", "% of ad spend"], ["attributed_revenue", "% of attributed revenue"], ["profit_share", "Profit share"], ["other", "Something else"]];
+  const OF_ST = [["draft", "Draft"], ["live", "Live"]];
+  const ofId = (p) => p + "-" + Math.random().toString(36).slice(2, 8);
+  const ofNumOf = (v) => { const n = parseFloat(String(v ?? "").replace(/[$,%\s]/g, "")); return isFinite(n) && n >= 0 ? n : null; };
+  const ofKids = (id) => OF.offers.filter((o) => o.parent === id), ofLevel = (o, a) => (o.fit && o.fit[a.id] && o.fit[a.id].level) || "no";
+  async function ofSave() {
+    if (demo || !OF) return; clearTimeout(ofT); ofDirty = false; ofBusy = true;
+    try { const r = await fetch(API + "?offers=1&k=" + encodeURIComponent(key), { method: "POST", body: JSON.stringify({ offers: OF.offers, archetypes: OF.archetypes, rules: OF.rules, rev: OF.rev }) });
+      const j = await r.json(); if (!r.ok) throw new Error(j.error); OF.rev = j.rev; }
+    catch (e) { toast((e && e.message) || "That didn't save."); }
+    finally { ofBusy = false; if (ofDirty) ofLater(); }
+  }
+  const ofLater = () => { ofDirty = true; clearTimeout(ofT); ofT = setTimeout(() => { if (!ofBusy) ofSave(); }, 700); };
+  async function ofOpen() {
+    $("scope").textContent = "Offers"; history.replaceState(null, "", "#offers");
+    if (ofDirty) await ofSave();
+    if (demo) OF = OF || structuredClone(OF_DEMO);
+    else { try { const r = await withLoader(fetch(API + "?offers=1&k=" + encodeURIComponent(key))); const j = await r.json(); if (!r.ok || !j.offers) throw new Error(j.error); OF = j; } catch (e) { return toast((e && e.message) || "Couldn't load the offers."); } }
+    if (OF_AT && !(OF_AT.kind === "offer" ? OF.offers : OF.archetypes).some((x) => x.id === OF_AT.id)) OF_AT = null;
+    ofDraw(); show("of");
+  }
+  // What an offer costs, in one line: the range of its monthly prices, what is paid up front, and the upside.
+  function ofPrice(o) {
+    const src = o.tiers.length || !o.parent ? o : OF.offers.find((x) => x.id === o.parent) || o, out = [];
+    const span = (ns, tail) => { if (!ns.length) return; const lo = Math.min(...ns), hi = Math.max(...ns); out.push((lo === hi ? money(lo, false) : money(lo, false) + " to " + money(hi, false)) + tail); };
+    span(src.tiers.map((t) => t.monthly).filter((n) => n != null), " a month"); span(src.tiers.map((t) => t.upfront).filter((n) => n != null), " up front");
+    const u = src.upside || {}; if (u.kind && u.kind !== "none") { const pct = u.rate ? Math.round(u.rate * 1000) / 10 + "% " : ""; out.push((u.kind === "ad_spend" ? pct + "of ad spend" : u.kind === "attributed_revenue" ? pct + "of attributed revenue" : u.kind === "profit_share" ? (pct ? pct + "profit share" : "Profit share") : pct ? pct + "upside" : "Upside") + (u.optional ? ", optional" : "")); }
+    return out.join(" \u00b7 ");
+  }
+  const ofChips = (o, all) => { const w = el("div", "ofchips"); for (const a of OF.archetypes) { const lv = ofLevel(o, a); if (lv === "no" || (lv === "sometimes" && !all)) continue; w.append(el("span", "ofchip" + (lv === "core" ? " core" : lv === "sometimes" ? " dim" : ""), a.name)); } return w; };
+  const ofStatus = (x) => el("span", "ofst" + (x.status === "live" ? " live" : ""), x.status === "live" ? "Live" : "Draft");
+  // The small pieces every editor is made of. Each writes straight into the catalog and saves a moment later.
+  const ofIn = (val, ph, on, cls) => { const i = el("input", cls || ""); i.value = val ?? ""; i.placeholder = ph; i.autocomplete = "off"; i.setAttribute("aria-label", ph); i.oninput = () => { on(i.value); ofLater(); }; return i; };
+  const ofNum = (val, ph, on) => { const i = el("input"); i.inputMode = "decimal"; i.value = val == null ? "" : String(val); i.placeholder = ph; i.autocomplete = "off"; i.setAttribute("aria-label", ph); i.oninput = () => { on(ofNumOf(i.value)); ofLater(); }; return i; };
+  const ofTa = (val, ph, on) => { const t = el("textarea"); t.rows = 1; t.value = val || ""; t.placeholder = ph; t.setAttribute("aria-label", ph); const fit = () => { t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; }; t.oninput = () => { on(t.value); fit(); ofLater(); }; requestAnimationFrame(fit); return t; };
+  const ofSeg = (opts, cur, on, after) => { const s = el("div", "seg"); for (const [v, l] of opts) { const b = el("button", v === cur ? "on" : "", l); b.type = "button"; b.onclick = () => { s.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b)); on(v); ofLater(); buzz(4); if (after) after(); }; s.append(b); } return s; };
+  const ofCard = (title) => { const c = el("div", "ofcard"); if (title) c.append(el("span", "mono ofl", title)); return c; };
+  const ofX = (what, run) => { const b = el("button", "ofx", "\u00d7"); b.type = "button"; b.setAttribute("aria-label", "Remove " + what); b.onclick = () => { run(); ofLater(); ofDraw(); }; return b; };
+  const ofAdd = (label, run) => { const b = el("button", "sadd", label); b.type = "button"; b.onclick = () => { run(); ofLater(); ofDraw(); }; return b; };
+  const ofGo = (at) => { OF_AT = at; ofDraw(); scrollTo(0, 0); };
+  const ofSure = (name, run) => hSheet((c) => { const m = el("div", "msheet"), y = el("button", "warn", "Delete " + (name || "this")), n = el("button", "", "Keep it"); y.type = n.type = "button"; y.onclick = () => { hSheetClose(); run(); ofLater(); OF_AT = null; ofDraw(); }; n.onclick = hSheetClose; m.append(y, n); c.append(m); });
+  const ofMove = (list, x, by, same) => { const sib = list.filter(same), i = sib.indexOf(x), y = sib[i + by]; if (!y) return; const a = list.indexOf(x), b = list.indexOf(y); list[a] = y; list[b] = x; ofLater(); ofDraw(); };
+  function ofNew(parent) { const o = { id: ofId("o"), parent: parent || null, name: "", status: "draft", summary: "", tiers: [], upside: { kind: "none", rate: null, optional: false, note: "" }, included: "", excluded: "", fit: {}, sam: [], notes: "" }; OF.offers.push(o); ofGo({ kind: "offer", id: o.id }); setTimeout(() => { const i = document.querySelector("#of .ofname"); if (i) i.focus(); }, 60); }
+  function ofNewArch() { const a = { id: ofId("a"), name: "", summary: "", examples: "", signals: "", needs: "", notes: "" }; OF.archetypes.push(a); ofGo({ kind: "arch", id: a.id }); setTimeout(() => { const i = document.querySelector("#of .ofname"); if (i) i.focus(); }, 60); }
+  // A rate or rule is small enough to edit in a sheet over the list.
+  function ofRule(r) {
+    hSheet((c) => {
+      c.append(el("span", "mono hcl", "Rate or rule"));
+      const f = el("div", "hform ofrf"), two = el("div", "two"), done = el("button", "pill hot", "Done"), del = el("button", "pill", "Delete"), row = el("div", "hbtns"); done.type = del.type = "button";
+      two.append(ofNum(r.amount, "$", (v) => { r.amount = v; }), ofIn(r.unit, "a day, an hour\u2026", (v) => { r.unit = v; }));
+      done.onclick = () => { hSheetClose(); ofDraw(); }; del.onclick = () => { OF.rules.splice(OF.rules.indexOf(r), 1); ofLater(); hSheetClose(); ofDraw(); };
+      row.append(del, done); f.append(ofIn(r.label, "What it is", (v) => { r.label = v; }), two, ofIn(r.note, "A note", (v) => { r.note = v; }), ofSeg(OF_ST, r.status, (v) => { r.status = v; }), row); c.append(f);
+    });
+  }
+  function ofDraw() {
+    const box = $("ofmain"); box.innerHTML = "";
+    const nav = document.querySelector("#of .fnav"); nav.querySelector(".more")?.remove();
+    if (OF_AT && OF_AT.kind === "offer") return ofDrawOffer(box, nav, OF.offers.find((o) => o.id === OF_AT.id));
+    if (OF_AT && OF_AT.kind === "arch") return ofDrawArch(box, nav, OF.archetypes.find((a) => a.id === OF_AT.id));
+    nav.append(moreBtn(() => [{ label: "Add an offer", run: () => ofNew(null) }, { label: "Add a kind of client", run: ofNewArch },
+      { label: "Add a rate or rule", run: () => { const r = { id: ofId("r"), label: "", amount: null, unit: "", note: "", status: "draft" }; OF.rules.push(r); ofLater(); ofDraw(); ofRule(r); } }]));
+    box.append(el("h1", "nfh", "Offers"));
+    const tabs = el("div", "seg"); for (const [v, l] of [["offers", "Offers"], ["who", "Who it's for"], ["fit", "Fit"]]) { const b = el("button", v === OF_TAB ? "on" : "", l); b.type = "button"; b.onclick = () => { OF_TAB = v; buzz(4); ofDraw(); }; tabs.append(b); }
+    box.append(tabs);
+    const tops = OF.offers.filter((o) => !o.parent);
+    if (OF_TAB === "offers") {
+      for (const o of tops) {
+        const c = el("div", "ofc"), t = el("div", "t"); c.setAttribute("role", "button"); c.tabIndex = 0; t.append(el("b", "", o.name || "Unnamed"), ofStatus(o)); c.append(t);
+        const p = ofPrice(o); if (p) c.append(el("span", "p", p)); if (o.summary) c.append(el("span", "s", o.summary));
+        c.append(ofChips(o)); c.onclick = () => ofGo({ kind: "offer", id: o.id });
+        const kids = ofKids(o.id);
+        if (kids.length) { const kl = el("div", "ofkids"); for (const k of kids) { const r = el("button", "ofkid"); r.type = "button"; r.append(el("span", "n", k.name || "Unnamed"), ofStatus(k), ofChips(k)); r.onclick = (e) => { e.stopPropagation(); ofGo({ kind: "offer", id: k.id }); }; kl.append(r); } c.append(kl); }
+        box.append(c);
+      }
+      if (OF.rules.length) { const c = el("div", "spday"), h = el("div", "h"); h.append(el("span", "", "Rates and rules"), el("span", "", "")); c.append(h);
+        for (const r of OF.rules) { const row = el("button", "spit"); row.type = "button"; row.append(el("span", "n", r.label || "Unnamed"), el("span", "v", (r.amount == null ? "" : money(r.amount, false) + " ") + (r.unit || "")), el("span", "s", [r.status === "live" ? "" : "Draft", r.note].filter(Boolean).join(" \u00b7 "))); row.onclick = () => ofRule(r); c.append(row); }
+        box.append(c); }
+      return;
+    }
+    if (OF_TAB === "who") {
+      for (const a of OF.archetypes) {
+        const c = el("div", "ofc"), t = el("div", "t"); c.setAttribute("role", "button"); c.tabIndex = 0; t.append(el("b", "", a.name || "Unnamed")); c.append(t);
+        if (a.summary) c.append(el("span", "p", a.summary)); if (a.examples) c.append(el("span", "s", a.examples));
+        const w = el("div", "ofchips"); for (const lv of ["core", "yes", "sometimes"]) for (const o of OF.offers) if (ofLevel(o, a) === lv) w.append(el("span", "ofchip" + (lv === "core" ? " core" : lv === "sometimes" ? " dim" : ""), o.name || "Unnamed"));
+        c.append(w); c.onclick = () => ofGo({ kind: "arch", id: a.id }); box.append(c);
+      }
+      return;
+    }
+    // FIT: every offer against every kind of client. Tap a mark to step it: core, yes, sometimes, no.
+    const g = el("div", "ofgrid"), cols = "minmax(0, 1fr) repeat(" + OF.archetypes.length + ", 56px)", hd = el("div", "ofgr ofgh"); hd.style.gridTemplateColumns = cols;
+    hd.append(el("span", "n", "\u00a0")); for (const a of OF.archetypes) hd.append(el("span", "c", a.name)); g.append(hd);
+    const line = (o, kid) => { const r = el("div", "ofgr " + (kid ? "kid" : "top")); r.style.gridTemplateColumns = cols; r.append(el("span", "n", o.name || "Unnamed"));
+      for (const a of OF.archetypes) { const b = el("button", "ofm " + ofLevel(o, a)); b.type = "button"; b.append(el("i")); b.setAttribute("aria-label", (o.name || "Offer") + " for " + a.name + ": " + ofLevel(o, a));
+        b.onclick = () => { const now = ofLevel(o, a), next = OF_LV[(OF_LV.findIndex((x) => x[0] === now) + 1) % OF_LV.length][0]; o.fit = o.fit || {}; o.fit[a.id] = { level: next, note: (o.fit[a.id] && o.fit[a.id].note) || "" }; b.className = "ofm " + next; b.setAttribute("aria-label", (o.name || "Offer") + " for " + a.name + ": " + next); buzz(4); ofLater(); };
+        r.append(b); }
+      g.append(r); };
+    for (const o of tops) { line(o, false); for (const k of ofKids(o.id)) line(k, true); }
+    box.append(g);
+    const leg = el("div", "ofleg"); for (const [v, l] of OF_LV) { const s = el("span"); s.append(el("i", v), l); leg.append(s); } box.append(leg);
+  }
+  function ofDrawOffer(box, nav, o) {
+    if (!o) { OF_AT = null; return ofDraw(); }
+    const parent = o.parent ? OF.offers.find((x) => x.id === o.parent) : null, same = (x) => (x.parent || null) === (o.parent || null);
+    nav.append(moreBtn(() => [{ label: "Move up", run: () => ofMove(OF.offers, o, -1, same) }, { label: "Move down", run: () => ofMove(OF.offers, o, 1, same) },
+      { label: "Make a copy", run: () => { const c = structuredClone(o); c.id = ofId("o"); c.name = (o.name || "Unnamed") + " copy"; c.status = "draft"; OF.offers.splice(OF.offers.indexOf(o) + 1, 0, c); ofLater(); ofGo({ kind: "offer", id: c.id }); } },
+      { label: "Delete", warn: true, run: () => ofSure(o.name, () => { OF.offers = OF.offers.filter((x) => x !== o && x.parent !== o.id); }) }]));
+    const head = el("div", "ofhead"); if (parent) head.append(el("span", "mono ofl", parent.name));
+    head.append(ofIn(o.name, "Name", (v) => { o.name = v; }, "ofname"), ofSeg(OF_ST, o.status, (v) => { o.status = v; }), ofTa(o.summary, "What it is, in a sentence", (v) => { o.summary = v; })); box.append(head);
+    const pr = ofCard("Pricing");
+    if (parent && !o.tiers.length) pr.append(el("p", "", "Priced by " + (parent.name || "its offer") + "."));
+    for (const t of o.tiers) {
+      const b = el("div", "oft"), hd = el("div", "ofhd"), up = el("div", "ofrow"), mo = el("div", "ofrow");
+      hd.append(ofIn(t.name, "Tier name", (v) => { t.name = v; }), ofX(t.name || "tier", () => { o.tiers.splice(o.tiers.indexOf(t), 1); }));
+      up.append(el("span", "", "Up front"), ofNum(t.upfront, "$", (v) => { t.upfront = v; }), ofIn(t.upfront_note, "Note", (v) => { t.upfront_note = v; }));
+      mo.append(el("span", "", "Monthly"), ofNum(t.monthly, "$", (v) => { t.monthly = v; }), ofIn(t.monthly_note, "Note", (v) => { t.monthly_note = v; }));
+      b.append(hd, up, mo, ofIn(t.note, "What this tier is", (v) => { t.note = v; })); pr.append(b);
+    }
+    pr.append(ofAdd(parent && !o.tiers.length ? "+ Give it its own prices" : "+ Add a tier", () => { o.tiers.push({ id: ofId("t"), name: "", note: "", upfront: null, upfront_note: "", monthly: null, monthly_note: "" }); })); box.append(pr);
+    if (!parent || o.tiers.length) {
+      const u = o.upside = o.upside || { kind: "none", rate: null, optional: false, note: "" }, uc = ofCard("Upside"), sel = el("select"); sel.setAttribute("aria-label", "Upside");
+      for (const [v, l] of OF_UP) sel.append(new Option(l, v)); sel.value = u.kind; sel.onchange = () => { u.kind = sel.value; ofLater(); ofDraw(); }; uc.append(sel);
+      if (u.kind !== "none") { const r = el("div", "ofrow"); r.append(el("span", "", "Rate"), ofNum(u.rate == null ? null : Math.round(u.rate * 10000) / 100, "%", (v) => { u.rate = v == null || v > 100 ? null : v / 100; }), ofIn(u.note, "Of what, and when", (v) => { u.note = v; }));
+        uc.append(r, ofSeg([["always", "Always"], ["optional", "Optional"]], u.optional ? "optional" : "always", (v) => { u.optional = v === "optional"; })); }
+      box.append(uc);
+    }
+    if (OF.archetypes.length) { const fc = ofCard("Who it's for");
+      for (const a of OF.archetypes) { const cur = (o.fit = o.fit || {})[a.id] || { level: "no", note: "" }, r = el("div", "offit"); const set = (k, v) => { o.fit[a.id] = { level: cur.level, note: cur.note, [k]: v }; cur[k] = v; };
+        r.append(el("b", "", a.name || "Unnamed"), ofSeg(OF_LV, cur.level, (v) => set("level", v)), ofIn(cur.note, "Why, in a few words", (v) => set("note", v))); fc.append(r); }
+      box.append(fc); }
+    if (!parent) { const kc = ofCard("On its menu"), kids = ofKids(o.id);
+      for (const k of kids) { const r = el("button", "ofkid"); r.type = "button"; r.append(el("span", "n", k.name || "Unnamed"), ofStatus(k), ofChips(k)); r.onclick = () => ofGo({ kind: "offer", id: k.id }); kc.append(r); }
+      const add = el("button", "sadd", "+ Add an item"); add.type = "button"; add.onclick = () => ofNew(o.id); kc.append(add); box.append(kc); }
+    const sc = ofCard("Included"); sc.append(ofTa(o.included, "One thing per line", (v) => { o.included = v; }), el("span", "mono ofl", "Not included"), ofTa(o.excluded, "One thing per line", (v) => { o.excluded = v; })); box.append(sc);
+    const sm = ofCard("Sam's pay");
+    for (const s of o.sam = o.sam || []) { const r = el("div", "ofsam"), n = ofIn(s.note, "Note", (v) => { s.note = v; }, "nt");
+      r.append(ofIn(s.case, "When", (v) => { s.case = v; }), ofNum(s.pct, "%", (v) => { s.pct = v == null ? null : Math.min(100, v); }), ofX(s.case || "case", () => { o.sam.splice(o.sam.indexOf(s), 1); }), n); sm.append(r); }
+    sm.append(ofAdd("+ Add a case", () => { o.sam.push({ id: ofId("s"), case: "", pct: null, note: "" }); })); box.append(sm);
+    const nc = ofCard("Notes"); nc.append(ofTa(o.notes, "Anything else", (v) => { o.notes = v; })); box.append(nc);
+  }
+  function ofDrawArch(box, nav, a) {
+    if (!a) { OF_AT = null; return ofDraw(); }
+    nav.append(moreBtn(() => [{ label: "Move up", run: () => ofMove(OF.archetypes, a, -1, () => true) }, { label: "Move down", run: () => ofMove(OF.archetypes, a, 1, () => true) },
+      { label: "Delete", warn: true, run: () => ofSure(a.name, () => { OF.archetypes = OF.archetypes.filter((x) => x !== a); for (const o of OF.offers) if (o.fit) delete o.fit[a.id]; }) }]));
+    const head = el("div", "ofhead"); head.append(el("span", "mono ofl", "Kind of client"), ofIn(a.name, "Name", (v) => { a.name = v; }, "ofname"), ofTa(a.summary, "What they sell and how the money comes in", (v) => { a.summary = v; })); box.append(head);
+    for (const [k, title, ph] of [["examples", "Examples", "Clients like this"], ["signals", "How to tell", "What a prospect like this says or has"], ["needs", "What usually hurts", "What they need most"], ["notes", "Notes", "Anything else"]]) { const c = ofCard(title); c.append(ofTa(a[k], ph, (v) => { a[k] = v; })); box.append(c); }
+    const fc = ofCard("What fits");
+    for (const o of OF.offers) { const cur = (o.fit = o.fit || {})[a.id] || { level: "no", note: "" }, r = el("div", "offit"); const set = (k, v) => { o.fit[a.id] = { level: cur.level, note: cur.note, [k]: v }; cur[k] = v; };
+      r.append(el("b", "", o.name || "Unnamed"), ofSeg(OF_LV, cur.level, (v) => set("level", v)), ofIn(cur.note, "Why, in a few words", (v) => set("note", v))); fc.append(r); }
+    box.append(fc);
+  }
+  $("ofback").onclick = () => { if (OF_AT) { OF_AT = null; ofDraw(); return scrollTo(0, 0); } if (ofDirty) ofSave(); history.replaceState(null, "", location.pathname + location.search); home(); };
   // THE NOTIFICATIONS CENTER (app spec step 5; Zach, Dec 18): for each person and room, whether it reaches his phone
   // any time, only in work hours, or not at all (it's still in the app). Kept on the server per person (push.ts).
   const NF_DEMO = { kinds: [["dm:sol", "Sol", "People", "on"], ["dm:teller", "Teller", "People", "on"], ["dm:dex", "Dex", "People", "on"], ["dm:thursday", "Thursday", "People", "on"], ["dm:sam", "Sam", "People", "on"],
@@ -7256,7 +7454,7 @@
   const RELOAD = {
     home: () => demo ? home() : Promise.all([homeGet(), hlPull()]).then(([j]) => { homeNext = j; return home(); }),
     ranks: () => demo ? ranksOpen() : homeGet().then((j) => { HD = j; ranksOpen(); }),
-    todo: () => todoOpen(), proj: () => projOpen(), sav: () => savOpen(), bl: () => blOpen(), ap: () => apOpen(AP_FROM_BU),
+    todo: () => todoOpen(), proj: () => projOpen(), sav: () => savOpen(), bl: () => blOpen(), of: () => ofOpen(), ap: () => apOpen(AP_FROM_BU),
     cl: () => CL_AT === "list" ? clOpen() : clPage(CL_AT),
     sol: () => { if (demo) return null; clearTimeout(chPoll); return chTick(); },
     bu: () => BU && BU.room && BU.room.startsWith("room:") ? rmLoad(BU.room.slice(5)).then((j) => { if (RM) { RM.msgs = j.messages; RM.busy = j.busy; rmDraw(); } }) : !BU.room && BU.tab === "rooms" ? roomsLoad().then(() => buDraw()) : BU && BU.room && BU.room.startsWith("desk:") ? deskLoad(BU.room.slice(5)).then((j) => { if (DK) { DK.msgs = j.messages; DK.busy = j.busy; deskDraw(); } }) : teamLoad().then(() => buDraw()),
@@ -7507,9 +7705,9 @@
   setTimeout(unPoll, 2500); // first check shortly after the app opens
   async function boot() {
     const fin = /^#(payday|insights|paysettings)$/.test(location.hash) ? location.hash.slice(1) : null;
-    if (demo) { const d = qs.get("demo"); return d === "signin" ? signinOpen() : d === "sam" ? home() : d === "home" ? home() : d === "map" ? openMap() : d === "practice" ? practiceStart() : d === "projections" ? projOpen() : d === "todo" ? todoOpen() : d === "clients" ? clOpen() : d === "sol" ? solOpen() : d === "bureau" ? buOpen() : d === "client" ? clPage("Client B") : d === "savings" ? savOpen() : d === "build" ? blOpen() : d === "expenses" ? exOpen() : d === "approvals" ? apOpen() : /^(payday|insights|paysettings)$/.test(d) ? finOpen(d) : loadSession(); }
+    if (demo) { const d = qs.get("demo"); return d === "signin" ? signinOpen() : d === "sam" ? home() : d === "home" ? home() : d === "map" ? openMap() : d === "practice" ? practiceStart() : d === "projections" ? projOpen() : d === "todo" ? todoOpen() : d === "clients" ? clOpen() : d === "sol" ? solOpen() : d === "bureau" ? buOpen() : d === "client" ? clPage("Client B") : d === "savings" ? savOpen() : d === "build" ? blOpen() : d === "expenses" ? exOpen() : d === "offers" ? ofOpen() : d === "approvals" ? apOpen() : /^(payday|insights|paysettings)$/.test(d) ? finOpen(d) : loadSession(); }
     if (token) return loadSession();
-    if (key) return location.hash === "#map" ? openMap() : location.hash === "#practice" ? practiceStart() : location.hash === "#projections" ? projOpen() : /^#(todo|projects)$/.test(location.hash) ? todoOpen() : location.hash === "#sol" ? solOpen() : location.hash === "#bureau" ? buOpen() : location.hash === "#clients" ? clOpen() : location.hash.startsWith("#client/") ? clPage(decodeURIComponent(location.hash.slice(8))) : location.hash === "#savings" ? savOpen() : location.hash === "#build" ? blOpen() : location.hash === "#notifications" ? nfOpen() : location.hash === "#expenses" ? exOpen() : location.hash === "#approvals" ? apOpen() : fin ? finOpen(fin) : home();
+    if (key) return location.hash === "#map" ? openMap() : location.hash === "#practice" ? practiceStart() : location.hash === "#projections" ? projOpen() : /^#(todo|projects)$/.test(location.hash) ? todoOpen() : location.hash === "#sol" ? solOpen() : location.hash === "#bureau" ? buOpen() : location.hash === "#clients" ? clOpen() : location.hash.startsWith("#client/") ? clPage(decodeURIComponent(location.hash.slice(8))) : location.hash === "#savings" ? savOpen() : location.hash === "#build" ? blOpen() : location.hash === "#notifications" ? nfOpen() : location.hash === "#expenses" ? exOpen() : location.hash === "#offers" ? ofOpen() : location.hash === "#approvals" ? apOpen() : fin ? finOpen(fin) : home();
     // No link and no ranking: this is someone arriving to sign in, or already signed in on this device.
     if (ME) return home();
     signinOpen();
