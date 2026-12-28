@@ -1436,6 +1436,7 @@
   .ofbar { height: 6px; border-radius: 99px; background: var(--fog); overflow: hidden; } .ofbar i { display: block; height: 100%; border-radius: 99px; background: var(--ink); } .ofbar.over i { background: var(--orange); } .ofcl .ov { color: var(--orange); }
   /* The read-first Offers screen (second pass): rows you tap, one small sheet to edit, a table for the tiers. */
   .oftb { display: grid; } .oftr { display: grid; grid-template-columns: 1.2fr .95fr 1fr 1fr .68fr .72fr; gap: 6px; align-items: baseline; padding: 11px 0; border: 0; border-top: 1px solid rgba(var(--ink-rgb),.07); background: none; color: inherit; font: inherit; font-size: 14.5px; font-variant-numeric: tabular-nums; text-align: left; width: 100%; }
+  .oftd { display: block; width: 100%; border: 0; background: none; font: inherit; text-align: left; color: inherit; padding: 0 0 12px; margin-top: -4px; font-size: 14px; line-height: 1.4; opacity: .6; white-space: pre-line; } .oftd.none { opacity: .35; } button.oftd { cursor: pointer; }
   .oftr.hh { border-top: 0; padding: 4px 0 6px; font-family: var(--mono); font-size: 9.5px; letter-spacing: .05em; text-transform: uppercase; opacity: .5; } .oftr .r { text-align: right; } .oftr .nm { font-weight: 500; } button.oftr { cursor: pointer; }
   .ofc .oftb { margin: 2px 0; } .ofln { display: flex; justify-content: space-between; gap: 12px; font-size: 15.5px; padding: 3px 0; } .ofln span:last-child { text-align: right; opacity: .8; }
   .ofsec { padding-top: 4px; padding-bottom: 4px; } .ofsec > .h span:first-child { font-family: var(--mono); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; opacity: .9; } .ofsec > .oftb { padding-top: 8px; }
@@ -4631,7 +4632,7 @@
   const OF_DEMO = { rev: null, labels: {},
     archetypes: [{ id: "a", name: "Kind A", summary: "Sells one kind of thing.", examples: "Sample client", signals: "", needs: "", notes: "" }, { id: "b", name: "Kind B", summary: "Sells another kind of thing.", examples: "", signals: "", needs: "", notes: "" }],
     offers: [
-      { id: "one", parent: null, name: "Sample offer", status: "live", summary: "What it is, in a sentence.", tiers: [{ id: "s", name: "Small", note: "", upfront: 100, upfront_note: "", monthly: 50, monthly_note: "", hours_min: null, hours_max: 5, min_spend: 10, commission_rate: .1 }, { id: "l", name: "Large", note: "", upfront: 100, upfront_note: "", monthly: 90, monthly_note: "", hours_min: 5, hours_max: 10, min_spend: 20, commission_rate: .08 }], upside: { kind: "ad_spend", rate: .1, optional: false, note: "" }, included: "One thing\nAnother thing", excluded: "", fit: { a: { level: "core", note: "" }, b: { level: "yes", note: "" } }, sam: [{ id: "s1", case: "Sample case", pct: 50, note: "" }], notes: "" },
+      { id: "one", parent: null, name: "Sample offer", status: "live", summary: "What it is, in a sentence.", tiers: [{ id: "s", name: "Small", note: "", upfront: 100, upfront_note: "", monthly: 50, monthly_note: "", hours_min: null, hours_max: 5, min_spend: 10, commission_rate: .1 }, { id: "l", name: "Large", note: "Everything in Small, plus a second thing.", upfront: 100, upfront_note: "", monthly: 90, monthly_note: "", hours_min: 5, hours_max: 10, min_spend: 20, commission_rate: .08 }], upside: { kind: "ad_spend", rate: .1, optional: false, note: "" }, included: "One thing\nAnother thing", excluded: "", fit: { a: { level: "core", note: "" }, b: { level: "yes", note: "" } }, sam: [{ id: "s1", case: "Sample case", pct: 50, note: "" }], notes: "" },
       { id: "two", parent: null, name: "Sample builds", status: "draft", summary: "Things built once, then looked after.", tiers: [{ id: "b", name: "The build", note: "", upfront: 500, upfront_note: "Floor", monthly: null, monthly_note: "" }], upside: { kind: "none", rate: null, optional: false, note: "" }, included: "", excluded: "", fit: { a: { level: "sometimes", note: "" }, b: { level: "core", note: "" } }, sam: [], notes: "" },
       { id: "two-a", parent: "two", name: "Sample build", status: "draft", summary: "", tiers: [], upside: { kind: "none", rate: null, optional: false, note: "" }, included: "", excluded: "", fit: { a: { level: "no", note: "" }, b: { level: "core", note: "" } }, sam: [], notes: "" }],
     rules: [{ id: "r", label: "Sample rate", amount: 10, unit: "an hour", note: "", status: "live" }] };
@@ -4685,11 +4686,13 @@
   const ofStatus = (x) => el("span", "ofst" + (x.status === "live" ? " live" : ""), x.status === "live" ? ofL("st.live", "Live") : ofL("st.draft", "Draft"));
   // The tiers as a table. Everything about a tier is on its own row: hours a month, monthly, setup, our cut and the
   // least ad spend a day. `tap` makes each row a button (Edit).
-  function ofTable(o, tap) {
+  function ofTable(o, tap, desc) {
     const w = el("div", "oftb"), hd = el("div", "oftr hh"); hd.append(el("span", "", ""));
     for (const [k, h] of [["th.hours", "Hours"], ["th.monthly", "Monthly"], ["th.setup", "Setup"], ["th.cut", "Cut"], ["th.spend", "Spend"]]) hd.append(ofWord(k, h, k === "th.hours" ? "" : "r")); w.append(hd);
     for (const t of o.tiers) { const r = el(tap ? "button" : "div", "oftr"); if (tap) { r.type = "button"; r.onclick = () => tap(t); }
-      r.append(el("span", "nm", t.name || "Unnamed"), el("span", "", ofHours(t)), el("span", "r", t.monthly == null ? "\u2013" : money(t.monthly, false)), el("span", "r", t.upfront == null ? "\u2013" : money(t.upfront, false)), el("span", "r", t.commission_rate ? ofPct(t.commission_rate) : "\u2013"), el("span", "r", t.min_spend == null ? "\u2013" : money(t.min_spend, false))); w.append(r); }
+      r.append(el("span", "nm", t.name || "Unnamed"), el("span", "", ofHours(t)), el("span", "r", t.monthly == null ? "\u2013" : money(t.monthly, false)), el("span", "r", t.upfront == null ? "\u2013" : money(t.upfront, false)), el("span", "r", t.commission_rate ? ofPct(t.commission_rate) : "\u2013"), el("span", "r", t.min_spend == null ? "\u2013" : money(t.min_spend, false))); w.append(r);
+      // What the tier offers, in his words, under its row (the offer's own page only).
+      if (desc && (t.note || tap)) { const d = el(tap ? "button" : "div", "oftd" + (t.note ? "" : " none"), t.note || "Tap to say what this tier offers"); if (tap) { d.type = "button"; d.onclick = () => tap(t); } w.append(d); } }
     return w;
   }
   // The pieces a page is made of: a titled card, a row in it (what, its value, a quiet line under), a row that adds.
@@ -4733,7 +4736,7 @@
   const ofName = (o, title) => ofEdit(title || "Offer", [{ l: "Name", t: "text", get: () => o.name, set: (v) => { o.name = v; } }, { l: "What it is, in a sentence", t: "area", get: () => o.summary, set: (v) => { o.summary = v; } }]);
   const ofRule = (r) => ofEdit("Rate or rule", [{ l: "What it is", t: "text", get: () => r.label, set: (v) => { r.label = v; } }, { l: "Amount", half: true, t: "num", get: () => r.amount, set: (v) => { r.amount = v; }, ph: "$" }, { l: "Per", half: true, t: "text", get: () => r.unit, set: (v) => { r.unit = v; }, ph: "a day, an hour\u2026" },
     { l: "Note", t: "area", get: () => r.note, set: (v) => { r.note = v; } }, { t: "pick", opts: OF_ST, get: () => r.status, set: (v) => { r.status = v; } }], { del: () => { OF.rules.splice(OF.rules.indexOf(r), 1); }, delName: r.label || "this rate or rule" });
-  const ofTierEdit = (o, t) => ofEdit(t.name || "Tier", [{ l: "Name", t: "text", get: () => t.name, set: (v) => { t.name = v; } },
+  const ofTierEdit = (o, t) => ofEdit(t.name || "Tier", [{ l: "Name", t: "text", get: () => t.name, set: (v) => { t.name = v; } }, { l: "What this tier offers", t: "area", get: () => t.note, set: (v) => { t.note = v; } },
     { l: "Monthly", half: true, t: "num", get: () => t.monthly, set: (v) => { t.monthly = v; }, ph: "$" }, { l: "Setup", half: true, t: "num", get: () => t.upfront, set: (v) => { t.upfront = v; }, ph: "$" },
     { l: "Hours from", half: true, t: "num", get: () => t.hours_min, set: (v) => { t.hours_min = v; }, ph: "0" }, { l: "Hours cap", half: true, t: "num", get: () => t.hours_max, set: (v) => { t.hours_max = v; }, ph: "None" },
     { l: "Our cut, %", half: true, t: "pct", get: () => t.commission_rate, set: (v) => { t.commission_rate = v; }, ph: "None" }, { l: "Least ad spend a day", half: true, t: "num", get: () => t.min_spend, set: (v) => { t.min_spend = v; }, ph: "None" }], { del: () => { o.tiers.splice(o.tiers.indexOf(t), 1); }, delName: t.name ? "the " + t.name + " tier" : "this tier" });
@@ -4780,7 +4783,7 @@
     // The rate card: each tier carries all of its own numbers.
     if (o.tiers.length || !parent) {
       const pc = ofSec("");
-      if (ofHasHours(o)) pc.append(ofTable(o, OF_EDIT ? (t) => ofTierEdit(o, t) : null));
+      if (ofHasHours(o)) pc.append(ofTable(o, OF_EDIT ? (t) => ofTierEdit(o, t) : null, true));
       else for (const t of o.tiers) pc.append(ofRow(t.name || "Unnamed", ofTierPrice(t) || "\u2013", t.note, () => ofTierEdit(o, t)));
       ofPut(pc, ofAddRow("Add a tier", () => ofTierNew(o)));
       if (o.tiers.some((t) => t.commission_rate) || OF_EDIT) pc.append(ofRow(["r.cutof", "The cut is a share of"], ofCutOf(u) ? ofCutOf(u).charAt(0).toUpperCase() + ofCutOf(u).slice(1) + (u.optional ? ", only if agreed" : "") : "No cut", u.kind !== "none" ? u.note : "", () => ofCutEdit(o), true));
