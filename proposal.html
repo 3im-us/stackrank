@@ -1,0 +1,85 @@
+<!doctype html>
+<!-- A 3iM PROPOSAL, as the prospect sees it (Zach, Dec 28; the look and order are his Savior proposal, Dec 4). This file
+     is only the frame: it holds no client, no price and no name. It fills itself one of two ways:
+       ?t=<token>   from Sol's /rank?proposal=<token>, which answers only while Zach has that link on (solari/proposals.ts)
+       #preview     from the app, which holds this page in a frame and posts the proposal to it
+     Everything arrives as plain text and is put on the page as text. The app's builder is prDoc in index.html. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>Proposal</title><link rel="icon" href="app-icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@500&family=Space+Mono&display=swap">
+<style>
+:root { --page: #E1DFE0; --card: #FFFFFF; --text: #1D1D1B; --hero: #1D1D1B; --hero-text: #EDEBE8; --emph: #1D1D1B; --emph-text: #EDEBE8; --orange: #E74B25; --pink: #FFC8DA; --blue: #819FD6; --lime: #DCEB4B; --peach: #F5B5A3; --on-color: #1D1D1B; --logo-filter: none;
+  --serif: "Instrument Serif", "Times New Roman", serif; --sans: "Inter Tight", "Helvetica Neue", Arial, sans-serif; --mono: "Space Mono", "Courier New", monospace; }
+@media (prefers-color-scheme: dark) { :root { --logo-filter: invert(1); --page: #121211; --card: #232321; --text: #EDEBE8; --hero: #232321; --emph: #EDEBE8; --emph-text: #1D1D1B; color-scheme: dark } }
+* { box-sizing: border-box; } body, h1, h2, h3, p, ul { margin: 0; padding: 0; } ul { list-style: none; } [hidden] { display: none !important; }
+body { background: var(--page); color: var(--text); font-family: var(--sans); font-weight: 500; font-size: 18px; line-height: 1.4; -webkit-font-smoothing: antialiased; }
+.wrap { max-width: 1000px; margin: 0 auto; padding: calc(24px + env(safe-area-inset-top, 0px)) 16px 64px; display: flex; flex-direction: column; gap: 88px; }
+.kicker { font-family: var(--mono); font-weight: 400; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; opacity: .5; }
+h1, h2 { font-weight: 500; letter-spacing: -.03em; line-height: 1.05; text-wrap: balance; } h1 { font-size: clamp(40px, 6.4vw, 68px); } h2 { font-size: clamp(30px, 4.4vw, 44px); } h3 { font-weight: 500; font-size: 22px; letter-spacing: -.02em; line-height: 1.15; }
+.num { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -.03em; line-height: .95; }
+.card { background: var(--card); border-radius: 28px; padding: 32px; min-width: 0; overflow-wrap: anywhere; } .dia { display: inline-block; width: 8px; height: 8px; background: currentColor; transform: rotate(45deg); flex: none; }
+section { display: flex; flex-direction: column; gap: 28px; } .head { display: flex; flex-direction: column; gap: 12px; padding: 0 8px; }
+.grid { display: grid; gap: 14px; } .auto { grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); }
+.hero { position: relative; overflow: hidden; background: var(--hero); color: var(--hero-text); border-radius: 28px; padding: 40px; min-height: 460px; display: flex; flex-direction: column; justify-content: space-between; gap: 72px; } .hero > * { position: relative; }
+.glow { position: absolute !important; border-radius: 50%; filter: blur(70px); opacity: .55; pointer-events: none; }
+.glow.a { width: 340px; height: 340px; right: -60px; top: -90px; background: var(--orange); } .glow.b { width: 300px; height: 300px; right: 150px; top: 120px; background: var(--blue); opacity: .45; } .glow.c { width: 260px; height: 260px; right: -70px; bottom: -90px; background: var(--pink); opacity: .5; } .glow.d { width: 190px; height: 190px; right: 300px; top: -80px; background: var(--lime); opacity: .45; }
+.brand { display: flex; align-items: center; gap: 14px; } .brand svg { width: 34px; height: auto; } .brand .num { font-size: 40px; } .hero .text { display: flex; flex-direction: column; gap: 18px; max-width: 640px; }
+.trust { display: flex; flex-direction: column; gap: 14px; padding: 0 8px; margin-top: -52px; } .trust ul { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 40px; } .trust li { opacity: .7; } .trust img { display: block; width: auto; height: var(--h); filter: var(--logo-filter); }
+.xl { font-size: clamp(38px, 6vw, 64px); } .sub { opacity: .65; }
+.fit { display: flex; flex-direction: column; gap: 20px; padding: 48px 40px; background: var(--blue); color: var(--on-color); } .fit .xl { max-width: 18ch; } .fit ul { gap: 28px; margin-top: 20px; } .fit li { display: grid; grid-template-columns: 8px 1fr; gap: 14px; align-items: baseline; font-size: 17px; }
+.fit li:nth-child(3n+1) .dia { background: var(--lime); } .fit li:nth-child(3n+2) .dia { background: var(--hero-text); } .fit li:nth-child(3n) .dia { background: var(--pink); }
+.role { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; padding: 48px 40px; align-items: start; background: var(--pink); color: var(--on-color); } .role .left { display: flex; flex-direction: column; gap: 12px; } .role li { display: grid; grid-template-columns: 8px 1fr; gap: 16px; align-items: baseline; padding: 14px 0; } .role .sub { max-width: 34ch; }
+.tile { display: flex; flex-direction: column; justify-content: space-between; gap: 48px; min-height: 220px; padding: 26px; } .tile svg { width: 68px; height: 68px; padding: 12px; border-radius: 50%; color: var(--on-color); }
+.tile .b, .step .b { display: flex; flex-direction: column; gap: 8px; } .tile p, .step p { font-size: 16px; opacity: .65; line-height: 1.35; }
+.tile:nth-child(4n+1) svg { background: var(--peach); } .tile:nth-child(4n+2) svg { background: var(--blue); } .tile:nth-child(4n+3) svg { background: var(--lime); } .tile:nth-child(4n) svg { background: var(--pink); }
+.step { display: flex; flex-direction: column; gap: 32px; padding: 22px; } .step h3 { font-size: 20px; } .step p { font-size: 15px; } .step:last-child { background: var(--lime); color: var(--on-color); }
+.price { display: flex; flex-direction: column; gap: 22px; padding: 28px; } .price .num { font-size: 60px; } .price .num.long { font-size: 40px; } .price .num small { font-family: var(--mono); font-style: normal; font-size: 11px; letter-spacing: .08em; opacity: .5; white-space: nowrap; } .price ul { display: flex; flex-direction: column; gap: 6px; font-size: 16px; } .price li { opacity: .65; } .price.emph { background: var(--emph); color: var(--emph-text); }
+.note { padding: 0 8px; font-size: 16px; opacity: .65; white-space: pre-line; }
+.close { position: relative; overflow: hidden; background: var(--hero); color: var(--hero-text); border-radius: 28px; padding: 48px 40px; display: grid; grid-template-columns: 3fr 2fr; gap: 40px; align-items: end; } .close > div { position: relative; display: flex; flex-direction: column; gap: 12px; }
+.mail { font-size: 26px; letter-spacing: -.02em; color: var(--orange); text-decoration: none; } .tel { font-size: 22px; letter-spacing: -.02em; color: inherit; text-decoration: none; }
+.pdf { align-self: center; border: 0; border-radius: 999px; background: var(--card); color: var(--text); font: inherit; font-size: 15px; padding: 13px 22px; cursor: pointer; margin-top: -48px; }
+#none { min-height: 100vh; display: grid; place-content: center; text-align: center; gap: 8px; padding: 24px; }
+@media screen and (max-width: 820px) { .wrap { gap: 64px; padding-bottom: 48px; } .auto { grid-template-columns: repeat(2, minmax(0, 1fr)); } .auto.three, .role, .close { grid-template-columns: 1fr; } .tile { min-height: 180px; } .trust { margin-top: -36px; margin-bottom: -20px; } .trust ul { gap: 14px 22px; } .trust img { height: calc(var(--h) * .6); }
+  .hero { min-height: 320px; padding: 28px; gap: 48px; } .glow { filter: blur(48px); } .glow.a { width: 190px; height: 190px; right: -70px; top: -80px; } .glow.b { width: 150px; height: 150px; right: 30px; top: 120px; opacity: .3; } .glow.c { width: 150px; height: 150px; right: -60px; bottom: -70px; } .glow.d { width: 80px; height: 80px; right: 140px; top: -40px; opacity: .3; } .fit, .role, .close { padding: 32px 26px; } .step { gap: 20px; } }
+@media screen and (max-width: 480px) { .auto { grid-template-columns: 1fr; } .tile { min-height: 0; gap: 28px; } }
+@page { margin: 0; size: 1032px 1400px; }
+@media print { :root { --logo-filter: none; --page: #E1DFE0; --card: #FFFFFF; --text: #1D1D1B; --hero: #1D1D1B; --emph: #1D1D1B; --emph-text: #EDEBE8; color-scheme: light } html { background: #E1DFE0; } * { -webkit-print-color-adjust: exact; print-color-adjust: exact; } .wrap { gap: 56px; } .card, .hero, .close, .trust, section { break-inside: avoid; } .pdf { display: none; } .trust { margin-top: -28px; } section { padding-top: 14px; } }
+</style></head><body>
+<div id="none" hidden><h2>This proposal isn't available.</h2><p class="sub">Ask Zach for a new link: zach@3im.us</p></div>
+<div class="wrap" id="page" hidden></div>
+<script>
+(() => {
+  const API = "https://bphjjoesluzzzghpaqdb.supabase.co/functions/v1/solari/rank";
+  const el = (t, c, x) => { const n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; };
+  const put = (p, ...k) => { for (const x of k) if (x) p.append(x); return p; };
+  const svg = (h) => { const d = el("div"); d.innerHTML = h; return d.firstElementChild; };
+  const EYE = '<svg viewBox="0 0 60 90" role="img" aria-label="3iM"><rect width="60" height="90" rx="3" fill="#FFF"/>' + [17.6, 45, 72.4].map((y) => '<ellipse cx="30" cy="' + y + '" rx="30" ry="15" fill="#1D1D1B"/><rect x="26.8" y="' + (y - 3.2) + '" width="6.4" height="6.4" rx="1" transform="rotate(45 30 ' + y + ')" fill="#FFF"/>').join("") + "</svg>";
+  const S = (b) => '<svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">' + b + '<rect x="19.5" y="19.5" width="5" height="5" transform="rotate(45 22 22)" fill="currentColor" stroke="none"/></svg>';
+  const ICONS = [S('<ellipse cx="22" cy="22" rx="18" ry="9" transform="rotate(-30 22 22)"/>'), S('<ellipse cx="17" cy="22" rx="14" ry="7" transform="rotate(-30 17 22)"/><ellipse cx="27" cy="22" rx="14" ry="7" transform="rotate(-30 27 22)"/>'), S('<ellipse cx="22" cy="10" rx="15" ry="6"/><ellipse cx="22" cy="22" rx="15" ry="6"/><ellipse cx="22" cy="34" rx="15" ry="6"/>'), S('<ellipse cx="22" cy="22" rx="18" ry="9" transform="rotate(30 22 22)"/>')];
+  const dia = () => el("i", "dia"), li = (t) => put(el("li"), dia(), el("span", "", t));
+  const cols = (n) => n <= 5 ? n : n % 4 === 0 ? 4 : 3;
+  const head = (k, t) => put(el("div", "head"), el("div", "kicker", k), el("h2", "", t));
+  const grid = (n, c) => { const g = el("div", "grid auto" + (n <= 3 ? " three" : "")); g.style.setProperty("--n", c || cols(n)); return g; };
+  function draw(p) {
+    const d = p.doc || {}, box = document.getElementById("page"); box.innerHTML = ""; document.title = (p.client ? p.client + " \u00b7 " : "") + "3iM proposal";
+    const hero = el("div", "hero"); for (const g of "abcd") hero.append(el("i", "glow " + g));
+    put(hero, put(el("div", "brand"), svg(EYE), el("span", "num", "3iM")), put(el("div", "text"), p.client ? el("div", "kicker", "For " + p.client) : null, el("h1", "", d.headline), put(el("p", "sub", "Zach Knell, 3iM")))); box.append(hero);
+    if ((p.logos || []).length) { const u = el("ul"); for (const l of p.logos) { const i = el("img"); if (!/^data:image\/png;base64,/.test(l.src)) continue; i.src = l.src; i.alt = l.name; i.style.setProperty("--h", (Number(l.h) || 30) + "px"); u.append(put(el("li"), i)); } box.append(put(el("div", "trust"), el("div", "kicker", "Brands we've worked with"), u)); }
+    if (d.fit && d.fit.title) { const u = grid(d.fit.points.length || 1); u.classList.add("ul"); const l = el("ul", u.className); l.style.cssText = u.style.cssText; for (const x of d.fit.points) l.append(li(x)); box.append(put(el("section"), put(el("div", "card fit"), el("div", "kicker", "Where this fits"), el("h2", "xl", d.fit.title), d.fit.points.length ? l : null))); }
+    if (d.how && d.how.title) { const l = el("ul"); for (const x of d.how.points) l.append(li(x)); box.append(put(el("section"), put(el("div", "card role"), put(el("div", "left"), el("div", "kicker", "How we work"), el("h2", "xl", d.how.title), d.how.sub ? el("p", "sub", d.how.sub) : null), put(el("div"), el("h3", "", "What that means for you."), l)))); }
+    if (d.services && d.services.rows.length) { const g = grid(d.services.rows.length); d.services.rows.forEach((r, i) => g.append(put(el("div", "card tile"), svg(ICONS[i % 4]), put(el("div", "b"), r.later ? el("div", "kicker", "Later") : null, el("h3", "", r.name), r.text ? el("p", "", r.text) : null)))); box.append(put(el("section"), head("What we take on", d.services.title), g)); }
+    if (d.steps && d.steps.rows.length) { const g = grid(d.steps.rows.length); for (const r of d.steps.rows) g.append(put(el("div", "card step"), el("div", "kicker", r.when), put(el("div", "b"), el("h3", "", r.name), el("p", "", r.text)))); box.append(put(el("section"), head("How it goes", d.steps.title), g)); }
+    if (d.prices && d.prices.cards.length) { const g = grid(d.prices.cards.length, Math.min(3, d.prices.cards.length)); for (const c of d.prices.cards) { const n = el("div", "num" + (c.price.length > 7 ? " long" : ""), c.price + " "); if (c.per) n.append(el("small", "", c.per)); const u = el("ul"); for (const x of c.lines) u.append(el("li", "", x)); g.append(put(el("div", "card price" + (c.all ? " emph" : "")), el("h3", "", c.name), n, u)); } box.append(put(el("section"), head("Pricing", d.prices.title), g, d.prices.note ? el("p", "note", d.prices.note) : null)); }
+    const cl = el("div", "close"); for (const [w, s] of [[300, "left:-90px;bottom:-140px;background:var(--pink);opacity:.4"], [260, "right:-60px;top:-120px;background:var(--orange);opacity:.5"], [240, "right:220px;bottom:-150px;background:var(--blue);opacity:.45"]]) { const g = el("i", "glow"); g.style.cssText = "width:" + w + "px;height:" + w + "px;" + s; cl.append(g); }
+    const m = el("a", "mail", "zach@3im.us"); m.href = "mailto:zach@3im.us"; const t = el("a", "tel", "801-319-3299"); t.href = "tel:+18013193299";
+    box.append(put(cl, put(el("div"), el("div", "kicker", "Next step"), el("h2", "", d.next)), put(el("div"), el("div", "kicker", "Zach Knell, 3iM"), m, t)));
+    if (!framed) { const b = el("button", "pdf", "Save as PDF"); b.type = "button"; b.onclick = () => print(); box.append(b); }
+    box.hidden = false; document.getElementById("none").hidden = true;
+  }
+  const none = () => { document.getElementById("none").hidden = false; };
+  const framed = location.hash === "#preview" && parent !== window, t = new URLSearchParams(location.search).get("t");
+  if (framed) { addEventListener("message", (e) => { if (e.source !== parent || e.origin !== location.origin) return; if (e.data && e.data.proposal) draw(e.data.proposal); if (e.data === "print") print(); }); parent.postMessage("proposal-ready", location.origin); }
+  else if (t) fetch(API + "?proposal=" + encodeURIComponent(t)).then((r) => r.ok ? r.json() : Promise.reject()).then(draw).catch(none);
+  else none();
+})();
+</script></body></html>
