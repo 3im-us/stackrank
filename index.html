@@ -585,7 +585,7 @@
   .sbsend { background: var(--orange); color: #fff !important; font-size: 19px; } .sbsend:disabled { display: none; } .solbar:has(.sbsend:not(:disabled)) .sbexp { display: none; }
   .sbpeek { display: none; text-align: left; border-radius: 22px; padding: 13px 16px; gap: 7px; max-height: 42dvh; overflow: hidden; color: var(--ink); animation: rise .3s cubic-bezier(.2,.85,.2,1) both; }
   .sbpeek.on { display: grid; } .sbpeek .me { font-size: 13px; opacity: .5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .sbpeek .re { font-size: 16px; line-height: 1.42; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 9; overflow: hidden; } .sbpeek .re:empty { display: none; }
-  .sbpeek .chtype { padding: 6px 0 2px; background: none; } .sbpeek .more { font-family: var(--mono); font-size: 9.5px; opacity: .45; }
+  .sbpeek .chtype { padding: 6px 0 2px; background: none; } .sbpeek .more { font-size: 9.5px; opacity: .45; text-decoration: none; } .sbpeek .re:empty ~ .more { display: none; }
   /* The full chat always has a way out: its top row stays put, with Minimize on the right. */
   #sol .fnav { position: sticky; top: var(--vvt, 0px); z-index: 5; flex-wrap: nowrap; padding: max(8px, env(safe-area-inset-top)) 2px 12px; background: linear-gradient(var(--fog) 72%, transparent); }
   .chmin { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: var(--ink); } .chmin:active { transform: scale(.92); }
@@ -620,8 +620,9 @@
   .eta i b { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--orange); transition: width .5s linear; } .eta.long i b { animation: etap 1.6s ease-in-out infinite; } @keyframes etap { 50% { opacity: .45; } }
   .sbpeek .eta { background: none; padding: 6px 0 2px; width: 100%; }
   .chtype { align-self: flex-start; display: none; gap: 6px; padding: 16px 16px; background: var(--white); border-radius: 20px; border-bottom-left-radius: 6px; }
-  .chtype.on { display: flex; } .chtype:has(.eta) { padding: 0; background: none; } .chtype .eta { width: min(260px, 72vw); } .chtype i { width: 7px; height: 7px; border-radius: 1.5px; transform: rotate(45deg); background: var(--orange); animation: chdot 1.2s ease-in-out infinite; }
-  .chtype i:nth-child(2) { animation-delay: .15s; } .chtype i:nth-child(3) { animation-delay: .3s; }
+  .chtype.on { display: flex; } .chtype:has(.eta) { padding: 0; background: none; } .chtype .eta { width: min(260px, 72vw); } .chtype > i { width: 7px; height: 7px; border-radius: 1.5px; transform: rotate(45deg); background: var(--orange); animation: chdot 1.2s ease-in-out infinite; }
+  .sbpeek .chtype { width: 100%; } .sbpeek .chtype .eta { width: 100%; }
+  .chtype > i:nth-child(2) { animation-delay: .15s; } .chtype > i:nth-child(3) { animation-delay: .3s; }
   @keyframes chdot { 0%, 100% { opacity: .25; transform: rotate(45deg) scale(.8); } 50% { opacity: 1; transform: rotate(45deg) scale(1.1); } }
   body.kbopen .bucomp { padding-bottom: 8px; } body.kbopen .chbar { position: fixed; left: 0; right: 0; bottom: var(--kb, 0px); z-index: 30; padding: 8px max(14px, env(safe-area-inset-right)) 8px max(14px, env(safe-area-inset-left)); max-width: 1068px; margin: 0 auto; }
   #bu .burh { position: sticky; top: var(--vvt, 0px); z-index: 6; background: var(--fog); }
@@ -1576,7 +1577,8 @@
   /* ONE BUTTON FOR THE REST (Dec 20, the home screen as the model): a screen shows its one main thing; everything else
      is behind a quiet three-dot circle at the top right that opens a sheet of plain choices. */
   .nfp.nfq { font-size: 12.5px; opacity: .5; padding: 4px 2px 0; }
-  .more { text-decoration: none !important; width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--white); color: var(--ink); font-size: 14px; letter-spacing: 1px; flex: 0 0 auto; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
+  /* Only the three-dot button. A "More" link in small type (.more.mono) is words, never a circle. */
+  .more:not(.mono) { text-decoration: none !important; width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--white); color: var(--ink); font-size: 14px; letter-spacing: 1px; flex: 0 0 auto; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
   .fnav .more { margin-left: auto; }
   .msheet { display: grid; gap: 8px; width: min(420px, 100%); }
   .msheet button { border: 0; border-radius: 16px; background: var(--white); color: var(--ink); padding: 16px 18px; font: inherit; font-size: 16px; text-align: left; }
@@ -1731,7 +1733,7 @@
     <button class="solfab glass" id="solfab" aria-label="Ask Sol"><i></i></button>
     <div class="mhold" id="mhold"><div class="mhbg"></div></div>
     <div class="crop" id="crop"><div class="cbox"></div></div>
-    <div class="solbar" id="solbar"><button class="sbpeek glass" id="sbpeek" type="button" aria-label="Open the full chat"><span class="me" id="sbme"></span><span class="re" id="sbre"></span><span class="chtype" id="sbtype"><i></i><i></i><i></i></span><span class="more">Tap for the full chat</span></button>
+    <div class="solbar" id="solbar"><button class="sbpeek glass" id="sbpeek" type="button" aria-label="Open the full chat"><span class="me" id="sbme"></span><span class="re" id="sbre"></span><span class="chtype" id="sbtype"><i></i><i></i><i></i></span><span class="more mono">Tap for the full chat</span></button>
       <div class="sbpt" id="sbpt"><span id="sbptt"></span><button type="button" id="sbptx" aria-label="Stop pointing">×</button></div><form class="sbrow glass" id="sbrow"><button type="button" class="sbmin" id="sbmin" aria-label="Minimize Sol"><i></i></button><button type="button" class="sbpoint" id="sbpoint" aria-label="Box something on the screen to ask about it"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4" stroke-dasharray="3.2 2.6"/><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/></svg></button><textarea id="sbin" rows="1" placeholder="Ask Sol" aria-label="Ask Sol" enterkeyhint="send"></textarea><button type="button" class="sbexp" id="sbexp" aria-label="Open the full chat"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button><button type="submit" class="sbsend" id="sbsend" aria-label="Send" disabled>&#8593;</button></form></div>
     <div class="ptr" id="ptr" aria-hidden="true"><svg viewBox="0 0 164 86"><ellipse class="lid" cx="82" cy="43" rx="81" ry="42"/><path class="pup" d="M82 25l18 18-18 18-18-18z"/></svg></div>
     <nav class="dock" id="dock"></nav><form class="bucomp" id="bucomp" style="display:none"><div class="bcw"><div class="buat" id="buat"></div><div class="rmreply mono" id="rmreply"><span class="rq" id="rmreplyq"></span><button type="button" id="rmreplyx" aria-label="Stop replying">×</button></div><div class="bufiles" id="bufiles"></div><div class="in"><button type="button" class="buatt" id="buatt" aria-label="Attach files"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><textarea id="buin" rows="1" enterkeyhint="send" autocomplete="off"></textarea><input type="file" id="bufile" multiple hidden><button type="submit" id="busend" aria-label="Send">&#8593;</button></div></div></form>
