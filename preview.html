@@ -9,8 +9,9 @@
   try {
     const get = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, key = get("sr:key"), s = get("bureau.session"), id = Number(new URLSearchParams(location.search).get("edit"));
     const auth = key ? "k=" + encodeURIComponent(key) : s && s.token ? "s=" + encodeURIComponent(s.token) : ""; if (!auth || !id) return say("Open this from App edits.");
-    const r = await fetch("https://bphjjoesluzzzghpaqdb.supabase.co/functions/v1/solari/rank?edits=1&preview=" + id + "&" + auth), j = await r.json(); if (!r.ok) return say(j.error || "Couldn't open it.");
-    const b = Uint8Array.from(atob(j.page), (c) => c.charCodeAt(0)), html = await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+    const sha = new URLSearchParams(location.search).get("v") || "", kept = (() => { try { const k = JSON.parse(sessionStorage.getItem("bureau.try")); return k && sha && k.sha === sha ? k.page : null; } catch { return null; } })();
+    let page = kept; if (!page) { const r = await fetch("https://bphjjoesluzzzghpaqdb.supabase.co/functions/v1/solari/rank?edits=1&preview=" + id + "&" + auth), j = await r.json(); if (!r.ok) return say(j.error || "Couldn't open it."); page = j.page; try { sessionStorage.setItem("bureau.try", JSON.stringify({ sha: j.sha, page })); } catch {} }
+    const b = Uint8Array.from(atob(page), (c) => c.charCodeAt(0)), html = await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
     document.open(); document.write(html); document.close();
   } catch { say("Couldn't open it. Close this and try again."); }
 })();
