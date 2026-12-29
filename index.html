@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
-  :root { --glass: rgba(255,255,255,.42); --glass-line: rgba(255,255,255,.7); --lime:#DCEB4B; --tang:#FF8246; --blue:#819FD6; color-scheme: light dark; --ink-rgb: 29,29,27; --shadow-rgb: 29,29,27; --ink:#1D1D1B; --white:#FFFFFF; --fog:#E1DFE0; --orange:#E74B25; --pink:#FFC8DA;
+  :root { --ban: rgba(255,255,255,.82); --glass: rgba(255,255,255,.42); --glass-line: rgba(255,255,255,.7); --lime:#DCEB4B; --tang:#FF8246; --blue:#819FD6; color-scheme: light dark; --ink-rgb: 29,29,27; --shadow-rgb: 29,29,27; --ink:#1D1D1B; --white:#FFFFFF; --fog:#E1DFE0; --orange:#E74B25; --pink:#FFC8DA;
     --serif:"Instrument Serif", "Times New Roman", serif; --sans:"Inter Tight", "Helvetica Neue", Arial, sans-serif; --mono:"Space Mono", ui-monospace, Menlo, monospace; }
   * { box-sizing: border-box; margin: 0; }
   html, body { height: 100%; }
@@ -1286,7 +1286,7 @@
      dark at sunset and light at sunrise. Same brand: the page goes near-black, cards go charcoal, text goes warm white;
      orange, pink and green stay themselves. Things that sit on pink or orange keep dark text. */
   @media (prefers-color-scheme: dark) {
-    :root { --glass: rgba(255,255,255,.09); --glass-line: rgba(255,255,255,.16); --ink-rgb: 237,235,232; --shadow-rgb: 0,0,0; --ink:#EDEBE8; --white:#232321; --fog:#121211; --green: #3DBA74; }
+    :root { --ban: rgba(44,44,41,.88); --glass: rgba(255,255,255,.09); --glass-line: rgba(255,255,255,.16); --ink-rgb: 237,235,232; --shadow-rgb: 0,0,0; --ink:#EDEBE8; --white:#232321; --fog:#121211; --green: #3DBA74; }
     body { background: var(--fog); color: var(--ink); }
     .pink, .vs, .row select.set, .row .due.set, .maprow, .htile.hot, .orange, .finrow.go, .otile.win, .pill.hot, .cchip.apple { color: #1D1D1B; }
     .htile.hot .hg svg { animation-name: hcolhotd; } @keyframes hcolhotd { 0%, 30%, 100% { color: #1D1D1B; } 55% { color: #FFFFFF; } 75% { color: #FFC8DA; } }
@@ -1299,7 +1299,7 @@
     .dobox path, .ck2 path, .bigck path { stroke: #FFFFFF; } .ck2.on rect { fill: var(--orange); stroke: var(--orange); } .bigck.on rect { fill: var(--orange); stroke: var(--orange); }
     .loadov { background: #0A0A09; } .loader { background: #0A0A09; }
     /* The mind map is a light canvas with its own colors (Areas, lines, the grid); it stays light at night. */
-    body.wide { --glass: rgba(255,255,255,.42); --glass-line: rgba(255,255,255,.7); --ink-rgb: 29,29,27; --shadow-rgb: 29,29,27; --ink:#1D1D1B; --white:#FFFFFF; --fog:#E1DFE0; --green: #1C8A4E; background: var(--fog); color: var(--ink); color-scheme: light; }
+    body.wide { --ban: rgba(255,255,255,.82); --glass: rgba(255,255,255,.42); --glass-line: rgba(255,255,255,.7); --ink-rgb: 29,29,27; --shadow-rgb: 29,29,27; --ink:#1D1D1B; --white:#FFFFFF; --fog:#E1DFE0; --green: #1C8A4E; background: var(--fog); color: var(--ink); color-scheme: light; }
     img, .cchip { filter: none; }
   }
 
@@ -1583,7 +1583,7 @@
   .htile { position: relative; overflow: visible; }
   .unban { position: fixed; left: 50%; top: calc(max(10px, env(safe-area-inset-top)) + var(--vvt, 0px)); z-index: 90; width: min(94vw, 440px); transform: translate(-50%, -140%); transition: transform .35s cubic-bezier(.2,.9,.3,1.1), opacity .25s;
     display: flex; align-items: center; gap: 12px; padding: 12px 16px 12px 12px; border: 0; border-radius: 22px; text-align: left; color: var(--ink); font: inherit;
-    background: rgba(255,255,255,.82); -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8); box-shadow: 0 14px 40px -14px rgba(0,0,0,.35); }
+    background: var(--ban); -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8); box-shadow: 0 14px 40px -14px rgba(0,0,0,.35); }
   .unban.in { transform: translate(-50%, 0); } .unban.out { transform: translate(-50%, -140%); opacity: 0; }
   .unban .orb { width: 38px; height: 38px; font-size: 16px; flex: none; } .unban .t { display: grid; min-width: 0; flex: 1; } .unban .t b { font-size: 15px; font-weight: 600; }
   .unban .t span { font-size: 14px; opacity: .7; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .unban .hbadge { position: static; box-shadow: none; flex: none; }
@@ -1617,7 +1617,13 @@
   .edpill { position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 41; display: flex; align-items: center; gap: 10px; max-width: min(440px, calc(100vw - 28px)); border: 0; border-radius: 99px; padding: 11px 16px; color: var(--ink); font: inherit; font-size: 14.5px; cursor: pointer; } body.bu-dock .edpill { bottom: calc(158px + env(safe-area-inset-bottom)); }
   .edpill span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .eddot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--orange); } .eddot.edlive { animation: edp 1.4s ease-in-out infinite; } @keyframes edp { 50% { opacity: .25; } }
   @media (min-width: 821px) { .edpill { left: 20px; transform: none; bottom: 20px !important; } } body.solopen .edpill { display: none; }
-  #ed.on, #edmain { display: grid; gap: 12px; align-content: start; } #edmain { width: min(100%, 640px); margin: 0 auto; } .edcard { display: grid; gap: 12px; padding: 18px; border-radius: 22px; background: var(--white); } .edcard > b { font-size: 18px; font-weight: 500; line-height: 1.3; overflow-wrap: anywhere; } .edcard p { margin: 0; font-size: 15.5px; line-height: 1.45; opacity: .8; overflow-wrap: anywhere; } .edst { display: flex; align-items: center; gap: 8px; font-size: 14px; opacity: .8; }
+  /* App edits is a panel over the screen he's on, never a screen of its own (Zach, Dec 28). */
+  .edpan { position: fixed; inset: 0; z-index: 78; background: rgba(0,0,0,.3); animation: hfade .18s ease-out both; } .edpanin { position: absolute; left: 0; right: 0; bottom: 0; max-height: 78dvh; overflow: auto; overscroll-behavior: contain; padding: 16px 14px calc(18px + env(safe-area-inset-bottom)); border-radius: 28px 28px 0 0; background: var(--fog); color: var(--ink); animation: rise .28s cubic-bezier(.2,.85,.2,1) both; }
+  .edphead { display: flex; align-items: center; gap: 8px; padding: 0 4px 12px; } .edphead b { flex: 1; font-size: 21px; font-weight: 500; letter-spacing: -.02em; } .edphead button { border: 0; border-radius: 99px; padding: 10px 15px; font: inherit; font-size: 14.5px; background: var(--ink); color: var(--fog); cursor: pointer; } .edphead .edx { background: none; color: inherit; padding: 10px; }
+  @media (min-width: 821px) { .edpan { background: none; pointer-events: none; animation: none; } .edpanin { pointer-events: auto; left: 20px; right: auto; bottom: 78px; width: 440px; max-height: min(640px, calc(100vh - 110px)); border-radius: 26px; box-shadow: 0 24px 60px -16px rgba(0,0,0,.5), 0 0 0 1px rgba(var(--ink-rgb),.1); } }
+  /* Trying an edit: a bright bar across the top, the same in light and dark, so the way back and Approve are always plain. */
+  .prpv.edtrying { grid-template-rows: auto 1fr; } .edtry { display: flex; align-items: center; gap: 8px; padding: calc(9px + env(safe-area-inset-top)) 14px 9px; background: #E74B25; color: #fff; font-size: 15px; } .edtry span { flex: 1; min-width: 0; font-weight: 500; line-height: 1.25; } .edtry button { flex: none; border: 0; border-radius: 99px; padding: 11px 18px; font: inherit; font-weight: 500; background: rgba(0,0,0,.22); color: #fff; cursor: pointer; } .edtry .edok { background: #fff; color: #1D1D1B; } .edtry button:disabled { opacity: .5; }
+  #edmain { display: grid; gap: 10px; } .edcard { display: grid; gap: 12px; padding: 18px; border-radius: 22px; background: var(--white); } .edcard > b { font-size: 18px; font-weight: 500; line-height: 1.3; overflow-wrap: anywhere; } .edcard p { margin: 0; font-size: 15.5px; line-height: 1.45; opacity: .8; overflow-wrap: anywhere; } .edst { display: flex; align-items: center; gap: 8px; font-size: 14px; opacity: .8; }
   .edsteps { display: grid; gap: 9px; } .edsteps div { display: grid; grid-template-columns: 62px 1fr; gap: 10px; font-size: 15px; line-height: 1.35; opacity: .55; } .edsteps div:last-child { opacity: 1; } .edsteps time { font: 11px/1.8 var(--mono); opacity: .7; } .edcard textarea { width: 100%; min-height: 84px; border: 0; outline: 0; border-radius: 14px; background: var(--fog); color: var(--ink); padding: 12px 13px; font: inherit; font-size: 16px; }
   .edacts { display: flex; flex-wrap: wrap; gap: 8px; } .edacts > * { border: 0; border-radius: 99px; padding: 11px 17px; font: inherit; font-size: 15px; background: var(--fog); color: var(--ink); text-decoration: none; cursor: pointer; } .edacts .edgo { background: var(--ink); color: var(--fog); }
 </style>
@@ -1688,7 +1694,6 @@
     <section class="screen" id="of"><div class="fnav"><button class="home" id="ofback" aria-label="Back">3iM</button></div><div id="ofmain"></div></section>
     <section class="screen" id="st"><div class="fnav"><button class="home" id="stback" aria-label="Back to 3iM">3iM</button></div><div id="stmain"></div></section>
     <section class="screen" id="nf"><div class="fnav"><button class="home" id="nfback" aria-label="Back to 3iM">3iM</button></div><div id="nfmain"></div></section>
-    <section class="screen" id="ed"><div class="fnav"><button class="home" id="edback" aria-label="Back to 3iM">3iM</button></div><div id="edmain"></div></section>
     <section class="screen" id="bl"><div class="fnav"><button class="home" id="blback" aria-label="Back to 3iM">3iM</button></div><div id="blmain"></div></section>
     <section class="screen" id="sav"><div class="fnav"><button class="home" id="svback" aria-label="Back to 3iM">3iM</button></div><div id="svmain" style="display:grid;gap:14px"></div></section>
     <section class="screen" id="ranks">
@@ -1797,7 +1802,7 @@
   let token = qs.get("t");
   const $ = (id) => document.getElementById(id);
   const SCR_FROM = {}; // which screen each one was opened from, for the swipe-back preview (Dec 21)
-  const show = (id) => { { const cur = document.querySelector(".screen.on"); if (cur && cur.id !== id && cur.id !== "load") SCR_FROM[id] = cur.id; } document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("on", s.id === id)); document.body.classList.toggle("wide", id === "map"); document.body.classList.toggle("bu-dock", id === "bu" && !!BU && !BU.room); document.body.classList.toggle("fin", /^(payday|paydone|insights|paysettings|home|ranks|load|proj|sav|cl|sol|bu|todo|time|pw|bl|ap|signin|sp|ex|of|pr|cap|nf|st|ed)$/.test(id)); document.body.classList.toggle("fab", !!(ME && ME.id === "zach") && !/^(load|sol|intro|rank|result|sent|signin)$/.test(id)); try { fabPlace(); } catch {} try { edPill(); } catch {} if (id !== "map" && document.body.classList.contains("full")) $("zfull").click(); window.scrollTo(0, 0); };
+  const show = (id) => { { const cur = document.querySelector(".screen.on"); if (cur && cur.id !== id && cur.id !== "load") SCR_FROM[id] = cur.id; } document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("on", s.id === id)); document.body.classList.toggle("wide", id === "map"); document.body.classList.toggle("bu-dock", id === "bu" && !!BU && !BU.room); document.body.classList.toggle("fin", /^(payday|paydone|insights|paysettings|home|ranks|load|proj|sav|cl|sol|bu|todo|time|pw|bl|ap|signin|sp|ex|of|pr|cap|nf|st)$/.test(id)); document.body.classList.toggle("fab", !!(ME && ME.id === "zach") && !/^(load|sol|intro|rank|result|sent|signin)$/.test(id)); try { fabPlace(); } catch {} try { edPill(); } catch {} if (id !== "map" && document.body.classList.contains("full")) $("zfull").click(); window.scrollTo(0, 0); };
   const pad = (n) => String(n).padStart(2, "0");
   const store = { get: (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 
@@ -8299,7 +8304,7 @@
   const RELOAD = {
     home: () => demo ? home() : Promise.all([homeGet(), hlPull()]).then(([j]) => { homeNext = j; return home(); }),
     ranks: () => demo ? ranksOpen() : homeGet().then((j) => { HD = j; ranksOpen(); }),
-    st: () => stOpen(), todo: () => todoOpen(), time: () => tkGet().then(() => tkDraw()), pw: () => pwOpen(), proj: () => projOpen(), sav: () => savOpen(), bl: () => blOpen(), ed: () => edsOpen(), of: () => ofOpen(), pr: () => prOpen(), cap: () => capOpen(), ap: () => apOpen(AP_FROM_BU),
+    st: () => stOpen(), todo: () => todoOpen(), time: () => tkGet().then(() => tkDraw()), pw: () => pwOpen(), proj: () => projOpen(), sav: () => savOpen(), bl: () => blOpen(), of: () => ofOpen(), pr: () => prOpen(), cap: () => capOpen(), ap: () => apOpen(AP_FROM_BU),
     cl: () => CL_AT === "list" ? clOpen() : clPage(CL_AT),
     sol: () => { if (demo) return null; clearTimeout(chPoll); return chTick(); },
     bu: () => BU && BU.room && BU.room.startsWith("room:") ? rmLoad(BU.room.slice(5)).then((j) => { if (RM) { RM.msgs = j.messages; RM.busy = j.busy; rmDraw(); } }) : !BU.room && BU.tab === "rooms" ? roomsLoad().then(() => buDraw()) : BU && BU.room && BU.room.startsWith("desk:") ? deskLoad(BU.room.slice(5)).then((j) => { if (DK) { DK.msgs = j.messages; DK.busy = j.busy; deskDraw(); } }) : teamLoad().then(() => buDraw()),
@@ -8351,7 +8356,7 @@
   }
   const swSide = (t) => {
     for (let n = t; n && n !== document.body && n.nodeType === 1; n = n.parentElement) {
-      if (n.matches && n.matches("input, textarea, select, canvas, [contenteditable=true], .slip, .rxbar, .edlayer, .ptlayer, #board, .hbarx")) return true;
+      if (n.matches && n.matches("input, textarea, select, canvas, [contenteditable=true], .slip, .rxbar, .edpan, .edlayer, .ptlayer, #board, .hbarx")) return true;
       const c = getComputedStyle(n); if (/(auto|scroll)/.test(c.overflowX) && n.scrollWidth > n.clientWidth + 2) return true;
     }
     return false;
@@ -8583,7 +8588,7 @@
   const edWords = (m) => m.target && m.target.length > 60 && m.inside ? "\u201c" + m.inside.split(" | ").join(", ").slice(0, 60) + "\u201d" : m.target ? "\u201c" + m.target.slice(0, 60) + "\u201d" : m.title;
   const edCount = () => ED ? ED.marks.filter((m) => m.note.trim()).length + Object.values(ED.pages).filter((p) => p.note.trim()).length : 0;
   function edOpen() {
-    if (ED || !edOk) return; sbHide(); ptClear();
+    if (ED || !edOk) return; sbHide(); ptClear(); edsClose();
     const d = store.get("bureau.edits.draft") || {}, L = el("div", "edlayer drawing"), pad = el("div", "edpad"), boxes = el("div"), bar = el("div", "edtools glass"), panel = el("div", "edpanel");
     ED = { marks: Array.isArray(d.marks) ? d.marks : [], pages: d.pages && typeof d.pages === "object" ? d.pages : {}, L, pad, boxes, bar, panel, at: "", open: null };
     const bt = (cls, t, run) => { const b = el("button", cls, t); b.type = "button"; b.onclick = run; bar.append(b); return b; };
@@ -8657,31 +8662,34 @@
   const edSay = (e) => e.status === "waiting" ? (!EDS.connected ? "Waiting: Claude isn't connected yet" : e.fire_error ? "Couldn't start Claude" : EDS.edits.some((x) => x.status === "working") ? "Next in line" : "Starting Claude") : e.status === "working" ? (edLast(e) || {}).text || "Claude is on it" : e.status === "asking" ? "Claude has a question for you" : e.status === "checking" ? (e.fire_error || "Getting it ready for you") : e.status === "ready" ? "Ready for you to try" : e.status === "publishing" ? (e.fire_error || "Going live") : e.status === "live" ? "Live" : e.status === "failed" ? "Didn't get done" : "Cancelled";
   function edPill() {
     let b = $("edpill"); const e = EDS.edits.filter(edBusy).sort((a, z) => /^(asking|ready)$/.test(z.status) - /^(asking|ready)$/.test(a.status) || (z.status === "working") - (a.status === "working") || a.id - z.id)[0];
-    if (!e || $("ed").classList.contains("on")) { b && b.remove(); return; }
-    if (!b) { b = el("button", "edpill glass"); b.type = "button"; b.id = "edpill"; b.append(el("i", "eddot edlive"), el("span")); b.onclick = () => edsOpen(); document.body.append(b); }
+    if (!e) { b && b.remove(); return; }
+    if (!b) { b = el("button", "edpill glass"); b.type = "button"; b.id = "edpill"; b.append(el("i", "eddot edlive"), el("span")); b.onclick = () => edsOn() ? edsClose() : edsOpen(); document.body.append(b); }
     b.lastChild.textContent = edSay(e); b.firstChild.classList.toggle("edlive", !/^(asking|ready)$/.test(e.status));
   }
   async function edTake(j) {
-    if (!j || !j.edits) return; EDS = j; edPill(); if ($("ed").classList.contains("on") && !$("edmain").contains(document.activeElement?.closest?.("textarea"))) edsDraw();
+    if (!j || !j.edits) return; EDS = j; edPill(); if (edsOn() && !$("edmain").contains(document.activeElement?.closest?.("textarea"))) edsDraw();
     const seen = store.get("bureau.edits.seen") || [], news = j.edits.filter((e) => /^(ready|live|failed|asking)$/.test(e.status) && !seen.includes(e.id + e.status + (e.status === "ready" ? e.sha : "")) && Date.now() - Date.parse(e.updated_at) < 864e5);
     if (!news.length) return;
     // It's live: pick up the new version first, so the screen he's looking at changes, then say so.
     if (news[0].status === "live") { verAt = 0; await verCheck(); }
-    store.set("bureau.edits.seen", [...seen, ...news.map((e) => e.id + e.status + (e.status === "ready" ? e.sha : ""))].slice(-80)); const e = news[0];
+    store.set("bureau.edits.seen", [...seen, ...news.map((e) => e.id + e.status + (e.status === "ready" ? e.sha : ""))].slice(-80)); const e = news[0]; if (edsOn() && !verNew) return; // the panel already shows it
     banShow({ title: e.status === "ready" ? "Your edit is ready to try" : e.status === "live" ? "Your edit is live" : e.status === "asking" ? "Claude has a question" : "An edit didn't get done", text: e.status === "asking" ? e.question : e.summary || e.title, go: () => verNew ? location.reload() : edsOpen() });
   }
   async function edLoad() { if (demo || !edOk) return; try { const r = await fetch(API + "?edits=1&" + edAuth); if (r.ok) await edTake(await r.json()); } catch {} }
   setTimeout(edLoad, 1200); setInterval(() => { if (!document.hidden && EDS.edits.some(edBusy)) edLoad(); }, 15000);
   const ED_DEMO = [{ id: 2, status: "working", title: "Home: Make this bigger", marks: [{ n: 1, note: "Make this bigger", title: "Home", target: "Clients" }], pages: [], steps: [{ at: new Date(Date.now() - 180e3).toISOString(), text: "Claude picked it up" }, { at: new Date(Date.now() - 60e3).toISOString(), text: "Changing the Clients tile" }], updated_at: new Date().toISOString(), created_at: new Date().toISOString() },
     { id: 1, status: "live", title: "To-do: Bigger text", marks: [{ n: 1, note: "Bigger text", title: "To-do", target: "" }], pages: [], steps: [], summary: "The task names are larger on every row.", updated_at: new Date(Date.now() - 9e7).toISOString(), created_at: new Date(Date.now() - 9e7).toISOString() }];
-  $("edback").onclick = () => stBack("ed");
+  // The panel: his page stays where it is underneath. A tap outside, Escape or the pill puts it away.
+  const edsOn = () => !!$("edmain"), edsClose = () => { const p = document.querySelector(".edpan"); p && p.remove(); };
+  addEventListener("pointerdown", (e) => { if (edsOn() && !e.target.closest(".edpanin, #edpill, .prpv, .toast, .unban")) edsClose(); }, true);
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && edsOn() && !document.querySelector(".prpv")) { e.preventDefault(); edsClose(); } });
   function edsDraw() {
-    const box = $("edmain"); box.innerHTML = ""; box.append(el("h1", "nfh", "App edits"));
-    const go = el("button", "pill ink", "Request edits"); go.type = "button"; go.style.justifySelf = "start"; go.onclick = () => edOpen(); box.append(go);
+    const box = $("edmain"); if (!box) return; box.innerHTML = "";
     if (!EDS.connected) { const c = el("div", "edcard"); c.append(el("b", "", "Claude isn't connected yet"), el("p", "", "What you send is saved here and gets built as soon as it's connected.")); box.append(c); }
     if (!EDS.edits.length) box.append(el("p", "nfp", matchMedia("(pointer: coarse)").matches ? "Press and hold Sol's button on any screen, drag boxes around what you want changed, and send." : "Press Cmd+E on any screen, drag boxes around what you want changed, and send."));
     const act = (body, b) => async () => { b.disabled = true; try { await edPost(body()); edsDraw(); } catch (e) { toast(e.message); b.disabled = false; } };
-    for (const e of EDS.edits) {
+    const past = EDS.edits.filter((e) => !edBusy(e));
+    for (const e of [...EDS.edits.filter(edBusy), ...past.slice(0, 5)]) {
       const c = el("div", "edcard"), s = el("span", "edst"), acts = el("div", "edacts"), btn = (t, body, cls) => { const b = el("button", cls || "", t); b.type = "button"; b.onclick = act(body, b); acts.append(b); return b; }; c.dataset.id = e.id;
       if (edBusy(e)) s.append(el("i", "eddot" + (/^(asking|ready)$/.test(e.status) ? "" : " edlive"))); s.append(el("span", "", (e.status === "working" ? "Building now" : edSay(e)) + (edBusy(e) ? "" : " \u00b7 " + new Date(e.finished_at || e.updated_at).toLocaleDateString("en-US", { month: "short", day: "numeric" }))));
       c.append(s, el("b", "", e.title)); if (e.summary) c.append(el("p", "", e.summary)); if (e.status === "waiting" && EDS.connected && e.fire_error) c.append(el("p", "", e.fire_error));
@@ -8704,20 +8712,22 @@
   // Try it: the edited app itself, over this one, before it's live. It's his real app with his real data, so anything
   // he changes in there counts; changes to what the bots do only start once he approves.
   function edTry(e) {
-    const w = el("div", "prpv"), f = el("iframe"), bar = el("div", "prpb"), x = el("button", "pill", "Close"), a = el("button", "pill hot", "Approve"); x.type = a.type = "button"; f.title = "Your edit, before it's live"; f.src = "preview.html?edit=" + Number(e.id) + ((e.marks[0] || e.pages[0] || {}).hash || "");
+    const w = el("div", "prpv"), f = el("iframe"), bar = el("div", "edtry"), x = el("button", "", "Back"), a = el("button", "edok", "Approve"); x.type = a.type = "button"; f.title = "Your edit, before it's live"; f.src = "preview.html?edit=" + Number(e.id) + ((e.marks[0] || e.pages[0] || {}).hash || "");
     x.onclick = () => w.remove(); a.onclick = async () => { a.disabled = true; try { await edPost({ op: "approve", id: e.id, sha: e.sha }); w.remove(); edsDraw(); toast("Approved. Going live now."); } catch (err) { toast(err.message); a.disabled = false; } };
-    bar.append(x, a); w.append(f, bar); document.body.append(w);
+    bar.append(el("span", "", "Trying your edit. It isn't live yet."), x, a); w.classList.add("edtrying"); w.append(bar, f); document.body.append(w);
   }
   async function edsOpen() {
-    $("scope").textContent = "App edits"; history.replaceState(null, "", "#edits"); if (demo) EDS = { connected: true, edits: ED_DEMO }; edsDraw(); show("ed"); edPill(); await edLoad();
+    if (demo) EDS = { connected: true, edits: ED_DEMO }; edsClose();
+    const w = el("div", "edpan"), p = el("div", "edpanin"), h = el("div", "edphead"), go = el("button", "", "Request edits"), x = el("button", "edx", "\u2715"), m = el("div"); m.id = "edmain"; go.type = x.type = "button"; x.setAttribute("aria-label", "Close"); go.onclick = () => edOpen(); x.onclick = edsClose;
+    p.setAttribute("role", "dialog"); p.setAttribute("aria-label", "App edits"); h.append(el("b", "", "App edits"), go, x); p.append(h, m); w.append(p); document.body.append(w); edsDraw(); edPill(); await edLoad();
   }
   addEventListener("keydown", (e) => { if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "e" && edOk) { e.preventDefault(); e.stopPropagation(); ED ? edClose() : edOpen(); } else if (ED && e.key === "Escape" && !ED.L.contains(e.target)) { e.preventDefault(); e.stopPropagation(); edClose(); } }, true);
 
   async function boot() {
     const fin = /^#(payday|insights|paysettings)$/.test(location.hash) ? location.hash.slice(1) : null;
-    if (demo) { const d = qs.get("demo"); return d === "signin" ? signinOpen() : d === "sam" ? home() : d === "home" ? home() : d === "map" ? openMap() : d === "practice" ? practiceStart() : d === "projections" ? projOpen() : d === "todo" ? todoOpen() : d === "time" ? tkOpen() : d === "clients" ? clOpen() : d === "sol" ? solOpen() : d === "bureau" ? buOpen() : d === "client" ? clPage("Client B") : d === "savings" ? savOpen() : d === "build" ? blOpen() : d === "edits" ? edsOpen() : d === "expenses" ? exOpen() : d === "offers" ? ofOpen() : d === "proposals" ? prOpen() : d === "room" ? capOpen() : d === "approvals" ? apOpen() : /^(payday|insights|paysettings)$/.test(d) ? finOpen(d) : loadSession(); }
+    if (demo) { const d = qs.get("demo"); return d === "signin" ? signinOpen() : d === "sam" ? home() : d === "home" ? home() : d === "map" ? openMap() : d === "practice" ? practiceStart() : d === "projections" ? projOpen() : d === "todo" ? todoOpen() : d === "time" ? tkOpen() : d === "clients" ? clOpen() : d === "sol" ? solOpen() : d === "bureau" ? buOpen() : d === "client" ? clPage("Client B") : d === "savings" ? savOpen() : d === "build" ? blOpen() : d === "edits" ? (home(), edsOpen()) : d === "expenses" ? exOpen() : d === "offers" ? ofOpen() : d === "proposals" ? prOpen() : d === "room" ? capOpen() : d === "approvals" ? apOpen() : /^(payday|insights|paysettings)$/.test(d) ? finOpen(d) : loadSession(); }
     if (token) return loadSession();
-    if (key) return location.hash === "#map" ? openMap() : location.hash === "#practice" ? practiceStart() : location.hash === "#projections" ? projOpen() : /^#(todo|projects)$/.test(location.hash) ? todoOpen() : location.hash === "#time" ? tkOpen() : location.hash === "#passwords" ? pwOpen() : location.hash === "#sol" ? solOpen() : location.hash === "#bureau" ? buOpen() : location.hash === "#clients" ? clOpen() : location.hash.startsWith("#client/") ? clPage(decodeURIComponent(location.hash.slice(8))) : location.hash === "#savings" ? savOpen() : location.hash === "#build" ? blOpen() : location.hash === "#edits" ? edsOpen() : location.hash === "#notifications" ? nfOpen() : location.hash === "#settings" ? stOpen() : location.hash === "#expenses" ? exOpen() : location.hash === "#offers" ? ofOpen() : location.hash === "#proposals" ? prOpen() : location.hash === "#room" ? capOpen() : location.hash === "#approvals" ? apOpen() : fin ? finOpen(fin) : home();
+    if (key) return location.hash === "#map" ? openMap() : location.hash === "#practice" ? practiceStart() : location.hash === "#projections" ? projOpen() : /^#(todo|projects)$/.test(location.hash) ? todoOpen() : location.hash === "#time" ? tkOpen() : location.hash === "#passwords" ? pwOpen() : location.hash === "#sol" ? solOpen() : location.hash === "#bureau" ? buOpen() : location.hash === "#clients" ? clOpen() : location.hash.startsWith("#client/") ? clPage(decodeURIComponent(location.hash.slice(8))) : location.hash === "#savings" ? savOpen() : location.hash === "#build" ? blOpen() : location.hash === "#edits" ? (history.replaceState(null, "", location.pathname + location.search), home(), edsOpen()) : location.hash === "#notifications" ? nfOpen() : location.hash === "#settings" ? stOpen() : location.hash === "#expenses" ? exOpen() : location.hash === "#offers" ? ofOpen() : location.hash === "#proposals" ? prOpen() : location.hash === "#room" ? capOpen() : location.hash === "#approvals" ? apOpen() : fin ? finOpen(fin) : home();
     // No link and no ranking: this is someone arriving to sign in, or already signed in on this device.
     if (ME) return home();
     signinOpen();
