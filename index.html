@@ -5816,8 +5816,17 @@
     hSheet((c) => {
       c.append(el("b", "", x ? x.client : "Add time"));
       const f = el("form", "hform tdwhen"), lab = (t, i) => { const w = el("label", "tdf"), top = el("span", "tdfl"); top.append(el("span", "", t)); w.append(top, i); f.append(w); return i; };
-      let who = null;
-      if (!x) { who = el("select"); for (const t of TK.targets) { const o = el("option", "", t.name); o.value = t.name; who.append(o); } lab("For", who); }
+      // "For" on a new entry and on one he's fixing (Dec 28: time logged under 3iM that was really for someone else).
+      // "Something new" takes any name, a prospect who isn't a client yet included.
+      const who = el("select"), names = TK.targets.map((t) => t.name);
+      if (x && !names.some((n) => n.toLowerCase() === x.client.toLowerCase())) names.unshift(x.client);
+      for (const n of names) { const o = el("option", "", n); o.value = n; who.append(o); }
+      const nw = el("option", "", "Something new..."); nw.value = "\u0000new"; who.append(nw);
+      if (x) who.value = names.find((n) => n.toLowerCase() === x.client.toLowerCase()) || x.client;
+      lab("For", who);
+      const other = el("input"); other.placeholder = "Who or what it was for"; other.maxLength = 80; other.hidden = true; f.append(other);
+      who.onchange = () => { other.hidden = who.value !== "\u0000new"; if (!other.hidden) other.focus(); };
+      const forName = () => (who.value === "\u0000new" ? other.value.trim() : who.value);
       const s = el("input"), e = el("input"); s.type = e.type = "datetime-local"; s.required = e.required = true;
       const now = new Date(); s.value = tkLocal(x ? x.started_at : new Date(now - 3600e3).toISOString()); e.value = tkLocal(x ? x.ended_at : now.toISOString()); e.max = tkLocal(new Date(Date.now() + 60000).toISOString());
       lab("Started", s); lab("Ended", e);
@@ -5826,8 +5835,9 @@
       if (x) { const del = el("button", "pill ghost tkdel", "Delete this entry"); del.type = "button"; let armed = false; del.onclick = async () => { if (!armed) { armed = true; del.textContent = "Tap again to delete"; setTimeout(() => { armed = false; del.textContent = "Delete this entry"; }, 3000); return; } hSheetClose(); try { await tkDo({ op: "delete", id: x.id }); tkDraw(); toast("Deleted."); } catch (er) { toast(er.message); } }; f.append(del); }
       c.append(f);
       f.onsubmit = async (ev) => { ev.preventDefault(); const a = new Date(s.value), b = new Date(e.value); if (!(b > a)) return toast("The end has to be after the start.");
+        const fn = forName(); if (!fn) return toast("Say who or what it was for.");
         ok.disabled = true; ok.textContent = "Saving";
-        try { await tkDo(x ? { op: "edit", id: x.id, start: a.toISOString(), end: b.toISOString() } : { op: "add", client: who.value, start: a.toISOString(), end: b.toISOString() }); hSheetClose(); tkDraw(); toast(x ? "Saved." : "Added " + tkHrs((b - a) / 36e5) + "."); }
+        try { await tkDo(x ? { op: "edit", id: x.id, client: fn, start: a.toISOString(), end: b.toISOString() } : { op: "add", client: fn, start: a.toISOString(), end: b.toISOString() }); hSheetClose(); tkDraw(); toast(x ? (fn.toLowerCase() !== x.client.toLowerCase() ? "Moved to " + fn + "." : "Saved.") : "Added " + tkHrs((b - a) / 36e5) + "."); }
         catch (er) { ok.disabled = false; ok.textContent = x ? "Save" : "Add"; toast(er.message); } };
     });
   }
@@ -5839,7 +5849,10 @@
     if (run) {
       const ms = Date.now() - Date.parse(run.started_at), long = ms > 10 * 3600e3;
       const stop = el("button", "pill hot tkstop", "Stop"); stop.type = "button"; stop.onclick = () => tkStop();
-      lead.append(el("span", "mono", "Running"), el("b", "tkname", run.client), el("div", "tkclock", tkClock(ms)), el("small", "", "Since " + new Date(run.started_at).toLocaleString("en-US", { weekday: long ? "short" : undefined, hour: "numeric", minute: "2-digit" })), stop);
+      // Started on the wrong name: change what it's for without stopping it (Dec 28).
+      const re = el("button", "pill ghost", "Change what it's for"); re.type = "button";
+      re.onclick = () => hRename("What is this for?", run.client, "", async (v) => { v = v.trim(); if (!v || v.toLowerCase() === run.client.toLowerCase()) return; try { await tkDo({ op: "edit", id: run.id, client: v }); tkDraw(); toast("Now timing " + v + "."); } catch (er) { toast(er.message); } });
+      lead.append(el("span", "mono", "Running"), el("b", "tkname", run.client), el("div", "tkclock", tkClock(ms)), el("small", "", "Since " + new Date(run.started_at).toLocaleString("en-US", { weekday: long ? "short" : undefined, hour: "numeric", minute: "2-digit" })), stop, re);
       if (long) { const fix = el("button", "pill ghost", "I stopped earlier"); fix.type = "button"; fix.onclick = () => hSheet((c) => { c.append(el("b", "", "When did you stop?")); const f = el("form", "hform tdwhen"), i = el("input"); i.type = "datetime-local"; i.required = true; i.min = tkLocal(run.started_at); i.max = tkLocal(new Date().toISOString()); i.value = tkLocal(new Date(Date.parse(run.started_at) + 3600e3).toISOString()); const w = el("label", "tdf"); w.append(i); const row = el("div", "hbtns"), ok = el("button", "pill hot", "Stop it there"); row.append(ok); f.append(w, row); c.append(f); f.onsubmit = (e) => { e.preventDefault(); const at = new Date(i.value); if (!(at > new Date(run.started_at))) return toast("That's before it started."); hSheetClose(); tkStop(at.toISOString()); }; });
         lead.append(el("p", "pjnote", "This has been running over 10 hours."), fix); }
     } else lead.append(el("span", "mono", "Nothing running"), el("b", "tkname", tkHrs(T.all.today) + " today"), el("small", "", "Tap a client to start."));
