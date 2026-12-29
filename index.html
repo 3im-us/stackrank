@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
-  :root { --ban: rgba(255,255,255,.82); --glass: rgba(255,255,255,.42); --glass-line: rgba(255,255,255,.7); --lime:#DCEB4B; --tang:#FF8246; --blue:#819FD6; color-scheme: light dark; --ink-rgb: 29,29,27; --shadow-rgb: 29,29,27; --ink:#1D1D1B; --white:#FFFFFF; --fog:#E1DFE0; --orange:#E74B25; --pink:#FFC8DA;
+  :root { --ban: rgba(255,255,255,.82); --glass: rgba(255,255,255,.42); --glass-line: rgba(255,255,255,.7); --lime:#DCEB4B; --tang:#FF8246; --blue:#819FD6; color-scheme: light dark; --ink-rgb: 29,29,27; --shadow-rgb: 29,29,27; --ink:#1D1D1B; --white:#FFFFFF; --fog:#E1DFE0; --link:#E74B25; --orange:#E74B25; --pink:#FFC8DA;
     --serif:"Instrument Serif", "Times New Roman", serif; --sans:"Inter Tight", "Helvetica Neue", Arial, sans-serif; --mono:"Space Mono", ui-monospace, Menlo, monospace; }
   * { box-sizing: border-box; margin: 0; }
   html, body { height: 100%; }
@@ -698,7 +698,18 @@
   .tkrow, .tkent { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; padding: 13px 0; border-top: 1px solid rgba(var(--ink-rgb),.08); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .tkt { display: grid; min-width: 0; } .tkn { font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .tkt small { font-size: 11.5px; opacity: .55; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .tkgo { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: rgba(var(--ink-rgb),.07); } .tkgo svg { width: 20px; height: 20px; fill: currentColor; } .tkrow.on .tkgo { background: var(--orange); color: #fff; } .tkrow.on .tkn { font-weight: 600; } .tkrow:active .tkgo { transform: scale(.92); } .tkent b { font-weight: 500; font-variant-numeric: tabular-nums; }
-  .tklink { display: inline-flex; align-items: baseline; gap: 6px; max-width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: left; cursor: pointer; justify-self: start; min-width: 0; } .tklink > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-decoration: underline; text-decoration-thickness: 1.5px; text-decoration-color: rgba(var(--ink-rgb),.35); text-underline-offset: 4px; } .tklink::after { content: "\203A"; opacity: .55; } .tklink > span { padding-bottom: 6px; margin-bottom: -6px; } .tkbh .tklink, .tkn.tklink { overflow: visible; } @media (hover: hover) { .tklink:hover > span { text-decoration-color: var(--orange); } .tklink:hover::after { color: var(--orange); opacity: 1; } }
+  /* A name that opens its page: only its color says so (Zach's app edit 5). */
+  .tklink { display: inline-block; max-width: 100%; min-width: 0; padding: 0; border: 0; background: none; color: var(--link); font: inherit; letter-spacing: inherit; text-align: left; cursor: pointer; justify-self: start; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } @media (hover: hover) { .tklink:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; } }
+  .tkacts { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; margin-top: 12px; } .tkacts .tkstop { margin-top: 0; } .tkacts .pill.ghost { background: rgba(var(--ink-rgb),.07); box-shadow: none; }
+  .tklead { position: relative; } .tkpop { position: absolute; top: 14px; right: 14px; width: 44px; height: 44px; border: 0; border-radius: 50%; display: grid; place-items: center; background: rgba(var(--ink-rgb),.07); color: inherit; cursor: pointer; } .tkpop.on { background: var(--orange); color: #1D1D1B; } .tkpop svg, .tkmini svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .tkplus { width: 44px; height: 44px; border: 0; border-radius: 50%; display: grid; place-items: center; background: var(--white); color: var(--ink); cursor: pointer; } .tkplus svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  /* A drop-down: opens under the button that was tapped, over the page, with nothing behind it dimmed. */
+  .tkdrop { position: absolute; z-index: 70; display: grid; gap: 2px; min-width: 210px; max-width: min(320px, calc(100vw - 24px)); max-height: min(420px, 60dvh); overflow: auto; padding: 6px; border-radius: 18px; background: var(--white); color: var(--ink); box-shadow: 0 0 0 1px rgba(var(--ink-rgb),.09), 0 22px 44px -16px rgba(0,0,0,.45); } .tkdrop button { display: flex; justify-content: space-between; align-items: center; gap: 14px; min-height: 44px; padding: 9px 13px; border: 0; border-radius: 13px; background: none; color: inherit; font: inherit; font-size: 15.5px; text-align: left; cursor: pointer; } .tkdrop button.on { font-weight: 600; } .tkdrop button.on::after { content: "\2713"; color: var(--orange); } .tkdrop button:focus-visible { outline: 2px solid var(--orange); outline-offset: -2px; } @media (hover: hover) { .tkdrop button:hover { background: rgba(var(--ink-rgb),.07); } } .tkdrop .mono { font-size: 10px; opacity: .55; padding: 10px 13px 4px; }
+  /* The clock that stays with him around the app (Zach's app edit 5). */
+  .tkmini { position: fixed; z-index: 39; display: none; align-items: center; gap: 4px; height: 58px; padding: 0 6px 0 7px; border-radius: 29px; color: var(--ink); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; } .tkmini.show { display: flex; } .tkmini.glass { background: color-mix(in srgb, var(--white) 86%, transparent); } .tkmini.drag { cursor: grabbing; } .tkmini.snap { transition: left .3s cubic-bezier(.2,.9,.25,1.1), top .3s cubic-bezier(.2,.9,.25,1.1); }
+  .tkmini button { border: 0; background: none; color: inherit; font: inherit; cursor: pointer; display: grid; place-items: center; padding: 0; } .tkmini .tkmgo { width: 44px; height: 44px; border-radius: 50%; background: var(--ink); color: var(--white); } .tkmini.on .tkmgo { background: var(--orange); color: #1D1D1B; } .tkmini .tkmgo svg { fill: currentColor; stroke: none; } .tkmini .to { justify-items: start; gap: 1px; min-width: 74px; max-width: 132px; height: 50px; align-content: center; padding: 0 7px; text-align: left; } .tkmini .to b { font-size: 17px; font-weight: 500; line-height: 1.15; font-variant-numeric: tabular-nums; } .tkmini .to small { font-size: 12px; line-height: 1.2; opacity: .7; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .tkmini .sm { width: 32px; height: 44px; opacity: .6; } .tkmini .sm svg { width: 16px; height: 16px; }
+  .tkmini.min { padding: 0 4px; height: 44px; } .tkmini.min .to { min-width: 0; height: 44px; padding: 0 12px; display: flex; align-items: center; gap: 8px; } .tkmini.min .to::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: rgba(var(--ink-rgb),.35); } .tkmini.min.on .to::before { background: var(--orange); } .tkmini.min .to b { font-size: 15px; }
+  body.edon .tkmini, body.kbopen .tkmini, body.solopen .tkmini, body.tkdrag .tkmini, body:has(#crop.on) .tkmini, body:has(#mhold.on) .tkmini { display: none; }
   .tkhead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 12px 0 10px; } .tkhead .tkh { padding: 0; } .tkpills { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } .tkpill { min-height: 40px; padding: 0 15px; border: 0; border-radius: 999px; background: rgba(var(--ink-rgb),.07); color: inherit; font: inherit; font-size: 13.5px; font-weight: 500; cursor: pointer; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .tkpill.hot { background: var(--orange); color: #1D1D1B; }
   .tklist { position: relative; } .tklist .tkrow { grid-template-columns: 24px minmax(0, 1fr) auto; gap: 8px; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; } .tkgrip { width: 24px; height: 44px; margin-left: -6px; display: grid; place-items: center; opacity: .35; cursor: grab; touch-action: none; } .tkgrip svg { width: 18px; height: 18px; fill: currentColor; } .tklist .tkrow.fold .tkn { font-weight: 600; display: flex; align-items: center; gap: 8px; } .tkfi { flex: none; width: 20px; height: 20px; fill: none; stroke: var(--orange); stroke-width: 1.8; stroke-linejoin: round; } .tkchev { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; opacity: .5; transition: transform .2s; } .tkrow.open .tkchev { transform: rotate(90deg); } .tkfr { display: flex; align-items: center; gap: 4px; } .tklist .more { justify-self: auto; width: 40px; height: 40px; }
   .tkkids { margin-left: 13px; padding-left: 13px; border-left: 2px solid rgba(var(--ink-rgb),.1); } .tkempty { padding: 12px 0; font-size: 13px; opacity: .55; } .tkph { opacity: .3; } .tkrow.tkinto { background: rgba(231,75,37,.16); border-radius: 14px; box-shadow: inset 0 0 0 2px var(--orange); } .tkline { position: absolute; right: 0; height: 3px; margin-top: -1px; border-radius: 3px; background: var(--orange); pointer-events: none; } .tkghost { position: fixed; z-index: 60; pointer-events: none; background: var(--white); border-radius: 16px; padding: 10px 14px !important; border: 0 !important; box-shadow: 0 24px 44px -18px rgba(0,0,0,.5); opacity: .96; } body.tkdrag, body.tkdrag * { cursor: grabbing !important; }
@@ -1299,7 +1310,7 @@
      dark at sunset and light at sunrise. Same brand: the page goes near-black, cards go charcoal, text goes warm white;
      orange, pink and green stay themselves. Things that sit on pink or orange keep dark text. */
   @media (prefers-color-scheme: dark) {
-    :root { --ban: rgba(44,44,41,.88); --glass: rgba(255,255,255,.09); --glass-line: rgba(255,255,255,.16); --ink-rgb: 237,235,232; --shadow-rgb: 0,0,0; --ink:#EDEBE8; --white:#232321; --fog:#121211; --green: #3DBA74; }
+    :root { --ban: rgba(44,44,41,.88); --glass: rgba(255,255,255,.09); --glass-line: rgba(255,255,255,.16); --ink-rgb: 237,235,232; --shadow-rgb: 0,0,0; --ink:#EDEBE8; --white:#232321; --fog:#121211; --green: #3DBA74; --link: #FF8246; }
     body { background: var(--fog); color: var(--ink); }
     .pink, .vs, .row select.set, .row .due.set, .maprow, .htile.hot, .orange, .finrow.go, .otile.win, .pill.hot, .cchip.apple { color: #1D1D1B; }
     .htile.hot .hg svg { animation-name: hcolhotd; } @keyframes hcolhotd { 0%, 30%, 100% { color: #1D1D1B; } 55% { color: #FFFFFF; } 75% { color: #FFC8DA; } }
@@ -1470,8 +1481,15 @@
   .pract { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .pract .pill { padding: 16px; border-radius: 999px; font-size: 16px; background: var(--white); } .pract .pill.hot { background: var(--ink); color: var(--white); }
   .prpv { position: fixed; inset: 0; z-index: 400; background: var(--fog); display: grid; grid-template-rows: 1fr auto; } .prpv iframe { border: 0; width: 100%; height: 100%; } .prpb { display: flex; justify-content: space-between; padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); background: var(--fog); } .prpb .pill { padding: 13px 20px; font-size: 15px; background: var(--white); }
   .cltwo { display: inline-flex; gap: 6px; } .capgo { text-align: left; border: 0; color: inherit; font: inherit; display: grid; gap: 3px; padding: 18px; cursor: pointer; } .capgo b { font-size: 17px; font-weight: 500; } .capgo small { font-size: 14px; opacity: .55; }
-  .capseg { justify-self: start; } .capt { gap: 10px; padding: 20px 18px; } .capt > b { font-size: clamp(36px, 10vw, 52px); font-weight: 500; letter-spacing: -.03em; line-height: 1; } .capt.over > b { color: var(--orange); } .capt.over .tkb i { background: var(--orange); } .capt small { font-size: 14.5px; opacity: .65; line-height: 1.4; } .capt .mono { opacity: .5; } .capt .pill { justify-self: start; padding: 11px 16px; background: var(--fog); font-size: 14px; }
-  .capst { display: inline-flex; align-items: center; gap: 4px; } .capst button { width: 38px; height: 38px; border: 0; border-radius: 50%; background: var(--fog); color: var(--ink); font: inherit; font-size: 20px; line-height: 1; cursor: pointer; } .capst button:disabled { opacity: .35; } .capst b { min-width: 22px; text-align: center; font-weight: 500; font-variant-numeric: tabular-nums; } .capon .v { font-weight: 500; } .capon .n::before { content: "\2713  "; } .ofsec > span.s { padding: 10px 0; font-size: 14px; line-height: 1.4; opacity: .55; }
+  .seg.capwho { justify-self: start; max-width: 100%; } .spday .seg.capwho { background: rgba(var(--ink-rgb),.07); } .capwho button { min-height: 40px; }
+  .capt { gap: 14px; padding: 20px 18px; } .capt small { font-size: 13.5px; opacity: .65; line-height: 1.4; } .capt > .pill { justify-self: start; padding: 11px 16px; background: var(--fog); font-size: 14px; } .capb { display: grid; gap: 7px; } .capb .h { padding: 0; } .capb .h b { font-size: 17px; } .capb .h span { font-size: 22px; font-weight: 500; letter-spacing: -.02em; opacity: 1; font-variant-numeric: tabular-nums; } .capb .tkb { height: 14px; } .capb .tkb i { height: 14px; border-radius: 0; } .capb .tkb u { background: var(--orange); border-radius: 0; } .capb.over .h span { color: var(--orange); }
+  .capsay { font-size: 16px; line-height: 1.4; margin: 0; } .capin > .capsay { margin-bottom: 12px; } .capsay.warn { color: var(--orange); font-weight: 500; }
+  .capm { gap: 10px; padding: 14px 18px 18px; } .capmh { display: grid; grid-template-columns: minmax(0, 1fr) 40px; align-items: center; } .capmh .ofx { padding: 0; height: 40px; text-align: right; color: rgba(var(--ink-rgb),.65); } .capnm { font: inherit; font-size: 22px; font-weight: 500; letter-spacing: -.02em; border: 0; outline: 0; background: none; color: inherit; padding: 6px 0; width: 100%; min-width: 0; border-bottom: 1px solid transparent; } .capnm:focus { border-color: rgba(var(--ink-rgb),.3); } .capq { font-size: 10px; opacity: .6; margin-top: 6px; } .caphrs { font-size: 15px; line-height: 1.4; margin: 4px 0 0; } .capr { width: 100%; height: 32px; margin: 0; accent-color: var(--orange); } .capends { display: flex; justify-content: space-between; font-size: 12.5px; opacity: .6; margin-top: -8px; }
+  .capf { border-top: 1px solid rgba(var(--ink-rgb),.07); } .capf:first-child { border-top: 0; } .capf > summary { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr) auto 14px; align-items: center; gap: 10px; padding: 13px 0; min-height: 50px; cursor: pointer; -webkit-tap-highlight-color: transparent; } .capf > summary::-webkit-details-marker { display: none; } .capf > summary::after { content: "\203A"; font-size: 20px; line-height: 1; opacity: .45; text-align: center; transition: transform .2s; } .capf[open] > summary::after { transform: rotate(90deg); } .capf summary .n { font-size: 16px; } .capf summary small { white-space: normal; font-size: 13px; } .capf summary b { font-weight: 500; font-variant-numeric: tabular-nums; }
+  .capin { display: grid; gap: 2px; padding: 0 0 16px; } .capin > .pill { justify-self: start; padding: 11px 16px; font-size: 14px; background: rgba(var(--ink-rgb),.07); margin-top: 8px; } .capnote { font-size: 13.5px; line-height: 1.45; opacity: .65; margin: 4px 0; } .capln { display: flex; justify-content: space-between; gap: 14px; width: 100%; padding: 8px 0; border: 0; background: none; color: inherit; font: inherit; font-size: 15px; text-align: left; } button.capln { min-height: 42px; align-items: center; cursor: pointer; } .capln .v { white-space: nowrap; font-variant-numeric: tabular-nums; } button.capln .v::after { content: "\203A"; opacity: .45; margin-left: 8px; }
+  .capeq { display: flex; justify-content: space-between; align-items: baseline; padding: 14px 24px 16px 0; border-top: 2px solid var(--ink); font-size: 16px; } .capeq b { font-size: 20px; font-weight: 500; } .capeq + .capf { border-top: 1px solid rgba(var(--ink-rgb),.07); }
+  .capmv { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 12px; padding: 12px 0; border-top: 1px solid rgba(var(--ink-rgb),.07); } .capmv .n { font-size: 16px; overflow: hidden; text-overflow: ellipsis; } .capmv small { grid-column: 1 / -1; font-size: 13px; opacity: .6; }
+  .whr { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; gap: 8px; font-size: 15px; } .whr .s { opacity: .55; } .hform .whr input { font-size: 16px; padding: 10px; min-height: 44px; text-align: center; } .whr input::-webkit-calendar-picker-indicator { display: none; } .ofsec > span.s { padding: 10px 0; font-size: 14px; line-height: 1.4; opacity: .55; }
   .ofq { margin-top: 12px; width: 100%; padding: 14px; border-radius: 999px; background: var(--ink); color: var(--white); font-size: 15px; }
   .ofit.ed { display: grid; grid-template-columns: 26px minmax(0, 1fr) 30px; align-items: start; gap: 4px; } .ofit .ofitm { min-width: 0; display: grid; } .ofit.ed > .hd { margin-top: 8px; } .ofx { border: 0; background: none; color: rgba(var(--ink-rgb),.4); font-size: 22px; line-height: 1; padding: 12px 0 0; cursor: pointer; } .ofsec > .ofit + .ofit .ofr, .ofsec > .ofit + .ofit .ofitm > .oftr { border-top: 1px solid rgba(var(--ink-rgb),.07); } .ofsec > .ofit:first-of-type .ofr { border-top: 0; } .oftb.ed > .hh { padding-left: 30px; padding-right: 34px; } .ofit.slift { padding: 0 6px; margin: 0 -6px; }
   .oftd { display: block; width: 100%; border: 0; background: none; font: inherit; text-align: left; color: inherit; padding: 0 0 12px; margin-top: -4px; font-size: 14px; line-height: 1.4; opacity: .6; white-space: pre-line; } .oftd.none { opacity: .35; } button.oftd { cursor: pointer; }
@@ -1822,7 +1840,7 @@
   let token = qs.get("t");
   const $ = (id) => document.getElementById(id);
   const SCR_FROM = {}; // which screen each one was opened from, for the swipe-back preview (Dec 21)
-  const show = (id) => { { const cur = document.querySelector(".screen.on"); if (cur && cur.id !== id && cur.id !== "load") SCR_FROM[id] = cur.id; } document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("on", s.id === id)); document.body.classList.toggle("wide", id === "map"); document.body.classList.toggle("bu-dock", id === "bu" && !!BU && !BU.room); document.body.classList.toggle("fin", /^(payday|paydone|insights|paysettings|home|ranks|load|proj|sav|cl|sol|bu|todo|time|pw|bl|ap|signin|sp|ex|of|pr|cap|nf|st)$/.test(id)); document.body.classList.toggle("fab", !!(ME && ME.id === "zach") && !/^(load|sol|intro|rank|result|sent|signin)$/.test(id)); try { fabPlace(); } catch {} try { edPill(); } catch {} if (id !== "map" && document.body.classList.contains("full")) $("zfull").click(); window.scrollTo(0, 0); };
+  const show = (id) => { { const cur = document.querySelector(".screen.on"); if (cur && cur.id !== id && cur.id !== "load") SCR_FROM[id] = cur.id; } document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("on", s.id === id)); document.body.classList.toggle("wide", id === "map"); document.body.classList.toggle("bu-dock", id === "bu" && !!BU && !BU.room); document.body.classList.toggle("fin", /^(payday|paydone|insights|paysettings|home|ranks|load|proj|sav|cl|sol|bu|todo|time|pw|bl|ap|signin|sp|ex|of|pr|cap|nf|st)$/.test(id)); document.body.classList.toggle("fab", !!(ME && ME.id === "zach") && !/^(load|sol|intro|rank|result|sent|signin)$/.test(id)); try { fabPlace(); } catch {} try { edPill(); } catch {} try { miniDraw(); } catch {} if (id !== "map" && document.body.classList.contains("full")) $("zfull").click(); window.scrollTo(0, 0); };
   const pad = (n) => String(n).padStart(2, "0");
   const store = { get: (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 
@@ -2399,7 +2417,7 @@
   // you to a more traditional settings menu, like settings on an iPhone"). You at the top, then grouped rows, each with
   // an icon, what it is, its value now and a chevron. A row opens its own screen, and back from there comes here.
   const stAway = () => pushCan() && !PUSH_ON;
-  const ST_IC = { pen: '<path d="M5 19l1-4.5L16 4.5l3.5 3.5L9.5 18z"/><path d="M13.8 6.7l3.5 3.5"/>', bell: '<path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5z"/><path d="M10.3 20.5h3.4"/>', tag: '<path d="M4 12.5V5h7.5l8 8-7.5 7.5z"/><circle cx="8" cy="9" r="1.1"/>', cash: '<rect x="3.5" y="6.5" width="17" height="11" rx="2"/><circle cx="12" cy="12" r="2.4"/>', eye: '<path d="M3 12s3.4-5.5 9-5.5S21 12 21 12s-3.4 5.5-9 5.5S3 12 3 12z"/><circle cx="12" cy="12" r="2.3"/>',
+  const ST_IC = { clock: '<circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/>', pen: '<path d="M5 19l1-4.5L16 4.5l3.5 3.5L9.5 18z"/><path d="M13.8 6.7l3.5 3.5"/>', bell: '<path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5z"/><path d="M10.3 20.5h3.4"/>', tag: '<path d="M4 12.5V5h7.5l8 8-7.5 7.5z"/><circle cx="8" cy="9" r="1.1"/>', cash: '<rect x="3.5" y="6.5" width="17" height="11" rx="2"/><circle cx="12" cy="12" r="2.4"/>', eye: '<path d="M3 12s3.4-5.5 9-5.5S21 12 21 12s-3.4 5.5-9 5.5S3 12 3 12z"/><circle cx="12" cy="12" r="2.3"/>',
     grid: '<rect x="4.5" y="4.5" width="6" height="6" rx="1.5"/><rect x="13.5" y="4.5" width="6" height="6" rx="1.5"/><rect x="4.5" y="13.5" width="6" height="6" rx="1.5"/><rect x="13.5" y="13.5" width="6" height="6" rx="1.5"/>', sync: '<path d="M19 12a7 7 0 1 1-2.2-5.1"/><path d="M19.4 3.8v3.9h-3.9"/>', map: '<circle cx="12" cy="12" r="8"/><path d="M14.8 9.2l-1.6 4-4 1.6 1.6-4z"/>', out: '<path d="M13 5H6v14h7"/><path d="M10.5 12H20m-3.2-3.2L20 12l-3.2 3.2"/>' };
   function stGroups() {
     const SAM = !!(ME && ME.id !== "zach"), mine = !SAM && !VIEW_AS;
@@ -2407,7 +2425,7 @@
     return [
       [{ id: "notifications", label: "Notifications", icon: "bell", color: "#E74B25", value: stAway() ? "Off on this device" : "", warn: stAway(), run: () => nfOpen() }],
       // 3iM's own settings, Zach only: what it sells and charges, and the numbers Pay Day runs on.
-      mine && (key || demo) ? [{ id: "offers", label: "Offers and pricing", icon: "tag", color: "#1F8A5B", run: () => ofOpen() }, { id: "payday", label: "Pay Day", icon: "cash", color: "#5D7FC0", run: () => finOpen("paysettings") }] : [],
+      mine && (key || demo) ? [{ id: "hours", label: "Work hours", icon: "clock", color: "#8A6BB8", run: () => whOpen() }, { id: "offers", label: "Offers and pricing", icon: "tag", color: "#1F8A5B", run: () => ofOpen() }, { id: "payday", label: "Pay Day", icon: "cash", color: "#5D7FC0", run: () => finOpen("paysettings") }] : [],
       [{ id: "arrange", label: "Arrange home", icon: "grid", color: "#6E6A6B", run: () => { history.replaceState(null, "", location.pathname + location.search); home(); hEdit(true); } },
         ...(edOk ? [{ id: "edits", label: "App edits", icon: "pen", color: "#E74B25", run: () => edsOpen() }] : []),
         ...(mine && key ? [{ id: "viewsam", label: "View as Sam", icon: "eye", color: "#6E6A6B", run: () => go("&as=sam") }] : []),
@@ -5100,47 +5118,116 @@
   $("prback").onclick = () => { if (PR_AT != null) { const p = prAt(); if (p && String(p.id).startsWith("new") && !p.client && !p.doc.picks.length) PR.proposals = PR.proposals.filter((x) => x !== p); PR_AT = null; prDraw(); return scrollTo(0, 0); } if (PR_FROM === "cl") return clOpen(); if (PR_FROM === "of") return ofOpen(); history.replaceState(null, "", location.pathname + location.search); home(); };
   let PR_FROM = null; const prGo = (from) => { PR_FROM = from; PR_AT = null; return prOpen(); };
 
-  // THE TIME GUIDE (Zach, Dec 28: "how many clients I can actually take on vs. what has to go to Sam"). The numbers are
-  // solari/room.ts. The top says what is open that month; under it he tries things: hand a client to Sam, add a new one,
-  // and the top moves. Trying changes nothing real. What he sets on a client (his own hours, staying with him) is kept.
-  let CAP = null, CAP_M = null, CAP_TRY = { give: new Set(), add: {} };
-  const CAP_DEMO = { month: "2027-01", months: ["2026-12", "2027-01", "2027-02"], window: { days: 20, hours: 146 }, share: .85, usable: 124, used: 112, open: 12, oversight: 3, keepShare: .5, floor: 150,
-    rows: [{ client: "3iM", owner: "3im", typical: 34, planned: null, hours: 34, booked: 20, pay: null, rate: null, keep: true }, { client: "Client A", owner: "zach", typical: 38, planned: null, hours: 38, booked: 12, pay: 2500, rate: 66, keep: true }, { client: "Client B", owner: "zach", typical: 25, planned: null, hours: 25, booked: 0, pay: 1500, rate: 60, keep: false }, { client: "Client D", owner: "zach", typical: 9, planned: null, hours: 9, booked: 0, pay: 1800, rate: 200, keep: false }, { client: "Client C", owner: "sam", typical: 6, planned: null, hours: 6, booked: 0, pay: 190, rate: 32, keep: false }],
-    sam: { window: { days: 20, hours: 150 }, usable: 128, used: 20, open: 108, tracked: false, rows: [{ client: "Client C", hours: 20, from: "pay" }] }, adds: [{ id: "one/s", name: "Sample offer \u00b7 Small", hours: 5, setup: 7 }, { id: "one/l", name: "Sample offer \u00b7 Large", hours: 10, setup: 7 }] };
+  // ROOM (Zach, Dec 28: "how many clients I can actually take on vs. what has to go to Sam"; his app edit 5, Dec 29:
+  // simpler, say where every hour comes from, and make up a client to see if it fits). The numbers are solari/room.ts.
+  // Top: his month and Sam's as two bars. Under it, clients he makes up, off his real menu, and who does the work. Then
+  // what to move or let go, and last the sum behind the hours. Trying changes nothing real; what he sets on a client
+  // (his own hours, staying with him), his work hours and his share are kept.
+  let CAP = null, CAP_M = null, CAP_TRY = { moves: {}, mocks: [] }; const CAP_FOLD = new Set();
+  const CAP_DEMO = { month: "2027-01", months: ["2026-12", "2027-01", "2027-02"], week: { mon: [540, 900], tue: [540, 1020], wed: [540, 1020], thu: [540, 1020], fri: [540, 930] }, daysOff: 1, window: { days: 20, hours: 146 }, share: .85, usable: 124, used: 112, open: 12, oversight: 3, keepShare: .5, floor: 150,
+    rows: [{ client: "Client A", owner: "zach", typical: 38, planned: null, hours: 38, booked: 12, pay: 2500, rate: 66, keep: true }, { client: "3iM", owner: "3im", typical: 34, planned: null, hours: 34, booked: 20, pay: null, rate: null, keep: true }, { client: "Client B", owner: "zach", typical: 25, planned: null, hours: 25, booked: 0, pay: 1500, rate: 60, keep: false }, { client: "Client D", owner: "zach", typical: 9, planned: null, hours: 9, booked: 0, pay: 1800, rate: 200, keep: false }, { client: "Client C", owner: "sam", typical: 6, planned: null, hours: 6, booked: 0, pay: 190, rate: 32, keep: false }],
+    sam: { window: { days: 20, hours: 150 }, usable: 128, used: 20, open: 108, tracked: false, rows: [{ client: "Client C", hours: 20, from: "pay" }] }, adds: [{ id: "one/s", name: "Sample offer \u00b7 Small", hours: 5, setup: 7, monthly: 750 }, { id: "one/l", name: "Sample offer \u00b7 Large", hours: 10, setup: 7, monthly: 1250 }, { id: "two/a", name: "Second offer", hours: 6, setup: null, monthly: 900 }] };
   async function capGet(post) { if (demo) { CAP = CAP || structuredClone(CAP_DEMO); return CAP; } const r = await fetch(API + "?guide=1&k=" + encodeURIComponent(key) + (CAP_M ? "&month=" + CAP_M : ""), post ? { method: "POST", body: JSON.stringify(post) } : undefined), j = await r.json(); if (!r.ok || !j.rows) throw new Error(j.error || "Couldn't load your time."); CAP = j; return j; }
-  async function capOpen() { $("scope").textContent = "Room"; history.replaceState(null, "", "#room"); CAP_TRY = { give: new Set(), add: {} }; try { await (demo ? capGet() : withLoader(capGet())); } catch (e) { return toast(e.message); } capDraw(); show("cap"); }
-  const capSet = async (b) => { if (demo) { const r = CAP.rows.find((x) => x.client === b.client); if (r && "hours" in b) { r.planned = b.hours; r.hours = b.hours == null ? r.typical : b.hours; } if (r && "keep" in b) r.keep = b.keep; if (b.share) { CAP.share = b.share; CAP.usable = Math.round(CAP.window.hours * b.share); } CAP.used = CAP.rows.reduce((a, x) => a + x.hours, 0); CAP.open = CAP.usable - CAP.used; return capDraw(); } try { await withLoader(capGet(b)); capDraw(); } catch (e) { toast(e.message); } };
+  async function capOpen() { $("scope").textContent = "Room"; history.replaceState(null, "", "#room"); try { await (demo ? capGet() : withLoader(capGet())); } catch (e) { return toast(e.message); } capDraw(); show("cap"); }
+  const capSet = async (b) => { if (demo) { const r = CAP.rows.find((x) => x.client === b.client); if (r && "hours" in b) { r.planned = b.hours; r.hours = b.hours == null ? r.typical : b.hours; } if (r && "keep" in b) r.keep = b.keep; if (b.share) CAP.share = b.share; if (b.week) CAP.week = b.week; CAP.usable = Math.round(CAP.window.hours * CAP.share); CAP.used = CAP.rows.reduce((a, x) => a + x.hours, 0); CAP.open = CAP.usable - CAP.used; return capDraw(); } try { await withLoader(capGet(b)); capDraw(); } catch (e) { toast(e.message); } };
   const capH = (n) => (Math.abs(n) >= 10 ? Math.round(n) : Math.round(n * 2) / 2) + (Math.abs(Math.abs(n) - 1) < .25 ? " hour" : " hours");
-  /** His month with what he is trying: his open hours, Sam's, and what it does to his pay. */
+  const CAP_DAYS = [["mon", "Monday"], ["tue", "Tuesday"], ["wed", "Wednesday"], ["thu", "Thursday"], ["fri", "Friday"]];
+  const capWeek = () => CAP.week || { mon: [540, 900], tue: [540, 1020], wed: [540, 1020], thu: [540, 1020], fri: [540, 930] };
+  const capT = (m) => (Math.floor(m / 60) % 12 || 12) + ":" + String(m % 60).padStart(2, "0") + (m < 720 ? " AM" : " PM");
+  /** SETTINGS, Work hours: a start and an end for each weekday. Opens over whatever screen he's on; every bot plans by it. */
+  async function whOpen() {
+    try { if (!CAP) await (demo ? capGet() : withLoader(capGet())); } catch (e) { return toast(e.message); }
+    hSheet((c) => { const f = el("form", "hform whf"), w = capWeek(), ins = {}, row = el("div", "hbtns"), no = el("button", "pill", "Cancel"), ok = el("button", "pill hot", "Save"), hm = (m) => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"), mins = (v) => { const [a, b] = v.split(":").map(Number); return a * 60 + b; };
+      c.append(el("b", "", "Work hours"), el("p", "pjnote", "Sol plans your tasks inside these, and only ALERTS reach you outside them. Mountain time."));
+      for (const [d, name] of CAP_DAYS) { const r = el("div", "whr"); ins[d] = [0, 1].map((i) => { const x = el("input"); x.type = "time"; x.required = true; x.step = 300; x.value = hm(w[d][i]); x.setAttribute("aria-label", name + (i ? " end" : " start")); return x; }); r.append(el("span", "", name.slice(0, 3)), ins[d][0], el("span", "s", "to"), ins[d][1]); f.append(r); }
+      no.type = "button"; no.onclick = hSheetClose; row.append(no, ok); f.append(row); c.append(f);
+      f.onsubmit = async (e) => { e.preventDefault(); const week = {}; for (const [d, name] of CAP_DAYS) { week[d] = ins[d].map((x) => mins(x.value)); const n = week[d][1] - week[d][0]; if (!(n >= 120 && n <= 960)) return toast(name + " needs 2 to 16 hours."); }
+        hSheetClose(); if (demo) { await capSet({ week }); return toast("Saved."); }
+        try { await withLoader(capGet({ week })); if (!CAP.week) return toast("Your hours can be saved once this edit is live."); if ($("cap").classList.contains("on")) capDraw(); toast("Saved. Sol plans by these now."); } catch (er) { toast(er.message); } }; });
+  }
+  const capMock = (m) => { const items = m.picks.map((id) => CAP.adds.find((a) => a.id === id)).filter(Boolean), hours = [...items, ...m.extra].reduce((a, x) => a + x.hours, 0), mine = m.who === "me" ? hours : m.who === "sam" ? Math.min(hours, CAP.oversight) : Math.min(hours, m.mine ?? Math.round(hours) / 2);
+    return { items, hours, mine, sams: m.who === "sam" ? hours : hours - mine, setup: items.reduce((a, x) => a + (x.setup || 0), 0), pay: items.reduce((a, x) => a + (x.monthly || 0), 0) }; };
+  /** Both months with everything he's trying: hours used and open for each, and what it does to his pay. */
   function capNow() {
-    let open = CAP.open, sam = CAP.sam.open, pay = 0; for (const r of CAP.rows) if (CAP_TRY.give.has(r.client)) { const stay = Math.min(r.hours, CAP.oversight); open += r.hours - stay; sam -= r.hours; pay -= (r.pay || 0) * (1 - CAP.keepShare); }
-    for (const a of CAP.adds) open -= (CAP_TRY.add[a.id] || 0) * a.hours; return { open, sam, pay };
+    let me = CAP.used, sam = CAP.sam.used, lost = 0, adds = 0, samAdds = 0; const samHas = (c) => (CAP.sam.rows.find((x) => x.client === c) || { hours: 0 }).hours;
+    for (const r of CAP.rows) { const v = CAP_TRY.moves[r.client]; if (!v) continue;
+      if (v === "sam") { me -= r.hours - Math.min(r.hours, CAP.oversight); sam += r.hours; lost += (r.pay || 0) * (1 - CAP.keepShare); }
+      else { me -= r.hours; lost += r.pay || 0; if (r.owner === "sam") sam -= samHas(r.client); } }
+    for (const m of CAP_TRY.mocks) { const x = capMock(m); adds += x.mine; samAdds += x.sams; }
+    return { me, sam, adds, samAdds, open: CAP.usable - me - adds, samOpen: CAP.sam.usable - sam - samAdds, lost };
+  }
+  const capSeg = (label, opts, cur, pick) => { const s = el("div", "seg capwho"); s.setAttribute("role", "group"); s.setAttribute("aria-label", label); for (const [v, t] of opts) { const b = el("button", v === cur ? "on" : "", t); b.type = "button"; b.setAttribute("aria-pressed", String(v === cur)); b.onclick = () => { buzz(4); pick(v); }; s.append(b); } return s; };
+  const capFold = (id, name, val, sub, fill) => { const d = el("details", "capf"), s = el("summary"), t = el("span", "tkt"); t.append(el("span", "n", name), el("small", "", sub)); s.append(t, el("b", "", val)); d.append(s); d.dataset.id = id; d.open = CAP_FOLD.has(id); d.ontoggle = () => (d.open ? CAP_FOLD.add(id) : CAP_FOLD.delete(id)); const x = el("div", "capin"); fill(x); d.append(x); return d; };
+  const capLine = (a, b, run) => { const r = el(run ? "button" : "div", "capln"); r.append(el("span", "", a), el("span", "v", b)); if (run) { r.type = "button"; r.onclick = run; } return r; };
+  // The two months, and the one line that answers it.
+  function capTop() {
+    const N = capNow(), trying = CAP_TRY.mocks.length || Object.keys(CAP_TRY.moves).length, top = el("section", "spday capt"); top.id = "captop";
+    const bar = (who, used, add, usable, open) => { const w = el("div", "capb" + (open < -.05 ? " over" : "")), h = el("div", "h"), b = el("div", "tkb"), i = el("i"), u = el("u"), all = Math.max(usable, used + add, 1); h.append(el("b", "", who), el("span", "", open < -.05 ? capH(-open) + " over" : capH(Math.max(0, open)) + " open")); i.style.width = used / all * 100 + "%"; u.style.left = used / all * 100 + "%"; u.style.width = add / all * 100 + "%"; b.append(i, u); w.append(h, b, el("small", "", Math.round(used + add) + " of " + Math.round(usable) + " hours spoken for" + (add ? ", " + capH(add) + " of it new" : ""))); return w; };
+    let say = "Make up a client below to see if it fits.", warn = false; const mk = CAP_TRY.mocks.length, has = CAP_TRY.mocks.some((m) => capMock(m).hours);
+    if (N.open < -.05 && N.samOpen < -.05) { say = "You and Sam are both over. That's when you hire."; warn = true; }
+    else if (N.open < -.05) { say = (has ? "It doesn't fit yet. " : "") + "You're " + capH(-N.open) + " over. " + (has ? "Give Sam some of the work, or move something below." : "Move something below."); warn = true; }
+    else if (N.samOpen < -.05) { say = "Sam would be " + capH(-N.samOpen) + " over. Take some of it back, or let something go."; warn = true; }
+    else if (has) say = (mk > 1 ? "They all fit." : "It fits.") + " You'd have " + capH(Math.max(0, N.open)) + " left and Sam " + capH(Math.max(0, N.samOpen)) + ".";
+    else if (trying) say = "That leaves you " + capH(Math.max(0, N.open)) + " open.";
+    const a = el("p", "capsay" + (warn ? " warn" : ""), say); a.setAttribute("aria-live", "polite"); top.append(bar("You", N.me, N.adds, CAP.usable, N.open), bar("Sam", N.sam, N.samAdds, CAP.sam.usable, N.samOpen), a);
+    const pay = CAP_TRY.mocks.reduce((t, m) => t + capMock(m).pay, 0), bits = [pay ? "New clients pay 3iM " + money(pay, false) + " a month" : "", N.lost ? "you'd give up about " + money(N.lost, false) + " a month of your own pay" : ""].filter(Boolean).join(", and "); if (bits) top.append(el("small", "", bits[0].toUpperCase() + bits.slice(1) + "."));
+    if (trying) { const c = el("button", "pill", "Start over"); c.type = "button"; c.onclick = () => { CAP_TRY = { moves: {}, mocks: [] }; capDraw(); }; top.append(c); }
+    return top;
+  }
+  function capMockCard(m) {
+    const x = capMock(m), c = el("section", "spday capm"), hd = el("div", "capmh"), nm = el("input", "capnm"), no = el("button", "ofx", "\u00d7"), pk = el("div", "prchs"), foot = el("p", "caphrs"); c.dataset.id = m.id;
+    nm.value = m.name; nm.maxLength = 60; nm.setAttribute("aria-label", "Made-up client's name"); nm.enterKeyHint = "done"; nm.oninput = () => { m.name = nm.value; }; nm.onkeydown = (e) => { if (e.key === "Enter") nm.blur(); };
+    no.type = "button"; no.setAttribute("aria-label", "Remove " + (m.name || "this client")); no.onclick = () => { CAP_TRY.mocks = CAP_TRY.mocks.filter((y) => y !== m); capDraw(); }; hd.append(nm, no);
+    const chip = (name, sub, on, run) => { const b = el("button", "prch" + (on ? " on" : "")); b.type = "button"; b.setAttribute("aria-pressed", String(on)); b.append(el("span", "", name), el("small", "", sub)); b.onclick = () => { buzz(4); run(); capDraw(); }; pk.append(b); };
+    // One tier of an offer at a time: picking another swaps it.
+    for (const a of CAP.adds) { const on = m.picks.includes(a.id), of = a.id.split("/")[0]; chip(a.name, capH(a.hours) + (a.monthly ? " \u00b7 " + money(a.monthly, false) : ""), on, () => { m.picks = on ? m.picks.filter((y) => y !== a.id) : [...m.picks.filter((y) => y.split("/")[0] !== of), a.id]; m.mine = null; }); }
+    for (const e of m.extra) chip(e.name, capH(e.hours), true, () => { m.extra = m.extra.filter((y) => y !== e); m.mine = null; });
+    const own = el("button", "prch"); own.type = "button"; own.append(el("span", "", "+ Something else"), el("small", "", "Your own hours")); own.onclick = () => hSheet((s) => { s.append(el("b", "", "Something else")); const f = el("form", "hform"), n = el("input"), h = el("input"), row = el("div", "hbtns"), ok = el("button", "pill hot", "Add"); n.placeholder = "What it is"; n.setAttribute("aria-label", "What it is"); n.maxLength = 60; h.placeholder = "Hours a month"; h.setAttribute("aria-label", "Hours a month"); h.inputMode = "decimal"; row.append(ok); f.append(n, h, row); s.append(f); f.onsubmit = (e) => { e.preventDefault(); const v = ofNumOf(h.value); if (!(v > 0 && v <= 200)) return toast("Say how many hours a month."); m.extra.push({ name: n.value.trim() || "Something else", hours: v }); m.mine = null; hSheetClose(); capDraw(); }; setTimeout(() => n.focus(), 30); }); pk.append(own);
+    c.append(hd, el("span", "mono capq", "What do they get?"), pk);
+    if (x.hours) {
+      const say = () => { const y = capMock(m); foot.textContent = capH(y.hours) + " a month: " + (m.who === "me" ? "all yours" : m.who === "sam" ? "Sam does it, and you'd still spend about " + capH(y.mine) + " looking after it" : capH(y.mine) + " you, " + capH(y.sams) + " Sam") + "." + (y.setup ? " The first month takes about " + capH(y.setup) + " more to set up." : ""); };
+      c.append(el("span", "mono capq", "Who does the work?"), capSeg("Who does the work", [["me", "You"], ["split", "Split it"], ["sam", "Sam"]], m.who, (v) => { m.who = v; m.mine = null; capDraw(); }));
+      if (m.who === "split") { const r = el("input", "capr"); r.type = "range"; r.min = 0; r.max = x.hours; r.step = .5; r.value = x.mine; r.setAttribute("aria-label", "Your hours of it"); const ends = el("div", "capends"); ends.append(el("span", "", "Sam does it"), el("span", "", "You do it")); r.oninput = () => { m.mine = +r.value; say(); $("captop").replaceWith(capTop()); }; r.onchange = capDraw; c.append(r, ends); }
+      say(); c.append(foot);
+    } else c.append(el("p", "caphrs", "Tap what they'd get from you."));
+    return c;
   }
   function capDraw() {
-    const box = $("capmain"); box.innerHTML = ""; const N = capNow(), trying = CAP_TRY.give.size > 0 || Object.values(CAP_TRY.add).some(Boolean), mn = (m) => new Date(m + "-15T12:00:00").toLocaleDateString("en-US", { month: "long" });
-    const seg = el("div", "seg capseg"); for (const m of CAP.months) { const b = el("button", m === CAP.month ? "on" : "", mn(m)); b.type = "button"; b.onclick = async () => { if (demo) { CAP.month = m; return capDraw(); } CAP_M = m; try { await withLoader(capGet()); } catch (e) { return toast(e.message); } capDraw(); }; seg.append(b); } box.append(seg);
-    const top = el("section", "spday capt" + (N.open < 0 ? " over" : "")); top.append(el("span", "mono", trying ? "If you did this" : "Open in " + mn(CAP.month)), el("b", "", N.open < 0 ? capH(-N.open) + " over" : capH(N.open) + " open"));
-    const bar = el("div", "tkb"), fi = el("i"); fi.style.width = Math.max(0, Math.min(100, (CAP.usable - N.open) / Math.max(1, CAP.usable) * 100)) + "%"; bar.append(fi); top.append(bar, el("small", "", Math.round(CAP.usable - N.open) + " of the " + Math.round(CAP.usable) + " hours you can really work are spoken for."));
-    if (N.pay) top.append(el("small", "", "You'd make about " + money(-N.pay, false) + " less a month from what Sam takes."));
-    if (N.sam < 0) top.append(el("small", "warn", "Sam would be " + capH(-N.sam) + " over. That's when you hire.")); else if (N.open < 0 && !CAP.rows.some((r) => !r.keep && r.owner === "zach" && !CAP_TRY.give.has(r.client) && r.hours > CAP.oversight)) top.append(el("small", "warn", "There's nothing left to hand to Sam. That's when you hire."));
-    if (trying) { const c = el("button", "pill", "Start over"); c.type = "button"; c.onclick = () => { CAP_TRY = { give: new Set(), add: {} }; capDraw(); }; top.append(c); } box.append(top);
-    // What would fit: a new client on each tier. Plus adds one to the try.
-    const ad = el("div", "spday ofsec"), ah = el("div", "h"); ah.append(el("b", "", "Take on something new")); ad.append(ah);
-    for (const a of CAP.adds) { const n = CAP_TRY.add[a.id] || 0, r = el("div", "spit ofr capa"), st = el("span", "capst"), b = (t, by, dis, lab) => { const x = el("button", "", t); x.type = "button"; x.disabled = dis; x.setAttribute("aria-label", lab + " " + a.name); x.onclick = () => { CAP_TRY.add[a.id] = Math.max(0, n + by); buzz(4); capDraw(); }; return x; }; st.append(b("\u2212", -1, !n, "One less"), el("b", "", String(n)), b("+", 1, false, "One more"));
-      const fits = Math.max(0, Math.floor((N.open + .01) / Math.max(.5, a.hours))); r.append(el("span", "n", a.name), st, el("span", "s", capH(a.hours) + " a month" + (a.setup ? ", " + Math.round(a.setup) + " more to set up" : "") + (n ? "" : " \u00b7 " + (fits ? "room for " + fits : "no room")))); ad.append(r); }
-    if (!CAP.adds.length) ad.append(el("span", "s", "Make an offer Live in Offers and pricing to try it here.")); box.append(ad);
-    // Best to hand over: the most hours back for the least money.
-    const gv = CAP.rows.filter((r) => r.owner === "zach" && !r.keep && r.hours - CAP.oversight >= 1).map((r) => ({ r, back: r.hours - CAP.oversight, cost: (r.pay || 0) * (1 - CAP.keepShare) })).sort((a, b) => a.cost / a.back - b.cost / b.back);
-    if (gv.length) { const g = el("div", "spday ofsec"), gh = el("div", "h"); gh.append(el("b", "", "Hand one to Sam")); g.append(gh); for (const { r, back, cost } of gv) { const on = CAP_TRY.give.has(r.client), b = el("button", "spit ofr" + (on ? " capon" : "")); b.type = "button"; b.setAttribute("aria-pressed", String(on)); b.append(el("span", "n", r.client), el("span", "v", on ? "Handed over" : "+" + capH(back)), el("span", "s", cost ? "Costs you about " + money(cost, false) + " a month at half each" : "Costs you nothing")); b.onclick = () => { on ? CAP_TRY.give.delete(r.client) : CAP_TRY.give.add(r.client); buzz(4); capDraw(); }; g.append(b); }
-      g.append(el("span", "s", "The most time back for the least money comes first. You'd still spend about " + capH(CAP.oversight) + " a month on each, like you do on his now.")); box.append(g); }
-    // Where his hours go. Tap one to say what it should take, or that it stays with him.
-    const wh = el("div", "spday ofsec"), hh = el("div", "h"); hh.append(el("b", "", "Where your time goes"), el("span", "", Math.round(CAP.used) + " hours")); wh.append(hh);
-    for (const r of CAP.rows) { const b = el("button", "spit ofr"); b.type = "button"; b.append(el("span", "n", r.client), el("span", "v", capH(r.hours)), el("span", "s", [r.planned != null ? "Your number (usually " + capH(r.typical) + ")" : "Your usual month", r.booked ? capH(r.booked) + " of tasks on your schedule" : "", r.owner === "sam" ? "Sam's client" : r.rate ? money(r.rate, false) + " an hour" : r.owner === "3im" ? "" : "no pay yet"].filter(Boolean).join(" \u00b7 "))); if (r.rate && r.rate < CAP.floor && r.owner === "zach") b.classList.add("caplow");
-      b.onclick = () => { let v = r.planned; hSheet((c) => { c.append(el("span", "mono hcl", r.client)); const f = el("form", "ofed"), l = el("label", "ofld"), i = el("input"); l.append(el("span", "", "Hours a month it should take"), i); i.inputMode = "decimal"; i.placeholder = "Usually " + r.typical; i.value = v == null ? "" : v; f.append(l); const row = el("div", "hbtns"), ok = el("button", "pill hot", "Save"); ok.type = "submit";
-          if (r.owner === "zach") { const k = el("button", "pill", r.keep ? "Could go to Sam" : "Stays with me"); k.type = "button"; k.onclick = () => { hSheetClose(); capSet({ client: r.client, keep: !r.keep }); }; row.append(k); } row.append(ok); f.append(row); f.onsubmit = (e) => { e.preventDefault(); const n = ofNumOf(i.value); hSheetClose(); capSet({ client: r.client, hours: i.value.trim() === "" ? null : n }); }; c.append(f); }); }; wh.append(b); }
-    box.append(wh);
-    const sm = el("div", "spday ofsec"), sh = el("div", "h"); sh.append(el("b", "", "Sam"), el("span", "", CAP.sam.open < 0 ? capH(-CAP.sam.open) + " over" : capH(CAP.sam.open) + " open")); sm.append(sh); for (const r of CAP.sam.rows) sm.append(ofRow(r.client, capH(r.hours), r.from === "pay" ? "Guessed from what it pays" : "", null)); if (!CAP.sam.tracked) sm.append(el("span", "s", "Sam hasn't tracked any time yet, so his side is a guess: what each client pays, at " + money(CAP.floor, false) + " an hour.")); box.append(sm);
-    const how = el("div", "spday ofsec"), sr = el("button", "spit ofr"); sr.type = "button"; sr.append(el("span", "n", "Your working month"), el("span", "v", Math.round(CAP.usable) + " hours"), el("span", "s", CAP.window.days + " workdays, " + Math.round(CAP.window.hours) + " work hours, " + Math.round(CAP.share * 100) + "% of them real work. Tap to change that share.")); sr.onclick = () => hRename("What share of your work hours is real work?", String(Math.round(CAP.share * 100)), "", (v) => { const n = ofNumOf(v); if (n) capSet({ share: n / 100 }); }); how.append(sr); box.append(how);
+    const box = $("capmain"), N = capNow(), mn = (m) => new Date(m + "-15T12:00:00").toLocaleDateString("en-US", { month: "long" }); box.innerHTML = "";
+    box.append(capSeg("Month", CAP.months.map((m) => [m, mn(m)]), CAP.month, async (m) => { if (demo) { CAP.month = m; return capDraw(); } CAP_M = m; try { await withLoader(capGet()); } catch (e) { return toast(e.message); } capDraw(); }), capTop());
+    for (const m of CAP_TRY.mocks) box.append(capMockCard(m));
+    const add = el("button", "ofq", CAP_TRY.mocks.length ? "+ Make up another client" : "+ Make up a client"); add.type = "button"; add.onclick = () => { const n = CAP_TRY.mocks.length + 1, m = { id: "m" + Date.now(), name: "New client" + (n > 1 ? " " + n : ""), picks: [], extra: [], who: "me", mine: null }; CAP_TRY.mocks.push(m); capDraw(); const c = box.querySelector('[data-id="' + m.id + '"]'); if (c) c.scrollIntoView({ block: "center", behavior: calm ? "auto" : "smooth" }); }; box.append(add);
+    // What could move. Best first: the most of his time back for the least of his pay.
+    const back = (r) => r.hours - Math.min(r.hours, CAP.oversight), cost = (r) => (r.pay || 0) * (1 - CAP.keepShare), mv = CAP.rows.filter((r) => r.owner !== "3im" && !r.keep).sort((a, b) => (a.owner === "sam") - (b.owner === "sam") || cost(a) / Math.max(.1, back(a)) - cost(b) / Math.max(.1, back(b))), n = Object.keys(CAP_TRY.moves).length;
+    const f = el("section", "spday ofsec"), over = N.open < -.05 || N.samOpen < -.05; if (over && !n && !CAP_FOLD.has("movesoff")) CAP_FOLD.add("moves");
+    if (mv.length) f.append(capFold("moves", "What could move?", n ? n + " changed" : "", "Try giving a client to Sam or letting one go", (x) => {
+      if (N.open < -.05) { let need = -N.open; const pick = []; for (const r of mv) { if (need <= .05) break; if (r.owner === "zach" && !CAP_TRY.moves[r.client] && back(r) >= 1) { pick.push(r.client); need -= back(r); } } x.append(el("p", "capsay", !pick.length ? "There's nothing left to give Sam, so something has to go." : (need > .05 ? "Even giving Sam " : "Giving Sam ") + pick.join(" and ") + (need > .05 ? " leaves you " + capH(need) + " over." : " would make room."))); }
+      for (const r of mv) { const v = CAP_TRY.moves[r.client] || "stay", w = el("div", "capmv"), mine = r.owner === "zach"; w.append(el("span", "n", r.client), capSeg(r.client, mine ? [["stay", "You"], ["sam", "Sam"], ["drop", "Let go"]] : [["stay", "Sam"], ["drop", "Let go"]], v, (k) => { if (k === "stay") delete CAP_TRY.moves[r.client]; else CAP_TRY.moves[r.client] = k; capDraw(); }));
+        w.append(el("small", "", v === "sam" ? "Gives you " + capH(back(r)) + " back" + (cost(r) ? " and costs you about " + money(cost(r), false) + " a month" : "") : v === "drop" ? "Gives you " + capH(r.hours) + " back" + (r.pay ? " and costs you about " + money(r.pay, false) + " a month" : "") : "Takes " + capH(r.hours) + " of yours a month" + (r.pay ? ", pays you about " + money(r.pay, false) : ""))); x.append(w); }
+      const kept = CAP.rows.filter((r) => r.owner === "zach" && r.keep).map((r) => r.client); if (kept.length) x.append(el("p", "capnote", kept.join(" and ") + (kept.length > 1 ? " stay" : " stays") + " with you. Change that under Already spoken for."));
+    })); { const d = f.querySelector("details"); if (d) { const t = d.ontoggle; d.ontoggle = () => { t(); if (over) d.open ? CAP_FOLD.delete("movesoff") : CAP_FOLD.add("movesoff"); }; } }
+    if (mv.length) box.append(f);
+    // Where the hours come from: a sum he can read down, each line opening to what's in it.
+    const s = el("section", "spday ofsec capsum"), h = el("div", "h"), slack = CAP.window.hours - CAP.usable, pct = Math.round(CAP.share * 100), wk = capWeek(); h.append(el("b", "", "Where your hours come from")); s.append(h);
+    s.append(capFold("week", "Your work schedule", capH(CAP.window.hours), CAP.window.days + " workdays in " + mn(CAP.month), (x) => {
+      if (CAP.week || CAP.month >= "2027-01") for (const [d, name] of CAP_DAYS) x.append(capLine(name, capT(wk[d][0]) + " to " + capT(wk[d][1])));
+      x.append(el("p", "capnote", CAP.daysOff ? CAP.daysOff + (CAP.daysOff > 1 ? " weekdays are" : " weekday is") + " already taken out for holidays and days off." : "Holidays and days off are already taken out.")); const b = el("button", "pill", "Change my work hours"); b.type = "button"; b.onclick = whOpen; x.append(b); }));
+    s.append(capFold("share", slack >= 0 ? "Left for everything else" : "Extra you plan to work", (slack >= 0 ? "\u2212" : "+") + capH(Math.abs(slack)), slack >= 0 ? "Breaks, messages and surprises" : "Past your work schedule", (x) => {
+      x.append(el("p", "capnote", "Nobody gets client work out of every hour. This counts on " + pct + "% of your schedule, which is " + capH(CAP.usable) + ".")); const b = el("button", "pill", "Change the " + pct + "%"); b.type = "button"; b.onclick = () => hRename("What share of your work hours is real work?", String(pct), "", (v) => { const k = ofNumOf(v); if (k) capSet({ share: k / 100 }); }); x.append(b); }));
+    s.append(capFold("used", "Already spoken for", "\u2212" + capH(CAP.used), "What each client usually takes", (x) => {
+      x.append(el("p", "capnote", "Each one is the time you tracked over the last 90 days, as one month. Tap one to use your own number."));
+      for (const r of CAP.rows) x.append(capLine(r.client + (r.planned != null ? " (your number)" : r.owner === "sam" ? " (helping Sam)" : ""), capH(r.hours), () => capEdit(r))); }));
+    const eq = el("div", "capeq"); eq.append(el("span", "", CAP.open < 0 ? "Over" : "Open"), el("b", "", capH(Math.abs(CAP.open)))); s.append(eq);
+    s.append(capFold("sam", "Sam's month", CAP.sam.open < 0 ? capH(-CAP.sam.open) + " over" : capH(CAP.sam.open) + " open", capH(CAP.sam.window.hours) + " on Sam's schedule", (x) => {
+      x.append(capLine("Work schedule", capH(CAP.sam.window.hours)), capLine("Left for everything else", "\u2212" + capH(CAP.sam.window.hours - CAP.sam.usable))); for (const r of CAP.sam.rows) x.append(capLine(r.client + (r.from === "pay" ? " (a guess)" : ""), "\u2212" + capH(r.hours)));
+      if (CAP.sam.rows.some((r) => r.from === "pay")) x.append(el("p", "capnote", "A guess is what the client pays, at " + money(CAP.floor, false) + " an hour. It turns into real hours once Sam tracks time.")); }));
+    box.append(s);
+  }
+  function capEdit(r) {
+    hSheet((c) => { c.append(el("span", "mono hcl", r.client)); const f = el("form", "ofed"), l = el("label", "ofld"), i = el("input"); l.append(el("span", "", "Hours a month it should take"), i); i.inputMode = "decimal"; i.placeholder = "Usually " + r.typical; i.value = r.planned == null ? "" : r.planned; f.append(l);
+      const facts = ["Usually " + capH(r.typical) + " a month", r.booked ? capH(r.booked) + " of tasks on your schedule" : "", r.rate ? "pays you " + money(r.rate, false) + " an hour" : ""].filter(Boolean).join(" \u00b7 "); f.append(el("p", "pjnote ofld", facts)); const row = el("div", "hbtns"), ok = el("button", "pill hot", "Save"); ok.type = "submit";
+      if (r.owner === "zach") { const k = el("button", "pill", r.keep ? "Could go to Sam" : "Stays with me"); k.type = "button"; k.onclick = () => { hSheetClose(); delete CAP_TRY.moves[r.client]; capSet({ client: r.client, keep: !r.keep }); }; row.append(k); } row.append(ok); f.append(row);
+      f.onsubmit = (e) => { e.preventDefault(); const n = ofNumOf(i.value); hSheetClose(); capSet({ client: r.client, hours: i.value.trim() === "" ? null : n }); }; c.append(f); });
   }
   $("capback").onclick = () => { if (demo) return home(); tkOpen(); };
   // THE NOTIFICATIONS CENTER (app spec step 5; Zach, Dec 18): for each person and room, whether it reaches his phone
@@ -5841,15 +5928,15 @@
   }
   // Kept fresh in the background so the home tile can say what's running: when the app opens, when he comes back to
   // it, and when the live signal says something changed.
-  function tkRefresh() { if (demo || !AUTH || !ME || document.hidden) return; tkGet().then(() => { if (tkOn()) tkDraw(); else { tkTile(); clClock(); } }).catch(() => {}); }
+  function tkRefresh() { if (demo || !AUTH || !ME || document.hidden) return; tkGet().then(() => { if (tkOn()) tkDraw(); else { tkTile(); clClock(); miniDraw(); } }).catch(() => {}); }
   function tkTile() {
     const t = [...document.querySelectorAll("#hgrid .htile")].find((b) => b.dataset.item === "time"); if (!t) return;
     const run = TK && TK.running; let st = t.querySelector(".hst"); t.classList.toggle("hot", !!run);
     if (run && !st) { st = el("span", "hst", ""); t.append(st); } if (!run && st) st.remove();
     if (run) st.textContent = tkShort(Date.now() - Date.parse(run.started_at)) + " \u00b7 " + run.client;
   }
-  setTimeout(tkRefresh, 3500); document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - tkAt > 20000) tkRefresh(); });
-  setInterval(() => { if (TK && TK.running && !document.hidden) { if (tkOn()) { const c = document.querySelector("#tkmain .tkclock"); if (c) c.textContent = tkClock(Date.now() - Date.parse(TK.running.started_at)); } else { tkTile(); clClock(true); } } if (TK && !document.hidden && tkOn()) tkTick(); }, 1000);
+  setTimeout(tkRefresh, 3500); setTimeout(() => { if (!TK && miniGet().on) tkRefresh(); }, 900); document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - tkAt > 20000) tkRefresh(); });
+  setInterval(() => { if (TK && TK.running && !document.hidden) { miniTime(); if (tkOn()) { const c = document.querySelector("#tkmain .tkclock"); if (c) c.textContent = tkClock(Date.now() - Date.parse(TK.running.started_at)); } else { tkTile(); clClock(true); } } if (TK && !document.hidden && tkOn()) tkTick(); }, 1000);
   $("tkback").onclick = () => { if (TK_VIEW) { TK_VIEW = ""; TK_ONE = null; tkDraw(); scrollTo(0, 0); return; } history.replaceState(null, "", location.pathname + location.search); home(); };
   async function tkOpen() {
     $("scope").textContent = "Time"; history.replaceState(null, "", "#time"); TK_BACK = { today: 0, week: 0, month: 0 }; TK_VIEW = ""; TK_ONE = null;
@@ -5944,7 +6031,7 @@
       const f = el("form", "hform tdwhen"), lab = (t, i) => { const w = el("label", "tdf"), top = el("span", "tdfl"); top.append(el("span", "", t)); w.append(top, i); f.append(w); return i; };
       // "For" on a new entry and on one he's fixing (Dec 28: time logged under 3iM that was really for someone else).
       // "Something new" takes any name, a prospect who isn't a client yet included.
-      const who = el("select"), names = TK.targets.map((t) => t.name);
+      const who = el("select"), names = tkList().map((t) => t.name);
       if (x && !names.some((n) => n.toLowerCase() === x.client.toLowerCase())) names.unshift(x.client);
       for (const n of names) { const o = el("option", "", n); o.value = n; who.append(o); }
       const nw = el("option", "", "Something new..."); nw.value = "\u0000new"; who.append(nw);
@@ -5972,7 +6059,7 @@
   // `sort` is how Clock In is ordered and `msort` how By month is. Kept in his own store, so it follows him everywhere.
   // A project that isn't in the tree yet shows at the end; one that isn't on the list right now keeps its place.
   const TK_SORTS = [["custom", "Custom"], ["hours", "Most hours this month"], ["recent", "Most recent"], ["name", "A to Z"]];
-  const tkPrefs = () => { const p = pstore.get("timeproj") || {}; return { sort: p.sort || "recent", msort: p.msort || "hours", tree: Array.isArray(p.tree) ? JSON.parse(JSON.stringify(p.tree)) : [] }; };
+  const tkPrefs = () => { const p = pstore.get("timeproj") || {}; return { sort: p.sort || "recent", msort: p.msort || "hours", made: Array.isArray(p.made) ? [...p.made] : [], tree: Array.isArray(p.tree) ? JSON.parse(JSON.stringify(p.tree)) : [] }; };
   const tkSave = (p) => pstore.set("timeproj", p);
   const tkId = (it) => (typeof it === "string" ? "p:" + tkKey(it) : "f:" + it.f);
   const tkNames = (items) => items.flatMap((it) => (typeof it === "string" ? [it] : tkNames(it.items)));
@@ -5986,7 +6073,7 @@
   }
   /** The whole tree in the order it shows, with every current project in it once. */
   function tkTree(p) {
-    const now = new Map(TK.targets.map((t) => [tkKey(t.name), t.name])), seen = new Set(); if (TK.running && !now.has(tkKey(TK.running.client))) now.set(tkKey(TK.running.client), TK.running.client);
+    const now = new Map(tkList().map((t) => [tkKey(t.name), t.name])), seen = new Set(); if (TK.running && !now.has(tkKey(TK.running.client))) now.set(tkKey(TK.running.client), TK.running.client);
     const tidy = (items) => items.filter((it) => { if (typeof it !== "string") { it.items = tidy(it.items || []); return true; } const k = tkKey(it); if (seen.has(k)) return false; seen.add(k); return true; }).map((it) => (typeof it === "string" ? now.get(tkKey(it)) || it : it));
     const tree = tidy(p.tree); for (const [k, n] of now) if (!seen.has(k)) tree.push(n);
     const best = (it, f, join) => (typeof it === "string" ? f(it) : it.items.length ? join(tkNames(it.items).map(f)) : 0), add = (xs) => xs.reduce((a, x) => a + x, 0), top = (xs) => Math.max(...xs);
@@ -5995,8 +6082,29 @@
     return { tree: order(tree), now };
   }
   const tkFind = (items, id) => { for (const [i, it] of items.entries()) { if (tkId(it) === id) return { items, i, it }; if (typeof it !== "string") { const x = tkFind(it.items, id); if (x) return x; } } return null; };
-  const tkMenu = (title, opts, cur, pick) => hSheet((c) => { c.append(el("b", "", title)); const m = el("div", "msheet"); for (const [v, label] of opts) { const b = el("button", v === cur ? "on" : "", label); b.type = "button"; b.onclick = () => { hSheetClose(); pick(v); }; m.append(b); } c.append(m); });
-  const tkPill = (label, run, cls) => { const b = el("button", "tkpill" + (cls ? " " + cls : ""), label); b.type = "button"; b.onclick = run; return b; };
+  // A drop-down under the button he tapped. `opts` are [value, label], or a plain string for a small heading. It sits on
+  // the page itself, so it scrolls along and a redraw behind it can't take it away.
+  function tkDrop(at, label, opts, cur, pick) {
+    const was = document.querySelector(".tkdrop"); if (was) { const same = was.at === at; was.shut(); if (same) return; }
+    const d = el("div", "tkdrop"), r = at.getBoundingClientRect(); d.at = at; d.setAttribute("role", "menu"); d.setAttribute("aria-label", label); at.setAttribute("aria-expanded", "true");
+    const away = (e) => { if (!d.contains(e.target) && !at.contains(e.target)) d.shut(); }, keys = (e) => {
+      if (e.key === "Escape") { e.stopPropagation(); d.shut(); return at.focus(); } if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+      e.preventDefault(); const bs = [...d.querySelectorAll("button")], i = bs.indexOf(document.activeElement); bs[(i + (e.key === "ArrowDown" ? 1 : -1) + bs.length) % bs.length].focus(); };
+    d.shut = () => { d.remove(); at.setAttribute("aria-expanded", "false"); removeEventListener("pointerdown", away, true); removeEventListener("keydown", keys, true); removeEventListener("resize", d.shut); };
+    for (const o of opts) { if (typeof o === "string") { d.append(el("span", "mono", o)); continue; } const b = el("button", o[0] === cur ? "on" : "", o[1]); b.type = "button"; b.setAttribute("role", "menuitem"); b.onclick = () => { d.shut(); if (o[0] !== cur) pick(o[0]); }; d.append(b); }
+    document.body.append(d); const w = d.offsetWidth, h = d.offsetHeight, left = Math.max(12, Math.min(r.left + w > innerWidth - 12 ? r.right - w : r.left, innerWidth - w - 12)), up = r.bottom + 8 + h > innerHeight - 8 && r.top - 8 - h > 8;
+    d.style.left = left + scrollX + "px"; d.style.top = (up ? r.top - 8 - h : r.bottom + 8) + scrollY + "px";
+    addEventListener("pointerdown", away, true); addEventListener("keydown", keys, true); addEventListener("resize", d.shut);
+  }
+  const tkPill = (label, run, cls) => { const b = el("button", "tkpill" + (cls ? " " + cls : ""), label); b.type = "button"; b.onclick = () => run(b); return b; };
+  // Create Project: a name on his list right away, clock not started. It's kept in his own store until it has time of
+  // its own, when Sol lists it by herself; until then its dots can take it off again.
+  const tkList = () => { const have = new Set(TK.targets.map((t) => tkKey(t.name))); return [...TK.targets, ...tkPrefs().made.filter((n) => !have.has(tkKey(n))).map((name) => ({ name, kind: "other", made: true }))]; };
+  function tkMake() {
+    hRename("Name the new project", "", "", (v) => { v = (v || "").trim(); if (!v) return; const had = tkList().find((t) => tkKey(t.name) === tkKey(v)); if (had) return toast(had.name + " is already on your list.");
+      const p = tkPrefs(); p.made.push(v); p.tree = tkTree(p).tree.filter((it) => typeof it !== "string" || tkKey(it) !== tkKey(v)); p.tree.unshift(v); tkSave(p); tkDraw(); toast("Added " + v + ". Press play to clock in."); const r = [...document.querySelectorAll(".tklist .tkrow")].find((x) => x.dataset.name === v); if (r) r.scrollIntoView({ block: "center" }); }, 80);
+  }
+  function tkUnmake(n) { const p = tkPrefs(), at = tkFind(p.tree, "p:" + tkKey(n)); p.made = p.made.filter((x) => tkKey(x) !== tkKey(n)); if (at) at.items.splice(at.i, 1); tkSave(p); tkDraw(); }
   function tkFolderName(f) { const p = tkPrefs(), at = tkFind(p.tree, "f:" + f); if (at) hRename("Name this folder", at.it.name, "", (v) => { if (v) { at.it.name = v; tkSave(p); tkDraw(); } }); }
   function tkFolderAdd(into) {
     const p = tkPrefs(), f = { f: "f" + Date.now().toString(36), name: "New folder", items: [] };
@@ -6012,11 +6120,46 @@
       c.append(m);
     });
   }
+  // THE CLOCK THAT STAYS WITH HIM (Zach's app edit 5, Dec 29: "a little mini clock ticking with a start and stop button on
+  // it that persists around the app until I minimize or close it, kind of like Sol's button"). The same one timer. Drag
+  // it and it settles in the nearest corner, clear of Sol's button. Its time opens Time; stopped, play starts the same
+  // project again. Whether it's out, small, and where is kept per person on this device.
+  const MINI = el("div", "tkmini glass"), miniKey = () => "bureau.tkmini." + (demo ? "demo." : "") + (ME ? ME.id : ""), miniGet = () => store.get(miniKey()) || {}, miniSet = (x) => { store.set(miniKey(), { ...miniGet(), ...x }); miniDraw(); };
+  MINI.setAttribute("role", "group"); MINI.setAttribute("aria-label", "Your clock"); document.body.append(MINI); let miniD = null, miniWas = false;
+  const miniLast = () => (TK.running ? TK.running.client : miniGet().last || (TK.entries[0] || {}).client || "");
+  function miniTime() { const b = MINI.querySelector(".to b"); if (b && TK) b.textContent = TK.running ? tkClock(Date.now() - Date.parse(TK.running.started_at)) : "Stopped"; }
+  function miniDraw() {
+    const m = miniGet(), scr = (document.querySelector(".screen.on") || {}).id || "load", on = !!(m.on && TK && !/^(load|intro|rank|result|sent|signin)$/.test(scr)); MINI.classList.toggle("show", on); if (!on) return;
+    const run = TK.running, name = miniLast(); if (run && m.last !== run.client) store.set(miniKey(), { ...m, last: run.client });
+    MINI.innerHTML = ""; MINI.classList.toggle("on", !!run); MINI.classList.toggle("min", !!m.min);
+    const btn = (cls, label, svg, run) => { const b = el("button", cls); b.type = "button"; b.setAttribute("aria-label", label); b.innerHTML = svg ? '<svg viewBox="0 0 24 24" aria-hidden="true">' + svg + "</svg>" : ""; b.onclick = () => { if (!miniWas) run(); }; return b; };
+    const to = btn("to", m.min ? "Open the clock" : "Go to Time", "", () => (m.min ? miniSet({ min: false }) : tkOn() && !TK_VIEW ? scrollTo({ top: 0, behavior: "smooth" }) : tkOpen())); to.append(el("b"));
+    if (m.min) MINI.append(to);
+    else { to.append(el("small", "", name || "Pick a project"));
+      MINI.append(btn("tkmgo", run ? "Stop" : name ? "Clock in to " + name : "Pick a project", run ? '<rect x="7" y="7" width="10" height="10" rx="2"/>' : '<path d="M9 6.5v11l9-5.5z"/>', () => (run ? tkStop() : name ? tkStart(name) : tkOpen())), to,
+        btn("sm", "Make it smaller", '<path d="M6 12h12"/>', () => miniSet({ min: true })), btn("sm", "Close the clock", '<path d="M7 7l10 10M17 7L7 17"/>', () => { miniSet({ on: false }); if (tkOn()) tkDraw(); })); }
+    miniTime(); miniPlace();
+  }
+  // The four corners. Where Sol's button is in the way it moves up or down past her; over a message box it stays above it.
+  function miniXY(spot) {
+    const w = MINI.offsetWidth, h = MINI.offsetHeight, low = document.body.classList.contains("bu-dock") ? 90 : document.querySelector("#bu.on .bucomp, #sol.on") || document.body.classList.contains("todobar") ? 96 : 24;
+    const x = spot[1] === "l" ? 12 : innerWidth - w - 12; let y = spot[0] === "t" ? safe.top + 60 : innerHeight - h - low - safe.bottom;
+    if (document.body.classList.contains("fab")) { const [fx, fy] = fabXY(fabSpot()); if (fx < x + w + 8 && fx + FAB_W + 8 > x && fy < y + h + 8 && fy + FAB_W + 8 > y) y = spot[0] === "t" ? fy + FAB_W + 10 : fy - h - 10; }
+    return [x, y];
+  }
+  const miniAt = (x, y) => { MINI.style.left = x + "px"; MINI.style.top = y + "px"; };
+  function miniPlace() { if (!miniD && MINI.classList.contains("show")) miniAt(...miniXY(/^[tb][lr]$/.test(miniGet().spot) ? miniGet().spot : "br")); }
+  MINI.addEventListener("pointerdown", (e) => { miniWas = false; if (e.button) return; const r = MINI.getBoundingClientRect(); miniD = { id: e.pointerId, x: e.clientX, y: e.clientY, ox: e.clientX - r.left, oy: e.clientY - r.top, moved: false }; });
+  addEventListener("pointermove", (e) => { if (!miniD || e.pointerId !== miniD.id) return; if (!miniD.moved && Math.hypot(e.clientX - miniD.x, e.clientY - miniD.y) < 7) return; miniD.moved = miniWas = true; MINI.classList.add("drag"); MINI.classList.remove("snap"); miniAt(Math.min(Math.max(4, e.clientX - miniD.ox), innerWidth - MINI.offsetWidth - 4), Math.min(Math.max(4, e.clientY - miniD.oy), innerHeight - MINI.offsetHeight - 4)); });
+  { const up = (e) => { if (!miniD || e.pointerId !== miniD.id) return; const d = miniD, r = MINI.getBoundingClientRect(); miniD = null; MINI.classList.remove("drag"); if (!d.moved) return;
+      setTimeout(() => { miniWas = false; }, 60); store.set(miniKey(), { ...miniGet(), spot: (r.top + r.height / 2 < innerHeight / 2 ? "t" : "b") + (r.left + r.width / 2 < innerWidth / 2 ? "l" : "r") }); MINI.classList.add("snap"); miniPlace(); setTimeout(() => MINI.classList.remove("snap"), 340); };
+    addEventListener("pointerup", up); addEventListener("pointercancel", up); addEventListener("resize", miniPlace); }
   function tkDraw() {
-    clClock();
+    clClock(); miniDraw();
     const box = $("tkmain"); if (!box || !TK || (TKD && tkOn())) return; box.innerHTML = "";
     if (TK_VIEW === "months") return tkMonths(box); if (TK_VIEW === "entries") return tkEntries(box);
-    const top = el("div", "pdtop"); top.append(el("span", ""), moreBtn(() => [{ label: "Add time I forgot to track", run: () => tkEdit(null) }, { label: "Time something else", run: () => hRename("What is it for?", "", "", (v) => { if (v.trim()) tkStart(v.trim()); }) }])); box.append(top);
+    const top = el("div", "pdtop"), plus = el("button", "tkplus"); plus.type = "button"; plus.setAttribute("aria-label", "Create"); plus.setAttribute("aria-haspopup", "menu"); plus.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+    plus.onclick = () => tkDrop(plus, "Create", [["project", "Create Project"], ["entry", "Create Time Entry"]], null, (v) => (v === "entry" ? tkEdit(null) : tkMake())); top.append(el("span", ""), plus); box.append(top);
     const T = TK.totals, run = TK.running, lead = el("section", "tklead" + (run ? " on" : ""));
     if (run) {
       const ms = Date.now() - Date.parse(run.started_at), long = ms > 10 * 3600e3;
@@ -6024,15 +6167,17 @@
       // Started on the wrong project: change it without stopping it (Dec 28).
       const re = el("button", "pill ghost", "Change project"); re.type = "button";
       re.onclick = () => tkPick("Change project", run.client, async (v) => { if (v.toLowerCase() === run.client.toLowerCase()) return; try { await tkDo({ op: "edit", id: (TK.running || run).id, client: v }); tkDraw(); toast("Now timing " + v + "."); } catch (er) { toast(er.message); } });
-      const nm = el("b", "tkname"); nm.append(tkLink(run.client));
-      lead.append(el("span", "mono", "Clocked In"), nm, el("div", "tkclock", tkClock(ms)), el("small", "", "Since " + new Date(run.started_at).toLocaleString("en-US", { weekday: long ? "short" : undefined, hour: "numeric", minute: "2-digit" })), el("small", "tknowt", tkNowText()), stop, re);
+      const nm = el("b", "tkname"), acts = el("div", "tkacts"); nm.append(tkLink(run.client)); acts.append(stop, re);
+      lead.append(el("span", "mono", "Clocked In"), nm, el("div", "tkclock", tkClock(ms)), el("small", "", "Since " + new Date(run.started_at).toLocaleString("en-US", { weekday: long ? "short" : undefined, hour: "numeric", minute: "2-digit" })), el("small", "tknowt", tkNowText()), acts);
       if (long) { const fix = el("button", "pill ghost", "I stopped earlier"); fix.type = "button"; fix.onclick = () => hSheet((c) => { c.append(el("b", "", "When did you stop?")); const f = el("form", "hform tdwhen"), i = el("input"); i.type = "datetime-local"; i.required = true; i.min = tkLocal(run.started_at); i.max = tkLocal(new Date().toISOString()); i.value = tkLocal(new Date(Date.parse(run.started_at) + 3600e3).toISOString()); const w = el("label", "tdf"); w.append(i); const row = el("div", "hbtns"), ok = el("button", "pill hot", "Stop it there"); row.append(ok); f.append(w, row); c.append(f); f.onsubmit = (e) => { e.preventDefault(); const at = new Date(i.value); if (!(at > new Date(run.started_at))) return toast("That's before it started."); hSheetClose(); tkStop(at.toISOString()); }; });
         lead.append(el("p", "pjnote", "This has been running over 10 hours."), fix); }
     } else lead.append(el("span", "mono", "Nothing running"), el("b", "tkname", tkHrs(T.all.today) + " today"), el("small", "tknowt", tkNowText()), el("small", "", "Press play on a project to clock in."));
+    { const pop = el("button", "tkpop" + (miniGet().on ? " on" : "")); pop.type = "button"; pop.setAttribute("aria-pressed", String(!!miniGet().on)); pop.setAttribute("aria-label", miniGet().on ? "Put the small clock away" : "Keep a small clock on every screen"); pop.title = pop.getAttribute("aria-label"); pop.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 4.5h6v6M19.5 4.5l-8.5 8.5"/><path d="M10 5.5H6.5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V14"/></svg>';
+      pop.onclick = () => { buzz(5); const on = !miniGet().on; miniSet({ on, min: false }); tkDraw(); if (on) toast("The clock stays with you. Drag it anywhere."); }; lead.append(pop); }
     box.append(lead, el("div", "tkstrip")); tkStrip();
     // CLOCK IN: his projects, in his folders.
-    const p = tkPrefs(), { tree, now } = tkTree(p), card = el("section", "tkcard"), hd = el("div", "tkhead"), pills = el("div", "tkpills"), list = el("div", "tklist");
-    pills.append(tkPill("Order: " + (TK_SORTS.find((x) => x[0] === p.sort) || TK_SORTS[2])[1], () => tkMenu("Order projects by", TK_SORTS, p.sort, (v) => { const q = tkPrefs(); q.sort = v; tkSave(q); tkDraw(); })), tkPill("New folder", () => tkFolderAdd()));
+    const made = new Set(tkList().filter((t) => t.made).map((t) => tkKey(t.name))), p = tkPrefs(), { tree, now } = tkTree(p), card = el("section", "tkcard"), hd = el("div", "tkhead"), pills = el("div", "tkpills"), list = el("div", "tklist");
+    pills.append(tkPill("Order: " + (TK_SORTS.find((x) => x[0] === p.sort) || TK_SORTS[2])[1] + " \u25be", (b) => tkDrop(b, "Order projects by", TK_SORTS, p.sort, (v) => { const q = tkPrefs(); q.sort = v; tkSave(q); tkDraw(); })), tkPill("New folder", () => tkFolderAdd()));
     hd.append(el("div", "tkh", "Clock In"), pills); card.append(hd, list);
     const grip = () => { const g = el("span", "tkgrip"); g.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>'; return g; };
     const draw = (items, into) => { for (const it of items) {
@@ -6041,7 +6186,7 @@
         const on = !!run && tkKey(run.client) === tkKey(it), r = el("div", "tkrow" + (on ? " on" : "")), tx = el("span", "tkt"), hrs = tkMonthHrs(it), go = el("button", "tkgo"); r.dataset.name = it; r.dataset.id = tkId(it);
         tx.append(tkLink(it, "tkn"), el("small", "", hrs ? tkHrs(hrs) + " this month" : "Nothing yet this month")); go.type = "button"; go.setAttribute("aria-label", (on ? "Stop " : "Clock in to ") + it);
         go.innerHTML = on ? '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5v11l9-5.5z"/></svg>';
-        r.append(grip(), tx, go); r.onclick = (e) => { if (e.target.closest(".tkgrip")) return; on ? tkStop() : tkStart(it, go); }; into.append(r); continue;
+        if (made.has(tkKey(it)) && !on) { const mb = moreBtn([{ label: "Remove this project", warn: true, run: () => tkUnmake(it) }]), ob = mb.onclick, rt = el("span", "tkfr"); mb.onclick = (e) => { e.stopPropagation(); ob(e); }; rt.append(mb, go); r.append(grip(), tx, rt); } else r.append(grip(), tx, go); r.onclick = (e) => { if (e.target.closest(".tkgrip")) return; on ? tkStop() : tkStart(it, go); }; into.append(r); continue;
       }
       const inside = tkNames(it.items).filter((n) => now.has(tkKey(n))), hrs = inside.reduce((a, n) => a + tkMonthHrs(n), 0), r = el("div", "tkrow fold" + (it.shut ? "" : " open") + (it.shut && run && inside.some((n) => tkKey(n) === tkKey(run.client)) ? " on" : "")), tx = el("span", "tkt"), nm = el("span", "tkn"), rt = el("span", "tkfr"); r.dataset.id = tkId(it);
       nm.innerHTML = '<svg class="tkfi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7a2 2 0 0 1 2-2h4l2 2.5h7a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></svg>'; nm.append(el("span", "", it.name));
@@ -6052,7 +6197,7 @@
       if (!it.shut) { const k = el("div", "tkkids"); draw(it.items, k); if (!k.children.length) k.append(el("div", "tkempty", "Empty. Drag a project in.")); into.append(k); }
     } };
     draw(tree, list); box.append(card);
-    if (!tkSelf() && !VIEW_AS && (key || demo)) { const g = el("button", "tkcard capgo"); g.type = "button"; g.append(el("b", "", "How much more can I take on?"), el("small", "", "Your open hours, and what could go to Sam")); g.onclick = capOpen; box.append(g); }
+    if (!tkSelf() && !VIEW_AS && (key || demo)) { const g = el("button", "tkcard capgo"); g.type = "button"; g.append(el("b", "", "How much more can I take on?"), el("small", "", "Make up a client and see if it fits you or Sam")); g.onclick = capOpen; box.append(g); }
   }
   // Dragging a project or a folder. A mouse picks up any part of a row; a finger holds a row, or drags its dots. Near a
   // row's edge it lands above or under it (the orange line); over its middle it goes into that folder, or two projects
@@ -6125,7 +6270,7 @@
     const ctl = el("div", "tkpills"); ctl.append(tkPill(TK_ONE ? TK_ONE.client + " \u25be" : "Look at one client \u25be", tkPickOne, TK_ONE ? "" : "hot"));
     if (TK_ONE) { ctl.append(tkPill("All clients", () => { TK_ONE = null; tkDraw(); })); box.append(ctl); return tkOneDraw(box); }
     const sorts = [["custom", "Custom (your Clock In order)"], ["hours", "Most to least hours"], ...(TK.pay && Object.keys(TK.pay).length ? [["pay", "Highest to lowest pay"]] : [])], ms = sorts.some((x) => x[0] === p.msort) ? p.msort : "hours";
-    ctl.append(tkPill("Order: " + { custom: "Custom", hours: "Most hours", pay: "Highest pay" }[ms], () => tkMenu("Order clients by", sorts, ms, (v) => { const q = tkPrefs(); q.msort = v; tkSave(q); tkDraw(); }))); box.append(ctl);
+    ctl.append(tkPill("Order: " + { custom: "Custom", hours: "Most hours", pay: "Highest pay" }[ms] + " \u25be", (b) => tkDrop(b, "Order clients by", sorts, ms, (v) => { const q = tkPrefs(); q.msort = v; tkSave(q); tkDraw(); }))); box.append(ctl);
     const place = new Map(tkNames(tkTree({ ...p, sort: "custom" }).tree).map((n, i) => [tkKey(n), i])), mc = el("section", "tkcard tkmonths");
     // Earlier years fold up under one line each, so three years of months isn't one long list (Dec 28).
     const yNow = new Date().toLocaleDateString("en-CA").slice(0, 4), years = new Map(), yearBox = (y) => { if (years.has(y)) return years.get(y);
@@ -6146,11 +6291,11 @@
     }
     box.append(mc);
   }
-  function tkPickOne() {
+  function tkPickOne(at) {
     const cur = new Map(), old = new Map(), { tree, now } = tkTree({ ...tkPrefs(), sort: "custom" }); for (const n of tkNames(tree)) if (now.has(tkKey(n))) cur.set(tkKey(n), n);
     for (const m of TK.months || []) for (const r of m.rows) if (!cur.has(tkKey(r.client)) && !old.has(tkKey(r.client))) old.set(tkKey(r.client), r.client);
-    hSheet((c) => { c.append(el("b", "", "Look at one client")); for (const [t, xs] of [["Now", [...cur.values()]], ["Earlier", [...old.values()].sort((a, b) => a.localeCompare(b))]]) { if (!xs.length) continue; const m = el("div", "msheet"); c.append(el("span", "mono hcl", t), m);
-      for (const n of xs) { const b = el("button", TK_ONE && tkKey(TK_ONE.client) === tkKey(n) ? "on" : "", n); b.type = "button"; b.onclick = () => { hSheetClose(); TK_ONE = { client: n, back: 0 }; tkDraw(); scrollTo(0, 0); }; m.append(b); } } });
+    const all = new Map([...cur, ...old]), opts = []; for (const [t, xs] of [["Now", [...cur]], ["Earlier", [...old].sort((a, b) => a[1].localeCompare(b[1]))]]) if (xs.length) opts.push(t, ...xs);
+    tkDrop(at, "Look at one client", opts, TK_ONE ? tkKey(TK_ONE.client) : "", (k) => { TK_ONE = { client: all.get(k), back: 0 }; tkDraw(); scrollTo(0, 0); });
   }
   function tkOneDraw(box) {
     const { client, back } = TK_ONE, mine = (m) => m.rows.find((r) => tkKey(r.client) === tkKey(client)), pd = tkPeriod("month", back), key7 = pd.from.slice(0, 7), m = (TK.months || []).find((x) => x.month === key7), hours = (m && mine(m) ? mine(m).hours : 0);
@@ -8821,7 +8966,7 @@
   // while he is in the middle of something: typing, a sheet open, a payday, a ranking, a thread.
   const BORN = Date.parse(document.lastModified) || Date.now(); let verAt = 0, verNew = false;
   const verBusy = () => { if (ED) return true; const a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true; if ([...document.querySelectorAll("textarea, input[type=text], input:not([type])")].some((x) => x.value && x.offsetParent)) return true;
-    if (document.querySelector(".hsheet, .msheet, .mhold.on, .apstamp")) return true; const on = (document.querySelector(".screen.on") || {}).id; return /^(payday|paysettings|intro|rank|result|signin|load|map)$/.test(on || "") || !!TH || !!PWK || pwBusy; };
+    if (document.querySelector(".hsheet, .msheet, .tkdrop, .mhold.on, .apstamp")) return true; const on = (document.querySelector(".screen.on") || {}).id; return /^(payday|paysettings|intro|rank|result|signin|load|map)$/.test(on || "") || !!TH || !!PWK || pwBusy; };
   async function verCheck() {
     if (demo || edTrying || location.protocol === "file:" || document.hidden || Date.now() - verAt < 60000) return; verAt = Date.now();
     try { const r = await fetch(location.pathname + "?v=" + Date.now(), { method: "HEAD", cache: "no-store" }), lm = Date.parse(r.headers.get("last-modified") || ""); if (r.ok && lm && lm > BORN + 5000) verNew = true; } catch {}
