@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>3iM</title></head>
+<body style="font:16px/1.4 -apple-system,system-ui,sans-serif;padding:24px">Opening your edit
+<script>
+// TRY AN APP EDIT before it's live: fetches the finished page for one edit with Zach's own app link or session, and
+// opens it here. Holds nothing itself. The page is only ever one a build session finished and GitHub packed.
+(async () => {
+  const say = (t) => { document.body.textContent = t; };
+  try {
+    const get = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, key = get("sr:key"), s = get("bureau.session"), id = Number(new URLSearchParams(location.search).get("edit"));
+    const auth = key ? "k=" + encodeURIComponent(key) : s && s.token ? "s=" + encodeURIComponent(s.token) : ""; if (!auth || !id) return say("Open this from App edits.");
+    const r = await fetch("https://bphjjoesluzzzghpaqdb.supabase.co/functions/v1/solari/rank?edits=1&preview=" + id + "&" + auth), j = await r.json(); if (!r.ok) return say(j.error || "Couldn't open it.");
+    const b = Uint8Array.from(atob(j.page), (c) => c.charCodeAt(0)), html = await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+    document.open(); document.write(html); document.close();
+  } catch { say("Couldn't open it. Close this and try again."); }
+})();
+</script></body></html>

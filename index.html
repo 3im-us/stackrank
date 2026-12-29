@@ -8557,7 +8557,7 @@
   const verBusy = () => { if (ED) return true; const a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true; if ([...document.querySelectorAll("textarea, input[type=text], input:not([type])")].some((x) => x.value && x.offsetParent)) return true;
     if (document.querySelector(".hsheet, .msheet, .mhold.on, .apstamp")) return true; const on = (document.querySelector(".screen.on") || {}).id; return /^(payday|paysettings|intro|rank|result|signin|load|map)$/.test(on || "") || !!TH || !!PWK || pwBusy; };
   async function verCheck() {
-    if (demo || location.protocol === "file:" || document.hidden || Date.now() - verAt < 60000) return; verAt = Date.now();
+    if (demo || edTrying || location.protocol === "file:" || document.hidden || Date.now() - verAt < 60000) return; verAt = Date.now();
     try { const r = await fetch(location.pathname + "?v=" + Date.now(), { method: "HEAD", cache: "no-store" }), lm = Date.parse(r.headers.get("last-modified") || ""); if (r.ok && lm && lm > BORN + 5000) verNew = true; } catch {}
     if (verNew && !verBusy()) location.reload();
   }
@@ -8569,7 +8569,8 @@
   // Cmd+E on a computer, or press and hold Sol's button on a phone. He drags boxes over anything on any screen, writes
   // what he wants on each, adds a note about a whole page if he likes, and sends it all at once. Claude builds it
   // (solari/edits.ts, schematics/edit-requests.md) and every step shows here live. Zach only.
-  const edAuth = AUTH, edOk = demo ? !!(ME && ME.id === "zach") : !!edAuth && (!!key || !!(ME && ME.id === "zach"));
+  const edTrying = /\/preview\.html$/.test(location.pathname); // the edited copy: no edit mode inside it, and it never reloads itself
+  const edAuth = AUTH, edOk = edTrying ? false : demo ? !!(ME && ME.id === "zach") : !!edAuth && (!!key || !!(ME && ME.id === "zach"));
   let ED = null, EDS = { edits: [], connected: true }, edGoT = null;
   const edDraft = () => ({ marks: ED.marks, pages: ED.pages });
   const edSave = () => { ED && store.set("bureau.edits.draft", edDraft()); };
@@ -8652,22 +8653,22 @@
     let r, j; try { r = await fetch(API + "?edits=1&" + edAuth, { method: "POST", body: JSON.stringify(body) }); j = await r.json(); } catch { throw new Error("Couldn't reach Sol. Nothing was lost; try again."); }
     if (!r.ok) throw new Error((j && j.error) || "That didn't go through."); edTake(j);
   }
-  const edBusy = (e) => /^(waiting|working|asking)$/.test(e.status), edLast = (e) => (e.steps || []).at(-1), edQuiet = (e) => /^(waiting|working)$/.test(e.status) && Date.now() - Date.parse(e.updated_at) > 20 * 60e3;
-  const edSay = (e) => e.status === "waiting" ? (!EDS.connected ? "Waiting: Claude isn't connected yet" : e.fire_error ? "Couldn't start Claude" : EDS.edits.some((x) => x.status === "working") ? "Next in line" : "Starting Claude") : e.status === "working" ? (edLast(e) || {}).text || "Claude is on it" : e.status === "asking" ? "Claude has a question for you" : e.status === "live" ? "Live" : e.status === "failed" ? "Didn't get done" : "Cancelled";
+  const edBusy = (e) => /^(waiting|working|asking|checking|ready|publishing)$/.test(e.status), edLast = (e) => (e.steps || []).at(-1), edQuiet = (e) => /^(waiting|working|checking|publishing)$/.test(e.status) && Date.now() - Date.parse(e.updated_at) > 20 * 60e3;
+  const edSay = (e) => e.status === "waiting" ? (!EDS.connected ? "Waiting: Claude isn't connected yet" : e.fire_error ? "Couldn't start Claude" : EDS.edits.some((x) => x.status === "working") ? "Next in line" : "Starting Claude") : e.status === "working" ? (edLast(e) || {}).text || "Claude is on it" : e.status === "asking" ? "Claude has a question for you" : e.status === "checking" ? (e.fire_error || "Getting it ready for you") : e.status === "ready" ? "Ready for you to try" : e.status === "publishing" ? (e.fire_error || "Going live") : e.status === "live" ? "Live" : e.status === "failed" ? "Didn't get done" : "Cancelled";
   function edPill() {
-    let b = $("edpill"); const e = EDS.edits.filter(edBusy).sort((a, z) => (z.status === "asking") - (a.status === "asking") || (z.status === "working") - (a.status === "working") || a.id - z.id)[0];
+    let b = $("edpill"); const e = EDS.edits.filter(edBusy).sort((a, z) => /^(asking|ready)$/.test(z.status) - /^(asking|ready)$/.test(a.status) || (z.status === "working") - (a.status === "working") || a.id - z.id)[0];
     if (!e || $("ed").classList.contains("on")) { b && b.remove(); return; }
     if (!b) { b = el("button", "edpill glass"); b.type = "button"; b.id = "edpill"; b.append(el("i", "eddot edlive"), el("span")); b.onclick = () => edsOpen(); document.body.append(b); }
-    b.lastChild.textContent = edSay(e); b.firstChild.classList.toggle("edlive", e.status !== "asking");
+    b.lastChild.textContent = edSay(e); b.firstChild.classList.toggle("edlive", !/^(asking|ready)$/.test(e.status));
   }
   async function edTake(j) {
     if (!j || !j.edits) return; EDS = j; edPill(); if ($("ed").classList.contains("on") && !$("edmain").contains(document.activeElement?.closest?.("textarea"))) edsDraw();
-    const seen = store.get("bureau.edits.seen") || [], news = j.edits.filter((e) => /^(live|failed|asking)$/.test(e.status) && !seen.includes(e.id + e.status) && Date.now() - Date.parse(e.updated_at) < 864e5);
+    const seen = store.get("bureau.edits.seen") || [], news = j.edits.filter((e) => /^(ready|live|failed|asking)$/.test(e.status) && !seen.includes(e.id + e.status + (e.status === "ready" ? e.sha : "")) && Date.now() - Date.parse(e.updated_at) < 864e5);
     if (!news.length) return;
     // It's live: pick up the new version first, so the screen he's looking at changes, then say so.
     if (news[0].status === "live") { verAt = 0; await verCheck(); }
-    store.set("bureau.edits.seen", [...seen, ...news.map((e) => e.id + e.status)].slice(-80)); const e = news[0];
-    banShow({ title: e.status === "live" ? "Your edit is live" : e.status === "asking" ? "Claude has a question" : "An edit didn't get done", text: e.status === "asking" ? e.question : e.summary || e.title, go: () => verNew ? location.reload() : edsOpen() });
+    store.set("bureau.edits.seen", [...seen, ...news.map((e) => e.id + e.status + (e.status === "ready" ? e.sha : ""))].slice(-80)); const e = news[0];
+    banShow({ title: e.status === "ready" ? "Your edit is ready to try" : e.status === "live" ? "Your edit is live" : e.status === "asking" ? "Claude has a question" : "An edit didn't get done", text: e.status === "asking" ? e.question : e.summary || e.title, go: () => verNew ? location.reload() : edsOpen() });
   }
   async function edLoad() { if (demo || !edOk) return; try { const r = await fetch(API + "?edits=1&" + edAuth); if (r.ok) await edTake(await r.json()); } catch {} }
   setTimeout(edLoad, 1200); setInterval(() => { if (!document.hidden && EDS.edits.some(edBusy)) edLoad(); }, 15000);
@@ -8682,17 +8683,30 @@
     const act = (body, b) => async () => { b.disabled = true; try { await edPost(body()); edsDraw(); } catch (e) { toast(e.message); b.disabled = false; } };
     for (const e of EDS.edits) {
       const c = el("div", "edcard"), s = el("span", "edst"), acts = el("div", "edacts"), btn = (t, body, cls) => { const b = el("button", cls || "", t); b.type = "button"; b.onclick = act(body, b); acts.append(b); return b; }; c.dataset.id = e.id;
-      if (edBusy(e)) s.append(el("i", "eddot" + (e.status === "asking" ? "" : " edlive"))); s.append(el("span", "", (e.status === "working" ? "Building now" : edSay(e)) + (edBusy(e) ? "" : " \u00b7 " + new Date(e.finished_at || e.updated_at).toLocaleDateString("en-US", { month: "short", day: "numeric" }))));
+      if (edBusy(e)) s.append(el("i", "eddot" + (/^(asking|ready)$/.test(e.status) ? "" : " edlive"))); s.append(el("span", "", (e.status === "working" ? "Building now" : edSay(e)) + (edBusy(e) ? "" : " \u00b7 " + new Date(e.finished_at || e.updated_at).toLocaleDateString("en-US", { month: "short", day: "numeric" }))));
       c.append(s, el("b", "", e.title)); if (e.summary) c.append(el("p", "", e.summary)); if (e.status === "waiting" && EDS.connected && e.fire_error) c.append(el("p", "", e.fire_error));
       const asks = [...(e.marks || []), ...(e.pages || [])]; if (edBusy(e) && asks.length > 1) for (const m of asks) c.append(el("p", "", "\u2022 " + m.note + " (" + (m.title || "this page") + ")"));
       if (e.status === "asking") { const t = el("textarea"); t.placeholder = "Your answer"; c.append(el("p", "", e.question), t); btn("Answer", () => ({ op: "answer", id: e.id, text: t.value }), "edgo"); }
-      if (/^(working|failed)$/.test(e.status) && (e.steps || []).length) { const l = el("div", "edsteps"); for (const x of e.steps.slice(-14)) { const r = el("div"); r.append(el("time", "", new Date(x.at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })), el("span", "", x.text)); l.append(r); } c.append(l); }
+      if (/^(working|failed|checking|publishing)$/.test(e.status) && (e.steps || []).length) { const l = el("div", "edsteps"); for (const x of e.steps.slice(-14)) { const r = el("div"); r.append(el("time", "", new Date(x.at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })), el("span", "", x.text)); l.append(r); } c.append(l); }
+      if (e.status === "ready") {
+        const t = el("textarea"), again = btn("Change something", () => ({ op: "change", id: e.id, text: t.value })), run = again.onclick; t.placeholder = "What should be different?"; t.hidden = true; c.append(t);
+        again.onclick = () => { if (t.hidden) { t.hidden = false; again.textContent = "Send back to Claude"; t.focus(); } else run(); };
+        const ap = btn("Approve", () => ({ op: "approve", id: e.id, sha: e.sha }), "edgo"), tr = el("button", "", "Try it"); tr.type = "button"; tr.onclick = () => edTry(e); acts.prepend(tr, ap);
+      }
+      if (/^(checking|publishing)$/.test(e.status) && (e.fire_error || edQuiet(e))) btn("Try again", () => ({ op: "recheck", id: e.id }), "edgo");
       if (edQuiet(e) && EDS.connected) c.append(el("p", "", "Nothing new for over 20 minutes."));
       if (e.session_url && edBusy(e)) { const a = el("a", "", "Watch Claude work"); a.href = e.session_url; a.target = "_blank"; a.rel = "noopener"; acts.append(a); }
-      if (e.status === "failed" || (EDS.connected && (edQuiet(e) || (e.status === "waiting" && e.fire_error)))) btn("Try again", () => ({ op: "retry", id: e.id }), "edgo");
-      if (edBusy(e)) btn("Cancel", () => ({ op: "cancel", id: e.id })); if (e.status === "live" && !e.undo_of) btn("Undo this", () => ({ op: "undo", id: e.id }));
+      if (e.status === "failed" || (EDS.connected && /^(waiting|working)$/.test(e.status) && (edQuiet(e) || (e.status === "waiting" && e.fire_error)))) btn("Try again", () => ({ op: "retry", id: e.id }), "edgo");
+      if (edBusy(e) && e.status !== "publishing") btn("Cancel", () => ({ op: "cancel", id: e.id })); if (e.status === "live" && !e.undo_of) btn("Undo this", () => ({ op: "undo", id: e.id }));
       if (acts.childNodes.length) c.append(acts); box.append(c);
     }
+  }
+  // Try it: the edited app itself, over this one, before it's live. It's his real app with his real data, so anything
+  // he changes in there counts; changes to what the bots do only start once he approves.
+  function edTry(e) {
+    const w = el("div", "prpv"), f = el("iframe"), bar = el("div", "prpb"), x = el("button", "pill", "Close"), a = el("button", "pill hot", "Approve"); x.type = a.type = "button"; f.title = "Your edit, before it's live"; f.src = "preview.html?edit=" + Number(e.id) + ((e.marks[0] || e.pages[0] || {}).hash || "");
+    x.onclick = () => w.remove(); a.onclick = async () => { a.disabled = true; try { await edPost({ op: "approve", id: e.id, sha: e.sha }); w.remove(); edsDraw(); toast("Approved. Going live now."); } catch (err) { toast(err.message); a.disabled = false; } };
+    bar.append(x, a); w.append(f, bar); document.body.append(w);
   }
   async function edsOpen() {
     $("scope").textContent = "App edits"; history.replaceState(null, "", "#edits"); if (demo) EDS = { connected: true, edits: ED_DEMO }; edsDraw(); show("ed"); edPill(); await edLoad();
