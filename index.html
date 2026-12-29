@@ -9153,10 +9153,27 @@
     const kept = store.get("bureau.edits.guide") || {}, seen = new Set(kept.sha === e.sha ? kept.seen : []); let n = 0, at = -1, all = false, find = "", tries = 0, asked = 0;
     const src = (hash) => { f.src = "preview.html?edit=" + Number(e.id) + "&v=" + encodeURIComponent(e.sha || "") + "&n=" + ++n + (hash || ""); }; src((e.marks[0] || e.pages[0] || {}).hash);
     const cur = () => EDS.edits.find((y) => y.id === e.id) || e, guide = () => { const q = cur().guide; return q && q.sha === e.sha ? q : null; }, items = () => (guide() || {}).items || [];
+    const shown = (sel) => { try { const d = f.contentDocument, W = f.contentWindow; return [...d.querySelectorAll(sel)].filter((y) => { const b = y.getBoundingClientRect(); return b.width > 3 && b.height > 3 && W.getComputedStyle(y).visibility !== "hidden" && (!y.closest(".screen") || y.closest(".screen.on")); }); } catch { return []; } };
+    // The taps that reach the change (a view, a row, the button that opens a pop-up): done one at a time as each appears,
+    // so he lands on the thing itself (Zach, Dec 29: "it should navigate to the screen or pop-up it's showing you").
+    let steps = [], plan = [], redo = 0, stepAt = 0, stepTries = 0, how = "", oldDoc = null;
+    function step() {
+      if (!steps.length || Date.now() < stepAt) return !steps.length;
+      // After a reload, wait for the new copy of the app: a tap on the old one would be lost with it.
+      if (oldDoc) { let d = null; try { d = f.contentDocument; } catch {} if (!d || d === oldDoc || !d.querySelector(".screen.on")) return false; oldDoc = null; stepAt = Date.now() + 500; return false; }
+      const sel = steps[0], h = shown(sel)[0];
+      if (!h) { if (++stepTries > 40) { steps = []; tries = -2; say(how || "Couldn't open this one by itself. Look around this screen for it."); } return false; }
+      const box = h.closest("details"), isSum = h.tagName === "SUMMARY" || !!h.closest("summary");
+      if (!(isSum && box && box.open)) { try { h.scrollIntoView({ block: "center" }); } catch {} try { h.click(); } catch {} }
+      steps.shift(); stepTries = 0; stepAt = Date.now() + 450; return false;
+    }
     const hits = () => { if (!find) return []; try { const d = f.contentDocument, W = f.contentWindow; return [...d.querySelectorAll(find)].filter((y) => { const b = y.getBoundingClientRect(); return b.width > 3 && b.height > 3 && W.getComputedStyle(y).visibility !== "hidden" && (!y.closest(".screen") || y.closest(".screen.on")); }).slice(0, 12); } catch { return []; } };
     const hashNow = () => { try { return f.contentWindow.location.hash; } catch { return ""; } };
     function ring() {
+      if (!step()) { rings.innerHTML = ""; return; }
       const h = hits(), fr = f.getBoundingClientRect(); rings.innerHTML = "";
+      // A screen that redraws when its data comes in can undo a tap; if the change didn't show, do the taps again.
+      if (!h.length && plan.length && find && tries >= 0 && tries > 12 && redo < 3) { redo++; tries = 0; steps = [...plan]; stepTries = 0; stepAt = Date.now() + 400; return; }
       if (h.length && tries >= 0) { tries = -1; try { h[0].scrollIntoView({ block: "center" }); } catch {} say(""); }
       else if (find && tries >= 0 && ++tries > 50) { tries = -2; say("Couldn't point at this one. Look around this screen for it."); }
       Object.assign(rings.style, { left: fr.left + "px", top: fr.top + "px", width: fr.width + "px", height: fr.height + "px" });
@@ -9165,7 +9182,10 @@
     const say = (t) => { const q = g.querySelector(".edgsay"); if (q) { q.textContent = t; q.hidden = !t; } };
     function go(i) {
       const it = items()[i]; if (!it) return; at = i; seen.add(i); store.set("bureau.edits.guide", { sha: e.sha, seen: [...seen] }); all = false; find = ""; tries = 0; rings.innerHTML = "";
-      const want = !it.screen ? null : it.screen === "home" ? "" : "#" + it.screen; find = it.kind === "behind" ? "" : it.find; if (want !== null && (hashNow() !== want || (find && !hits().length))) src(want); draw();
+      const want = !it.screen ? null : it.screen === "home" ? "" : "#" + it.screen; find = it.kind === "behind" ? "" : it.find;
+      steps = it.kind === "behind" ? [] : [...(it.open || [])]; plan = [...steps]; redo = 0; stepTries = 0; how = it.how || ""; stepAt = Date.now() + 300;
+      // A fresh copy of the screen when it has to be reached by taps, so nothing left open from the last one is in the way.
+      if (want !== null && (hashNow() !== want || steps.length || (find && !hits().length))) { try { oldDoc = f.contentDocument; } catch { oldDoc = null; } src(want); stepAt = Date.now() + 300; } draw();
     }
     function draw() {
       const q = guide(), L = items(), top = g.scrollTop; g.innerHTML = ""; g.classList.toggle("all", all); const h = el("div", "edgh"), done = L.filter((_, i) => seen.has(i)).length; h.append(el("b", "", "What changed"), el("span", "", L.length ? done + " of " + L.length + " seen" : "")); g.append(h);
@@ -9176,7 +9196,7 @@
       }
       if (!L.length) g.append(el("p", "", "Nothing in the app's code changed this round."));
       const it = L[at], card = el("div", "edgcard");
-      if (it) { card.append(el("small", "", (at + 1) + " of " + L.length + (it.asked ? "" : " \u00b7 You didn't ask for this")), el("b", "", it.title), el("p", "", it.detail)); if (it.how) card.append(el("p", "edghow", it.how)); if (it.kind === "after") card.append(el("p", "edghow", "This part starts working once you approve.")); if (it.kind === "behind") card.append(el("p", "edghow", "Nothing to look at for this one.")); const s = el("p", "edgsay"); s.hidden = true; card.append(s); }
+      if (it) { card.append(el("small", "", (at + 1) + " of " + L.length + (it.asked ? "" : " \u00b7 You didn't ask for this")), el("b", "", it.title), el("p", "", it.detail)); if (it.how && !(it.open || []).length) card.append(el("p", "edghow", it.how)); if (it.kind === "after") card.append(el("p", "edghow", "This part starts working once you approve.")); if (it.kind === "behind") card.append(el("p", "edghow", "Nothing to look at for this one.")); const s = el("p", "edgsay"); s.hidden = true; card.append(s); }
       else if (L.length) card.append(el("b", "", L.length + (L.length === 1 ? " thing" : " things") + " changed this round"), el("p", "", "Walk through them one at a time, or tap any on the list."));
       const nav = el("div", "edgnav"); if (it) nav.append(btn("Previous", "", () => go(Math.max(0, at - 1)))); nav.append(btn(all ? "Hide list" : "See all", "edgall", () => { all = !all; draw(); })); if (at < L.length - 1) nav.append(btn(it ? "Next" : "Start", "edgnext", () => go(at + 1))); if (it && at === 0) nav.firstChild.disabled = true; card.append(nav); if (L.length) g.append(card);
       const list = el("div", "edglist"), rows = (name, test) => { const R = L.map((y, i) => [y, i]).filter(([y]) => test(y)); if (!R.length) return; list.append(el("span", "mono", name)); for (const [y, i] of R) { const b = btn("", "edgrow" + (i === at ? " on" : "") + (seen.has(i) ? " seen" : ""), () => go(i)); b.append(el("i", "", seen.has(i) ? "\u2713" : String(i + 1)), el("span", "", y.title)); list.append(b); } };
