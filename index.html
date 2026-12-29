@@ -1643,7 +1643,7 @@
   /* REQUEST APP EDITS (Zach, Dec 28): boxes drawn over the app, a note on each, one send to Claude. */
   .edlayer { position: fixed; inset: 0; z-index: 500; pointer-events: none; overflow: hidden; color: var(--ink); } .edlayer::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 3px var(--orange); pointer-events: none; }
   .edpad { position: absolute; inset: 0; touch-action: none; cursor: crosshair; } .edlayer.drawing .edpad { pointer-events: auto; } .edlayer.peek, .edlayer.peek * { pointer-events: none !important; }
-  .edbox { position: absolute; border: 2px solid var(--orange); border-radius: 10px; background: rgba(231,75,37,.09); } .edbox.live { border-style: dashed; } .edbox.sel { box-shadow: 0 0 0 3px rgba(231,75,37,.28); }
+  .edbox[hidden] { display: none; } .edbox { position: absolute; border: 2px solid var(--orange); border-radius: 10px; background: rgba(231,75,37,.09); } .edbox.live { border-style: dashed; } .edbox.sel { box-shadow: 0 0 0 3px rgba(231,75,37,.28); }
   .edbox button { position: absolute; left: -11px; top: -11px; min-width: 26px; height: 26px; padding: 0 6px; border: 0; border-radius: 99px; background: var(--orange); color: #fff; font: 600 13px/26px var(--mono); pointer-events: auto; cursor: pointer; }
   .edtools { position: absolute; left: 50%; bottom: calc(max(14px, env(safe-area-inset-bottom)) + 4px); transform: translateX(-50%); display: flex; align-items: center; gap: 4px; padding: 6px; border-radius: 99px; pointer-events: auto; max-width: calc(100vw - 20px); }
   .edtools button { border: 0; background: none; color: inherit; font: inherit; font-size: 15px; padding: 12px 14px; border-radius: 99px; white-space: nowrap; cursor: pointer; } .edtools button.on { background: var(--ink); color: var(--fog); } .edtools .edsend { background: var(--orange); color: #fff; } .edtools button:disabled { opacity: .4; }
@@ -9026,7 +9026,7 @@
     pad.addEventListener("pointerup", (e) => { if (!a) return; let r = rect(e); a = null; live.remove(); edMark(r); });
     pad.addEventListener("pointercancel", () => { a = null; live && live.remove(); });
     L.append(pad, boxes, panel, bar); document.body.append(L); document.body.classList.add("edon"); edKb(); edDraw(); buzz(12);
-    ED.t = setInterval(() => { if (ED && edPlace().at !== ED.at) { edNoteShut(); edDraw(); } }, 250);
+    ED.t = setInterval(() => { if (!ED) return; if (edPlace().at !== ED.at) { edNoteShut(); edDraw(); } else edPos(); }, 120);
   }
   const edMode = (draw) => { ED.L.classList.toggle("drawing", draw); ED.bDraw.classList.toggle("on", draw); ED.bMove.classList.toggle("on", !draw); if (!draw) { edNoteShut(); ED.L.classList.remove("panel"); } };
   function edClose() { if (!ED) return; edNoteShut(); edSave(); clearInterval(ED.t); ED.L.remove(); ED = null; document.body.classList.remove("edon"); edPill(); }
@@ -9034,6 +9034,44 @@
   if (window.visualViewport) { visualViewport.addEventListener("resize", edKb); visualViewport.addEventListener("scroll", edKb); }
   const edShift = () => { if (ED) ED.boxes.style.transform = "translate(" + -scrollX + "px," + -scrollY + "px)"; };
   addEventListener("scroll", edShift, { passive: true });
+  // A box belongs to the section it was drawn on (Zach, Dec 29): it moves with it, and when that section closes, scrolls
+  // away inside its list, or is drawn again somewhere else, the box goes with it instead of sitting over nothing.
+  // The anchor is the smallest thing on the screen that holds the whole box; the box keeps its offset from it. The
+  // element itself is held in memory; what finds it again after the screen redraws (its path and words) is saved.
+  const ED_EL = new Map();
+  const edSel = (n) => n.tagName.toLowerCase() + (n.id ? "#" + CSS.escape(n.id) : "") + [...n.classList].filter((c) => !/^(on|open|sel|live|hot|seen|over)$/.test(c)).slice(0, 3).map((c) => "." + CSS.escape(c)).join("") + (n.dataset && n.dataset.item ? '[data-item="' + CSS.escape(n.dataset.item) + '"]' : "");
+  const edText = (n) => (n.innerText || n.getAttribute("aria-label") || "").replace(/\s+/g, " ").trim().slice(0, 80);
+  function edAnchor(start, r) {
+    const root = document.querySelector(".hsheet, .msheet") || document.querySelector(".screen.on"); if (!start || !root || !root.contains(start)) return null;
+    let n = start; for (; n && n !== root; n = n.parentElement) { const b = n.getBoundingClientRect(); if (b.left <= r.x + 6 && b.top <= r.y + 6 && b.right >= r.x + r.w - 6 && b.bottom >= r.y + r.h - 6) break; }
+    if (!n || n === root) n = start; // a box wider than any one thing still goes with what it was drawn on
+    const path = []; for (let q = n; q && q !== root && path.length < 5; q = q.parentElement) path.unshift(edSel(q));
+    // Nothing readable from Passwords is kept, the words that find it again included: there it goes by its path alone.
+    const b = n.getBoundingClientRect(); return { el: n, anc: { path, text: n.closest("#pw, .pwx, .pwfold") ? "" : edText(n), dx: Math.round(r.x - b.left), dy: Math.round(r.y - b.top) } };
+  }
+  // Is it there to be seen: on the page, open (not inside a closed section), and not scrolled out of its own list.
+  function edShown(n) {
+    if (!n || !n.isConnected || n.closest("details:not([open]) > :not(summary)")) return false;
+    const root = document.querySelector(".hsheet, .msheet") || document.querySelector(".screen.on"); if (!root || !root.contains(n)) return false;
+    const b = n.getBoundingClientRect(); if (b.width < 2 || b.height < 2) return false; if (n.checkVisibility && !n.checkVisibility({ visibilityProperty: true, opacityProperty: true })) return false;
+    for (let q = n.parentElement; q && q !== document.body; q = q.parentElement) { const st = getComputedStyle(q); if (/(auto|scroll|hidden|clip)/.test(st.overflowY + st.overflowX)) { const c = q.getBoundingClientRect(); if (b.bottom < c.top + 2 || b.top > c.bottom - 2 || b.right < c.left + 2 || b.left > c.right - 2) return false; } }
+    return true;
+  }
+  function edFind(m) {
+    const was = ED_EL.get(m.id); if (was && was.isConnected) return was;
+    if (!m.anc || !m.anc.path.length) return null; const root = document.querySelector(".hsheet, .msheet") || document.querySelector(".screen.on"); if (!root) return null;
+    let got = []; try { got = [...root.querySelectorAll(m.anc.path.join(" > "))]; } catch {} if (!got.length) try { got = [...root.querySelectorAll(m.anc.path.slice(-2).join(" "))]; } catch {}
+    const n = m.anc.text ? got.find((x) => edText(x) === m.anc.text) : got.length === 1 ? got[0] : null; if (n) ED_EL.set(m.id, n); return n || null;
+  }
+  // Where a box is now, in page coordinates, or null when its section isn't showing. A box with no anchor stays put.
+  function edWhere(m) {
+    if (!m.anc) return m.box; const n = edFind(m); if (!edShown(n)) return null; const b = n.getBoundingClientRect();
+    return { x: Math.round(b.left + m.anc.dx + scrollX), y: Math.round(b.top + m.anc.dy + scrollY), w: m.box.w, h: m.box.h };
+  }
+  function edPos() {
+    if (!ED) return; for (const b of ED.boxes.children) { const m = ED.marks.find((x) => x.id === b.dataset.m); if (!m) continue; const w = edWhere(m);
+      if (!w) { b.hidden = true; if (ED.open && ED.open.m === m) return edNoteShut(); continue; } b.hidden = false; if (w !== m.box) m.box = w; Object.assign(b.style, { left: w.x + "px", top: w.y + "px", width: w.w + "px", height: w.h + "px" }); }
+  }
   // A box was drawn (or something was tapped, which boxes that thing): what's under it goes with his note.
   function edMark(r) {
     const tap = r.w < 10 && r.h < 10; ED.L.classList.add("peek"); const box = tap ? { x0: r.x - 1, y0: r.y - 1, x1: r.x + 1, y1: r.y + 1 } : { x0: r.x, y0: r.y, x1: r.x + r.w, y1: r.y + r.h };
@@ -9041,6 +9079,7 @@
     if (tap && u.el) { const b = u.el.getBoundingClientRect(); r = { x: Math.max(4, b.left - 4), y: b.top - 4, w: Math.min(b.width + 8, innerWidth - 8), h: b.height + 8 }; u = { ...underMark({ x0: b.left, y0: b.top, x1: b.right, y1: b.bottom }, []), target: u.target }; }
     ED.L.classList.remove("peek"); if (tap && !u.el) return;
     const { at, ...p } = edPlace(), m = { id: Date.now().toString(36), at, ...p, note: "", target: u.target, inside: u.inside, paths: u.paths, box: { x: Math.round(r.x + scrollX), y: Math.round(r.y + scrollY), w: Math.round(r.w), h: Math.round(r.h) } };
+    const an = edAnchor(u.el, r); if (an) { m.anc = an.anc; ED_EL.set(m.id, an.el); }
     ED.marks.push(m); edDraw(); edNote(m);
   }
   function edNoteShut() { if (!ED || !ED.open) return; ED.open.el.remove(); const m = ED.open.m; ED.open = null; if (!m.note.trim()) ED.marks = ED.marks.filter((x) => x !== m); edSave(); edDraw(); }
@@ -9056,7 +9095,8 @@
   const edTally = () => { const n = edCount(); ED.bSend.disabled = !n; ED.bSend.textContent = n ? "Send " + n : "Send"; ED.bNotes.textContent = n ? "Notes " + n : "Notes"; };
   function edDraw() {
     const p = edPlace(); ED.at = p.at; ED.boxes.innerHTML = ""; edShift();
-    ED.marks.forEach((m, i) => { if (m.at !== p.at) return; const b = el("div", "edbox" + (ED.open && ED.open.m === m ? " sel" : "")), n = el("button", "", String(i + 1)); n.type = "button"; n.setAttribute("aria-label", "Note " + (i + 1)); n.onclick = () => edNote(m); Object.assign(b.style, { left: m.box.x + "px", top: m.box.y + "px", width: m.box.w + "px", height: m.box.h + "px" }); b.append(n); ED.boxes.append(b); });
+    ED.marks.forEach((m, i) => { if (m.at !== p.at) return; const b = el("div", "edbox" + (ED.open && ED.open.m === m ? " sel" : "")), n = el("button", "", String(i + 1)); n.type = "button"; n.setAttribute("aria-label", "Note " + (i + 1)); n.onclick = () => edNote(m); b.dataset.m = m.id; Object.assign(b.style, { left: m.box.x + "px", top: m.box.y + "px", width: m.box.w + "px", height: m.box.h + "px" }); b.append(n); ED.boxes.append(b); });
+    edPos();
     const P = ED.panel; if (P.contains(document.activeElement)) return edTally(); P.innerHTML = "";
     const t = el("textarea"); t.placeholder = "Anything about this whole page"; t.maxLength = 4000; t.value = (ED.pages[p.at] || {}).note || ""; t.setAttribute("aria-label", "Whole page note");
     t.oninput = () => { const { at, ...q } = p; if (t.value.trim()) ED.pages[at] = { ...q, note: t.value }; else delete ED.pages[at]; edSave(); edTally(); };
@@ -9069,7 +9109,7 @@
   }
   async function edSend() {
     if (!ED || ED.sending) return; edNoteShut(); if (!edCount()) return toast("Write what you want changed first.");
-    const strip = ({ at, id, ...m }) => m, body = { op: "send", marks: ED.marks.map(strip), pages: Object.values(ED.pages), device: { w: innerWidth, h: innerHeight, dark: matchMedia("(prefers-color-scheme: dark)").matches, touch: matchMedia("(pointer: coarse)").matches, app: new Date(BORN).toISOString() } };
+    const strip = ({ at, id, anc, ...m }) => m, body = { op: "send", marks: ED.marks.map(strip), pages: Object.values(ED.pages), device: { w: innerWidth, h: innerHeight, dark: matchMedia("(prefers-color-scheme: dark)").matches, touch: matchMedia("(pointer: coarse)").matches, app: new Date(BORN).toISOString() } };
     ED.sending = true; ED.bSend.disabled = true; ED.bSend.textContent = "Sending";
     try { await edPost(body); store.set("bureau.edits.draft", {}); if (ED) { ED.marks = []; ED.pages = {}; } edClose(); toast(EDS.connected ? "Sent to Claude. Watch it from here." : "Saved. Claude isn't connected yet."); }
     catch (e) { toast(e.message || "Couldn't send. Your notes are still here."); if (ED) { ED.sending = false; edDraw(); } }
