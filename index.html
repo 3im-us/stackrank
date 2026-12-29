@@ -345,9 +345,9 @@
   .dcard { background: var(--white); border-radius: 30px; padding: 24px 24px 20px; display: grid; gap: 6px; margin-top: 18px; animation: rise .5s cubic-bezier(.2,.85,.2,1) both; }
   .dcard .dk { opacity: .45; } .dcard .vn { font-size: clamp(72px, 16vw, 128px); }
   .dcard.green .vn { color: var(--green); } .dcard.red .vn { color: var(--orange); } .dcard.even .vn { color: var(--ink); }
+  .dcard .dlock { display: flex; align-items: center; gap: 8px; opacity: .7; margin-bottom: 12px; } .dlock svg { width: 17px; height: 17px; } .dcard .vn.dnx { font-size: clamp(50px, 11vw, 104px); color: var(--ink); line-height: 1; }
+  .dlast { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 18px; padding-top: 18px; border-top: 1px solid rgba(var(--ink-rgb),.1); } .dlast > div { display: grid; gap: 3px; } .dlast span { font-size: 15px; opacity: .6; } .dlast b { font-weight: 500; font-size: 17px; letter-spacing: -.015em; } .dlast .dlv { text-align: right; } .dlast .dlv b { font-size: 28px; letter-spacing: -.03em; font-variant-numeric: tabular-nums; } .dcard.green .dlv b { color: var(--green); } .dcard.red .dlv b { color: var(--orange); }
   .dcard .dl { font-size: 18px; letter-spacing: -.015em; opacity: .7; }
-  .dnext { display: flex; align-items: center; gap: 8px; opacity: .5; padding-top: 14px; margin-top: 8px; border-top: 1px solid rgba(var(--ink-rgb),.08); }
-  .dnext svg { width: 15px; height: 15px; }
   .dgrid { margin-top: 4px; }
   /* Projections. The lead card takes the brand board's ribcage art, blurred, and its colors: periwinkle, coral, mauve
      and ochre on white by day; the same glowing out of near-black at night. */
@@ -359,6 +359,7 @@
   .pjwash { position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(251,248,246,.96) 0%, rgba(251,248,246,.82) 38%, rgba(251,248,246,.25) 70%, rgba(251,248,246,0) 100%); }
   .pjk { opacity: .6; }
   .pjn { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; } .pjn b { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: clamp(64px, 12vw, 112px); line-height: .9; letter-spacing: -.03em; color: #D9573F; font-variant-numeric: tabular-nums; } .pjn span { opacity: .65; font-size: 18px; }
+  .pjgood .pjn b { color: #1C8A4E; } @media (prefers-color-scheme: dark) { .pjgood .pjn b { color: #8FE0B0; } }
   .pjyr { opacity: .6; font-size: 10px; }
   .pjkeys { display: grid; align-items: start; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 14px 22px; padding-top: 14px; margin-top: 6px; border-top: 1px solid rgba(29,29,27,.12); }
   .pjkeys div { display: grid; gap: 6px; } .pjkeys .mono { font-size: 9.5px; opacity: .6; line-height: 1.4; } .pjkeys b { font-weight: 500; font-size: 26px; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
@@ -656,12 +657,11 @@
   /* Take-home on average. */
   .pjpay { background: var(--white); border-radius: 26px; padding: 18px 20px; display: grid; gap: 14px; animation: rise .55s .05s cubic-bezier(.2,.85,.2,1) both; }
   .pjph { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; } .pjph .mono { font-size: 10px; opacity: .55; } .pjph .pjpp { opacity: .45; }
-  .pjpg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-  .pjpc { display: grid; gap: 6px; padding: 12px 14px; border-radius: 18px; background: var(--fog); } .pjpc .mono { font-size: 9.5px; opacity: .55; }
-  .pjpc b { font-weight: 500; font-size: clamp(22px, 3vw, 28px); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .pjph > b { font-weight: 500; font-size: 17px; letter-spacing: -.015em; } .pjph { align-items: center; }
+  .pjsel { appearance: none; -webkit-appearance: none; font: inherit; font-size: 15px; color: var(--ink); border: 0; border-radius: 99px; padding: 9px 34px 9px 15px; cursor: pointer; background: var(--fog); } .pjselw { position: relative; } .pjselw::after { content: ""; position: absolute; right: 16px; top: 50%; width: 6px; height: 6px; margin-top: -5px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); opacity: .6; pointer-events: none; }
+  .pjtake { display: flex; align-items: baseline; gap: 8px; } .pjtake b { font-weight: 500; font-size: 38px; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; } .pjtake span { font-size: 16px; opacity: .6; }
   .pjpd { font-family: var(--mono); font-size: 9.5px; letter-spacing: .03em; opacity: .55; } .pjpd.good { color: var(--green); opacity: 1; } .pjpd.bad { color: var(--orange); opacity: 1; }
   .pjpe { opacity: .6; font-size: 15px; }
-  @media (max-width: 560px) { .pjpg { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   /* Waterfalls: sources in blue, what comes off in orange, subtotals and the bottom line in ink. */
   .pjwf { display: grid; gap: 2px; padding: 4px 14px 16px 35px; animation: rise .3s ease both; }
   .wf { display: grid; grid-template-columns: minmax(120px, 1.1fr) minmax(0, 2fr) minmax(76px, auto); gap: 14px; align-items: center; padding: 7px 0; font-size: 14.5px; }
@@ -670,6 +670,8 @@
   .wf.in i { background: #819FD6; } .wf.out i { background: var(--orange); } .wf.out b { color: var(--orange); }
   .wf.sub { border-top: 1px solid rgba(var(--ink-rgb),.08); } .wf.sub i { background: rgba(var(--ink-rgb),.3); } .wf.sub .wfl { opacity: .85; }
   .wf.end { border-top: 1.5px solid rgba(var(--ink-rgb),.25); padding-top: 10px; } .wf.end .wfl { opacity: 1; font-weight: 500; } .wf.end i { background: var(--ink); } .wf.end b { font-size: 17px; }
+  .pjrow .wfd summary { list-style: none; cursor: pointer; display: grid; gap: 14px; padding: 7px 0; border-radius: 0; } .pjrow:not(.solo) .wfd summary:hover { background: none; } .wfd summary::-webkit-details-marker { display: none; } .wfd .wfl::after { content: "  ▾"; opacity: .7; } .wfd[open] .wfl::after { content: "  ▴"; }
+  .wfp { display: grid; gap: 7px; margin: 2px 0 10px; padding: 12px 14px; border-radius: 14px; background: var(--fog); font-size: 14px; } .wfp div { display: flex; justify-content: space-between; gap: 12px; } .wfp span { opacity: .7; min-width: 0; } .wfp b { font-weight: 500; font-variant-numeric: tabular-nums; }
   .pjchips { display: flex !important; justify-content: flex-start !important; gap: 6px; flex-wrap: wrap; padding-bottom: 4px; } .pjchips button { font: inherit; font-size: 11px; padding: 5px 10px; border-radius: 99px; border: 1px solid rgba(29,29,27,.25); background: transparent; color: inherit; cursor: pointer; } .pjchips button.on { background: var(--ink); color: var(--white); border-color: var(--ink); }
   .pjavg[open] { grid-column: 1 / -1; }
   .svavg { background: var(--white); border-radius: 26px; padding: 20px 20px 16px; margin: 14px 0 0; display: grid; gap: 12px; } .svavgh { display: grid; gap: 4px; } .svavgh .mono { font-size: 10px; opacity: .6; } .svavgh b { font-weight: 500; font-size: 34px; letter-spacing: -.03em; font-variant-numeric: tabular-nums; } .svavgh small { font-size: 13px; opacity: .6; }
@@ -750,7 +752,7 @@
   .pjkd summary { list-style: none; display: grid; gap: 6px; cursor: pointer; } .pjkd summary::-webkit-details-marker { display: none; }
   .pjkd summary .mono::after { content: "  ▾"; opacity: .7; } .pjkd[open] summary .mono::after { content: "  ▴"; }
   .pjwhy { display: grid; gap: 4px; padding-top: 8px; font-size: 13px; } .pjwhy div { display: flex; justify-content: space-between; gap: 10px; } .pjwhy span { opacity: .65; } .pjwhy b { font-size: 13px !important; font-weight: 500; letter-spacing: 0 !important; }
-  @media (max-width: 560px) { .pjwf { padding-left: 14px; } .wf { grid-template-columns: minmax(0, 1fr) 70px auto; gap: 10px; font-size: 13.5px; } }
+  @media (max-width: 560px) { .pjrow .wfd summary { gap: 10px; } .pjwf { padding-left: 14px; } .wf { grid-template-columns: minmax(0, 1fr) 70px auto; gap: 10px; font-size: 13.5px; } }
   @media (max-width: 560px) { .pjdet { grid-template-columns: 1fr; padding-left: 14px; } .pjr .mono { display: none; } }
   @media (prefers-color-scheme: dark) {
     .pjhero2 { background: #0E0D10; color: #EDEBE8; } .pjart { opacity: .9; filter: blur(2px) invert(1) hue-rotate(180deg) saturate(1.5); mix-blend-mode: screen; } /* the art's white ground goes dark; its colors keep their hue */
@@ -813,6 +815,11 @@
   .svf > input, .svf > select { font: inherit; font-size: 16px; border: 0; background: var(--fog); border-radius: 14px; padding: 12px 14px; color: var(--ink); outline: 0; }
   .svf .money input { text-align: left; }
   .svchecks { display: grid; gap: 8px; } .svchecks label { display: flex; gap: 10px; align-items: center; font-size: 15px; } .svchecks input { width: 18px; height: 18px; accent-color: var(--ink); }
+  .svtwo { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; align-items: end; } .svtwo > * { min-width: 0; }
+  .svrows { border-radius: 18px; background: var(--fog); overflow: hidden; } .svd + .svd { border-top: 1px solid rgba(var(--ink-rgb),.08); } .svd summary { list-style: none; display: flex; align-items: center; gap: 12px; padding: 15px 16px; cursor: pointer; font-size: 16px; } .svd summary::-webkit-details-marker { display: none; }
+  .svdl { flex: none; } .svdv { flex: 1; min-width: 0; text-align: right; font-size: 15px; opacity: .55; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .svd .stch { transition: transform .2s; } .svd:not([open]) .stch { transform: rotate(135deg) translate(-2px, 2px); } .svd[open] .stch { transform: rotate(-45deg) translate(-2px, 2px); }
+  .svdb { display: grid; gap: 14px; padding: 2px 16px 18px; } .svdb select, .svdb textarea, .svdb .money { background: var(--white); } .svdb textarea { font: inherit; font-size: 16px; line-height: 1.4; border: 0; outline: 0; border-radius: 14px; padding: 12px 14px; color: var(--ink); resize: vertical; width: 100%; } .svdb .svf > select { font: inherit; font-size: 16px; } .svdb .svmove .pill { background: var(--white); }
+  .svct { flex: 1; min-width: 0; display: grid; } .svct small { font-size: 12.5px; opacity: .55; } .svcb { font-variant-numeric: tabular-nums; opacity: .7; }
   .svmove, .svacts { display: flex; gap: 8px; align-items: center; } .svacts { justify-content: space-between; padding-top: 6px; } .svmove .pill { padding: 10px 16px; font-size: 14px; background: var(--fog); }
   .svsw { display: flex; gap: 10px; flex-wrap: wrap; } .sws { width: 34px; height: 34px; border-radius: 50%; } .sws.on { box-shadow: 0 0 0 2px var(--white), 0 0 0 4px var(--ink); }
   @media (min-width: 820px) { .svsheet { align-items: center; } .svform { border-radius: 28px; } }
@@ -1597,9 +1604,11 @@
   .room .rmb { margin-top: 0; } .room.soon { opacity: .55; }
   .buh:empty, .buh > div:empty:only-child { display: none; }
   .pcard { display: grid; justify-items: center; gap: 6px; padding: 8px 0 4px; text-align: center; }
-  .pcard .pcph { border: 0; background: none; padding: 0; border-radius: 50%; } .pcard .pcph .orb { width: 96px; height: 96px; font-size: 38px; }
+  .pcard .pcph { border: 0; background: none; padding: 0; border-radius: 50%; position: relative; }
+  .pccam { position: absolute; right: -4px; bottom: -2px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: var(--white); box-shadow: 0 0 0 3px var(--white); } .pccam svg, .pcti svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; } .pccam svg { width: 19px; height: 19px; } .pcti svg { width: 14px; height: 14px; flex: none; }
+  .pcard .pcph .orb { width: 96px; height: 96px; font-size: 38px; }
   .pcard .pcnm { font-size: 24px; font-weight: 500; letter-spacing: -.02em; border: 0; background: none; padding: 4px 8px; margin-top: 6px; }
-  .pcard .pcti { font-family: var(--mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; opacity: .55; border: 0; background: none; padding: 4px 8px; }
+  .pcard .pcti { font-family: var(--mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; display: inline-flex; align-items: center; gap: 7px; border: 0; border-radius: 99px; background: var(--fog); color: inherit; padding: 9px 14px; margin-top: 2px; } .pcard .pcti:active { transform: scale(.97); }
   .pcopen { justify-self: center; margin-top: 8px; }
   .pjper { font-size: .3em; font-style: normal; font-family: var(--sans); font-weight: 500; letter-spacing: 0; margin-left: 4px; color: #8E8986; -webkit-text-fill-color: #8E8986; }
   .pjhero2.pjfold { cursor: pointer; } .pjhero2.pjfold:not(.open) .pjkeys { display: none; }
@@ -1680,7 +1689,7 @@
 <div class="wrap">
   <header>
     <div class="word">3iM</div>
-    <div class="meta mono"><span>Stack Rank</span><b id="scope">&nbsp;</b></div>
+    <div class="meta mono"><span>Stack rank</span><b id="scope">&nbsp;</b></div>
     <i class="p"></i><i class="o"></i>
   </header>
 
@@ -2156,9 +2165,9 @@
     todo: '<g class="bob"><path d="M22 20l7 7-7 7-7-7z" fill="currentColor"/><path d="M42 27h44"/></g><path d="M22 45l5 5-5 5-5-5zM42 50h34"/><path d="M22 69l4 4-4 4-4-4zM42 73h22"/>',
     proj: '<path d="M12 72c22 0 30-14 44-26s20-20 32-22" stroke-dasharray="4 6"/>',
     sol: '<ellipse cx="50" cy="46" rx="38" ry="26"/><path d="M30 68l-8 16 22-11"/><path class="hpulse" d="M50 39l7 7-7 7-7-7z" fill="currentColor"/>',
-    // THE BUREAU's mark (Dec 21 review): inspired by the outside of an old temple enclave, not a copy: a low domed
-    // hall with sweeping wings either side and a tall arched entrance in the middle.
-    bureau: '<path d="M10 80h80"/><path d="M14 80c2-12 10-20 22-22M86 80c-2-12-10-20-22-22"/><path d="M30 80V60M70 80V60"/><path d="M36 58c2-16 7-26 14-26s12 10 14 26"/><path d="M28 58h44"/><path d="M43 80V66a7 7 0 0 1 14 0v14"/><path d="M50 32v-8"/><circle cx="50" cy="21" r="3" fill="currentColor"/>',
+    // THE BUREAU's mark (Zach, Dec 29: "the Jedi Enclave. Low profile and peaceful"): three low domes sitting in the
+    // land around a round doorway. Nothing on the roof, nothing lifting off the ground.
+    bureau: '<path d="M2 67h96"/><path d="M24 67c1-15 12-24 26-24s25 9 26 24"/><path d="M8 67c1-8 7-13 14-13 2 0 4 0 6 1M92 67c-1-8-7-13-14-13-2 0-4 0-6 1"/><path d="M41 67v-3a9 9 0 0 1 18 0v3"/><path d="M26 78h48" stroke-opacity=".35"/>',
     clients: '<circle cx="34" cy="38" r="12"/><circle cx="66" cy="38" r="12"/><path d="M14 78c2-14 10-20 20-20s18 6 20 20M46 78c2-14 10-20 20-20s18 6 20 20"/><path d="M50 14l4 4-4 4-4-4z" fill="currentColor"/>',
     save: '<circle cx="50" cy="50" r="38"/><circle cx="50" cy="50" r="24"/><circle cx="50" cy="50" r="10"/>' };
   let HD = null, homeNext = null;
@@ -2178,7 +2187,7 @@
   // The layout is one setting in the person's own store (pstore, "layout"), so Zach's and Sam's are separate and
   // each follows its owner across devices. It only ever holds ids, names and order.
   const HDEF = [["s3im", "3iM"], ["stime", "Your time"], ["sfin", "Personal finances"], ["sset", "Settings"]];
-  const HIDS = { "Bureau": "bureau", "Clients": "clients", "Notifications": "push", "Expenses": "expenses", "View as Sam": "viewsam", "Build list": "build", "Rank tasks": "rank", "To-do": "todo", "Time": "time", "Mind map": "map", "Pay Day": "payday", "Projections": "proj", "Insights": "insights", "Savings": "savings", "Settings": "settings" };
+  const HIDS = { "Bureau": "bureau", "Clients": "clients", "Notifications": "push", "Expenses": "expenses", "View as Sam": "viewsam", "Build list": "build", "Rank tasks": "rank", "To-do": "todo", "Time": "time", "Mind map": "map", "Pay day": "payday", "Projections": "proj", "Insights": "insights", "Savings": "savings", "Settings": "settings" };
   let HL = pstore.get("layout"), HT = {}, hDrawn = false, hlPulled = false;
   const HO = { edit: false, down: null, drag: null, lp: null, noClick: false };
   // The saved layout fitted to the tiles that exist right now: a tile it has never seen goes to the end of its own
@@ -2435,7 +2444,7 @@
     return [
       [{ id: "notifications", label: "Notifications", icon: "bell", color: "#E74B25", value: stAway() ? "Off on this device" : "", warn: stAway(), run: () => nfOpen() }],
       // 3iM's own settings, Zach only: what it sells and charges, and the numbers Pay Day runs on.
-      mine && (key || demo) ? [{ id: "hours", label: "Work hours", icon: "clock", color: "#8A6BB8", run: () => whOpen() }, { id: "offers", label: "Offers and pricing", icon: "tag", color: "#1F8A5B", run: () => ofOpen() }, { id: "payday", label: "Pay Day", icon: "cash", color: "#5D7FC0", run: () => finOpen("paysettings") }] : [],
+      mine && (key || demo) ? [{ id: "hours", label: "Work hours", icon: "clock", color: "#8A6BB8", run: () => whOpen() }, { id: "offers", label: "Offers and pricing", icon: "tag", color: "#1F8A5B", run: () => ofOpen() }, { id: "payday", label: "Pay day", icon: "cash", color: "#5D7FC0", run: () => finOpen("paysettings") }] : [],
       [{ id: "arrange", label: "Arrange home", icon: "grid", color: "#6E6A6B", run: () => { history.replaceState(null, "", location.pathname + location.search); home(); hEdit(true); } },
         ...(edOk ? [{ id: "edits", label: "App edits", icon: "pen", color: "#E74B25", run: () => edsOpen() }] : []),
         ...(mine && key ? [{ id: "viewsam", label: "View as Sam", icon: "eye", color: "#6E6A6B", run: () => go("&as=sam") }] : []),
@@ -2542,12 +2551,12 @@
       { name: "Mind map", k: "mind map map areas spaces head", mark: HM.map, go: openMap },
       "Personal finances",
       { name: "Projections", k: "projections forecast future totals monthly family earnings", mark: HM.proj, go: projOpen },
-      { name: "Pay Day", k: "pay day payday money paycheck transfer cards", mark: HM.pay, hot: f.ready && f.status !== "finished", st: f.status === "open" ? "In progress" : f.ready && f.status !== "finished" ? "Ready" : "", go: () => finOpen("payday") },
+      { name: "Pay day", k: "pay day payday money paycheck transfer cards", mark: HM.pay, hot: f.ready && f.status !== "finished", st: f.status === "open" ? "In progress" : f.ready && f.status !== "finished" ? "Ready" : "", go: () => finOpen("payday") },
       // Insights lives behind Pay Day's three dots only (Zach, Dec 20); the home grid keeps Pay Day, Projections, Savings.
       { name: "Savings", k: "savings goals save emergency retirement 401k stocks", mark: HM.save, go: savOpen },
       { name: "My pay", k: "my pay paycheck payday clients my share", mark: HM.pay, go: () => spOpen(), sam: true },
       "Settings",
-      { name: "Settings", k: "settings preferences notifications offers pricing sign out profile", mark: '<circle cx="50" cy="50" r="11"/><path d="M45 22h10l2 9 8 4 9-4 6 9-7 6v8l7 6-6 9-9-4-8 4-2 9H45l-2-9-8-4-9 4-6-9 7-6v-8l-7-6 6-9 9 4 8-4z"/>', st: stAway() ? "Muted" : "", go: () => stOpen() }];
+      { name: "Settings", k: "settings preferences notifications offers pricing sign out profile", mark: '<circle cx="50" cy="50" r="11"/><path d="M45 22h10l2 9 8 4 9-4 6 9-7 6v8l7 6-6 9-9-4-8 4-2 9H45l-2-9-8-4-9 4-6-9 7-6v-8l-7-6 6-9 9 4 8-4z"/>', go: () => stOpen() }];
     // What Sam has (Dec 20). The rest of Zach's screens aren't his: Pay Day, Projections, Insights, Savings, Expenses,
     // Roster, Build list, View as Sam. Bureau, Rank tasks, Mind map, Clients and Notifications join as each is built on
     // his data.
@@ -3594,7 +3603,7 @@
     else {
       let r; try { r = await withLoader(fetch(API + "?fin=payday&k=" + encodeURIComponent(key))); } catch { fail("Can't reach Sol.", "Check your connection and reload"); return false; }
       const j = await r.json().catch(() => null);
-      if (!r.ok || !j || !j.config) { fail("Pay Day didn't load.", (j && j.error) || "Try again in a minute"); return false; }
+      if (!r.ok || !j || !j.config) { fail("Pay day didn't load.", (j && j.error) || "Try again in a minute"); return false; }
       F = j;
     }
     // What he typed is saved on the server and on this device; whichever has more done wins.
@@ -3627,7 +3636,7 @@
       t.innerHTML = "";
       const hm = el("button", "home", "3iM"); hm.setAttribute("aria-label", "Back to 3iM");
       hm.onclick = () => (t.closest("#paysettings") ? stBack("paysettings") : (history.replaceState(null, "", location.pathname + location.search), home()));
-      const items = () => [...[["payday", "Pay Day"], ["insights", "Insights"], ["paysettings", "Settings"]].map(([id, label]) => ({ label, on: id === cur, run: () => finOpen(id) })),
+      const items = () => [...[["payday", "Pay day"], ["insights", "Insights"], ["paysettings", "Settings"]].map(([id, label]) => ({ label, on: id === cur, run: () => finOpen(id) })),
         ...(cur === "payday" && typeof pdTools === "function" ? pdTools() : [])];
       t.append(hm, moreBtn(items));
     });
@@ -3637,7 +3646,7 @@
     const row = (label, sub, go, on) => { const b = el("button", "finrow" + (on ? " go" : "")); b.append(el("span", "", label), el("span", "mono", sub)); if (go) b.onclick = go; else b.disabled = true; box.appendChild(b); return b; };
     const md = (d) => dlabel(d, { month: "short", day: "numeric" });
     const sub = !f ? "Open" : f.status === "finished" ? "Done · next " + md(f.next) : f.status === "open" ? "In progress" : f.ready ? "Ready · " + md(f.payday) : "Waiting on Teller";
-    row("Pay Day", sub, () => finOpen("payday"), f && f.status !== "finished" && (f.status === "open" || f.ready));
+    row("Pay day", sub, () => finOpen("payday"), f && f.status !== "finished" && (f.status === "open" || f.ready));
     row("Insights", "Every payday", () => finOpen("insights"));
     row("Projections", "Coming soon"); row("Savings", "Coming soon");
   }
@@ -3695,7 +3704,7 @@
   function renderPayday() {
     const main = $("pdmain"), side = $("pdside"); main.innerHTML = "";
     const m = pdM();
-    const top = el("div", "pdtop"); top.append(el("h1", "", "Pay Day"), el("span", "mono", (F.early ? "Early · " : "") + dlabel(F.payday, { month: "short", day: "numeric" })));
+    const top = el("div", "pdtop"); top.append(el("h1", "", "Pay day"), el("span", "mono", (F.early ? "Early · " : "") + dlabel(F.payday, { month: "short", day: "numeric" })));
     main.append(top);
     if (pdPractice) main.append(practiceBar());
     if (!F.teller.ready && !pdForce && !pdPractice) {
@@ -4138,10 +4147,14 @@
     const big = t === "even" ? "Even" : money(t === "green" ? v.savings : v.short, false);
     const line = t === "green" ? "saved" : t === "red" ? "on " + (carry[0] ? carry[0].name + (carry.length > 1 ? " and " + (carry.length - 1) + " more" : "") : "the cards")
       : v.flex && v.flex.used && v.flex.safetyUsed > 0 ? money(v.flex.safetyUsed) + " from the safety net" : "cards at zero";
-    card.append(el("span", "mono dk", dlabel(F.payday, { month: "short", day: "numeric" })), el("div", "vn", big), el("p", "dl", line));
-    const lk = el("div", "mono dnext"); lk.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>';
-    lk.append("Next payday " + dlabel(nx, { weekday: "short", month: "short", day: "numeric" }));
-    card.append(lk); box.append(card);
+    // Locked until the next one leads; how the last one went sits under it (Zach, Dec 29).
+    const days = Math.round((Date.parse(nx) - Date.parse(todayD())) / 864e5), lk = el("div", "mono dk dlock");
+    lk.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>';
+    lk.append("Payday is locked");
+    card.append(lk, el("p", "dl", "Next payday"), el("div", "vn dnx", dlabel(nx, { weekday: "short", month: "short", day: "numeric" })), el("p", "dl", days > 1 ? "in " + days + " days" : days === 1 ? "tomorrow" : days === 0 ? "today" : "ready to open"));
+    const ls = el("div", "dlast"), lt = el("div"); lt.append(el("b", "", "Last payday"), el("span", "", dlabel(F.payday, { month: "short", day: "numeric" })));
+    const lv = el("div", "dlv"); lv.append(el("b", "", big), el("span", "", line)); ls.append(lt, lv);
+    card.append(ls); box.append(card);
     // (Dec 20) The rest is behind the three dots: Insights and Settings, then these.
     PD_TOOLS = [{ label: "Practice", run: practiceStart },
       { label: "Edit payday", run: async () => { if (!demo) { try { await finPost({ op: "reopen", payday: F.payday }); } catch (e) { toast(e.message); return; } } F.record = { ...F.record, status: "open" }; HIST = null; renderPayday(); show("payday"); } },
@@ -4177,13 +4190,13 @@
     .map(([id, who, name, detail, gross, keep]) => ({ id, who, name, detail, amount: gross, gross, net: gross * keep, zach: who === "zach" || who === "sam" ? gross * keep : 0, sierra: who === "sierra" ? gross * keep : 0, save: gross * keep }));
   const PJ_DEMO_MODEL = (() => { const t = (k) => PJ_DEMO_SRC.reduce((a, x) => a + x[k], 0), cost = 1338 * .68; return { additive: true, off: [], notes: [], typicalSpend: 8500, floor: { gross: 0, net: -cost, zach: -cost, sierra: 0, save: -cost - 8500 }, sources: PJ_DEMO_SRC, base: { gross: t("gross"), net: t("net") - cost, zach: t("zach") - cost, sierra: t("sierra"), save: t("net") - cost - 8500 } }; })();
   const PJ_DEMO = { model: PJ_DEMO_MODEL, at: new Date().toISOString(), sheet: null, spend: { asOf: new Date().toISOString().slice(0, 10), periods: [[1, 7900, 30, false], [3, 7400, 91, false], [6, 7400, 91, true], [12, 7400, 91, true]].map(([months, avg, days, short]) => ({ months, avg, days, short, total: avg * days / 30.44, from: new Date(Date.now() - days * 864e5).toISOString().slice(0, 10) })) }, ending: [{ client: "Client F", status: "ended", final_renewal: "2026-12-17", monthly: 310 }], sections: [
-    { title: "Your Monthly Totals", items: [{ label: "Retainer Total", n: 5000, cell: "A3", f: "=SUM(X)" }, { label: "Commission Total", n: 3200, cell: "B3", f: "=SUM(Y)" }, { label: "Partner Cut", n: 900, cell: "C3", f: "=SUM(Z)" },
-      { label: "Total Revenue", n: 9100, cell: "D3", f: "=A3+B3+C3" }, { label: "Gross Profit", n: 7900, cell: "E3", f: "=D3-1200" }, { label: "Net Profit", n: 5372, cell: "F3", f: "=E3*0.68" }] },
-    { title: "Household Monthly Totals", items: [{ label: "W2 Total", n: 4800, cell: "A7", f: "4800" }, { label: "W2 Profit", n: 3552, cell: "B7", f: "=A7*0.74" }, { label: "3iM Total", n: 1000, cell: "C7", f: "1000" },
-      { label: "3iM Profit", n: 680, cell: "D7", f: "=C7*0.68" }, { label: "Net Profit", n: 4232, cell: "E7", f: "=B7+D7" }] },
+    { title: "Your Monthly Totals", items: [{ label: "Retainer Total", n: 4250, cell: "A3", f: "=SUM(X)" }, { label: "Commission Total", n: 2400, cell: "B3", f: "=SUM(Y)" }, { label: "Partner Cut", n: 270, cell: "C3", f: "=SUM(Z)" },
+      { label: "Total Revenue", n: 6920, cell: "D3", f: "=A3+B3+C3" }, { label: "Gross Profit", n: 5720, cell: "E3", f: "=D3-1200" }, { label: "Net Profit", n: 3890, cell: "F3", f: "=E3*0.68" }] },
+    { title: "Household Monthly Totals", items: [{ label: "W2 Total", n: 5800, cell: "A7", f: "5800" }, { label: "W2 Profit", n: 4292, cell: "B7", f: "=A7*0.74" }, { label: "3iM Total", n: 1250, cell: "C7", f: "1250" },
+      { label: "3iM Profit", n: 850, cell: "D7", f: "=C7*0.68" }, { label: "Net Profit", n: 5142, cell: "E7", f: "=B7+D7" }] },
     { title: "Other Income", items: [{ label: "Rent In", n: 300, cell: "A11", f: "300" }] },
-    { title: "Family Total", items: [{ label: "Gross Earnings", n: 15200, cell: "A15", f: "=D3+A7+C7+A11" }, { label: "Net Earnings", n: 9904, cell: "B15", f: "=F3+E7+A11" },
-      { label: "Savings After Typical Spend", n: 2404, cell: "D15", f: "=B15-7500" }, { label: "401(k) Future Savings After Goals", n: 1520, cell: "F15", f: "=A15*0.1" }] }] };
+    { title: "Family Total", items: [{ label: "Gross Earnings", n: 14270, cell: "A15", f: "=D3+A7+C7+A11" }, { label: "Net Earnings", n: 9332, cell: "B15", f: "=F3+E7+A11" },
+      { label: "Savings After Typical Spend", n: 1832, cell: "D15", f: "=B15-7500" }, { label: "401(k) Future Savings After Goals", n: 1427, cell: "F15", f: "=A15*0.1" }] }] };
   PJ_DEMO.forecast = [
     { payday: "2026-12-15", kind: "mid", window: { from: "2026-12-01", to: "2026-12-15" }, rate: 0.32, biz: 7340, contractors: [{ name: "Partner", amount: 1210 }, { name: "Household", amount: 1000 }], contractors_total: 2210, bizcard: 260, net: 4870, tax: 1558.4, take: 3311.6,
       sierra3im: { gross: 1000, tax: 320 }, thread: 1776, other: [{ label: "Rent In", amount: 300 }], personal: 6067.6, holding: 1550, available: 4517.6, cards_last: 4224.14, outcome: "green", margin: 293.46,
@@ -4202,8 +4215,8 @@
   }
   function pjSpend(now) {
     hSheet((c) => {
-      c.append(el("b", "", "Typical spend, a month"));
-      const f = el("form", "hform"), i = el("input"); i.inputMode = "decimal"; i.value = String(now); i.setAttribute("aria-label", "Typical spend a month");
+      c.append(el("b", "", "Ideal spend, a month"));
+      const f = el("form", "hform"), i = el("input"); i.inputMode = "decimal"; i.value = String(now); i.setAttribute("aria-label", "Ideal spend a month");
       const ok = el("button", "pill hot", "Save"); f.append(i, ok); c.append(f, el("span", "mono hcl", "Changes the sheet's projection only. Finished paydays and Insights keep their numbers."));
       f.onsubmit = async (e) => { e.preventDefault(); const v = Number(String(i.value).replace(/[$,\s]/g, "")); if (!Number.isFinite(v) || v < 0) return toast("That isn't an amount."); if (await pjSave({ op: "spend", amount: v })) hSheetClose(); };
       setTimeout(() => i.focus(), 50);
@@ -4255,6 +4268,10 @@
   // How a number is figured, read from the sheet's own formula (Zach, Dec 3: "clearer waterfalls"). Sources first,
   // then what comes off (business expenses, taxes at their rate), with a subtotal wherever the running total lands on
   // a number the sheet names (Total Revenue, Gross Profit), ending at the section's bottom line.
+  // The sheet's labels, said the app's way: sentence case, and Typical Spend is Ideal spend here (Zach, Dec 29). Only
+  // these words change, so a name on the sheet keeps its capitals. Anything that matches on a label uses the sheet's.
+  const PJ_WORDS = /\b(Total|Totals|Revenue|Gross|Net|Profit|Earnings|Savings|After|Typical|Ideal|Spend|Future|Goals|Cut|Income|Retainer|Commission|Monthly|Household|Family|Other)\b/g;
+  const pjSay = (l) => String(l).replace(/typical spend/gi, "Ideal Spend").replace(PJ_WORDS, (w) => w.toLowerCase()).replace(/^[a-z]/, (c) => c.toUpperCase());
   const pjClean = (l) => String(l).replace(/\s*total$/i, "").trim();
   function pjFlow(P, sec) {
     const byCell = new Map(); for (const x of P.sections) for (const it of x.items) if (it.cell) byCell.set(it.cell, it);
@@ -4263,7 +4280,7 @@
       const body = String(it.f || "").replace(/[\s$]/g, ""); let m;
       if (depth < 8 && body.startsWith("=")) {
         const f = body.slice(1);
-        if ((m = f.match(/^([A-Z]+\d+)\*([\d.]+)$/)) && byCell.get(m[1])) { const x = byCell.get(m[1]), r = +m[2]; expand(x, depth + 1); ops.push({ k: "out", label: "Taxes on " + pjClean(x.label) + " (" + Math.round((1 - r) * 100) + "%)", v: -(x.n || 0) * (1 - r) }); return; }
+        if ((m = f.match(/^([A-Z]+\d+)\*([\d.]+)$/)) && byCell.get(m[1])) { const x = byCell.get(m[1]), r = +m[2]; expand(x, depth + 1); ops.push({ k: "out", label: "Taxes on " + pjClean(pjSay(x.label)).toLowerCase() + " (" + Math.round((1 - r) * 100) + "%)", v: -(x.n || 0) * (1 - r) }); return; }
         if ((m = f.match(/^([A-Z]+\d+)-([\d.]+)$/)) && byCell.get(m[1])) { expand(byCell.get(m[1]), depth + 1); ops.push({ k: "out", label: "Business expenses", v: -(+m[2]) }); return; }
         if (/^[A-Z]+\d+(\+[A-Z]+\d+)+$/.test(f)) { const xs = f.split("+").map((c) => byCell.get(c)); if (xs.every(Boolean)) { xs.forEach((x) => expand(x, depth + 1)); return; } }
       }
@@ -4280,7 +4297,19 @@
     rows.push({ k: "end", label: last.label, from: 0, to: last.n != null ? last.n : run });
     return rows;
   }
-  function pjWaterfall(rows) {
+  // What a total is made of, from the income sources Sol already lists for the Modeler (solari/modeler.ts, whose
+  // `detail` says each client's retainer and commission). Shown only when it adds up to the total on the sheet.
+  function pjParts(P, r) {
+    const M = P.model; if (!M || !M.sources) return null;
+    const off = new Set(M.off || []), on = M.sources.filter((x) => !off.has(x.id)), amt = (x, re) => { const m = String(x.detail || "").match(re); return m ? Number(m[1].replace(/,/g, "")) : 0; };
+    const of = (who, f) => on.filter((x) => who.includes(x.who)).map((x) => ({ name: x.name, v: f(x) }));
+    const l = r.label, xs = /^retainer/i.test(l) ? of(["zach"], (x) => amt(x, /\$([\d,]+) retainer/)) : /^commission/i.test(l) ? of(["zach"], (x) => amt(x, /\$([\d,]+) est\. commission/))
+      : /\bcut$/i.test(l) ? of(["zach", "sam"], (x) => (x.who === "sam" ? x.gross : amt(x, /\$([\d,]+) from Sam/)))
+      : /^w-?2/i.test(l) ? of(["sierra"], (x) => (/^W-2/.test(x.detail) ? x.gross : 0)) : /^3im/i.test(l) ? of(["sierra"], (x) => (/3iM/.test(x.detail) ? x.gross : 0)) : [];
+    const got = xs.filter((x) => Math.abs(x.v) >= .5).sort((a, b) => b.v - a.v);
+    return got.length && Math.abs(got.reduce((a, x) => a + x.v, 0) - r.v) <= got.length + 1 ? got : null;
+  }
+  function pjWaterfall(P, rows) {
     const mult = PJ_YEAR ? 12 : 1, max = Math.max(1, ...rows.map((r) => Math.max(r.from, r.to)));
     const w = el("div", "pjwf");
     for (const r of rows) {
@@ -4288,7 +4317,12 @@
       const lo = Math.min(r.from, r.to), hi = Math.max(r.from, r.to);
       bar.style.left = (100 * lo / max) + "%"; bar.style.width = Math.max(0.6, 100 * (hi - lo) / max) + "%"; track.append(bar);
       const amt = r.k === "in" ? "+" + money(r.v * mult, false) : r.k === "out" ? "−" + money(-r.v * mult, false) : money(r.to * mult, false);
-      row.append(el("span", "wfl", r.label), track, el("b", "", amt)); w.append(row);
+      const src = r.k === "in" ? pjParts(P, r) : null;
+      if (!src) { row.append(el("span", "wfl", pjSay(r.label)), track, el("b", "", amt)); w.append(row); continue; }
+      // A total opens to what's in it (Zach, Dec 29: "which retainers and which commissions").
+      const d = el("details", "wfd"), sm = el("summary", "wf " + r.k), bx = el("div", "wfp"); sm.append(el("span", "wfl", pjSay(r.label)), track, el("b", "", amt));
+      for (const x of src) { const l = el("div"); l.append(el("span", "", x.name), el("b", "", money(x.v * mult, false))); bx.append(l); }
+      d.append(sm, bx); w.append(d);
     }
     return w;
   }
@@ -4296,7 +4330,7 @@
   function pjWhy(P, it) {
     const f = String(it.f || "").replace(/[\s$]/g, ""), byCell = new Map(); for (const x of P.sections) for (const y of x.items) if (y.cell) byCell.set(y.cell, y);
     const mult = PJ_YEAR ? 12 : 1; let m;
-    if ((m = f.match(/^=([A-Z]+\d+)-([\d.]+)$/)) && byCell.get(m[1])) { const what = (it.label.match(/after\s+(.+)$/i) || [, "Taken off"])[1]; return [[what.replace(/^./, (c) => c.toUpperCase()), money(+m[2] * mult, false)], [byCell.get(m[1]).label + " less " + what.toLowerCase(), money((it.n || 0) * mult, false)]]; }
+    if ((m = f.match(/^=([A-Z]+\d+)-([\d.]+)$/)) && byCell.get(m[1])) { const what = (it.label.match(/after\s+(.+)$/i) || [, "Taken off"])[1]; return [[pjSay(what), money(+m[2] * mult, false)], [pjSay(byCell.get(m[1]).label) + " less " + pjSay(what).toLowerCase(), money((it.n || 0) * mult, false)]]; }
     if ((m = f.match(/^=([A-Z]+\d+)\*([\d.]+)$/)) && byCell.get(m[1])) return [[Math.round(+m[2] * 100) + "% of " + byCell.get(m[1]).label.toLowerCase(), money((it.n || 0) * mult, false)]];
     return null;
   }
@@ -4310,8 +4344,8 @@
     // FAMILY take-home (Dec 21 review: "It should be for the family and should make that clear"): each finished payday's
     // take-home (his, plus Sierra's 3iM pay after tax), and Sierra's Thread pay and Other from the sheet, which aren't
     // paid through Pay Day. Each window is an average month (or year), never a total.
-    head.append(el("span", "mono", "Family take-home, average " + (PJ_YEAR ? "year" : "month")));
-    const zs = P.sections.find((x) => !/family|other/i.test(x.title)), proj = zs && zs.items[zs.items.length - 1];
+    // One period at a time, picked from a menu, with a line that says it's an average (Zach, Dec 29).
+    head.append(el("b", "", "Average family take-home"));
     card.append(head);
     if (!hist.length) { card.append(el("p", "pjpe", "Fills in as you finish paydays.")); box.append(card); return; }
     const t = todayD(), mult = PJ_YEAR ? 24 : 2;
@@ -4320,16 +4354,14 @@
     const famTake = (r) => (Number(r.zach_take) || 0) + Math.max(0, (Number(r.household) || 0) - (Number(r.household_tax) || 0));
     const W = [["30 days", addD(t, -30)], ["3 months", addMonths(t, -3)], ["6 months", addMonths(t, -6)], ["12 months", addMonths(t, -12)]];
     const vals = W.map(([label, from]) => { const rows = hist.filter((r) => r.payday > from && r.payday <= t); return { label, n: rows.length, v: rows.length ? (rows.reduce((a, r) => a + famTake(r), 0) / rows.length) * mult + outside : null }; });
-    const g = el("div", "pjpg");
-    vals.forEach((x, i) => {
-      const c = el("div", "pjpc"); c.append(el("span", "mono", x.label), el("b", "", x.v == null ? "·" : money(x.v, false)));
-      const nx = vals.slice(i + 1).find((y) => y.v != null && y.n > x.n);
-      const d = el("span", "pjpd");
-      if (x.v != null && nx) { const ch = ((x.v - nx.v) / Math.abs(nx.v || 1)) * 100; d.textContent = Math.abs(ch) < 1 ? "About the same as " + nx.label : (ch >= 0 ? "▲ " : "▼ ") + Math.abs(Math.round(ch)) + "% vs " + nx.label; d.classList.add(Math.abs(ch) < 1 ? "flat" : ch >= 0 ? "good" : "bad"); }
-      else d.textContent = x.n ? x.n + " payday" + (x.n === 1 ? "" : "s") : "No paydays";
-      c.append(d); g.append(c);
-    });
-    card.append(g); box.append(card);
+    const pick = Math.max(0, W.findIndex(([l]) => l === (pstore.get("proj-takeavg") || "3 months"))), x = vals[pick], from = W[pick][1];
+    const sel = el("select", "pjsel"); sel.setAttribute("aria-label", "Average over"); W.forEach(([l], i) => sel.append(new Option("Last " + l, l, false, i === pick))); sel.onchange = () => { pstore.set("proj-takeavg", sel.value); renderProj(PJ_LAST); }; const sw = el("span", "pjselw"); sw.append(sel); head.append(sw);
+    const n = el("div", "pjtake"); n.append(el("b", "", x.v == null ? "No paydays yet" : money(x.v, false))); if (x.v != null) n.append(el("span", "", PJ_YEAR ? "a year" : "a month")); card.append(n);
+    const md = (d) => dlabel(d, { month: "short", day: "numeric", ...(d.slice(0, 4) !== t.slice(0, 4) ? { year: "numeric" } : {}) });
+    card.append(el("p", "pjpe", x.v == null ? "Nothing finished since " + md(from) + "." : "The average of " + (x.n === 1 ? "1 payday" : x.n + " paydays") + " since " + md(from) + "."));
+    const nx = x.v == null ? null : vals.slice(pick + 1).find((y) => y.v != null && y.n > x.n);
+    if (nx) { const ch = ((x.v - nx.v) / Math.abs(nx.v || 1)) * 100, d = el("span", "pjpd " + (Math.abs(ch) < 1 ? "flat" : ch >= 0 ? "good" : "bad"), Math.abs(ch) < 1 ? "About the same as the last " + nx.label : (ch >= 0 ? "▲ " : "▼ ") + Math.abs(Math.round(ch)) + "% vs the last " + nx.label); card.append(d); }
+    box.append(card);
   }
   // Monthly, or the year at this pace (each monthly number times 12). The sheet's own figures are shown for monthly.
   // Paydays first (Zach, Dec 8), then the sheet's Monthly and Annually views, unchanged.
@@ -4366,7 +4398,7 @@
       const rows = el("div", "pjwhy mdrows"), line = (a, b, cls) => { const r = el("div", cls || ""); r.append(el("span", "", a), el("b", "", b)); rows.append(r); };
       line("Gross", m0(v.gross)); line("Taxes and 3iM costs", "-" + money(Math.max(0, v.gross - v.net), false)); line("Net", m0(v.net), "tot");
       line("Zach, net", m0(v.zach), "sub"); line("Sierra, net", m0(v.sierra), "sub"); if (Math.abs(other) >= 1) line("Other income", m0(other), "sub");
-      line("Savings after typical spend (" + money(M.typicalSpend, false) + ")", m0(v.save), v.save < 0 ? "bad" : "");
+      line("Savings after ideal spend (" + money(M.typicalSpend, false) + ")", m0(v.save), v.save < 0 ? "bad" : "");
       if (P.spend) { const per = P.spend.periods.filter((x) => x.avg != null), want = Number(pstore.get("proj.spendavg") || 3), cur = per.find((x) => x.months === want) || per[0]; if (cur) line("Savings after " + (cur.months === 1 ? "last month's spend" : "last " + cur.months + " months' average spend") + " (" + money(cur.avg, false) + ")", m0(v.net - cur.avg), v.net - cur.avg < 0 ? "bad" : ""); }
       line("A year, net", m0(v.net * 12), "sub");
       const quick = el("div", "mdquick"); quick.append(el("span", "", "Gross " + m0(v.gross)), el("span", "", "Taxes and costs -" + money(Math.max(0, v.gross - v.net), false)));
@@ -4467,7 +4499,7 @@
       body.append(folds); card.append(body); box.append(card);
     });
     const foot = el("div", "mono pjfoot");
-    foot.append("Estimates. What has already landed comes from Teller, on the day it landed, so anything that came in after the last Pay Day counts in the next one. What hasn't landed is timed by how many days that client usually takes, and carries to the next payday if it's late. The safety net and the 3iM buffer stay in place between paydays; when the last Pay Day left them short, the next payday tops them up first. Pay Day is the real count.");
+    foot.append("Estimates. What has already landed comes from Teller, on the day it landed, so anything that came in after the last Pay day counts in the next one. What hasn't landed is timed by how many days that client usually takes, and carries to the next payday if it's late. The safety net and the 3iM buffer stay in place between paydays; when the last Pay day left them short, the next payday tops them up first. Pay day is the real count.");
     box.append(foot);
   }
   function renderProj(P) {
@@ -4486,20 +4518,20 @@
     // Monthly leads with net earnings; annually with gross, net under it (Zach, Dec 1).
     const net = hs.items.find((x) => /^net/i.test(x.label)), gross = hs.items.find((x) => /^gross/i.test(x.label));
     const lead = (PJ_YEAR ? gross || net : net || gross) || hs.items[0], sub = PJ_YEAR ? net : null;
-    const hero = el("section", "pjhero2"); hero.append(el("div", "pjart"), el("div", "pjwash"));
+    const hero = el("section", "pjhero2 pjgood"); hero.append(el("div", "pjart"), el("div", "pjwash"));
     // (Dec 21 review) No "Family · a month" line: the big number carries a small /mo or /yr, then what it is. The rest
     // of the family numbers open when he taps the card.
     const hn = el("div", "pjn"), big = el("b", "", pjVal(lead)); big.append(el("small", "pjper", PJ_YEAR ? "/yr" : "/mo")); hn.append(big, el("span", "", lead.label.toLowerCase()));
     const yr = el("div", "mono pjyr");
-    if (sub) yr.textContent = sub.label + " " + pjVal(sub); // (Dec 20) no "about $X a year" on Monthly: the tabs switch
-    const hg = el("div", "pjkeys");
+    if (sub) yr.textContent = pjSay(sub.label) + " " + pjVal(sub); // (Dec 20) no "about $X a year" on Monthly: the tabs switch
+    const hg = el("div", "pjkeys"), keys = [];
     for (const it of hs.items) if (it !== lead && it !== sub) {
       const why = pjWhy(P, it);
-      if (!why) { const c = el("div"); c.append(el("span", "mono", it.label), el("b", "", pjVal(it))); hg.append(c); continue; }
-      const d = el("details", "pjkd"), sm = el("summary"); sm.append(el("span", "mono", it.label), el("b", "", pjVal(it))); d.append(sm);
+      if (!why) { const c = el("div"); c.append(el("span", "mono", pjSay(it.label)), el("b", "", pjVal(it))); keys.push([it.label, c]); continue; }
+      const d = el("details", "pjkd"), sm = el("summary"); sm.append(el("span", "mono", pjSay(it.label)), el("b", "", pjVal(it))); d.append(sm);
       const box = el("div", "pjwhy"); for (const [a, b] of why) { const x = el("div"); x.append(el("span", "", a), el("b", "", b)); box.append(x); }
-      if (/typical spend/i.test(it.label)) { const m = String(it.f || "").replace(/\s/g, "").match(/-([\d.]+)$/); if (m) { const e = el("button", "pjedit", "Change typical spend"); e.type = "button"; e.onclick = (ev) => { ev.stopPropagation(); pjSpend(+m[1]); }; box.append(e); } }
-      d.append(box); hg.append(d);
+      if (/typical spend/i.test(it.label)) { const m = String(it.f || "").replace(/\s/g, "").match(/-([\d.]+)$/); if (m) { const e = el("button", "pjedit", "Change ideal spend"); e.type = "button"; e.onclick = (ev) => { ev.stopPropagation(); pjSpend(+m[1]); }; box.append(e); } }
+      d.append(box); keys.push([it.label, d]);
     }
     // Savings after what they really spend (Zach, Dec 26: "savings after average spend with a little option to select
     // which time period average I want. Like savings after last 3 months average spend"). Net earnings less the money
@@ -4515,9 +4547,12 @@
         const line = (a, b) => { const r = el("div"); r.append(el("span", "", a), el("b", "", b)); return r; };
         bx.append(chips, line("Net earnings", money(net.n * mult, false)), line("Average spend, " + dstr(cur.from) + " to " + dstr(P.spend.asOf), "-" + money(cur.avg * mult, false)));
         bx.append(el("p", "pjnote", (cur.short ? "The bank only goes back " + Math.round(cur.days / 30.44 * 10) / 10 + " months so far, so this is the average over that. " : "") + "Spend is what left personal checking: bills paid direct plus payments to credit cards."));
-        d.append(bx); d.ontoggle = () => { PJ_AVG_OPEN = d.open; }; hg.append(d);
+        d.append(bx); d.ontoggle = () => { PJ_AVG_OPEN = d.open; }; keys.push(["average", d]);
       }
     }
+    // His order (Dec 29): gross, savings after average spend, savings after ideal spend, 401(k), then anything new.
+    const kr = [/^(gross|net)/i, /^average$/, /typical spend/i, /401/], rank = (l) => { const i = kr.findIndex((re) => re.test(l)); return i < 0 ? kr.length : i; };
+    hg.append(...keys.sort((a, b) => rank(a[0]) - rank(b[0])).map((x) => x[1]));
     hero.append(hn, yr, hg); if (hg.children.length) { hero.classList.add("pjfold"); hero.classList.toggle("open", PJ_HOPEN); hero.onclick = (e) => { if (e.target.closest("details, summary")) return; PJ_HOPEN = !PJ_HOPEN; hero.classList.toggle("open", PJ_HOPEN); }; }
     box.append(hero);
     // What's left out (Zach, Dec 15): a client marked ended or paused isn't reliable, so Sol takes it out of every number
@@ -4536,11 +4571,11 @@
       if (sec === hs) return;
       const last = sec.items[sec.items.length - 1], d = el("details", "pjrow"), sm = el("summary"), nm = el("span", "pjnm"), dot = el("i");
       dot.style.background = PJ_ACC[si % PJ_ACC.length]; nm.append(dot, el("span", "", pjTitle(sec.title)));
-      const right = el("span", "pjr"); right.append(el("span", "mono", last.label), el("b", "", pjVal(last)));
+      const right = el("span", "pjr"); right.append(el("span", "mono", pjSay(last.label)), el("b", "", pjVal(last)));
       sm.append(nm, right); d.append(sm);
       const flow = pjFlow(P, sec);
-      if (flow.length > 1) d.append(pjWaterfall(flow));
-      else if (sec.items.length > 1) { const g = el("div", "pjdet"); for (const it of sec.items) { if (it === last) continue; const x = el("div"); x.append(el("span", "", it.label), el("b", "", pjVal(it))); g.append(x); } d.append(g); }
+      if (flow.length > 1) d.append(pjWaterfall(P, flow));
+      else if (sec.items.length > 1) { const g = el("div", "pjdet"); for (const it of sec.items) { if (it === last) continue; const x = el("div"); x.append(el("span", "", pjSay(it.label)), el("b", "", pjVal(it))); g.append(x); } d.append(g); }
       else d.classList.add("solo");
       if (/^other/i.test(sec.title)) { const e = el("button", "pjedit", "Edit other income"); e.type = "button"; e.onclick = (ev) => { ev.preventDefault(); pjOther(sec); }; d.append(e); d.classList.remove("solo"); }
       list.append(d);
@@ -5256,6 +5291,8 @@
     const box = $("nfmain"); box.innerHTML = "";
     box.append(el("h1", "nfh", "Notifications"));
     if (pushCan() && !PUSH_ON) { const on = el("button", "pill hot nfon", "Turn on notifications for this phone"); on.onclick = () => pushOn(); box.append(on); }
+    // Straight to his hours from here (Zach, Dec 29). Zach only for now, the same as the row in Settings.
+    if (!(ME && ME.id !== "zach") && !VIEW_AS && (key || demo)) { const g = el("div", "stg nfwh"), b = el("button", "strow"), i = el("span", "stic"); b.type = "button"; i.style.background = "#8A6BB8"; i.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ST_IC.clock + "</svg>"; b.append(i, el("span", "stl", "Change your work hours"), el("i", "stch")); b.onclick = () => whOpen(); g.append(b); box.append(g); }
     // (Dec 20: no explainer paragraph.)
     const SAY = { on: "Any time", work: "Work hours", off: "Off" };
     let grp = "";
@@ -5507,6 +5544,7 @@
     try { const r = await svPost({ op: "save", value: svValue() }); if (!r.ok) throw 0; const g = await fetch(API + "?sav=1&k=" + encodeURIComponent(key)), j = await g.json(); if (!g.ok) throw 0; SAV = { buckets: j.buckets || [], retirePct: j.retirePct ?? 10, accounts: j.accounts || [], saved: j.saved ?? (SAV && SAV.saved) ?? null }; }
     catch { toast("Didn't save. Check your connection."); }
   }
+  const svByMoney = (xs) => [...xs].sort((a, b) => (b.balance || 0) - (a.balance || 0)); // most to least (Zach, Dec 29)
   const svAgo = (at) => { if (!at) return ""; const d = Math.floor((Date.now() - Date.parse(at)) / 864e5); return d <= 0 ? "today" : d === 1 ? "yesterday" : d + " days ago"; };
   function svAccount(a) {
     hSheet((c) => {
@@ -5542,8 +5580,8 @@
     const top = el("div", "pdtop"); top.append(el("h1", "", "Savings")); box.append(top);
     // The lead: an aurora card with the total and what's next.
     const hero = el("section", "svhero"); hero.append(el("div", "svaur"));
-    const hn = el("div", "pjn"); hn.append(el("b", "", money(saved, false)), el("span", "", "toward goals")); hero.append(hn);
-    if (next) { const gl = svGoalOf(next, all), nl = el("p", "svnext"); nl.append(el("i"), el("span", "", gl ? "Next up: " + next.name + " · " + money(Math.max(0, gl - next.balance), false) + " to go" : "Next up: " + next.name)); hero.append(nl); }
+    const hn = el("div", "pjn"); hn.append(el("b", "", money(saved, false)), el("span", "", "saved")); hero.append(hn);
+    if (next) { const gl = svGoalOf(next, all), nl = el("p", "svnext"); nl.append(el("i"), el("span", "", gl ? "Working on: " + next.name + " · " + money(Math.max(0, gl - next.balance), false) + " to go" : "Working on: " + next.name)); hero.append(nl); }
     const over = goals.filter((b) => { const gl = svGoalOf(b, all); return gl && b.balance > gl; });
     for (const b of over) hero.append(el("p", "mono svover", b.name + " is " + money(b.balance - svGoalOf(b, all)) + " over its goal" + (next && next !== b ? ", room for " + next.name : "")));
     const inv = all.filter((b) => b.kind !== "goal").reduce((a, b) => a + (b.balance || 0), 0);
@@ -5556,7 +5594,7 @@
       if (cur) {
         const dstr = (d) => new Date(d + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" }), sg = (n) => (n < 0 ? "-" : "+") + money(Math.abs(n), false);
         const c = el("section", "svavg"), hd = el("div", "svavgh"), chips = el("div", "pjchips");
-        hd.append(el("span", "mono", "Average monthly savings, actual"), el("b", "", money(cur.avg, false)), el("small", "", cur.months === 1 ? "a month, over the last month" : "a month, over the last " + cur.months + " months"));
+        hd.append(el("span", "mono", "Average monthly savings, actual"), el("b", "", money(cur.avg, false)), el("small", "", "average over the last " + (cur.months === 1 ? "month" : cur.months + " months")));
         for (const x of per) { const b = el("button", x === cur ? "on" : "", x.months + " mo"); b.type = "button"; b.setAttribute("aria-label", "Average over the last " + (x.months === 1 ? "month" : x.months + " months")); b.onclick = () => { pstore.set("sav.avg", x.months); renderSav(); renderSavLevels(); }; chips.append(b); }
         const d = el("details", "svavgd"), sm = el("summary", "mono", "Where it went"); d.open = SV_AVG_OPEN; d.ontoggle = () => { SV_AVG_OPEN = d.open; }; d.append(sm);
         const lines = el("div", "pjwhy"); for (const x of cur.by) { const r = el("div"); r.append(el("span", "", x.to), el("b", "", sg(x.total))); lines.append(r); }
@@ -5610,7 +5648,7 @@
     if ((SAV.accounts || []).length) {
       const sec = el("section", "svsec svaccts"), h = el("div", "svh"); h.append(el("span", "", "Accounts"), el("span", "mono", "From your bank \u00b7 read " + svAgo(SAV.accounts.map((a) => a.at).filter(Boolean).sort()[0])));
       const list = el("div", "svacl");
-      for (const a of SAV.accounts) { const used = all.filter((b) => (b.accounts || []).includes(a.id)).map((b) => b.name), r = el("button", "svac"); r.type = "button";
+      for (const a of svByMoney(SAV.accounts)) { const used = all.filter((b) => (b.accounts || []).includes(a.id)).map((b) => b.name), r = el("button", "svac"); r.type = "button";
         const t = el("span", "svact"); t.append(el("b", "", a.name), el("small", "", a.org + (used.length ? " \u00b7 fills " + used.join(", ") : a.kind === "savings" ? " \u00b7 not tied to a goal" : "")));
         r.append(t, el("span", "svacb", money(a.balance, a.balance % 1 !== 0 && Math.abs(a.balance) < 1000))); r.onclick = () => svAccount(a); list.append(r); }
       const sy = el("button", "mono svsync", "Sync"); sy.type = "button"; sy.onclick = () => bankSync(sy, async () => { if (!demo) { try { const g = await fetch(API + "?sav=1&k=" + encodeURIComponent(key)), j = await g.json(); if (g.ok) SAV = { buckets: j.buckets || [], retirePct: j.retirePct ?? 10, accounts: j.accounts || [], saved: j.saved ?? (SAV && SAV.saved) ?? null }; } catch {} } renderSav(); renderSavLevels(); }); h.append(sy);
@@ -5627,42 +5665,49 @@
   function renderSavLevels() { // the bars fill once, a beat apart, and then hold still
     [...document.querySelectorAll("#svmain .svbar i")].forEach((f, i) => setTimeout(() => { f.style.width = f.dataset.w + "%"; }, 120 + 110 * i));
   }
-  // Editing a bucket: a sheet over the page. Changes show and save as he types; delete can be undone.
-  function svEdit(b) {
+  // Editing a bucket: a sheet over the page. Changes show and save as he types; delete can be undone. Up front is only
+  // the name, what's in it and the goal; everything else is a closed row with its answer beside it (Zach, Dec 29:
+  // "collapse stuff ... not a big run on sentence"). open: the rows already open, when the sheet redraws itself.
+  function svEdit(b, open = new Set()) {
     document.querySelectorAll(".svsheet").forEach((x) => x.remove());
     const all = SAV.buckets, o = el("div", "svsheet"), card = el("div", "svform");
     const close = () => { o.classList.remove("on"); setTimeout(() => o.remove(), 300); renderSav(); renderSavLevels(); };
     o.onclick = (e) => { if (e.target === o) close(); };
     const field = (label, input) => { const l = el("label", "svf"); l.append(el("span", "mono", label), input); return l; };
+    const group = (label, input) => { const l = el("div", "svf"); l.append(el("span", "mono", label), input); return l; };
+    const rows = el("div", "svrows");
+    const row = (id, label, value, ...inside) => { const d = el("details", "svd"), sm = el("summary"), v = el("span", "svdv", value()), bx = el("div", "svdb"); d.dataset.id = id; d.open = open.has(id); d.ontoggle = () => { d.open ? open.add(id) : open.delete(id); }; sm.append(el("span", "svdl", label), v, el("i", "stch")); bx.append(...inside); d.append(sm, bx); rows.append(d); return () => { v.textContent = value(); }; };
     const nameI = el("input"); nameI.value = b.name; nameI.oninput = () => { b.name = nameI.value || "Savings"; svSave(); };
-    const balI = moneyInput(b.balance, (v) => { b.balance = v || 0; b.updated = new Date().toISOString(); svSave(); });
-    card.append(el("div", "svfh", b.kind === "goal" ? "Goal" : b.kind === "retirement" ? "Retirement account" : b.kind === "investing" ? "Investing" : "Protection"));
-    if (svLive(b)) { const ro = el("div", "svro"); ro.append(el("b", "", money(b.balance, b.balance % 1 !== 0)), el("span", "mono", "From your bank")); card.append(field("Name", nameI), field("Balance now", ro)); }
-    else card.append(field("Name", nameI), field("Balance now", balI));
-    const banks = (SAV.accounts || []).filter((a) => a.kind !== "card");
+    card.append(el("div", "svfh", b.kind === "goal" ? "Goal" : b.kind === "retirement" ? "Retirement account" : b.kind === "investing" ? "Investing" : "Protection"), field("Name", nameI));
+    const two = el("div", "svtwo"); card.append(two);
+    if (svLive(b)) { const ro = el("div", "svro"); ro.append(el("b", "", money(b.balance, b.balance % 1 !== 0))); two.append(group("Saved, from your bank", ro)); }
+    else two.append(field("Saved so far", moneyInput(b.balance, (v) => { b.balance = v || 0; b.updated = new Date().toISOString(); svSave(); })));
+    const banks = svByMoney((SAV.accounts || []).filter((a) => a.kind !== "card"));
     if (banks.length) { const wrap = el("div", "svchecks");
       for (const a of banks) { const l = el("label"), c = el("input"); c.type = "checkbox"; c.checked = (b.accounts || []).includes(a.id);
-        c.onchange = async () => { b.accounts = banks.filter((x) => x === a ? c.checked : (b.accounts || []).includes(x.id)).map((x) => x.id); wrap.classList.add("busy"); await svRelink(); const nb = SAV.buckets.find((x) => x.id === b.id); o.remove(); renderSav(); renderSavLevels(); if (nb) svEdit(nb); };
-        const also = SAV.buckets.filter((x) => x !== b && (x.accounts || []).includes(a.id)).map((x) => x.name);
-        l.append(c, el("span", "", a.name + " \u00b7 " + money(a.balance, false) + (also.length ? " \u00b7 also fills " + also.join(", ") : ""))); wrap.append(l); }
-      card.append(field("Which accounts hold this money? Tick them and the balance comes from your bank.", wrap)); }
+        c.onchange = async () => { b.accounts = banks.filter((x) => x === a ? c.checked : (b.accounts || []).includes(x.id)).map((x) => x.id); wrap.classList.add("busy"); await svRelink(); const nb = SAV.buckets.find((x) => x.id === b.id); o.remove(); renderSav(); renderSavLevels(); if (nb) svEdit(nb, open); };
+        const also = SAV.buckets.filter((x) => x !== b && (x.accounts || []).includes(a.id)).map((x) => x.name), t = el("span", "svct"); t.append(el("span", "", a.name)); if (also.length) t.append(el("small", "", "Also fills " + also.join(", ")));
+        l.append(c, t, el("span", "svcb", money(a.balance, false))); wrap.append(l); }
+      row("accounts", "Bank accounts", () => { const n = banks.filter((a) => (b.accounts || []).includes(a.id)); return !n.length ? "None" : n.length === 1 ? n[0].name : n.length + " accounts"; }, wrap); }
     if (b.kind === "goal") {
-      card.append(field("Goal (leave blank for no cap)", moneyInput(b.goal, (v) => { b.goal = v; svSave(); })));
-      card.append(field("Grows to, once other goals are full (optional)", moneyInput(b.flexGoal, (v) => { b.flexGoal = v; svSave(); })));
-      const others = all.filter((x) => x.kind === "goal" && x !== b && x.goal);
-      if (others.length) { const wrap = el("div", "svchecks"); for (const x of others) { const l = el("label"), c = el("input"); c.type = "checkbox"; c.checked = (b.flexAfter || []).includes(x.id); c.onchange = () => { b.flexAfter = others.filter((y) => y === x ? c.checked : (b.flexAfter || []).includes(y.id)).map((y) => y.id); svSave(); }; l.append(c, x.name); wrap.append(l); } card.append(field("Grows once these are full", wrap)); }
-      const mv = el("div", "svmove"), up = el("button", "pill", "Move up"), dn = el("button", "pill", "Move down"), gs0 = all.filter((x) => x.kind === "goal"), place = el("span", "mono", "Goal " + (gs0.indexOf(b) + 1) + " of " + gs0.length);
+      const gi = moneyInput(b.goal, (v) => { b.goal = v; svSave(); }); gi.querySelector("input").placeholder = "No limit"; two.append(field("Goal", gi));
+      const others = all.filter((x) => x.kind === "goal" && x !== b && x.goal), wrap = el("div", "svchecks"); let paint = () => {};
+      const grow = [field("New goal", moneyInput(b.flexGoal, (v) => { b.flexGoal = v; svSave(); paint(); }))];
+      for (const x of others) { const l = el("label"), c = el("input"); c.type = "checkbox"; c.checked = (b.flexAfter || []).includes(x.id); c.onchange = () => { b.flexAfter = others.filter((y) => y === x ? c.checked : (b.flexAfter || []).includes(y.id)).map((y) => y.id); svSave(); }; l.append(c, x.name); wrap.append(l); }
+      if (others.length) grow.push(group("Once these are full", wrap));
+      paint = row("grow", "Raise the goal later", () => (b.flexGoal ? "To " + money(b.flexGoal, false) : "Off"), ...grow);
+      const mv = el("div", "svmove"), up = el("button", "pill", "Move up"), dn = el("button", "pill", "Move down"), at = () => { const gs = all.filter((x) => x.kind === "goal"); return gs.indexOf(b) + 1 + " of " + gs.length; };
       const move = async (d) => { const gs = all.filter((x) => x.kind === "goal"), i = gs.indexOf(b), j = i + d; if (j < 0 || j >= gs.length) return; const ai = all.indexOf(gs[i]), aj = all.indexOf(gs[j]); [all[ai], all[aj]] = [all[aj], all[ai]];
-        place.textContent = "Goal " + (j + 1) + " of " + gs.length; if (all.some(svLive)) { await svRelink(); renderSav(); renderSavLevels(); } else svSave(); };
-      up.type = dn.type = "button"; up.onclick = () => move(-1); dn.onclick = () => move(1); mv.append(up, dn, place);
-      card.append(field("Order (goals fill from the top: when two share a bank account, the higher one is filled first)", mv));
+        place(); if (all.some(svLive)) { await svRelink(); renderSav(); renderSavLevels(); } else svSave(); };
+      up.type = dn.type = "button"; up.onclick = () => move(-1); dn.onclick = () => move(1); mv.append(up, dn);
+      const place = row("order", "Order", at, mv, el("p", "pjnote", "Goals fill from the top."));
     }
-    const noteI = el("input"); noteI.value = b.note || ""; noteI.placeholder = b.kind === "protection" ? "Planned for next year" : "Optional"; noteI.oninput = () => { b.note = noteI.value; svSave(); };
-    card.append(field("Note", noteI));
-    const sw = el("div", "svsw"); for (const c of Object.keys(SV_GRAD)) { const s = el("button", "sws" + (b.color === c ? " on" : "")); s.style.background = `linear-gradient(160deg, ${SV_GRAD[c][1]}, ${SV_GRAD[c][0]})`; s.setAttribute("aria-label", c); s.onclick = () => { b.color = c; sw.querySelectorAll(".sws").forEach((x) => x.classList.toggle("on", x === s)); svSave(); }; sw.append(s); }
-    card.append(field("Color", sw));
+    const noteI = el("textarea"); noteI.rows = 2; noteI.value = b.note || ""; noteI.placeholder = b.kind === "protection" ? "Planned for next year" : "Optional"; noteI.oninput = () => { b.note = noteI.value; svSave(); notePaint(); };
+    const notePaint = row("note", "Note", () => b.note || "None", noteI);
+    const sw = el("div", "svsw"); for (const c of Object.keys(SV_GRAD)) { const s = el("button", "sws" + (b.color === c ? " on" : "")); s.type = "button"; s.style.background = `linear-gradient(160deg, ${SV_GRAD[c][1]}, ${SV_GRAD[c][0]})`; s.setAttribute("aria-label", c); s.onclick = () => { b.color = c; sw.querySelectorAll(".sws").forEach((x) => x.classList.toggle("on", x === s)); svSave(); }; sw.append(s); }
     const kindS = el("select"); for (const [k, t] of SV_KINDS) kindS.append(new Option(t, k)); kindS.value = b.kind; kindS.onchange = () => { b.kind = kindS.value; if (b.kind !== "goal") { b.goal = null; b.flexGoal = null; } svSave(); close(); };
-    card.append(field("Section", kindS));
+    row("look", "Color and section", () => SV_KINDS.find(([k]) => k === b.kind)[1], group("Color", sw), field("Section", kindS));
+    card.append(rows);
     const acts = el("div", "svacts"), del = el("button", "linkb", "Delete"), done = el("button", "pill ink", "Done");
     del.onclick = () => { const was = all.slice(); SAV.buckets = all.filter((x) => x !== b); svSave(); close(); undoToast("Deleted " + b.name, () => { SAV.buckets = was; svSave(); renderSav(); renderSavLevels(); }); };
     done.onclick = close; acts.append(del, done); card.append(acts);
@@ -6169,7 +6214,7 @@
     const box = $("tkmain"); if (!box || !TK || (TKD && tkOn())) return; box.innerHTML = "";
     if (TK_VIEW === "months") return tkMonths(box); if (TK_VIEW === "entries") return tkEntries(box);
     const top = el("div", "pdtop"), plus = el("button", "tkplus"); plus.type = "button"; plus.setAttribute("aria-label", "Create"); plus.setAttribute("aria-haspopup", "menu"); plus.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
-    plus.onclick = () => tkDrop(plus, "Create", [["project", "Create Project"], ["entry", "Create Time Entry"]], null, (v) => (v === "entry" ? tkEdit(null) : tkMake())); top.append(el("span", ""), plus); box.append(top);
+    plus.onclick = () => tkDrop(plus, "Create", [["project", "Create project"], ["entry", "Create time entry"]], null, (v) => (v === "entry" ? tkEdit(null) : tkMake())); top.append(el("span", ""), plus); box.append(top);
     const T = TK.totals, run = TK.running, lead = el("section", "tklead" + (run ? " on" : ""));
     if (run) {
       const ms = Date.now() - Date.parse(run.started_at), long = ms > 10 * 3600e3;
@@ -6178,7 +6223,7 @@
       const re = el("button", "pill ghost", "Change project"); re.type = "button";
       re.onclick = () => tkPick("Change project", run.client, async (v) => { if (v.toLowerCase() === run.client.toLowerCase()) return; try { await tkDo({ op: "edit", id: (TK.running || run).id, client: v }); tkDraw(); toast("Now timing " + v + "."); } catch (er) { toast(er.message); } });
       const nm = el("b", "tkname"), acts = el("div", "tkacts"); nm.append(tkLink(run.client)); acts.append(stop, re);
-      lead.append(el("span", "mono", "Clocked In"), nm, el("div", "tkclock", tkClock(ms)), el("small", "", "Since " + new Date(run.started_at).toLocaleString("en-US", { weekday: long ? "short" : undefined, hour: "numeric", minute: "2-digit" })), el("small", "tknowt", tkNowText()), acts);
+      lead.append(el("span", "mono", "Clocked in"), nm, el("div", "tkclock", tkClock(ms)), el("small", "", "Since " + new Date(run.started_at).toLocaleString("en-US", { weekday: long ? "short" : undefined, hour: "numeric", minute: "2-digit" })), el("small", "tknowt", tkNowText()), acts);
       if (long) { const fix = el("button", "pill ghost", "I stopped earlier"); fix.type = "button"; fix.onclick = () => hSheet((c) => { c.append(el("b", "", "When did you stop?")); const f = el("form", "hform tdwhen"), i = el("input"); i.type = "datetime-local"; i.required = true; i.min = tkLocal(run.started_at); i.max = tkLocal(new Date().toISOString()); i.value = tkLocal(new Date(Date.parse(run.started_at) + 3600e3).toISOString()); const w = el("label", "tdf"); w.append(i); const row = el("div", "hbtns"), ok = el("button", "pill hot", "Stop it there"); row.append(ok); f.append(w, row); c.append(f); f.onsubmit = (e) => { e.preventDefault(); const at = new Date(i.value); if (!(at > new Date(run.started_at))) return toast("That's before it started."); hSheetClose(); tkStop(at.toISOString()); }; });
         lead.append(el("p", "pjnote", "This has been running over 10 hours."), fix); }
     } else lead.append(el("span", "mono", "Nothing running"), el("b", "tkname", tkHrs(T.all.today) + " today"), el("small", "tknowt", tkNowText()), el("small", "", "Press play on a project to clock in."));
@@ -6188,7 +6233,7 @@
     // CLOCK IN: his projects, in his folders.
     const made = new Set(tkList().filter((t) => t.made).map((t) => tkKey(t.name))), p = tkPrefs(), { tree, now } = tkTree(p), card = el("section", "tkcard"), hd = el("div", "tkhead"), pills = el("div", "tkpills"), list = el("div", "tklist");
     pills.append(tkPill("Order: " + (TK_SORTS.find((x) => x[0] === p.sort) || TK_SORTS[2])[1] + " \u25be", (b) => tkDrop(b, "Order projects by", TK_SORTS, p.sort, (v) => { const q = tkPrefs(); q.sort = v; tkSave(q); tkDraw(); })), tkPill("New folder", () => tkFolderAdd()));
-    hd.append(el("div", "tkh", "Clock In"), pills); card.append(hd, list);
+    hd.append(el("div", "tkh", "Clock in"), pills); card.append(hd, list);
     const grip = () => { const g = el("span", "tkgrip"); g.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>'; return g; };
     const draw = (items, into) => { for (const it of items) {
       if (typeof it === "string") {
@@ -6282,7 +6327,7 @@
     if (Object.keys(TK.caps || {}).length) top.append(qBtn("What a bar and orange mean", ["A bar fills as you reach the hours a client pays for. Past that it turns orange and says how much more you've worked. No bar means there are no paid hours to measure against.", "A client on one of your tiers gets that tier's hours. For everyone else it's what they're billed a month, divided by your hourly floor" + (TK.rate ? " of $" + TK.rate : "") + ".", "Every month is measured against what they pay now."], "What over means")); box.append(top);
     const ctl = el("div", "tkpills"); ctl.append(tkPill(TK_ONE ? TK_ONE.client + " \u25be" : "Look at one client \u25be", tkPickOne));
     if (TK_ONE) { ctl.append(tkPill("All clients", () => { TK_ONE = null; tkDraw(); })); box.append(ctl); return tkOneDraw(box); }
-    const sorts = [["custom", "Custom (your Clock In order)"], ["hours", "Most to least hours"], ...(TK.pay && Object.keys(TK.pay).length ? [["pay", "Highest to lowest pay"]] : [])], ms = sorts.some((x) => x[0] === p.msort) ? p.msort : "hours";
+    const sorts = [["custom", "Custom (your clock in order)"], ["hours", "Most to least hours"], ...(TK.pay && Object.keys(TK.pay).length ? [["pay", "Highest to lowest pay"]] : [])], ms = sorts.some((x) => x[0] === p.msort) ? p.msort : "hours";
     ctl.append(tkPill("Order: " + { custom: "Custom", hours: "Most hours", pay: "Highest pay" }[ms] + " \u25be", (b) => tkDrop(b, "Order clients by", sorts, ms, (v) => { const q = tkPrefs(); q.msort = v; tkSave(q); tkDraw(); }))); box.append(ctl);
     const place = new Map(tkNames(tkTree({ ...p, sort: "custom" }).tree).map((n, i) => [tkKey(n), i])), mc = el("section", "tkcard tkmonths");
     // Earlier years fold up under one line each, so three years of months isn't one long list (Dec 28).
@@ -6723,7 +6768,7 @@
     b5.append(el("div", "hintl", "Starts on · percent"), l5, a5); box.append(b5);
     // Steps
     const [b6] = setBlock("Steps", "");
-    const gs = el("button", "sadd", "Edit steps on the Pay Day screen"); gs.onclick = () => { pdEdit = true; ensureSteps(); finOpen("payday"); };
+    const gs = el("button", "sadd", "Edit steps on the Pay day screen"); gs.onclick = () => { pdEdit = true; ensureSteps(); finOpen("payday"); };
     const rs = el("button", "sadd", "Put the steps back to how they started"); rs.onclick = () => { if (!rs.dataset.sure) { rs.dataset.sure = "1"; rs.textContent = "Tap again: your own steps and wording go away"; return; } c.steps = {}; cfgSave(); rs.textContent = "Done"; };
     b6.append(gs, rs); box.append(b6);
   }
@@ -7223,14 +7268,15 @@
   }
   // EDITING A PERSON (Zach, Dec 21 review): no list of menu items. The card shows the photo, name and job title; tap
   // the photo to change or remove it, tap the name or the title to change it. The same for you and for anyone you edit.
+  const PC_CAM = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h3.2l1.6-2.5h6.4l1.6 2.5H20V18H4z"/><circle cx="12" cy="13" r="3"/></svg>', PC_PEN = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ST_IC.pen + "</svg>";
   function personCard(id, canName) {
     const t = tmById(id); if (!t) return;
     hSheet((c) => {
       const box = el("div", "pcard");
-      const ph = el("button", "pcph"); ph.type = "button"; ph.setAttribute("aria-label", t.photo ? "Change or remove the photo" : "Add a photo"); ph.append(tmAvatar(t));
+      const ph = el("button", "pcph"); ph.type = "button"; ph.setAttribute("aria-label", t.photo ? "Change or remove the photo" : "Add a photo"); ph.append(tmAvatar(t)); { const cam = el("span", "pccam"); cam.innerHTML = PC_CAM; ph.append(cam); }
       ph.onclick = () => { if (!t.photo) { hSheetClose(); return tmPhoto(id); } hSheet((d) => { const m = el("div", "msheet"); const a = el("button", "", "Change photo"), r = el("button", "warn", "Remove photo"); a.type = r.type = "button"; a.onclick = () => { hSheetClose(); tmPhoto(id); }; r.onclick = async () => { hSheetClose(); await tmSave(id, { photo: null }); }; m.append(a, r); d.append(m); }); };
       const nm = el(canName ? "button" : "b", "pcnm", t.name); if (canName) { nm.type = "button"; nm.onclick = () => hRename(id === (ME ? ME.id : "zach") ? "Your name" : "Name", t.name, BU_WHO[id], async (v) => { await tmSave(id, { name: v }); }); }
-      const ti = el("button", "pcti", t.title || "Add a job title"); ti.type = "button"; ti.onclick = () => hRename("Job title", t.title, BU_ROLE[id], async (v) => { await tmSave(id, { title: v }); });
+      const ti = el("button", "pcti", t.title || "Add a job title"); ti.type = "button"; ti.setAttribute("aria-label", (t.title ? t.title + ". " : "") + "Change the job title"); ti.insertAdjacentHTML("beforeend", PC_PEN); ti.onclick = () => hRename("Job title", t.title, BU_ROLE[id], async (v) => { await tmSave(id, { title: v }); });
       box.append(ph, nm, ti); c.append(box);
       if (id !== (ME ? ME.id : "zach") && (t.bot || id === "sol" || id === "sam")) { const o = el("button", "pill pcopen", "Open"); o.type = "button"; o.onclick = () => { hSheetClose(); tmEditMode(false); tmOpen(id); }; c.append(o); }
     });
