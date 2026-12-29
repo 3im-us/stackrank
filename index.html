@@ -8089,6 +8089,8 @@
   // Slack's marks, read for the page: links, channel names, bold and italics.
   function chFmt(t) {
     const links = []; let x = String(t).replace(/<(https?:[^|>]+)(?:\|([^>]+))?>/g, (_, u, l) => { links.push([u, l || u.replace(/^https?:\/\//, "").slice(0, 40)]); return "\u0000" + (links.length - 1) + "\u0000"; })
+      // A bare address (Sol's stack rank and payday links come this way) is a link too, not plain text (Zach, Dec 29).
+      .replace(/https?:\/\/[^\s<>\u0000]+/g, (u) => { const tail = (u.match(/[).,;:!?]+$/) || [""])[0], url = tail ? u.slice(0, -tail.length) : u; links.push([url, url.replace(/^https?:\/\//, "").replace(/[?#].*$/, "").replace(/\/$/, "").slice(0, 40)]); return "\u0000" + (links.length - 1) + "\u0000" + tail; })
       .replace(/<#C[A-Z0-9]+\|?([^>]*)>/g, (_, n) => "#" + (n || "channel")).replace(/<@U[A-Z0-9]+>/g, "").replace(/<!(here|channel)>/g, "");
     x = chEsc(x).replace(/\*([^*\n]+)\*/g, "<b>$1</b>").replace(/(^|[\s(])_([^_\n]+)_(?=[\s.,!?)]|$)/g, "$1<i>$2</i>").replace(/\n/g, "<br>");
     return x.replace(/\u0000(\d+)\u0000/g, (_, i) => '<a href="' + chEsc(links[i][0]) + '" target="_blank" rel="noopener">' + chEsc(links[i][1]) + "</a>");
