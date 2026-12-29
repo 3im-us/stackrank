@@ -689,6 +689,11 @@
   .tklead { background: var(--white); border-radius: 26px; padding: 22px 20px 20px; display: grid; gap: 6px; justify-items: start; } .tklead.on { border: 2px solid var(--orange); } .tklead .mono { font-size: 10px; opacity: .6; } .tklead.on .mono { color: var(--orange); opacity: 1; }
   .tkname { font-size: 24px; font-weight: 600; letter-spacing: -.02em; } .tkclock { font-family: var(--serif); font-style: italic; font-size: 64px; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; } .tklead small { font-size: 13px; opacity: .6; } .tkstop { margin-top: 10px; padding: 14px 34px; font-size: 17px; }
   .tkstrip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .tkstrip .pjtile { background: var(--white); border-radius: 20px; padding: 14px; display: grid; gap: 4px; } .tkstrip .pjtile .mono { font-size: 9.5px; opacity: .55; } .tkstrip .pjtile b { font-weight: 500; font-size: 17px; }
+  .tkstrip .pjtile { grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; align-items: center; align-content: center; } .tkstrip .pjtile .mono, .tkstrip .pjtile b { grid-column: 1; } .tkstep { grid-column: 2; grid-row: 1 / span 2; display: flex; gap: 6px; }
+  .tkstep button { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: rgba(var(--ink-rgb),.07); color: inherit; border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; } .tkstep button:disabled { opacity: .3; cursor: default; } .tkstep button:not(:disabled):active { transform: scale(.92); } .tkstep svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .tkstrip .tknow { grid-column: 1 / -1; justify-self: stretch; min-height: 36px; padding: 0 12px; border: 0; border-radius: 999px; background: var(--orange); color: #fff; font: inherit; font-size: 12.5px; font-weight: 500; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; } .tkstrip .tknow[hidden] { display: none; } .tkstrip .tknow:active { transform: scale(.96); }
+  @media (min-width: 1000px) { .tkstrip .pjtile { grid-template-columns: minmax(0, 1fr) auto auto; } .tkstep { grid-column: 3; } .tkstrip .tknow { grid-column: 2; grid-row: 1 / span 2; min-height: 40px; padding: 0 16px; } }
+  @media (max-width: 760px) { .tkstrip .pjtile { grid-template-columns: minmax(0, 1fr); padding: 14px 10px 10px; align-content: start; } .tkstrip .pjtile .mono { white-space: nowrap; letter-spacing: 0; font-size: 9px; } .tkstep { grid-column: 1; grid-row: auto; justify-content: space-between; margin-top: 6px; } }
   .tkcard { background: var(--white); border-radius: 26px; padding: 6px 18px 10px; } .tkh { font-size: 16px; font-weight: 600; padding: 14px 0 6px; } .tksub { font-size: 10px; opacity: .55; padding-bottom: 8px; }
   .tkrow, .tkent { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; padding: 13px 0; border-top: 1px solid rgba(var(--ink-rgb),.08); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .tkt { display: grid; min-width: 0; } .tkn { font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .tkt small { font-size: 11.5px; opacity: .55; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -5825,21 +5830,78 @@
     if (run) st.textContent = tkShort(Date.now() - Date.parse(run.started_at)) + " \u00b7 " + run.client;
   }
   setTimeout(tkRefresh, 3500); document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - tkAt > 20000) tkRefresh(); });
-  setInterval(() => { if (TK && TK.running && !document.hidden) { if (tkOn()) { const c = document.querySelector("#tkmain .tkclock"); if (c) c.textContent = tkClock(Date.now() - Date.parse(TK.running.started_at)); } else tkTile(); } }, 1000);
+  setInterval(() => { if (TK && TK.running && !document.hidden) { if (tkOn()) { const c = document.querySelector("#tkmain .tkclock"); if (c) c.textContent = tkClock(Date.now() - Date.parse(TK.running.started_at)); } else tkTile(); } if (TK && !document.hidden && tkOn()) tkTick(); }, 1000);
   $("tkback").onclick = () => { history.replaceState(null, "", location.pathname + location.search); home(); };
   async function tkOpen() {
-    $("scope").textContent = "Time"; history.replaceState(null, "", "#time");
+    $("scope").textContent = "Time"; history.replaceState(null, "", "#time"); TK_BACK = { today: 0, week: 0, month: 0 };
     if (TK) { tkDraw(); show("time"); if (!demo) tkGet().then(() => { if (tkOn()) tkDraw(); }).catch(() => {}); return; }
     try { await withLoader(tkGet()); } catch (e) { return fail(e.message || "Can't reach Sol.", "Check your connection and reload"); }
     tkDraw(); show("time");
   }
+  // TODAY, THIS WEEK, THIS MONTH (Zach, Dec 28: "live ticking by the second", and arrows back to "November, 2026",
+  // "October, 2026" and so on). Each is what's finished, to the second, plus the running clock. The arrows step that one
+  // total back a day, a week or a month; the days behind them are read once he looks back. Days are Mountain, like Sol's.
+  let TK_BACK = { today: 0, week: 0, month: 0 }, tkDays = null, tkDaysBusy = null;
+  const tkToday = (t = Date.now()) => new Date(t).toLocaleDateString("en-CA", { timeZone: "America/Denver" });
+  const tkPlus = (d, n) => new Date(Date.parse(d + "T12:00:00Z") + n * 864e5).toISOString().slice(0, 10);
+  const tkRun = () => (TK.running ? Math.max(0, Date.now() - Date.parse(TK.running.started_at)) / 1000 : 0);
+  // What's finished in each period. Read before anything changes TK.running on this device.
+  function tkDone() {
+    if (!TK.done) { const r = TK.running ? Math.max(0, Date.parse(TK.now) - Date.parse(TK.running.started_at)) / 1000 : 0; TK.done = {}; for (const k of ["today", "week", "month"]) TK.done[k] = Math.max(0, TK.totals.all[k] * 3600 - r); }
+    return TK.done;
+  }
+  // Clocking out here: the running stretch joins what's finished at once, so the totals never dip while it saves.
+  function tkBank(at) { const d = { ...tkDone() }, r = TK.running ? Math.max(0, (at ? Date.parse(at) : Date.now()) - Date.parse(TK.running.started_at)) / 1000 : 0; for (const k in d) d[k] += r; return d; }
+  function tkPeriod(k, back) {
+    const t = tkToday(); let from = t, to = t;
+    if (k === "today") from = to = tkPlus(t, -back);
+    if (k === "week") { from = tkPlus(t, -((new Date(t + "T12:00:00Z").getUTCDay() + 6) % 7) - 7 * back); to = tkPlus(from, 6); }
+    if (k === "month") { const d = new Date(Date.UTC(+t.slice(0, 4), +t.slice(5, 7) - 1 - back, 1, 12)); from = d.toISOString().slice(0, 10); to = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0, 12)).toISOString().slice(0, 10); }
+    const f = (d, o) => new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { timeZone: "UTC", ...o }), md = { month: "short", day: "numeric" }, yr = to.slice(0, 4) !== t.slice(0, 4) ? ", " + to.slice(0, 4) : "";
+    const label = !back ? { today: "Today", week: "This week", month: "This month" }[k] : k === "today" ? f(from, yr ? md : { weekday: "short", ...md }) + yr : k === "week" ? f(from, md) + " to " + (from.slice(0, 7) === to.slice(0, 7) ? String(+to.slice(8)) : f(to, md)) + yr : f(from, { month: "long" }) + ", " + from.slice(0, 4);
+    return { from, to, label };
+  }
+  // A total as shown. An earlier month can be read off By month until its days are in; a day or a week waits for them.
+  function tkTotal(k) {
+    const back = TK_BACK[k]; if (!back) return tkClock((tkDone()[k] + tkRun()) * 1000);
+    const p = tkPeriod(k, back);
+    if (tkDays) return tkClock(1000 * Object.entries(tkDays.days).reduce((a, [d, s]) => a + (d >= p.from && d <= p.to ? s : 0), 0));
+    if (k === "month") { const m = (TK.months || []).find((x) => x.month === p.from.slice(0, 7)); return tkHrs(m ? m.total : 0); }
+    return "\u2026";
+  }
+  function tkDaysGet() {
+    if (tkDaysBusy || (tkDays && tkDays.of === TK)) return; const of = TK;
+    tkDaysBusy = (async () => {
+      let days;
+      if (demo) { days = {}; for (let i = 1; i < 400; i++) { const d = tkPlus(tkToday(), -i), w = new Date(d + "T12:00:00Z").getUTCDay(); if (w && w < 6) days[d] = 7000 + (i * 1237) % 9000; } }
+      else { const r = await fetch(API + "?timer=1&days=1&" + AUTH), j = await r.json().catch(() => null); if (!r.ok || !j || !j.days) throw new Error("Couldn't load earlier days and weeks."); days = j.days; }
+      tkDays = { of, days };
+    })().catch((e) => { if (!tkDays) { TK_BACK.today = TK_BACK.week = 0; } toast(e.message); }).finally(() => { tkDaysBusy = null; if (tkOn()) tkStrip(); });
+  }
+  function tkStrip() {
+    const strip = document.querySelector("#tkmain .tkstrip"); if (!strip || !TK) return;
+    if (!strip.children.length) for (const k of ["today", "week", "month"]) {
+      const t = el("div", "pjtile"), st = el("span", "tkstep"); t.dataset.k = k;
+      for (const [n, path] of [[1, "M14.5 6l-6 6 6 6"], [-1, "M9.5 6l6 6-6 6"]]) { const b = el("button"); b.type = "button"; b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + path + '"/></svg>'; b.setAttribute("aria-label", (n > 0 ? "Earlier " : "Later ") + (k === "today" ? "day" : k)); b.onclick = () => { TK_BACK[k] = Math.max(0, TK_BACK[k] + n); tkStrip(); }; st.append(b); }
+      // The shortcut straight back to now, there only while he's looking back.
+      const now = el("button", "tknow"); now.type = "button"; now.setAttribute("aria-label", "Back to " + tkPeriod(k, 0).label.toLowerCase()); now.onclick = () => { TK_BACK[k] = 0; tkStrip(); };
+      t.append(el("span", "mono"), el("b"), st, now); strip.append(t); }
+    const first = [...(TK.months || []).map((m) => m.month + "-01"), tkToday().slice(0, 8) + "01"].sort()[0];
+    for (const t of strip.children) { const k = t.dataset.k, [older, newer, now] = t.querySelectorAll("button"); now.hidden = !TK_BACK[k]; now.textContent = TK_BACK[k] ? tkPeriod(k, 0).label : ""; t.querySelector(".mono").textContent = tkPeriod(k, TK_BACK[k]).label; t.querySelector("b").textContent = tkTotal(k); newer.disabled = !TK_BACK[k]; older.disabled = tkPeriod(k, TK_BACK[k] + 1).to < first; }
+    if (TK_BACK.today || TK_BACK.week || TK_BACK.month) tkDaysGet();
+  }
+  // Every second: the live totals only, so an arrow he's about to tap is never redrawn. A new day reads everything again.
+  function tkTick() {
+    for (const t of document.querySelectorAll("#tkmain .tkstrip .pjtile")) if (!TK_BACK[t.dataset.k]) t.querySelector("b").textContent = tkTotal(t.dataset.k);
+    if (tkToday() !== tkToday(Date.parse(TK.now)) && Date.now() - tkAt > 20000) { tkAt = Date.now(); tkRefresh(); }
+  }
   async function tkStart(name, btn) {
     if (btn) btn.disabled = true; buzz(10);
     // Show it at once; the server's read follows.
-    const was = TK.running; TK.running = { id: -1, client: name, started_at: new Date().toISOString() }; tkDraw(); scrollTo({ top: 0, behavior: "smooth" });
-    try { await tkDo({ op: "start", client: name }); tkDraw(); } catch (e) { TK.running = was; tkDraw(); toast(e.message); }
+    const was = TK.running, done = tkDone(); TK.done = tkBank(); TK.running = { id: -1, client: name, started_at: new Date().toISOString() }; tkDraw(); scrollTo({ top: 0, behavior: "smooth" });
+    try { await tkDo({ op: "start", client: name }); tkDraw(); } catch (e) { TK.running = was; TK.done = done; tkDraw(); toast(e.message); }
   }
-  async function tkStop(at) { buzz(10); const was = TK.running; TK.running = null; tkDraw(); try { await tkDo({ op: "stop", at }); tkDraw(); } catch (e) { TK.running = was; tkDraw(); toast(e.message); } }
+  async function tkStop(at) { buzz(10); const was = TK.running, done = tkDone(); TK.done = tkBank(at); TK.running = null; tkDraw(); try { await tkDo({ op: "stop", at }); tkDraw(); } catch (e) { TK.running = was; TK.done = done; tkDraw(); toast(e.message); } }
   const tkLocal = (iso) => { const d = new Date(iso), p = (n) => String(n).padStart(2, "0"); return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + "T" + p(d.getHours()) + ":" + p(d.getMinutes()); };
   function tkEdit(x) {
     // x: an entry to change, or null to add time he forgot to track. Times are in the phone's own time.
@@ -5887,7 +5949,7 @@
         lead.append(el("p", "pjnote", "This has been running over 10 hours."), fix); }
     } else lead.append(el("span", "mono", "Nothing running"), el("b", "tkname", tkHrs(T.all.today) + " today"), el("small", "", "Tap a client to start."));
     box.append(lead);
-    const strip = el("div", "tkstrip"); for (const [k, l] of [["today", "Today"], ["week", "This week"], ["month", "This month"]]) { const t = el("div", "pjtile"); t.append(el("span", "mono", l), el("b", "", tkHrs(T.all[k]))); strip.append(t); } box.append(strip);
+    box.append(el("div", "tkstrip")); tkStrip();
     // Start: what he used last first, then everything in the roster's order.
     const startCard = el("section", "tkcard"), seen = new Set(); startCard.append(el("div", "tkh", "Start a timer"));
     const order = [...TK.recent.map((n) => TK.targets.find((t) => t.name.toLowerCase() === n.toLowerCase())).filter(Boolean), ...TK.targets];
