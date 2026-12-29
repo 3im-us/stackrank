@@ -7855,6 +7855,12 @@
   const growMax = () => Math.max(120, Math.round(((window.visualViewport && visualViewport.height) || innerHeight) * .45));
   function buGrow() { const t = $("buin"); t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, growMax()) + "px"; t.style.overflowY = t.scrollHeight > growMax() ? "auto" : "hidden"; }
   $("buin").addEventListener("input", buGrow);
+  // Option+Return (or Shift+Return) is a line break in every box that takes more than one line (Zach, Dec 29). It runs
+  // before any box's own Return, so it never sends, and it can be undone like anything typed.
+  addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" || !e.altKey || e.metaKey || e.ctrlKey || e.isComposing || e.target.tagName !== "TEXTAREA") return;
+    e.preventDefault(); e.stopImmediatePropagation(); const t = e.target; if (!document.execCommand("insertText", false, "\n")) { t.setRangeText("\n", t.selectionStart, t.selectionEnd, "end"); t.dispatchEvent(new Event("input", { bubbles: true })); } t.scrollTop = t.selectionEnd === t.value.length ? t.scrollHeight : t.scrollTop;
+  }, true);
   $("buin").addEventListener("keydown", (e) => {
     // On a laptop Enter sends and Shift+Enter starts a new line; on the phone Return is a new line and the arrow sends.
     if (e.key === "Enter" && !e.shiftKey && !e.isComposing && matchMedia("(hover: hover)").matches && !(AT.list.length && $("buat").style.display !== "none")) { e.preventDefault(); $("bucomp").requestSubmit(); return; }
