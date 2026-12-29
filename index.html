@@ -735,7 +735,17 @@
   .tkmt { display: grid; } .tkmt span { font-size: 16px; } .tkmt span::after { content: " ▾"; opacity: .4; font-size: 12px; } .tkmo[open] > summary .tkmt span::after { content: " ▴"; } .tkmt small { font-size: 11.5px; opacity: .55; } .tkmo summary b { font-size: 20px; font-weight: 500; font-variant-numeric: tabular-nums; } .tkmo[open] { padding-bottom: 8px; } .tkmo .tkbar { border-top: 0; padding: 6px 0 6px 12px; }
   .tkbar.over .tkb i { background: var(--orange); } .tkbar.over .tkbh b, .tkover { color: var(--orange); } .tkover { font-size: 12.5px; }
   .tkbar { padding: 9px 0; border-top: 1px solid rgba(var(--ink-rgb),.08); display: grid; gap: 6px; } .tkbh { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; align-items: baseline; } .tkbh span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .tkbh b { font-weight: 500; } .tkbh small { grid-column: 2; justify-self: end; font-size: 11px; opacity: .5; }
-  .tkb { position: relative; height: 8px; border-radius: 8px; background: rgba(var(--ink-rgb),.06); overflow: hidden; } .tkb i, .tkb u { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 8px; } .tkb u { background: rgba(var(--ink-rgb),.14); } .tkb i { background: var(--ink); height: 8px; } .tkdel { margin-top: 6px; color: var(--orange); }
+  .tkb { position: relative; height: 8px; border-radius: 8px; background: rgba(var(--ink-rgb),.06); overflow: hidden; } .tkb i, .tkb u { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 8px; } .tkb u { background: rgba(var(--ink-rgb),.14); } .tkb i { background: var(--ink); height: 8px; }
+  /* By month: a quiet list. Ink for names and hours, gray for what they're out of, orange only for a client that's over. */
+  .tkmonths { padding: 4px 22px; } .tkmonths > .tkmo:first-child { border-top: 0; }
+  .tkmonths .tkmo summary { grid-template-columns: minmax(0, 1fr) auto 8px; padding: 18px 0; } .tkmonths .tkmt { display: flex; align-items: baseline; gap: 8px; } .tkmonths .tkmt span { font-size: 17px; font-weight: 500; letter-spacing: -.01em; } .tkmonths .tkmo > summary .tkmt span::after { content: none; } .tkmonths .tkmt small { font-size: 13px; } .tkmonths .tkmo summary b { font-size: 17px; }
+  .tkmonths .tkmo[open] > summary .tkmt span, .tkmonths .tkmo[open] > summary b { font-size: 22px; font-weight: 600; letter-spacing: -.02em; }
+  .tkmonths summary::after, .tkmonths .tkbar.tkto::after { content: ""; width: 7px; height: 7px; border: solid currentColor; border-width: 1.5px 1.5px 0 0; opacity: .3; transform: rotate(45deg); justify-self: center; } .tkmonths summary::after { transform: rotate(135deg) translate(-2px, 2px); transition: transform .2s; } .tkmonths .tkmo[open] > summary::after { transform: rotate(-45deg) translate(-2px, 2px); }
+  .tkmonths .tkmo[open] { padding-bottom: 14px; } .tkmonths .tkyr > .tkmo { margin-left: 0; } .tkmonths .tkyr[open] { padding-bottom: 0; }
+  .tkmonths .tkbar { grid-template-columns: minmax(0, 1fr) 8px; gap: 8px 12px; align-items: center; padding: 11px 0; } .tkmonths .tkbar.tkto { cursor: pointer; -webkit-tap-highlight-color: transparent; } .tkmonths .tkbar > * { grid-column: 1; } .tkmonths .tkbar.tkto::after { grid-column: 2; grid-row: 1; }
+  .tkmonths .tkbh .tklink { color: inherit; } .tkmonths .tkbh b, .tkmonths .tkbar.over .tkbh b { color: inherit; font-weight: 400; font-variant-numeric: tabular-nums; } .tkmonths .tkbh i { font-style: normal; opacity: .5; } .tkmonths .tkb, .tkmonths .tkb i { height: 4px; } .tkmonths .tkbar > .tkover { grid-column: 1 / -1; font-size: 13px; line-height: 1.35; }
+  @media (max-width: 480px) { .tkmonths { padding: 4px 16px; } .tkmonths .tkbar { column-gap: 8px; font-size: 15px; } .tkmonths .tkmo summary { column-gap: 8px; } .tkmonths .tkbar > .tkover { font-size: 12.5px; } }
+  .tkdel { margin-top: 6px; color: var(--orange); }
   .pjnote { margin: 4px 0 0; font-size: 11.5px; line-height: 1.4; opacity: .6; }
   .pjkd summary { list-style: none; display: grid; gap: 6px; cursor: pointer; } .pjkd summary::-webkit-details-marker { display: none; }
   .pjkd summary .mono::after { content: "  ▾"; opacity: .7; } .pjkd[open] summary .mono::after { content: "  ▴"; }
@@ -6255,9 +6265,12 @@
   const tkCap = (n) => { const c = (TK.caps || {})[tkKey(n)]; return c && c.cap != null ? c : null; };
   /** What a client pays covers, in words: "the 16.7 hours their pay covers". A client on a tier: "the 10 hours the Heavy tier includes". */
   const tkCovers = (c) => "the " + c.cap + " hours " + (c.label === "Custom" ? "their pay covers" : "the " + c.label + " tier includes");
-  function tkBar(name, hours, max, link, pays) {
-    const c = tkCap(name), over = !!c && hours > c.cap, row = el("div", "tkbar" + (over ? " over" : "")), b = el("div", "tkb"), f = el("i"), hd = el("div", "tkbh"); f.style.width = Math.min(100, hours / (c ? c.cap || .01 : max) * 100) + "%"; b.append(f);
-    hd.append(link ? tkLink(name) : el("span", "", name), el("b", "", tkHrs(hours) + (c ? " of " + c.cap + " hr" : "") + (pays != null ? " \u00b7 " + money(pays, false) : ""))); row.append(hd, b);
+  function tkBar(name, hours, pays) {
+    const c = tkCap(name), over = !!c && hours > c.cap, row = el("div", "tkbar" + (over ? " over" : "")), b = el("div", "tkb"), f = el("i"), hd = el("div", "tkbh"); val = el("b", "", tkHrs(hours)), nm = tkLink(name), rest = (c && !over ? " of " + c.cap + " hr" : "") + (pays != null ? " \u00b7 " + money(pays, false) : "");
+    if (rest) val.append(el("i", "", rest)); hd.append(nm, val); row.append(hd);
+    if (nm.onclick) { row.classList.add("tkto"); row.onclick = () => nm.click(); }
+    // Only a client with hours to measure against gets a bar; over, the line under it says the hours it's over.
+    if (c) { f.style.width = Math.min(100, hours / (c.cap || .01) * 100) + "%"; b.append(f); row.append(b); }
     if (over) row.append(el("small", "tkover", tkHrs(hours - c.cap) + " more than " + tkCovers(c)));
     return row;
   }
@@ -6266,8 +6279,8 @@
   const tkMonthName = (m) => new Date(m + "-15T12:00:00").toLocaleDateString("en-US", { month: "long", year: "numeric" });
   function tkMonths(box) {
     const p = tkPrefs(), top = el("div", "pdtop"); top.append(el("h1", "", "By month"));
-    if (Object.keys(TK.caps || {}).length) top.append(qBtn("What a bar and orange mean", ["A bar fills as you reach the hours a client pays for. Past that it turns orange and says how much more you've worked.", "A client on one of your tiers gets that tier's hours. For everyone else it's what they're billed a month, divided by your hourly floor" + (TK.rate ? " of $" + TK.rate : "") + ".", "Every month is measured against what they pay now."], "What over means")); box.append(top);
-    const ctl = el("div", "tkpills"); ctl.append(tkPill(TK_ONE ? TK_ONE.client + " \u25be" : "Look at one client \u25be", tkPickOne, TK_ONE ? "" : "hot"));
+    if (Object.keys(TK.caps || {}).length) top.append(qBtn("What a bar and orange mean", ["A bar fills as you reach the hours a client pays for. Past that it turns orange and says how much more you've worked. No bar means there are no paid hours to measure against.", "A client on one of your tiers gets that tier's hours. For everyone else it's what they're billed a month, divided by your hourly floor" + (TK.rate ? " of $" + TK.rate : "") + ".", "Every month is measured against what they pay now."], "What over means")); box.append(top);
+    const ctl = el("div", "tkpills"); ctl.append(tkPill(TK_ONE ? TK_ONE.client + " \u25be" : "Look at one client \u25be", tkPickOne));
     if (TK_ONE) { ctl.append(tkPill("All clients", () => { TK_ONE = null; tkDraw(); })); box.append(ctl); return tkOneDraw(box); }
     const sorts = [["custom", "Custom (your Clock In order)"], ["hours", "Most to least hours"], ...(TK.pay && Object.keys(TK.pay).length ? [["pay", "Highest to lowest pay"]] : [])], ms = sorts.some((x) => x[0] === p.msort) ? p.msort : "hours";
     ctl.append(tkPill("Order: " + { custom: "Custom", hours: "Most hours", pay: "Highest pay" }[ms] + " \u25be", (b) => tkDrop(b, "Order clients by", sorts, ms, (v) => { const q = tkPrefs(); q.msort = v; tkSave(q); tkDraw(); }))); box.append(ctl);
@@ -6281,11 +6294,11 @@
       d.open = TK_OPEN.has(m.month) || (idx === 0 && !TK_OPEN.has("-" + m.month)); d.ontoggle = () => { if (d.open) { TK_OPEN.add(m.month); TK_OPEN.delete("-" + m.month); } else { TK_OPEN.delete(m.month); TK_OPEN.add("-" + m.month); } };
       const st = el("span", "tkmt"); st.append(el("span", "", name), el("small", "", idx === 0 ? "so far" : m.rows.length + (m.rows.length === 1 ? " client" : " clients")));
       sm.append(st, el("b", "", tkHrs(m.total))); d.append(sm);
-      const max = Math.max(...m.rows.map((r) => r.hours), .01), pay = ms === "pay" ? tkPay(m.month) : null, paid = (r) => (pay ? pay.rows[tkKey(r.client)] : null), rows = [...m.rows].sort((a, b) => b.hours - a.hours);
+      const pay = ms === "pay" ? tkPay(m.month) : null, paid = (r) => (pay ? pay.rows[tkKey(r.client)] : null), rows = [...m.rows].sort((a, b) => b.hours - a.hours);
       if (ms === "custom") rows.sort((a, b) => (place.get(tkKey(a.client)) ?? 1e6) - (place.get(tkKey(b.client)) ?? 1e6));
       if (pay) rows.sort((a, b) => (paid(b) ?? -1) - (paid(a) ?? -1));
       if (ms === "pay" && m.rows.length && (!pay || pay.by !== m.month)) d.append(el("p", "pjnote", pay ? "Pay goes by " + tkMonthName(pay.by) + " until this month closes." : "There's no pay on record for this month, so it's by hours."));
-      for (const r of rows) d.append(tkBar(r.client, r.hours, max, true, paid(r)));
+      for (const r of rows) d.append(tkBar(r.client, r.hours, paid(r)));
       if (!m.rows.length) d.append(el("div", "tdpnone mono", "Nothing tracked yet this month"));
       (idx && m.month.slice(0, 4) !== yNow ? yearBox(m.month.slice(0, 4)) : mc).append(d);
     }
