@@ -698,6 +698,14 @@
   .tkrow, .tkent { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; padding: 13px 0; border-top: 1px solid rgba(var(--ink-rgb),.08); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .tkt { display: grid; min-width: 0; } .tkn { font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .tkt small { font-size: 11.5px; opacity: .55; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .tkgo { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: rgba(var(--ink-rgb),.07); } .tkgo svg { width: 20px; height: 20px; fill: currentColor; } .tkrow.on .tkgo { background: var(--orange); color: #fff; } .tkrow.on .tkn { font-weight: 600; } .tkrow:active .tkgo { transform: scale(.92); } .tkent b { font-weight: 500; font-variant-numeric: tabular-nums; }
+  .tklink { display: inline-flex; align-items: baseline; gap: 6px; max-width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: left; cursor: pointer; justify-self: start; min-width: 0; } .tklink > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-decoration: underline; text-decoration-thickness: 1.5px; text-decoration-color: rgba(var(--ink-rgb),.35); text-underline-offset: 4px; } .tklink::after { content: "\203A"; opacity: .55; } .tklink > span { padding-bottom: 6px; margin-bottom: -6px; } .tkbh .tklink, .tkn.tklink { overflow: visible; } @media (hover: hover) { .tklink:hover > span { text-decoration-color: var(--orange); } .tklink:hover::after { color: var(--orange); opacity: 1; } }
+  .tkhead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 12px 0 10px; } .tkhead .tkh { padding: 0; } .tkpills { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } .tkpill { min-height: 40px; padding: 0 15px; border: 0; border-radius: 999px; background: rgba(var(--ink-rgb),.07); color: inherit; font: inherit; font-size: 13.5px; font-weight: 500; cursor: pointer; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .tkpill.hot { background: var(--orange); color: #1D1D1B; }
+  .tklist { position: relative; } .tklist .tkrow { grid-template-columns: 24px minmax(0, 1fr) auto; gap: 8px; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; } .tkgrip { width: 24px; height: 44px; margin-left: -6px; display: grid; place-items: center; opacity: .35; cursor: grab; touch-action: none; } .tkgrip svg { width: 18px; height: 18px; fill: currentColor; } .tklist .tkrow.fold .tkn { font-weight: 600; display: flex; align-items: center; gap: 8px; } .tkfi { flex: none; width: 20px; height: 20px; fill: none; stroke: var(--orange); stroke-width: 1.8; stroke-linejoin: round; } .tkchev { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; opacity: .5; transition: transform .2s; } .tkrow.open .tkchev { transform: rotate(90deg); } .tkfr { display: flex; align-items: center; gap: 4px; } .tklist .more { justify-self: auto; width: 40px; height: 40px; }
+  .tkkids { margin-left: 13px; padding-left: 13px; border-left: 2px solid rgba(var(--ink-rgb),.1); } .tkempty { padding: 12px 0; font-size: 13px; opacity: .55; } .tkph { opacity: .3; } .tkrow.tkinto { background: rgba(231,75,37,.16); border-radius: 14px; box-shadow: inset 0 0 0 2px var(--orange); } .tkline { position: absolute; right: 0; height: 3px; margin-top: -1px; border-radius: 3px; background: var(--orange); pointer-events: none; } .tkghost { position: fixed; z-index: 60; pointer-events: none; background: var(--white); border-radius: 16px; padding: 10px 14px !important; border: 0 !important; box-shadow: 0 24px 44px -18px rgba(0,0,0,.5); opacity: .96; } body.tkdrag, body.tkdrag * { cursor: grabbing !important; }
+  .tkstrip .tkinto2 { grid-column: 1 / -1; justify-self: stretch; min-height: 40px; margin-top: 6px; padding: 0 12px; border: 0; border-radius: 999px; background: rgba(var(--ink-rgb),.07); color: inherit; font: inherit; font-size: 13px; font-weight: 500; white-space: nowrap; cursor: pointer; } .tkstrip .pjtile { cursor: pointer; } @media (hover: hover) { .tkstrip .pjtile:hover .tkinto2 { background: var(--orange); color: #1D1D1B; } } @media (max-width: 760px) { .tkstrip .tkinto2 { padding: 0 4px; font-size: 12.5px; } }
+  .tkone { display: grid; gap: 12px; padding: 18px; } .tkone .mono { font-size: 10px; opacity: .6; } .tkone .tkbig { font-size: clamp(38px, 10vw, 56px); font-weight: 500; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; } .tkone .tkonav { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; } .tkone .tkname { display: flex; min-width: 0; } .tkone.over .tkb i { background: var(--orange); } .tkone small { font-size: 13.5px; line-height: 1.4; }
+  .tkday { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; padding: 18px 0 8px; } .tkent .tked { display: flex; align-items: center; gap: 10px; background: none; border: 0; color: inherit; font: inherit; padding: 10px 0; cursor: pointer; } .tked span { font-size: 12.5px; opacity: .6; text-decoration: underline; text-underline-offset: 3px; } .tkbh .tklink { font-size: inherit; }
+  .clclock { background: var(--white); border-radius: 26px; padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; gap: 14px; } .clclock > div { display: grid; gap: 3px; min-width: 0; } .clclock b { font-size: 18px; font-weight: 500; font-variant-numeric: tabular-nums; } .clclock small { font-size: 13px; opacity: .6; } .clclock.on { box-shadow: inset 0 0 0 2px var(--orange); } .clclock .pill { flex: none; padding: 13px 20px; } .clclock:not(.on) .pill { background: var(--ink); color: var(--white); }
   .tkmo { border-top: 1px solid rgba(var(--ink-rgb),.08); } .tkmo summary { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 14px 0; cursor: pointer; -webkit-tap-highlight-color: transparent; } .tkmo summary::-webkit-details-marker { display: none; }
   .tkyr > .tkmo { margin-left: 14px; }
   #cl .pdtop:has(.clpw) { display: flex; justify-content: space-between; align-items: center; gap: 12px; } .clpw { padding: 12px 18px; font-size: 15px; }
@@ -714,7 +722,7 @@
   .pwimp { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid rgba(var(--ink-rgb),.08); } .pwimp.off .pwimt { opacity: .4; } .pwimt { display: grid; gap: 2px; text-align: left; min-width: 0; padding: 4px 0; } .pwimt b { font-weight: 500; font-size: 16px; overflow-wrap: anywhere; } .pwimt small { font-size: 13px; opacity: .65; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .pwimt small.bad { color: var(--orange); opacity: 1; }
   .pwsave { position: sticky; bottom: calc(12px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; z-index: 3; }
   .tkmt { display: grid; } .tkmt span { font-size: 16px; } .tkmt span::after { content: " ▾"; opacity: .4; font-size: 12px; } .tkmo[open] > summary .tkmt span::after { content: " ▴"; } .tkmt small { font-size: 11.5px; opacity: .55; } .tkmo summary b { font-size: 20px; font-weight: 500; font-variant-numeric: tabular-nums; } .tkmo[open] { padding-bottom: 8px; } .tkmo .tkbar { border-top: 0; padding: 6px 0 6px 12px; }
-  .tktag { font-style: normal; font-family: var(--mono); font-size: 9px; letter-spacing: .05em; text-transform: uppercase; opacity: .5; margin-left: 8px; } .tkbar.over .tkb i { background: var(--orange); } .tkbar.over .tkbh b, .tkover { color: var(--orange); } .tkover { font-size: 12.5px; }
+  .tkbar.over .tkb i { background: var(--orange); } .tkbar.over .tkbh b, .tkover { color: var(--orange); } .tkover { font-size: 12.5px; }
   .tkbar { padding: 9px 0; border-top: 1px solid rgba(var(--ink-rgb),.08); display: grid; gap: 6px; } .tkbh { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; align-items: baseline; } .tkbh span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .tkbh b { font-weight: 500; } .tkbh small { grid-column: 2; justify-self: end; font-size: 11px; opacity: .5; }
   .tkb { position: relative; height: 8px; border-radius: 8px; background: rgba(var(--ink-rgb),.06); overflow: hidden; } .tkb i, .tkb u { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 8px; } .tkb u { background: rgba(var(--ink-rgb),.14); } .tkb i { background: var(--ink); height: 8px; } .tkdel { margin-top: 6px; color: var(--orange); }
   .pjnote { margin: 4px 0 0; font-size: 11.5px; line-height: 1.4; opacity: .6; }
@@ -5796,12 +5804,17 @@
   const tkShort = (ms) => { const m = Math.max(0, Math.floor(ms / 60000)); return Math.floor(m / 60) + ":" + String(m % 60).padStart(2, "0"); };
   const tkClock = (ms) => { const sN = Math.max(0, Math.floor(ms / 1000)); return Math.floor(sN / 3600) + ":" + String(Math.floor(sN / 60) % 60).padStart(2, "0") + ":" + String(sN % 60).padStart(2, "0"); };
   const tkHrs = (h) => { const m = Math.round(h * 60); return m < 60 ? m + " min" : Math.floor(m / 60) + " hr" + (m % 60 ? " " + (m % 60) : ""); };
+  // THE TIME SCREEN'S THREE VIEWS (Zach's app edit 4, Dec 29): the clock and his projects; By month, behind This month;
+  // and his entries, behind Today and This week. TK_ONE is the one client By month is looking at, and how far back.
+  let TK_VIEW = "", TK_ONE = null, TK_SCROLL = 0, TK_SNAP = null, TKD = null;
+  const tkKey = (n) => String(n || "").toLowerCase().replace(/[^a-z0-9]/g, "") || String(n || "").toLowerCase();
+  const tkSelf = () => !!(ME && ME.id === "sam"); // Sam, or Zach viewing as Sam: only clients have a page there
   const TK_DEMO = () => { const n = Date.now(), e = (c, ago, mins, id) => ({ id, client: c, started_at: new Date(n - ago * 60000).toISOString(), ended_at: new Date(n - (ago - mins) * 60000).toISOString(), note: "", source: "app" });
     return { now: new Date(n).toISOString(), running: null, recent: ["Northwind", "Acme"], targets: [["Northwind", "client"], ["Acme", "client"], ["Globex", "client"], ["3iM", "3im"], ["Initech", "client"]].map(([name, kind]) => ({ name, kind })),
       totals: { label: { month: "2026-12", last: "2026-11" }, all: { today: 1.5, week: 9.25, month: 41.5, last: 52 }, rows: [{ client: "Northwind", today: 1, week: 5, month: 22, last: 30 }, { client: "Acme", today: .5, week: 3, month: 12.5, last: 14 }, { client: "3iM", today: 0, week: 1.25, month: 7, last: 8 }] },
       months: [{ month: new Date().toISOString().slice(0, 7), total: 41.5, rows: [{ client: "Northwind", hours: 22, sessions: 20 }, { client: "Acme", hours: 12.5, sessions: 11 }, { client: "3iM", hours: 7, sessions: 9 }] }, { month: "2026-11", total: 52, rows: [{ client: "Northwind", hours: 30, sessions: 30 }, { client: "Acme", hours: 14, sessions: 12 }, { client: "3iM", hours: 8, sessions: 6 }] }],
       entries: [e("Northwind", 200, 60, 1), e("Acme", 120, 30, 2), e("Northwind", 1500, 95, 3)],
-      caps: { northwind: { label: "Heavy", cap: 15 }, acme: { label: "Custom", cap: 13.3 }, globex: { label: "Small", cap: 5 } }, bands: [{ name: "Small", max: 5 }, { name: "Standard", max: 10 }, { name: "Heavy", max: 15 }] }; };
+      caps: { northwind: { label: "Heavy", cap: 15 }, acme: { label: "Custom", cap: 13.3 }, globex: { label: "Small", cap: 5 } }, rate: 150, pay: { "2026-11": { northwind: 1500, acme: 2000, globex: 750 } }, bands: [{ name: "Small", max: 5 }, { name: "Standard", max: 10 }, { name: "Heavy", max: 15 }] }; };
   async function tkGet() {
     if (demo) { TK = TK || TK_DEMO(); return TK; }
     const r = await fetch(API + "?timer=1&" + AUTH), j = await r.json().catch(() => null);
@@ -5814,6 +5827,7 @@
       if (body.op === "stop" && TK.running) { TK.entries.unshift({ id: Date.now(), client: TK.running.client, started_at: TK.running.started_at, ended_at: body.at || n, note: "", source: "app" }); TK.running = null; }
       if (body.op === "delete") TK.entries = TK.entries.filter((x) => x.id !== body.id);
       if (body.op === "add") TK.entries.unshift({ id: Date.now(), client: body.client, started_at: body.start, ended_at: body.end, note: "", source: "manual" });
+      if (body.op === "edit" && TK.running && body.id === TK.running.id) TK.running.client = body.client;
       if (body.op === "edit") { const x = TK.entries.find((y) => y.id === body.id); if (x) { if (body.start) x.started_at = body.start; if (body.end) x.ended_at = body.end; } }
       return TK; }
     const r = await fetch(API + "?timer=1&" + AUTH, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }), j = await r.json().catch(() => ({}));
@@ -5822,7 +5836,7 @@
   }
   // Kept fresh in the background so the home tile can say what's running: when the app opens, when he comes back to
   // it, and when the live signal says something changed.
-  function tkRefresh() { if (demo || !AUTH || !ME || document.hidden) return; tkGet().then(() => { if (tkOn()) tkDraw(); else tkTile(); }).catch(() => {}); }
+  function tkRefresh() { if (demo || !AUTH || !ME || document.hidden) return; tkGet().then(() => { if (tkOn()) tkDraw(); else { tkTile(); clClock(); } }).catch(() => {}); }
   function tkTile() {
     const t = [...document.querySelectorAll("#hgrid .htile")].find((b) => b.dataset.item === "time"); if (!t) return;
     const run = TK && TK.running; let st = t.querySelector(".hst"); t.classList.toggle("hot", !!run);
@@ -5830,14 +5844,26 @@
     if (run) st.textContent = tkShort(Date.now() - Date.parse(run.started_at)) + " \u00b7 " + run.client;
   }
   setTimeout(tkRefresh, 3500); document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - tkAt > 20000) tkRefresh(); });
-  setInterval(() => { if (TK && TK.running && !document.hidden) { if (tkOn()) { const c = document.querySelector("#tkmain .tkclock"); if (c) c.textContent = tkClock(Date.now() - Date.parse(TK.running.started_at)); } else tkTile(); } if (TK && !document.hidden && tkOn()) tkTick(); }, 1000);
-  $("tkback").onclick = () => { history.replaceState(null, "", location.pathname + location.search); home(); };
+  setInterval(() => { if (TK && TK.running && !document.hidden) { if (tkOn()) { const c = document.querySelector("#tkmain .tkclock"); if (c) c.textContent = tkClock(Date.now() - Date.parse(TK.running.started_at)); } else { tkTile(); clClock(true); } } if (TK && !document.hidden && tkOn()) tkTick(); }, 1000);
+  $("tkback").onclick = () => { if (TK_VIEW) { TK_VIEW = ""; TK_ONE = null; tkDraw(); scrollTo(0, 0); return; } history.replaceState(null, "", location.pathname + location.search); home(); };
   async function tkOpen() {
-    $("scope").textContent = "Time"; history.replaceState(null, "", "#time"); TK_BACK = { today: 0, week: 0, month: 0 };
+    $("scope").textContent = "Time"; history.replaceState(null, "", "#time"); TK_BACK = { today: 0, week: 0, month: 0 }; TK_VIEW = ""; TK_ONE = null;
     if (TK) { tkDraw(); show("time"); if (!demo) tkGet().then(() => { if (tkOn()) tkDraw(); }).catch(() => {}); return; }
     try { await withLoader(tkGet()); } catch (e) { return fail(e.message || "Can't reach Sol.", "Check your connection and reload"); }
     tkDraw(); show("time");
   }
+  // A project's name anywhere on Time opens its client page; back from there returns to Time as he left it.
+  const tkHasPage = (n) => !tkSelf() || TK.targets.some((t) => t.kind === "client" && tkKey(t.name) === tkKey(n));
+  function tkLink(name, cls) {
+    if (!tkHasPage(name)) return el("span", cls || "", name);
+    const b = el("button", "tklink" + (cls ? " " + cls : "")); b.type = "button"; b.append(el("span", "", name)); b.setAttribute("aria-label", "Open " + name + "'s page");
+    b.onclick = (e) => { e.stopPropagation(); TK_SCROLL = scrollY; TK_SNAP = $("time").cloneNode(true); clPage(name); }; return b;
+  }
+  function tkReturn() { $("scope").textContent = "Time"; history.replaceState(null, "", "#time"); tkDraw(); show("time"); scrollTo(0, TK_SCROLL); tkRefresh(); }
+  function tkGo(view) { TK_SNAP = $("time").cloneNode(true); TK_VIEW = view; tkDraw(); scrollTo(0, 0); }
+  // The time now, and whose: this device's own time zone, by name.
+  const tkZone = (() => { for (const s of ["longGeneric", "short"]) try { const p = new Intl.DateTimeFormat("en-US", { timeZoneName: s }).formatToParts(new Date()).find((x) => x.type === "timeZoneName"); if (p) return p.value; } catch {} return ""; })();
+  const tkNowText = () => "Now " + new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", second: "2-digit" }) + (tkZone ? " \u00b7 " + tkZone : "");
   // TODAY, THIS WEEK, THIS MONTH (Zach, Dec 28: "live ticking by the second", and arrows back to "November, 2026",
   // "October, 2026" and so on). Each is what's finished, to the second, plus the running clock. The arrows step that one
   // total back a day, a week or a month; the days behind them are read once he looks back. Days are Mountain, like Sol's.
@@ -5885,20 +5911,23 @@
       for (const [n, path] of [[1, "M14.5 6l-6 6 6 6"], [-1, "M9.5 6l6 6-6 6"]]) { const b = el("button"); b.type = "button"; b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + path + '"/></svg>'; b.setAttribute("aria-label", (n > 0 ? "Earlier " : "Later ") + (k === "today" ? "day" : k)); b.onclick = () => { TK_BACK[k] = Math.max(0, TK_BACK[k] + n); tkStrip(); }; st.append(b); }
       // The shortcut straight back to now, there only while he's looking back.
       const now = el("button", "tknow"); now.type = "button"; now.setAttribute("aria-label", "Back to " + tkPeriod(k, 0).label.toLowerCase()); now.onclick = () => { TK_BACK[k] = 0; tkStrip(); };
-      t.append(el("span", "mono"), el("b"), st, now); strip.append(t); }
+      const into = el("button", "tkinto2", (k === "month" ? "By month" : "Entries") + " \u203a"); into.type = "button"; into.setAttribute("aria-label", k === "month" ? "See every month, by client" : "See your latest entries");
+      t.onclick = (e) => { if (e.target.closest(".tkstep, .tknow")) return; if (k === "month" && TK_BACK.month) TK_OPEN.add(tkPeriod("month", TK_BACK.month).from.slice(0, 7)).add(tkPeriod("month", TK_BACK.month).from.slice(0, 4)); tkGo(k === "month" ? "months" : "entries"); };
+      t.append(el("span", "mono"), el("b"), st, now, into); strip.append(t); }
     const first = [...(TK.months || []).map((m) => m.month + "-01"), tkToday().slice(0, 8) + "01"].sort()[0];
     for (const t of strip.children) { const k = t.dataset.k, [older, newer, now] = t.querySelectorAll("button"); now.hidden = !TK_BACK[k]; now.textContent = TK_BACK[k] ? tkPeriod(k, 0).label : ""; t.querySelector(".mono").textContent = tkPeriod(k, TK_BACK[k]).label; t.querySelector("b").textContent = tkTotal(k); newer.disabled = !TK_BACK[k]; older.disabled = tkPeriod(k, TK_BACK[k] + 1).to < first; }
     if (TK_BACK.today || TK_BACK.week || TK_BACK.month) tkDaysGet();
   }
   // Every second: the live totals only, so an arrow he's about to tap is never redrawn. A new day reads everything again.
   function tkTick() {
+    const nw = document.querySelector("#tkmain .tknowt"); if (nw) nw.textContent = tkNowText();
     for (const t of document.querySelectorAll("#tkmain .tkstrip .pjtile")) if (!TK_BACK[t.dataset.k]) t.querySelector("b").textContent = tkTotal(t.dataset.k);
     if (tkToday() !== tkToday(Date.parse(TK.now)) && Date.now() - tkAt > 20000) { tkAt = Date.now(); tkRefresh(); }
   }
   async function tkStart(name, btn) {
     if (btn) btn.disabled = true; buzz(10);
     // Show it at once; the server's read follows.
-    const was = TK.running, done = tkDone(); TK.done = tkBank(); TK.running = { id: -1, client: name, started_at: new Date().toISOString() }; tkDraw(); scrollTo({ top: 0, behavior: "smooth" });
+    const was = TK.running, done = tkDone(); TK.done = tkBank(); TK.running = { id: -1, client: name, started_at: new Date().toISOString() }; tkDraw(); if (tkOn()) scrollTo({ top: 0, behavior: "smooth" });
     try { await tkDo({ op: "start", client: name }); tkDraw(); } catch (e) { TK.running = was; TK.done = done; tkDraw(); toast(e.message); }
   }
   async function tkStop(at) { buzz(10); const was = TK.running, done = tkDone(); TK.done = tkBank(at); TK.running = null; tkDraw(); try { await tkDo({ op: "stop", at }); tkDraw(); } catch (e) { TK.running = was; TK.done = done; tkDraw(); toast(e.message); } }
@@ -5933,62 +5962,210 @@
         catch (er) { ok.disabled = false; ok.textContent = x ? "Save" : "Add"; toast(er.message); } };
     });
   }
+  // HIS PROJECTS IN FOLDERS (Zach's app edit 4, Dec 29: "organize these into folders just by dragging and dropping them
+  // onto or under one another", like Apple's Reminders). The tree holds names and folders inside folders, in his order;
+  // `sort` is how Clock In is ordered and `msort` how By month is. Kept in his own store, so it follows him everywhere.
+  // A project that isn't in the tree yet shows at the end; one that isn't on the list right now keeps its place.
+  const TK_SORTS = [["custom", "Custom"], ["hours", "Most hours this month"], ["recent", "Most recent"], ["name", "A to Z"]];
+  const tkPrefs = () => { const p = pstore.get("timeproj") || {}; return { sort: p.sort || "recent", msort: p.msort || "hours", tree: Array.isArray(p.tree) ? JSON.parse(JSON.stringify(p.tree)) : [] }; };
+  const tkSave = (p) => pstore.set("timeproj", p);
+  const tkId = (it) => (typeof it === "string" ? "p:" + tkKey(it) : "f:" + it.f);
+  const tkNames = (items) => items.flatMap((it) => (typeof it === "string" ? [it] : tkNames(it.items)));
+  const tkMonthHrs = (n) => { const r = TK.totals.rows.find((x) => tkKey(x.client) === tkKey(n)); return (r && r.month) || 0; };
+  // When he last worked on it. Sol says so; until she does, his entries and then the last month it shows up in.
+  function tkLast(n) {
+    const k = tkKey(n); if (TK.running && tkKey(TK.running.client) === k) return Infinity;
+    const t = TK.targets.find((x) => tkKey(x.name) === k); if (t && t.last) return Date.parse(t.last);
+    const e = TK.entries.filter((x) => tkKey(x.client) === k).map((x) => Date.parse(x.ended_at)); if (e.length) return Math.max(...e);
+    const m = (TK.months || []).find((x) => x.rows.some((r) => tkKey(r.client) === k)); return m ? Date.parse(m.month + "-01T12:00:00Z") : 0;
+  }
+  /** The whole tree in the order it shows, with every current project in it once. */
+  function tkTree(p) {
+    const now = new Map(TK.targets.map((t) => [tkKey(t.name), t.name])), seen = new Set(); if (TK.running && !now.has(tkKey(TK.running.client))) now.set(tkKey(TK.running.client), TK.running.client);
+    const tidy = (items) => items.filter((it) => { if (typeof it !== "string") { it.items = tidy(it.items || []); return true; } const k = tkKey(it); if (seen.has(k)) return false; seen.add(k); return true; }).map((it) => (typeof it === "string" ? now.get(tkKey(it)) || it : it));
+    const tree = tidy(p.tree); for (const [k, n] of now) if (!seen.has(k)) tree.push(n);
+    const best = (it, f, join) => (typeof it === "string" ? f(it) : it.items.length ? join(tkNames(it.items).map(f)) : 0), add = (xs) => xs.reduce((a, x) => a + x, 0), top = (xs) => Math.max(...xs);
+    const nm = (it) => (typeof it === "string" ? it : it.name), by = { hours: (a, b) => best(b, tkMonthHrs, add) - best(a, tkMonthHrs, add), recent: (a, b) => { const x = best(a, tkLast, top), y = best(b, tkLast, top); return x === y ? 0 : y > x ? 1 : -1; }, name: (a, b) => nm(a).localeCompare(nm(b)) }[p.sort];
+    const order = (items) => { for (const it of items) if (typeof it !== "string") order(it.items); if (by) items.sort(by); return items; };
+    return { tree: order(tree), now };
+  }
+  const tkFind = (items, id) => { for (const [i, it] of items.entries()) { if (tkId(it) === id) return { items, i, it }; if (typeof it !== "string") { const x = tkFind(it.items, id); if (x) return x; } } return null; };
+  const tkMenu = (title, opts, cur, pick) => hSheet((c) => { c.append(el("b", "", title)); const m = el("div", "msheet"); for (const [v, label] of opts) { const b = el("button", v === cur ? "on" : "", label); b.type = "button"; b.onclick = () => { hSheetClose(); pick(v); }; m.append(b); } c.append(m); });
+  const tkPill = (label, run, cls) => { const b = el("button", "tkpill" + (cls ? " " + cls : ""), label); b.type = "button"; b.onclick = run; return b; };
+  function tkFolderName(f) { const p = tkPrefs(), at = tkFind(p.tree, "f:" + f); if (at) hRename("Name this folder", at.it.name, "", (v) => { if (v) { at.it.name = v; tkSave(p); tkDraw(); } }); }
+  function tkFolderAdd(into) {
+    const p = tkPrefs(), f = { f: "f" + Date.now().toString(36), name: "New folder", items: [] };
+    hRename("Name the new folder", "", "", (v) => { if (!v) return; f.name = v; p.tree = tkTree(p).tree; const at = into && tkFind(p.tree, "f:" + into); if (at) { at.it.items.unshift(f); at.it.shut = false; } else p.tree.unshift(f); tkSave(p); tkDraw(); });
+  }
+  /** Change project: the projects there are now, or a new one. */
+  function tkPick(title, cur, pick) {
+    hSheet((c) => {
+      c.append(el("b", "", title)); const m = el("div", "msheet"), nw = el("button", "tknew", "+ New project"); nw.type = "button";
+      nw.onclick = () => { const f = el("form", "hform"), i = el("input"), row = el("div", "hbtns"), no = el("button", "pill", "Cancel"), ok = el("button", "pill hot", "Save"); i.maxLength = 80; i.placeholder = "Project name"; i.setAttribute("aria-label", "New project name"); i.enterKeyHint = "done"; i.autocomplete = "off"; no.type = "button"; no.onclick = hSheetClose; row.append(no, ok); f.append(i, row); f.onsubmit = (e) => { e.preventDefault(); const v = i.value.trim(); if (!v) return toast("Give it a name."); hSheetClose(); pick(v); }; m.replaceWith(f); setTimeout(() => i.focus(), 30); };
+      m.append(nw); const { tree, now } = tkTree(tkPrefs());
+      for (const n of tkNames(tree)) { if (!now.has(tkKey(n))) continue; const on = tkKey(n) === tkKey(cur), b = el("button", on ? "on" : "", n); b.type = "button"; b.onclick = () => { hSheetClose(); if (!on) pick(n); }; m.append(b); }
+      c.append(m);
+    });
+  }
   function tkDraw() {
-    const box = $("tkmain"); if (!box || !TK) return; box.innerHTML = "";
+    clClock();
+    const box = $("tkmain"); if (!box || !TK || (TKD && tkOn())) return; box.innerHTML = "";
+    if (TK_VIEW === "months") return tkMonths(box); if (TK_VIEW === "entries") return tkEntries(box);
     const top = el("div", "pdtop"); top.append(el("span", ""), moreBtn(() => [{ label: "Add time I forgot to track", run: () => tkEdit(null) }, { label: "Time something else", run: () => hRename("What is it for?", "", "", (v) => { if (v.trim()) tkStart(v.trim()); }) }])); box.append(top);
-    const T = TK.totals, run = TK.running, mine = (n) => (T.rows.find((r) => r.client.toLowerCase() === n.toLowerCase()) || {});
-    const lead = el("section", "tklead" + (run ? " on" : ""));
+    const T = TK.totals, run = TK.running, lead = el("section", "tklead" + (run ? " on" : ""));
     if (run) {
       const ms = Date.now() - Date.parse(run.started_at), long = ms > 10 * 3600e3;
       const stop = el("button", "pill hot tkstop", "Stop"); stop.type = "button"; stop.onclick = () => tkStop();
-      // Started on the wrong name: change what it's for without stopping it (Dec 28).
-      const re = el("button", "pill ghost", "Change what it's for"); re.type = "button";
-      re.onclick = () => hRename("What is this for?", run.client, "", async (v) => { v = v.trim(); if (!v || v.toLowerCase() === run.client.toLowerCase()) return; try { await tkDo({ op: "edit", id: run.id, client: v }); tkDraw(); toast("Now timing " + v + "."); } catch (er) { toast(er.message); } });
-      lead.append(el("span", "mono", "Running"), el("b", "tkname", run.client), el("div", "tkclock", tkClock(ms)), el("small", "", "Since " + new Date(run.started_at).toLocaleString("en-US", { weekday: long ? "short" : undefined, hour: "numeric", minute: "2-digit" })), stop, re);
+      // Started on the wrong project: change it without stopping it (Dec 28).
+      const re = el("button", "pill ghost", "Change project"); re.type = "button";
+      re.onclick = () => tkPick("Change project", run.client, async (v) => { if (v.toLowerCase() === run.client.toLowerCase()) return; try { await tkDo({ op: "edit", id: (TK.running || run).id, client: v }); tkDraw(); toast("Now timing " + v + "."); } catch (er) { toast(er.message); } });
+      const nm = el("b", "tkname"); nm.append(tkLink(run.client));
+      lead.append(el("span", "mono", "Clocked In"), nm, el("div", "tkclock", tkClock(ms)), el("small", "", "Since " + new Date(run.started_at).toLocaleString("en-US", { weekday: long ? "short" : undefined, hour: "numeric", minute: "2-digit" })), el("small", "tknowt", tkNowText()), stop, re);
       if (long) { const fix = el("button", "pill ghost", "I stopped earlier"); fix.type = "button"; fix.onclick = () => hSheet((c) => { c.append(el("b", "", "When did you stop?")); const f = el("form", "hform tdwhen"), i = el("input"); i.type = "datetime-local"; i.required = true; i.min = tkLocal(run.started_at); i.max = tkLocal(new Date().toISOString()); i.value = tkLocal(new Date(Date.parse(run.started_at) + 3600e3).toISOString()); const w = el("label", "tdf"); w.append(i); const row = el("div", "hbtns"), ok = el("button", "pill hot", "Stop it there"); row.append(ok); f.append(w, row); c.append(f); f.onsubmit = (e) => { e.preventDefault(); const at = new Date(i.value); if (!(at > new Date(run.started_at))) return toast("That's before it started."); hSheetClose(); tkStop(at.toISOString()); }; });
         lead.append(el("p", "pjnote", "This has been running over 10 hours."), fix); }
-    } else lead.append(el("span", "mono", "Nothing running"), el("b", "tkname", tkHrs(T.all.today) + " today"), el("small", "", "Tap a client to start."));
-    box.append(lead);
-    box.append(el("div", "tkstrip")); tkStrip();
-    // Start: what he used last first, then everything in the roster's order.
-    const startCard = el("section", "tkcard"), seen = new Set(); startCard.append(el("div", "tkh", "Start a timer"));
-    const order = [...TK.recent.map((n) => TK.targets.find((t) => t.name.toLowerCase() === n.toLowerCase())).filter(Boolean), ...TK.targets];
-    for (const t of order) { const k = t.name.toLowerCase(); if (seen.has(k)) continue; seen.add(k);
-      const on = run && run.client.toLowerCase() === k, r = el("button", "tkrow" + (on ? " on" : "")); r.type = "button"; r.dataset.name = t.name;
-      const tx = el("span", "tkt"); tx.append(el("span", "tkn", t.name), el("small", "", (mine(t.name).month ? tkHrs(mine(t.name).month) + " this month" : "Nothing yet this month")));
-      const go = el("span", "tkgo"); go.innerHTML = on ? '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5v11l9-5.5z"/></svg>';
-      r.append(tx, go); r.setAttribute("aria-label", (on ? "Stop " : "Start ") + t.name); r.onclick = () => on ? tkStop() : tkStart(t.name, r); startCard.append(r); }
-    box.append(startCard);
-    if (!(ME && ME.id === "sam") && !VIEW_AS && (key || demo)) { const g = el("button", "tkcard capgo"); g.type = "button"; g.append(el("b", "", "How much more can I take on?"), el("small", "", "Your open hours, and what could go to Sam")); g.onclick = capOpen; box.append(g); }
-    // Month by month (Zach, Dec 27: "I want those to all fold up under a total monthly number"): each month is one
-    // line with its total; open it for every client's hours that month. This month starts open.
-    const mc = el("section", "tkcard tkmonths"); mc.append(el("div", "tkh", "By month"));
+    } else lead.append(el("span", "mono", "Nothing running"), el("b", "tkname", tkHrs(T.all.today) + " today"), el("small", "tknowt", tkNowText()), el("small", "", "Press play on a project to clock in."));
+    box.append(lead, el("div", "tkstrip")); tkStrip();
+    // CLOCK IN: his projects, in his folders.
+    const p = tkPrefs(), { tree, now } = tkTree(p), card = el("section", "tkcard"), hd = el("div", "tkhead"), pills = el("div", "tkpills"), list = el("div", "tklist");
+    pills.append(tkPill("Order: " + (TK_SORTS.find((x) => x[0] === p.sort) || TK_SORTS[2])[1], () => tkMenu("Order projects by", TK_SORTS, p.sort, (v) => { const q = tkPrefs(); q.sort = v; tkSave(q); tkDraw(); })), tkPill("New folder", () => tkFolderAdd()));
+    hd.append(el("div", "tkh", "Clock In"), pills); card.append(hd, list);
+    const grip = () => { const g = el("span", "tkgrip"); g.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>'; return g; };
+    const draw = (items, into) => { for (const it of items) {
+      if (typeof it === "string") {
+        if (!now.has(tkKey(it))) continue;
+        const on = !!run && tkKey(run.client) === tkKey(it), r = el("div", "tkrow" + (on ? " on" : "")), tx = el("span", "tkt"), hrs = tkMonthHrs(it), go = el("button", "tkgo"); r.dataset.name = it; r.dataset.id = tkId(it);
+        tx.append(tkLink(it, "tkn"), el("small", "", hrs ? tkHrs(hrs) + " this month" : "Nothing yet this month")); go.type = "button"; go.setAttribute("aria-label", (on ? "Stop " : "Clock in to ") + it);
+        go.innerHTML = on ? '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5v11l9-5.5z"/></svg>';
+        r.append(grip(), tx, go); r.onclick = (e) => { if (e.target.closest(".tkgrip")) return; on ? tkStop() : tkStart(it, go); }; into.append(r); continue;
+      }
+      const inside = tkNames(it.items).filter((n) => now.has(tkKey(n))), hrs = inside.reduce((a, n) => a + tkMonthHrs(n), 0), r = el("div", "tkrow fold" + (it.shut ? "" : " open") + (it.shut && run && inside.some((n) => tkKey(n) === tkKey(run.client)) ? " on" : "")), tx = el("span", "tkt"), nm = el("span", "tkn"), rt = el("span", "tkfr"); r.dataset.id = tkId(it);
+      nm.innerHTML = '<svg class="tkfi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7a2 2 0 0 1 2-2h4l2 2.5h7a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></svg>'; nm.append(el("span", "", it.name));
+      tx.append(nm, el("small", "", inside.length + (inside.length === 1 ? " project" : " projects") + (hrs ? " \u00b7 " + tkHrs(hrs) + " this month" : "")));
+      const more = moreBtn([{ label: "Rename", run: () => tkFolderName(it.f) }, { label: "New folder inside", run: () => tkFolderAdd(it.f) }, { label: "Remove folder, keep what's in it", run: () => { const q = tkPrefs(), at = tkFind(q.tree, "f:" + it.f); if (!at) return; at.items.splice(at.i, 1, ...at.it.items); tkSave(q); tkDraw(); } }]);
+      const ob = more.onclick; more.onclick = (e) => { e.stopPropagation(); ob(e); }; const ch = el("button"); ch.type = "button"; ch.setAttribute("aria-label", (it.shut ? "Open " : "Close ") + it.name); ch.setAttribute("aria-expanded", String(!it.shut)); ch.innerHTML = '<svg class="tkchev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+      rt.append(more, ch); r.append(grip(), tx, rt); r.onclick = (e) => { if (e.target.closest(".tkgrip")) return; const q = tkPrefs(), at = tkFind(q.tree, "f:" + it.f); if (at) { at.it.shut = !at.it.shut; tkSave(q); tkDraw(); } }; into.append(r);
+      if (!it.shut) { const k = el("div", "tkkids"); draw(it.items, k); if (!k.children.length) k.append(el("div", "tkempty", "Empty. Drag a project in.")); into.append(k); }
+    } };
+    draw(tree, list); box.append(card);
+    if (!tkSelf() && !VIEW_AS && (key || demo)) { const g = el("button", "tkcard capgo"); g.type = "button"; g.append(el("b", "", "How much more can I take on?"), el("small", "", "Your open hours, and what could go to Sam")); g.onclick = capOpen; box.append(g); }
+  }
+  // Dragging a project or a folder. A mouse picks up any part of a row; a finger holds a row, or drags its dots. Near a
+  // row's edge it lands above or under it (the orange line); over its middle it goes into that folder, or two projects
+  // make a new one. Past the last row it lands at the end, out of every folder.
+  { let down = null, noClick = false; const M = $("tkmain");
+    const clear = () => { document.querySelectorAll(".tkinto").forEach((x) => x.classList.remove("tkinto")); const l = document.querySelector(".tkline"); if (l) l.remove(); };
+    const aim = () => {
+      const d = TKD, list = d.list, y = d.y; clear(); d.to = null;
+      const rows = [...list.querySelectorAll(".tkrow")].filter((r) => r !== d.row && !(d.kids && d.kids.contains(r))); if (!rows.length) return;
+      const line = (r, at) => { const L = list.getBoundingClientRect(), l = el("div", "tkline"); l.style.top = at - L.top + "px"; l.style.left = (r ? r.getBoundingClientRect().left - L.left : 0) + "px"; list.append(l); };
+      const over = rows.find((r) => { const b = r.getBoundingClientRect(); return y >= b.top && y < b.bottom; });
+      if (!over) { const L = list.getBoundingClientRect(); if (y >= L.bottom) { d.to = { end: true }; line(null, L.bottom - 1); } else if (y < L.top) { d.to = { id: rows[0].dataset.id, where: "before" }; line(rows[0], L.top); } return; }
+      const b = over.getBoundingClientRect(), f = (y - b.top) / b.height, fold = over.classList.contains("fold"), open = over.classList.contains("open"), id = over.dataset.id;
+      const mid = fold || !d.fold, edge = mid ? .28 : .5;
+      if (f < edge) { d.to = { id, where: "before" }; line(over, b.top); }
+      else if (f > 1 - edge && !open) { d.to = { id, where: "after" }; line(over, b.bottom); }
+      else { d.to = { id, where: f > 1 - edge ? "first" : fold ? "in" : "with" }; over.classList.add("tkinto"); }
+    };
+    const start = () => {
+      const { row, x, y } = down; if (!row.isConnected) { down = null; return; } const r = row.getBoundingClientRect(), g = row.cloneNode(true), kids = row.nextElementSibling && row.nextElementSibling.classList.contains("tkkids") && row.classList.contains("fold") ? row.nextElementSibling : null;
+      g.classList.add("tkghost"); g.style.cssText = "left:" + r.left + "px;top:" + r.top + "px;width:" + r.width + "px"; document.body.append(g); row.classList.add("tkph"); if (kids) kids.classList.add("tkph"); document.body.classList.add("tkdrag"); buzz(12);
+      TKD = { row, kids, g, list: row.closest(".tklist"), fold: row.classList.contains("fold"), dx: x - r.left, dy: y - r.top, x, y, to: null, moved: false };
+      const roll = () => { if (!TKD) return; if (TKD.moved && (TKD.y < 80 || TKD.y > innerHeight - 80)) { scrollBy(0, TKD.y < 80 ? -9 : 9); aim(); } requestAnimationFrame(roll); }; requestAnimationFrame(roll);
+    };
+    const end = (drop) => {
+      if (down) { clearTimeout(down.t); down = null; } if (!TKD) return; const d = TKD; TKD = null; d.g.remove(); clear(); document.body.classList.remove("tkdrag"); noClick = true; setTimeout(() => { noClick = false; }, 60);
+      let made = null; const to = drop && d.moved && d.to;
+      if (to) {
+        const p = tkPrefs(), id = d.row.dataset.id; p.tree = tkTree(p).tree; const from = tkFind(p.tree, id), it = from && from.it;
+        if (from) {
+          from.items.splice(from.i, 1); const at = to.end ? null : tkFind(p.tree, to.id);
+          if (!at) p.tree.push(it);
+          else if (to.where === "in") at.it.items.push(it); else if (to.where === "first") at.it.items.unshift(it);
+          else if (to.where === "with") { made = { f: "f" + Date.now().toString(36), name: "New folder", items: [at.it, it] }; at.items.splice(at.i, 1, made); }
+          else at.items.splice(at.i + (to.where === "after" ? 1 : 0), 0, it);
+          // Placing something by hand is his own order from here on; filing it in a folder leaves the order alone.
+          if (/before|after/.test(to.where || "after") && p.sort !== "custom") { p.sort = "custom"; toast("Order is now Custom."); }
+          tkSave(p); buzz(8);
+        }
+      }
+      tkDraw(); if (made) tkFolderName(made.f);
+    };
+    M.addEventListener("pointerdown", (e) => { const row = e.target.closest && e.target.closest(".tklist .tkrow"); if (!row || e.button || TKD || down) return; const quick = e.pointerType === "mouse" || !!e.target.closest(".tkgrip"); down = { row, id: e.pointerId, x: e.clientX, y: e.clientY, quick, t: quick ? 0 : setTimeout(() => { if (down) start(); }, 380) }; });
+    addEventListener("pointermove", (e) => {
+      if (TKD) { if (down && e.pointerId !== down.id) return; if (Math.hypot(e.clientX - TKD.x, e.clientY - TKD.y) > 3) TKD.moved = true; TKD.x = e.clientX; TKD.y = e.clientY; TKD.g.style.left = e.clientX - TKD.dx + "px"; TKD.g.style.top = e.clientY - TKD.dy + "px"; if (TKD.moved) aim(); return; }
+      if (!down || e.pointerId !== down.id) return; const far = Math.hypot(e.clientX - down.x, e.clientY - down.y);
+      if (down.quick) { if (far > 5) { start(); if (TKD) { TKD.moved = true; TKD.x = e.clientX; TKD.y = e.clientY; aim(); } } } else if (far > 9) { clearTimeout(down.t); down = null; }
+    });
+    addEventListener("pointerup", (e) => { if (down && e.pointerId === down.id) end(true); }); addEventListener("pointercancel", (e) => { if (down && e.pointerId === down.id) end(false); });
+    addEventListener("keydown", (e) => { if (e.key === "Escape" && TKD) { e.stopPropagation(); end(false); } }, true);
+    M.addEventListener("click", (e) => { if (noClick) { e.stopPropagation(); e.preventDefault(); } }, true); M.addEventListener("contextmenu", (e) => { if (TKD || (down && !down.quick)) e.preventDefault(); });
+  }
+  // BY MONTH, behind This month. Each month is one line with its total that opens to every client's hours, in the order he
+  // picks; or one client on its own, a month at a time, with the same arrows and way back as the totals on Time.
+  const tkCap = (n) => { const c = (TK.caps || {})[tkKey(n)]; return c && c.cap != null ? c : null; };
+  /** What a client pays covers, in words: "the 16.7 hours their pay covers". A client on a tier: "the 10 hours the Heavy tier includes". */
+  const tkCovers = (c) => "the " + c.cap + " hours " + (c.label === "Custom" ? "their pay covers" : "the " + c.label + " tier includes");
+  function tkBar(name, hours, max, link, pays) {
+    const c = tkCap(name), over = !!c && hours > c.cap, row = el("div", "tkbar" + (over ? " over" : "")), b = el("div", "tkb"), f = el("i"), hd = el("div", "tkbh"); f.style.width = Math.min(100, hours / (c ? c.cap || .01 : max) * 100) + "%"; b.append(f);
+    hd.append(link ? tkLink(name) : el("span", "", name), el("b", "", tkHrs(hours) + (c ? " of " + c.cap + " hr" : "") + (pays != null ? " \u00b7 " + money(pays, false) : ""))); row.append(hd, b);
+    if (over) row.append(el("small", "tkover", tkHrs(hours - c.cap) + " more than " + tkCovers(c)));
+    return row;
+  }
+  // What each client paid him in a month (Teller's figures, only on Zach's own app). A month that isn't closed yet goes by the newest one that is.
+  function tkPay(month) { const all = TK.pay || {}, ks = Object.keys(all).sort(), last = ks[ks.length - 1]; if (all[month]) return { by: month, rows: all[month] }; return last && month > last ? { by: last, rows: all[last] } : null; }
+  const tkMonthName = (m) => new Date(m + "-15T12:00:00").toLocaleDateString("en-US", { month: "long", year: "numeric" });
+  function tkMonths(box) {
+    const p = tkPrefs(), top = el("div", "pdtop"); top.append(el("h1", "", "By month"));
+    if (Object.keys(TK.caps || {}).length) top.append(qBtn("What a bar and orange mean", ["A bar fills as you reach the hours a client pays for. Past that it turns orange and says how much more you've worked.", "A client on one of your tiers gets that tier's hours. For everyone else it's what they're billed a month, divided by your hourly floor" + (TK.rate ? " of $" + TK.rate : "") + ".", "Every month is measured against what they pay now."], "What over means")); box.append(top);
+    const ctl = el("div", "tkpills"); ctl.append(tkPill(TK_ONE ? TK_ONE.client + " \u25be" : "Look at one client \u25be", tkPickOne, TK_ONE ? "" : "hot"));
+    if (TK_ONE) { ctl.append(tkPill("All clients", () => { TK_ONE = null; tkDraw(); })); box.append(ctl); return tkOneDraw(box); }
+    const sorts = [["custom", "Custom (your Clock In order)"], ["hours", "Most to least hours"], ...(TK.pay && Object.keys(TK.pay).length ? [["pay", "Highest to lowest pay"]] : [])], ms = sorts.some((x) => x[0] === p.msort) ? p.msort : "hours";
+    ctl.append(tkPill("Order: " + { custom: "Custom", hours: "Most hours", pay: "Highest pay" }[ms], () => tkMenu("Order clients by", sorts, ms, (v) => { const q = tkPrefs(); q.msort = v; tkSave(q); tkDraw(); }))); box.append(ctl);
+    const place = new Map(tkNames(tkTree({ ...p, sort: "custom" }).tree).map((n, i) => [tkKey(n), i])), mc = el("section", "tkcard tkmonths");
     // Earlier years fold up under one line each, so three years of months isn't one long list (Dec 28).
     const yNow = new Date().toLocaleDateString("en-CA").slice(0, 4), years = new Map(), yearBox = (y) => { if (years.has(y)) return years.get(y);
-      const ms = TK.months.filter((x) => x.month.slice(0, 4) === y), yd = el("details", "tkmo tkyr"), ys = el("summary"), yt = el("span", "tkmt"); yt.append(el("span", "", y), el("small", "", ms.length + (ms.length === 1 ? " month" : " months")));
-      ys.append(yt, el("b", "", tkHrs(ms.reduce((a, x) => a + x.total, 0)))); yd.append(ys); yd.open = TK_OPEN.has(y); yd.ontoggle = (e) => { if (e.target !== yd) return; if (yd.open) TK_OPEN.add(y); else TK_OPEN.delete(y); }; mc.append(yd); years.set(y, yd); return yd; };
+      const ys0 = TK.months.filter((x) => x.month.slice(0, 4) === y), yd = el("details", "tkmo tkyr"), ys = el("summary"), yt = el("span", "tkmt"); yt.append(el("span", "", y), el("small", "", ys0.length + (ys0.length === 1 ? " month" : " months")));
+      ys.append(yt, el("b", "", tkHrs(ys0.reduce((a, x) => a + x.total, 0)))); yd.append(ys); yd.open = TK_OPEN.has(y); yd.ontoggle = (e) => { if (e.target !== yd) return; if (yd.open) TK_OPEN.add(y); else TK_OPEN.delete(y); }; mc.append(yd); years.set(y, yd); return yd; };
     for (const [idx, m] of (TK.months || []).entries()) {
-      const d = el("details", "tkmo"), sm = el("summary"), name = new Date(m.month + "-15T12:00:00").toLocaleDateString("en-US", { month: "long", year: m.month.slice(0, 4) === String(new Date().getFullYear()) ? undefined : "numeric" });
+      const d = el("details", "tkmo"), sm = el("summary"), name = new Date(m.month + "-15T12:00:00").toLocaleDateString("en-US", { month: "long", year: m.month.slice(0, 4) === yNow ? undefined : "numeric" });
       d.open = TK_OPEN.has(m.month) || (idx === 0 && !TK_OPEN.has("-" + m.month)); d.ontoggle = () => { if (d.open) { TK_OPEN.add(m.month); TK_OPEN.delete("-" + m.month); } else { TK_OPEN.delete(m.month); TK_OPEN.add("-" + m.month); } };
       const st = el("span", "tkmt"); st.append(el("span", "", name), el("small", "", idx === 0 ? "so far" : m.rows.length + (m.rows.length === 1 ? " client" : " clients")));
       sm.append(st, el("b", "", tkHrs(m.total))); d.append(sm);
-      const max = Math.max(...m.rows.map((r) => r.hours), .01);
-      // A client's bar is its hours against what its deal buys (its tier's cap, or for a Custom deal what it pays at his
-      // hourly floor), orange once it is over; anything without a cap is drawn against the month's biggest, as before.
-      for (const r of m.rows) { const cp = (TK.caps || {})[r.client.toLowerCase().replace(/[^a-z0-9]/g, "")], cap = cp && cp.cap != null ? cp.cap : null, over = cap != null && r.hours > cap;
-        const row = el("div", "tkbar" + (over ? " over" : "")), b = el("div", "tkb"), f = el("i"); f.style.width = Math.min(100, cap != null ? r.hours / cap * 100 : r.hours / max * 100) + "%"; b.append(f);
-        const hd = el("div", "tkbh"), nm = el("span", "", r.client); if (cp) nm.append(el("em", "tktag", cp.label));
-        hd.append(nm, el("b", "", tkHrs(r.hours) + (cap != null ? " of " + cap : ""))); row.append(hd, b);
-        if (over) row.append(el("small", "tkover", "Over by " + tkHrs(r.hours - cap))); d.append(row); }
+      const max = Math.max(...m.rows.map((r) => r.hours), .01), pay = ms === "pay" ? tkPay(m.month) : null, paid = (r) => (pay ? pay.rows[tkKey(r.client)] : null), rows = [...m.rows].sort((a, b) => b.hours - a.hours);
+      if (ms === "custom") rows.sort((a, b) => (place.get(tkKey(a.client)) ?? 1e6) - (place.get(tkKey(b.client)) ?? 1e6));
+      if (pay) rows.sort((a, b) => (paid(b) ?? -1) - (paid(a) ?? -1));
+      if (ms === "pay" && m.rows.length && (!pay || pay.by !== m.month)) d.append(el("p", "pjnote", pay ? "Pay goes by " + tkMonthName(pay.by) + " until this month closes." : "There's no pay on record for this month, so it's by hours."));
+      for (const r of rows) d.append(tkBar(r.client, r.hours, max, true, paid(r)));
       if (!m.rows.length) d.append(el("div", "tdpnone mono", "Nothing tracked yet this month"));
       (idx && m.month.slice(0, 4) !== yNow ? yearBox(m.month.slice(0, 4)) : mc).append(d);
     }
     box.append(mc);
-    // The latest entries; tap one to fix it.
-    const ec = el("section", "tkcard"); ec.append(el("div", "tkh", "Latest"));
-    for (const x of TK.entries.slice(0, 15)) { const a = new Date(x.started_at), b = new Date(x.ended_at), r = el("button", "tkent"); r.type = "button";
-      const tx = el("span", "tkt"); tx.append(el("span", "tkn", x.client), el("small", "", a.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }) + " \u00b7 " + a.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) + " to " + b.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) + (x.source === "monday" ? " \u00b7 from Monday" : x.source === "manual" ? " \u00b7 added" : "")));
-      r.append(tx, el("b", "", tkHrs((b - a) / 36e5))); r.onclick = () => tkEdit(x); ec.append(r); }
+  }
+  function tkPickOne() {
+    const cur = new Map(), old = new Map(), { tree, now } = tkTree({ ...tkPrefs(), sort: "custom" }); for (const n of tkNames(tree)) if (now.has(tkKey(n))) cur.set(tkKey(n), n);
+    for (const m of TK.months || []) for (const r of m.rows) if (!cur.has(tkKey(r.client)) && !old.has(tkKey(r.client))) old.set(tkKey(r.client), r.client);
+    hSheet((c) => { c.append(el("b", "", "Look at one client")); for (const [t, xs] of [["Now", [...cur.values()]], ["Earlier", [...old.values()].sort((a, b) => a.localeCompare(b))]]) { if (!xs.length) continue; const m = el("div", "msheet"); c.append(el("span", "mono hcl", t), m);
+      for (const n of xs) { const b = el("button", TK_ONE && tkKey(TK_ONE.client) === tkKey(n) ? "on" : "", n); b.type = "button"; b.onclick = () => { hSheetClose(); TK_ONE = { client: n, back: 0 }; tkDraw(); scrollTo(0, 0); }; m.append(b); } } });
+  }
+  function tkOneDraw(box) {
+    const { client, back } = TK_ONE, mine = (m) => m.rows.find((r) => tkKey(r.client) === tkKey(client)), pd = tkPeriod("month", back), key7 = pd.from.slice(0, 7), m = (TK.months || []).find((x) => x.month === key7), hours = (m && mine(m) ? mine(m).hours : 0);
+    const first = (TK.months || []).filter(mine).map((x) => x.month).sort()[0] || key7, c = tkCap(client), over = !!c && hours > c.cap, s = el("section", "tkcard tkone" + (over ? " over" : "")), nm = el("b", "tkname"); nm.append(tkLink(client));
+    const nav = el("div", "tkonav"), st = el("span", "tkstep"), go = (n) => { TK_ONE.back = Math.max(0, TK_ONE.back + n); tkDraw(); };
+    for (const [n, path, l] of [[1, "M14.5 6l-6 6 6 6", "Earlier month"], [-1, "M9.5 6l6 6-6 6", "Later month"]]) { const b = el("button"); b.type = "button"; b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + path + '"/></svg>'; b.setAttribute("aria-label", l); b.disabled = n > 0 ? key7 <= first : !back; b.onclick = () => go(n); st.append(b); }
+    nav.append(st); if (back) nav.append(tkPill("This month", () => { TK_ONE.back = 0; tkDraw(); }, "hot"));
+    s.append(nm, el("span", "mono", pd.label), el("div", "tkbig", hours ? tkHrs(hours) : "No time"));
+    if (c) { const b = el("div", "tkb"), f = el("i"); f.style.width = Math.min(100, hours / (c.cap || .01) * 100) + "%"; b.append(f); s.append(b, el("small", over ? "tkover" : "", (over ? tkHrs(hours - c.cap) + " more than " : "Out of ") + tkCovers(c))); }
+    s.append(nav); box.append(s);
+  }
+  // HIS ENTRIES, behind Today and This week: the latest ones by day. Tap one to fix it.
+  function tkEntries(box) {
+    const top = el("div", "pdtop"); top.append(el("h1", "", "Entries"), tkPill("Add time", () => tkEdit(null))); box.append(top);
+    const ec = el("section", "tkcard"), days = new Map(), day = (x) => new Date(x.ended_at).toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" }), at = (d) => d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+    for (const x of TK.entries) { if (!days.has(day(x))) days.set(day(x), []); days.get(day(x)).push(x); }
+    for (const [name, xs] of days) { ec.append(el("div", "tkday", name));
+      for (const x of xs) { const a = new Date(x.started_at), b = new Date(x.ended_at), r = el("div", "tkent"), tx = el("span", "tkt"), ed = el("button", "tked"); ed.type = "button"; ed.setAttribute("aria-label", "Fix this entry");
+        tx.append(tkLink(x.client, "tkn"), el("small", "", at(a) + " to " + at(b) + (x.source === "monday" ? " \u00b7 from Monday" : x.source === "manual" ? " \u00b7 added" : ""))); ed.append(el("b", "", tkHrs((b - a) / 36e5)), el("span", "", "Edit"));
+        r.append(tx, ed); r.onclick = () => tkEdit(x); ec.append(r); } }
     if (!TK.entries.length) ec.append(el("div", "tdpnone mono", "Nothing tracked yet"));
     box.append(ec);
   }
@@ -8024,7 +8201,7 @@
   function clDemoDetail(name) {
     if (/^Old/.test(name)) return { client: name, owner: "zach", status: "ended", no_contract: true, past: { left: "2026-11-05", reason: "Low on cash", outlook: "Maybe back", retainer: 500, commission: null, renews: "9th" }, time: { hours: 19.2, sessions: 54, first: "2025-06-25T15:00:00Z", last: "2026-10-13T15:00:00Z", months: [{ month: "2026-10", hours: 4 }, { month: "2025-06", hours: 15.2 }] },
       contract: { retainer: 500 }, payments: { open: [] }, earned: [], ads: { has: false, daily: [] }, log: [], tasks: [], contacts: [], brief: null, links: [], files: [{ id: "f1", name: "Brand guide.pdf", type: "pdf", size: 10515226, place: "Assets > Logos", source: "monday", made_at: "2025-06-25T15:00:00Z" }], monday: [{ id: "1", board: "Old Client", grp: "Finished", item: "Spring launch", parent: null, cols: [], descr: "Went live on the 4th", notes: [{ by: "Zach Knell", at: "2025-07-01T15:00:00Z", text: "Client loved it." }] }], at: new Date().toISOString() };
-    const c = CL_DEMO.clients.find((x) => x.client === name) || CL_DEMO.clients[0], daily = [];
+    const c = CL_DEMO.clients.find((x) => x.client === name) || { ...CL_DEMO.clients[0], client: name }, daily = [];
     for (let i = 29; i >= 0; i--) { const d = new Date(Date.now() - (i + 1) * 864e5).toLocaleDateString("en-CA"), sp = 700 + Math.round(Math.sin(i / 3) * 150 + (i % 5) * 20); daily.push({ date: d, spend: sp, value: Math.round(sp * (2.4 + Math.cos(i / 4) * .6)) }); }
     const win = (sp, ro) => ({ spend: sp, value: ro ? sp * ro : 0, purchases: Math.round(sp / 40), roas: ro, days: 7 });
     return { deal: c.deal || { set: false, offer_id: null, tier_id: null, label: "Custom", cap: 8.4, hours: 3.5, over: false, like: null }, tier_choices: [{ offer_id: "o", tier_id: "s", label: "Sample offer \u00b7 Small" }, { offer_id: "o", tier_id: "t", label: "Sample offer \u00b7 Standard" }],
@@ -8052,15 +8229,15 @@
     let cached = null; try { cached = JSON.parse(localStorage.getItem(cacheKey) || "null"); } catch {}
     if (cached) { draw(cached); show("cl"); clGet(q, cacheKey).then((j) => { if ($("cl").classList.contains("on") && still()) draw(j); }).catch(() => {}); return; }
     try { draw(await withLoader(clGet(q, cacheKey))); show("cl"); }
-    catch (e) { if (e && e.j) toast(e.j.error || "Couldn't read that."); else fail("Can't reach Sol.", "Check your connection and reload"); }
+    catch (e) { if (tkOn() && CL_FROM === "time") { CL_FROM = null; $("scope").textContent = "Time"; history.replaceState(null, "", "#time"); toast((e && e.j && e.j.error) || "Couldn't open that page."); } else if (e && e.j) toast(e.j.error || "Couldn't read that."); else fail("Can't reach Sol.", "Check your connection and reload"); }
   }
-  let CL_AT = "list";
+  let CL_AT = "list", CL_FROM = null; // CL_FROM "time": he came from a name on Time, so back goes there
   const roasTxt = (r) => r == null ? "·" : r.toFixed(2) + "x";
   const pctCh = (a, b) => (a == null || !b) ? null : Math.round(((a - b) / Math.abs(b)) * 100);
   function clChange(now, before, k) { const p = pctCh(now, before); if (p == null || Math.abs(p) < 3) return null; return el("span", "clchip " + (p > 0 ? "good" : "bad"), (p > 0 ? "▲ " : "▼ ") + Math.abs(p) + "% " + k); }
-  $("clback").onclick = () => { if (CL_AT !== "list") return clOpen(); history.replaceState(null, "", location.pathname + location.search); home(); };
+  $("clback").onclick = () => { if (CL_FROM === "time" && TK) { CL_FROM = null; return tkReturn(); } if (CL_AT !== "list") return clOpen(); history.replaceState(null, "", location.pathname + location.search); home(); };
   async function clOpen() {
-    CL_AT = "list"; $("scope").textContent = "Clients"; history.replaceState(null, "", "#clients");
+    CL_AT = "list"; CL_FROM = null; $("scope").textContent = "Clients"; history.replaceState(null, "", "#clients");
     if (demo) { clList(CL_DEMO); show("cl"); return; }
     await clLoad("clients=1", "bureau.clients", clList, () => CL_AT === "list");
   }
@@ -8137,11 +8314,23 @@
   const clLeft = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v) ? new Date(v + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : v;
   let CL_SNAP = null; // the client list as it looked, shown under a swipe back from a client page
   async function clPage(name) {
+    if (activeId() !== "cl") CL_FROM = activeId() === "time" ? "time" : null;
     if (CL_AT === "list" && $("cl").classList.contains("on")) CL_SNAP = $("cl").cloneNode(true);
     CL_AT = name; $("scope").textContent = name; history.replaceState(null, "", "#client/" + encodeURIComponent(name));
     if (demo) { clDetail(clDemoDetail(name)); show("cl"); scrollTo(0, 0); return; }
     await clLoad("client=" + encodeURIComponent(name), "bureau.client." + name.toLowerCase(), (d) => { clDetail(d); }, () => CL_AT === name);
     scrollTo(0, 0);
+  }
+  // CLOCK IN AND OUT from a client's page (Zach's app edit 4, Dec 29): the same one timer as Time. `tick` only moves the clock.
+  function clClock(tick) {
+    const s = document.querySelector("#clmain .clclock"); if (!s) return;
+    if (!TK) { if (!s.children.length) s.append(el("small", "", "Checking the clock")); return; }
+    const run = TK.running, name = s.dataset.client, on = !!run && tkKey(run.client) === tkKey(name), ms = run ? Date.now() - Date.parse(run.started_at) : 0;
+    if (tick) { const c = s.querySelector("b"); if (on && c) c.textContent = tkClock(ms); return; }
+    s.innerHTML = ""; s.classList.toggle("on", on); const t = el("div"), b = el("button", "pill" + (on ? " hot" : ""), on ? "Clock out" : "Clock in"); b.type = "button";
+    if (on) t.append(el("small", "", "Clocked in"), el("b", "", tkClock(ms))); else t.append(el("b", "", "Clocked out"), el("small", "", run ? "You're clocked in to " + run.client + ". Clocking in here switches." : "You're not clocked in to anything."));
+    b.onclick = () => { b.disabled = true; on ? tkStop() : tkStart((TK.targets.find((x) => tkKey(x.name) === tkKey(name)) || { name }).name); };
+    s.append(t, b);
   }
   function clSpark(daily) {
     const W = 300, H = 70, svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, class: "clspark", preserveAspectRatio: "none" });
@@ -8237,6 +8426,7 @@
     else if (c.next_renewal) chips.append(el("span", "clchip", "Renews " + pjDay(c.next_renewal)));
     if (pay && pay.open.some((o) => o.due < new Date().toLocaleDateString("en-CA"))) chips.append(el("span", "clchip bad", "Overdue"));
     head.append(chips); box.append(head);
+    if (!VIEW_AS) { const ck = el("section", "clclock"); ck.dataset.client = d.client; box.append(ck); clClock(); if (!TK) tkGet().then(() => clClock()).catch(() => { if (!TK) ck.remove(); }); }
     // Four numbers.
     const card = el("section", "pjfc"); card.style.padding = "12px"; card.style.display = "grid"; card.style.gap = "10px";
     const tiles = el("div", "pjtiles");
@@ -8408,6 +8598,8 @@
     const cur = document.querySelector(".screen.on"); if (!cur) return null;
     let node = null;
     if (cur.id === "bu" && BU && BU.room && BU_SNAP) node = BU_SNAP.node.cloneNode(true);
+    else if (cur.id === "cl" && CL_FROM === "time" && TK_SNAP) node = TK_SNAP.cloneNode(true);
+    else if (cur.id === "time" && TK_VIEW && TK_SNAP) node = TK_SNAP.cloneNode(true);
     else if (cur.id === "cl" && CL_AT !== "list" && CL_SNAP) node = CL_SNAP.cloneNode(true);
     else {
       let to = cur.id === "sol" ? (SOL_PREV && SOL_PREV.id) || "home" : SCR_FROM[cur.id] || "home";
@@ -8453,7 +8645,7 @@
   // On the MIND MAP a touch moves the map, so a swipe that starts at the left edge is kept from the map underneath.
   addEventListener("pointerdown", (e) => { if (e.pointerType === "touch" && e.clientX <= 24 && document.body.classList.contains("wide") && backFn() && touchFree(e.target, false)) e.stopPropagation(); }, true);
   addEventListener("touchmove", (e) => {
-    if (HO.drag) { if (e.cancelable) e.preventDefault(); return; } // a tile is in his hand: the page holds still
+    if (HO.drag || TKD) { if (e.cancelable) e.preventDefault(); return; } // a tile or a project is in his hand: the page holds still
     if (!GES) return; const t = e.touches[0], dx = t.clientX - GES.x0, dy = t.clientY - GES.y0;
     if (!GES.on) {
       if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
