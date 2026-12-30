@@ -831,7 +831,7 @@
   }
   /* To-do. The check boxes are quiet here: a wall of orange would say everything needs him at once. */
   #todo .pdtop { align-items: center; flex-wrap: wrap; } #todomain { padding-bottom: 96px; }
-  .tdsep { font-size: 10px; opacity: .5; margin: 14px 4px 0; } .tdpnote { display: block; padding: 4px 0 10px; } .tdpnone { padding: 16px 0; opacity: .5; font-size: 10px; } .tdpers .tdrow { grid-template-columns: 24px minmax(0, 1fr) auto; }
+  .tdsep { font-size: 10px; opacity: .5; margin: 14px 4px 0; } .tdpnote { display: block; padding: 4px 0 10px; } .tdpnone { padding: 16px 0; opacity: .5; font-size: 10px; }
   .tdcard { background: var(--white); border-radius: 26px; padding: 6px 18px 8px; min-width: 0; animation: rise .5s cubic-bezier(.2,.85,.2,1) both; } .still .tdcard { animation: none; }
   .blprog { display: grid; gap: 8px; margin: 0 0 18px; } .blprog .mono { font-size: 10px; opacity: .6; } .blbar { height: 4px; border-radius: 99px; background: rgba(var(--ink-rgb),.1); overflow: hidden; } .blbar i { display: block; height: 100%; background: var(--orange); border-radius: 99px; }
   .tdhr { display: flex; align-items: center; gap: 10px; flex: none; } .tdrr { font-size: 10px; border: 0; border-radius: 99px; padding: 7px 11px; background: var(--fog); color: inherit; cursor: pointer; }
@@ -843,7 +843,9 @@
   body.todobar #todo.on .tdbar { display: flex; } .tdbar .mono { padding: 12px 16px; opacity: .6; } .tdbar .pill { white-space: nowrap; padding: 13px 20px; color: #1D1D1B; } body.todobar.fab:has(#todo.on) .solfab { display: none; } body.todobar:has(#todo.on) .toast { bottom: calc(96px + env(safe-area-inset-bottom)); }
   .tdt { min-width: 0; font-size: 16.5px; letter-spacing: -.01em; line-height: 1.35; overflow-wrap: anywhere; transition: opacity .25s; } .tdt small { display: block; margin-top: 3px; font-family: var(--mono); font-size: 10px; letter-spacing: .03em; opacity: .5; }
   .tdt.tap { cursor: pointer; } .tdwhen .tdf { display: grid; gap: 7px; } .tdwhen .tdfl { display: flex; justify-content: space-between; align-items: baseline; font-weight: 500; } .tdwhen .tdfl button { font-size: 10px; border: 0; background: none; color: inherit; opacity: .55; padding: 4px 0; cursor: pointer; }
-  .tdwhen input[type=date] { -webkit-appearance: none; appearance: none; width: 100%; box-sizing: border-box; min-height: 52px; }
+  .tdpin { display: flex; gap: 10px; align-items: center; min-height: 44px; font-size: 16px; cursor: pointer; } .hform .tdpin input { width: 20px; height: 20px; padding: 0; margin: 0; accent-color: var(--ink); }
+  .tdwhen select { font: inherit; font-size: 19px; width: 100%; box-sizing: border-box; min-height: 52px; border: 0; outline: 0; border-radius: 16px; padding: 13px 16px; background: var(--fog); color: var(--ink); }
+  .tdwhen input[type=datetime-local], .tdwhen input[type=date] { -webkit-appearance: none; appearance: none; width: 100%; box-sizing: border-box; min-height: 52px; }
   .tdn { text-decoration: line-through transparent; transition: text-decoration-color .25s; } .tdrow.off .tdt { opacity: .4; } .tdrow.off .tdn { text-decoration-color: currentColor; }
   .tdr { font-size: 11px; letter-spacing: 0; opacity: .4; padding-top: 4px; font-variant-numeric: tabular-nums; } .tdr.new { font-size: 9.5px; color: var(--orange); opacity: 1; }
   #todo .ck2 { width: 42px; height: 42px; padding: 10px; margin: -10px; } #todo .ck2:not(.on) rect { stroke: rgba(var(--ink-rgb),.3); stroke-width: 1.6; } #todo .ck2:not(.on):hover rect { stroke: var(--ink); fill: transparent; }
@@ -5852,6 +5854,35 @@
   // pinned; after: task id -> the pinned task or meeting he dropped it behind (0: not behind it anymore) } or null
   let TDO = store.get("sr:todoorder");
   const todoKeep = (o) => { TDO = o; store.set("sr:todoorder", o); };
+  /** Where a thing set to a day goes in a list: where its day falls, the spot with the fewest tasks on the wrong side of
+   * it, never past one that waits for it, and in date order with the other set ones. The same rule as place() in todo.ts,
+   * so a task he just pinned moves there at once and stays there when Sol's list arrives. */
+  function seat(list, id) {
+    const me = list.find((t) => t.id === id), rest = list.filter((t) => t.id !== id), at = (t) => (t.at ? Date.parse(t.at) : Infinity), set = (t) => t.state === "set"; if (!me) return list;
+    let lo = 0, hi = rest.length; rest.forEach((t, i) => { if (set(t) && at(t) <= at(me)) lo = Math.max(lo, i + 1); }); rest.forEach((t, i) => { if (i >= lo && i < hi && ((set(t) && at(t) > at(me)) || t.after === id)) hi = i; });
+    let best = lo, low = Infinity; for (let i = lo; i <= hi; i++) { const wrong = rest.reduce((n, t, j) => n + (set(t) ? 0 : j < i ? (at(t) > at(me) ? 1 : 0) : at(t) < at(me) ? 1 : 0), 0); if (wrong <= low) { low = wrong; best = i; } }
+    return [...rest.slice(0, best), me, ...rest.slice(best)];
+  }
+  // The Personal list drags the same way (Dec 29): { ids: its order; hot: ones he placed that had no rank } or null.
+  let TDP = store.get("sr:todopers");
+  const persKeep = (o) => { TDP = o; store.set("sr:todopers", o); };
+  function persOrder() {
+    let list = (TD && TD.personal) || [];
+    if (TDP) { const by = new Map(list.map((p) => [p.id, p])), out = TDP.ids.filter((id) => by.has(id)), has = new Set(out);
+      list.forEach((p, i) => { if (has.has(p.id)) return; const prev = list.slice(0, i).reverse().find((x) => has.has(x.id)); out.splice(prev ? out.indexOf(prev.id) + 1 : 0, 0, p.id); has.add(p.id); }); list = out.map((id) => by.get(id)); }
+    // Anything above one he placed has a place too. What's pinned sits where its day falls and has no number.
+    let last = -1, n = 0; list.forEach((p, i) => { if (p.state === "ranked" || (TDP && p.state !== "set" && TDP.hot.includes(p.id))) last = i; });
+    return list.map((p, i) => p.state === "set" ? p : { ...p, state: i <= last ? "ranked" : "new", n: i <= last ? ++n : null });
+  }
+  function persDrop(ids, moved) {
+    const free = (l) => l.filter((p) => p.state !== "set").map((p) => p.id).join(), now = persOrder(), next = ids.map(Number); moved = Number(moved);
+    now.forEach((p, i) => { if (!next.includes(p.id)) next.splice(i ? next.indexOf(now[i - 1].id) + 1 : 0, 0, p.id); }); // one checked off is hidden, not gone
+    const then = next.map((id) => now.find((p) => p.id === id)).filter(Boolean);
+    if (free(then) === free(now)) { const i = then.findIndex((p) => p.id === moved), by = [then[i - 1], then[i + 1]].find((p) => p && p.state === "set"); if (by) toast(by.title + " is pinned to " + todoDay(by.at) + ", so it sits where that day falls."); if (todoOn()) todoDraw(false); return; }
+    persKeep({ ids: next, hot: [...new Set([...((TDP && TDP.hot) || []), moved])] });
+    if (free(TD.personal) === free(then) && TDP.hot.every((id) => TD.personal.find((p) => p.id === id)?.state === "ranked")) persKeep(null);
+    if (todoOn()) todoDraw(false);
+  }
   /** The tasks in the order he's working on: his pending drags if there are any, over Sol's. Renumbers as it goes. */
   function todoOrder() {
     const un = new Set((TDO && TDO.unpin) || []), hot = new Set(TDO ? TDO.hot : []), after = (TDO && TDO.after) || {}; let list = TD.tasks, n = 0;
@@ -5960,22 +5991,22 @@
     });
   }
   function todoBar(busy) {
-    document.body.classList.toggle("todobar", !!TDO);
-    const b = $("todobar"); b.innerHTML = ""; if (!TDO) return;
+    document.body.classList.toggle("todobar", !!(TDO || TDP));
+    const b = $("todobar"); b.innerHTML = ""; if (!TDO && !TDP) return;
     const reset = el("button", "mono", "Reset"), go = el("button", "pill hot", busy ? "Saving" : "Update calendar"); reset.disabled = go.disabled = !!busy;
-    reset.onclick = () => { const was = TDO; todoKeep(null); todoDraw(false); undoToast("Back to your last ranking", () => { todoKeep(was); if (todoOn()) todoDraw(false); }); };
+    reset.onclick = () => { const was = TDO, wasP = TDP; todoKeep(null); persKeep(null); todoDraw(false); undoToast("Back to your last ranking", () => { todoKeep(was); persKeep(wasP); if (todoOn()) todoDraw(false); }); };
     go.onclick = async () => {
-      const order = todoOrder().filter((t) => t.state === "ranked" && !todoGone.has(t.id)).map((t) => t.id), unpin = (TDO.unpin || []).filter((id) => order.includes(id)), after = TDO.after || {};
+      const order = todoOrder().filter((t) => t.state === "ranked" && !todoGone.has(t.id)).map((t) => t.id), unpin = ((TDO && TDO.unpin) || []).filter((id) => order.includes(id)), after = (TDO && TDO.after) || {};
+      const pers = TDP ? persOrder().filter((p) => p.state === "ranked" && !pGone.has(p.id)).map((p) => p.id) : null;
       todoBar(true);
+      const post = async (body) => { if (demo) return; const r = await fetch(API + "?" + AUTH, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }), j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || ""); };
       try {
-        if (!demo) {
-          const r = await fetch(API + "?" + AUTH, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reorder: order, unpin, after }) });
-          const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "");
-        }
-        // What's on screen is now his ranking.
-        TD = { ...TD, tasks: todoOrder() }; todoKeep(null); if (!demo) store.set("bureau.todo", TD); buzz(12);
+        // Each list that was dragged is saved on its own, and keeps its new order here the moment it is.
+        if (pers) { if (pers.length) await post({ personal_order: pers }); TD = { ...TD, personal: persOrder() }; persKeep(null); }
+        if (TDO) { await post({ reorder: order, unpin, after }); TD = { ...TD, tasks: todoOrder() }; todoKeep(null); }
+        if (!demo) store.set("bureau.todo", TD); buzz(12);
         if (todoOn()) todoDraw(false); else todoBar(); toast("Saved. Sol's lining up your calendar.");
-        if (!demo) todoGet().then((j) => { if (!TDO) { TD = j; if (todoOn()) todoDraw(false); } }).catch(() => {});
+        if (!demo) todoGet().then((j) => { if (!TDO && !TDP) { TD = j; if (todoOn()) todoDraw(false); } }).catch(() => {});
       } catch (e) { todoBar(); toast(e.message || "That didn't save. Your order is still here, try again."); }
     };
     b.append(reset, go);
@@ -5997,6 +6028,14 @@
     const g = el("span", "hd"); row.dataset.id = t.id; if (t.state !== "set" || t.pinned) { g.innerHTML = I_GRIP; g.setAttribute("aria-hidden", "true"); } else { row.dataset.still = "1"; g.style.visibility = "hidden"; }
     row.append(g); return row;
   }
+  // The name and how long it takes, at the top of any task's sheet (Dec 29: "easily rename tasks in to-do and change their time").
+  function tdNameLen(f, t) {
+    const field = (label, node) => { const w = el("label", "tdf"), top = el("span", "tdfl"); top.append(el("span", "", label)); w.append(top, node); f.append(w); return node; };
+    const name = field("Name", el("input")); name.value = t.title; name.maxLength = 120; name.autocomplete = "off"; name.enterKeyHint = "done"; name.setAttribute("aria-label", "Name");
+    const len = field("How long it takes", el("select")), now = Number(t.minutes) || 0; len.setAttribute("aria-label", "How long it takes"); if (!now) len.append(new Option("Not set", ""));
+    for (const m of [...new Set([...STEPS, ...(now ? [now] : [])])].sort((a, b) => a - b)) len.append(new Option(hm(m), m)); len.value = now || "";
+    return () => { const title = name.value.replace(/\s+/g, " ").trim(), out = {}; if (!title) throw new Error("It needs a name."); if (title !== t.title) out.title = title; if (len.value && Number(len.value) !== now) out.minutes = Number(len.value); return out; };
+  }
   // Tap a task to give it a due date or pin it to a day (Zach, Dec 21: "add a pin or a due date right on the to-do").
   // The same edit the mind map makes: a due date moves it up just far enough to make it; a pin puts it on that day and
   // takes it out of the ranking. Sam's list has due dates only.
@@ -6004,22 +6043,23 @@
     const dayOf = (v) => !v ? "" : /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : new Date(v).toLocaleDateString("en-CA", { timeZone: "America/Denver" });
     const sam = !!(ME && ME.id !== "zach"), due0 = dayOf(t.due), pin0 = t.pinned ? dayOf(t.at) : "", today = dayOf(new Date().toISOString());
     hSheet((c) => {
-      c.append(el("b", "", t.title));
-      const f = el("form", "hform tdwhen"), field = (label, hint, v) => { const w = el("label", "tdf"), i = el("input"), x = el("button", "mono", "Clear"); i.type = "date"; i.min = today; i.value = v; x.type = "button"; x.hidden = !v; x.onclick = () => { i.value = ""; x.hidden = true; }; i.oninput = () => { x.hidden = !i.value; };
+      c.append(el("b", "", "Edit task"));
+      const f = el("form", "hform tdwhen"), named = tdNameLen(f, t), field = (label, hint, v) => { const w = el("label", "tdf"), i = el("input"), x = el("button", "mono", "Clear"); i.type = "date"; i.min = today; i.value = v; x.type = "button"; x.hidden = !v; x.onclick = () => { i.value = ""; x.hidden = true; }; i.oninput = () => { x.hidden = !i.value; };
         const top = el("span", "tdfl"); top.append(el("span", "", label), x); w.append(top, i, el("span", "mono hcl", hint)); f.append(w); return i; };
       const due = field("Due date", "Sol moves it up just far enough to make this.", due0), pin = sam ? null : field("Pin to a day", "It happens on this day and leaves your ranking.", pin0);
       const row = el("div", "hbtns"), cancel = el("button", "pill", "Cancel"), ok = el("button", "pill hot", "Save"); cancel.type = "button"; cancel.onclick = hSheetClose; row.append(cancel, ok); f.append(row); c.append(f);
       f.onsubmit = async (e) => {
-        e.preventDefault(); const op = { op: "edit_task", id: t.id, kind: "task" };
+        e.preventDefault(); const op = { op: "edit_task", id: t.id, kind: "task" }; try { Object.assign(op, named()); } catch (x) { return toast(x.message); }
         if (due.value !== due0) op.due = due.value; if (pin && pin.value !== pin0) op.pin = pin.value;
-        if (op.due === undefined && op.pin === undefined) return hSheetClose();
+        if (Object.keys(op).length === 3) return hSheetClose();
         ok.disabled = true; ok.textContent = "Saving";
         try {
           if (!demo) { const r = await fetch(API + "?" + AUTH, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ space: op }) }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "That didn't save. Try again."); }
           // Show it at once, then read Sol's list for where it sits now.
           const at = (d) => new Date(d + "T17:00:00-07:00").toISOString();
-          TD = { ...TD, tasks: TD.tasks.map((x) => x.id !== t.id ? x : { ...x, ...(op.due !== undefined ? { due: op.due ? at(op.due) : null } : {}), ...(op.pin !== undefined ? (op.pin ? { pinned: true, state: "set", at: at(op.pin) } : { pinned: false, state: "ranked" }) : {}) }) };
-          hSheetClose(); toast(op.pin ? "Pinned to " + todoDay(at(op.pin)) : op.pin === "" ? "Unpinned" : op.due ? "Due " + todoDay(at(op.due)) : "Due date cleared"); if (todoOn()) todoDraw(false);
+          TD = { ...TD, tasks: TD.tasks.map((x) => x.id !== t.id ? x : { ...x, ...(op.title ? { title: op.title } : {}), ...(op.minutes ? { minutes: op.minutes } : {}), ...(op.due !== undefined ? { due: op.due ? at(op.due) : null } : {}), ...(op.pin !== undefined ? (op.pin ? { pinned: true, state: "set", at: at(op.pin) } : { pinned: false, state: "ranked" }) : {}) }) };
+          if (op.pin) { TD = { ...TD, tasks: seat(TD.tasks, t.id) }; if (TDO) { const by = new Map(TD.tasks.map((x) => [x.id, x])); todoKeep({ ...TDO, ids: seat(TDO.ids.map((id) => by.get(id)).filter(Boolean), t.id).map((x) => x.id), hot: TDO.hot.filter((id) => id !== t.id), unpin: (TDO.unpin || []).filter((id) => id !== t.id) }); } }
+          hSheetClose(); toast(op.pin ? "Pinned to " + todoDay(at(op.pin)) : op.pin === "" ? "Unpinned" : op.due ? "Due " + todoDay(at(op.due)) : op.due === "" ? "Due date cleared" : "Saved"); if (todoOn()) todoDraw(false);
           if (!demo) todoGet().then((j) => { TD = j; store.set("bureau.todo", TD); if (todoOn()) todoDraw(false); }).catch(() => {});
         } catch (err) { ok.disabled = false; ok.textContent = "Save"; toast(err.message); }
       };
@@ -6698,7 +6738,7 @@
   }
   // THE PERSONAL LIST (Zach, Dec 25: "a personal list which is all the non-business tasks on my cal"): the one-off
   // things on his own calendars, in his Personal ranking's order. Checking one off takes it off his calendar, which is
-  // how a personal thing is done. Its order is changed by a Personal ranking (Re-rank), not by dragging.
+  // how a personal thing is done. Its order is his Personal ranking, or his own drags (Dec 29).
   const pGone = new Map();
   function pFinish(p, unloading) {
     const timer = pGone.get(p.id); if (timer == null) return;
@@ -6711,12 +6751,12 @@
   }
   addEventListener("pagehide", () => { if (TD && TD.personal) for (const p of TD.personal) pFinish(p, true); });
   function todoPersonal() {
-    const items = ((TD && TD.personal) || []).filter((p) => pGone.get(p.id) !== null);
+    const items = persOrder().filter((p) => pGone.get(p.id) !== null);
     const shut = new Set(store.get("sr:todoshut") || []), d = el("details", "tdcard tdpers"); d.open = !shut.has("\u0000personal");
     const h = el("summary", "tdh"), hr = el("span", "tdhr"); hr.append(el("span", "mono", items.length + " open"));
     if (items.filter((p) => p.state !== "set").length >= 2) { const rr = el("button", "mono tdrr", "Re-rank"); rr.type = "button"; rr.setAttribute("aria-label", "Re-rank your personal things");
       rr.onclick = async (e) => { e.preventDefault(); e.stopPropagation(); if (demo) { token = "demo"; return loadSession(); } rr.disabled = true; rr.textContent = "Opening";
-        try { const r = await fetch(API + "?" + AUTH, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ start: "Personal", full: true }) }), j = await r.json().catch(() => ({})); if (!r.ok || !j.token) throw new Error(j.error || "Couldn't start that one"); token = j.token; await loadSession(); } catch (err) { toast(err.message); }
+        try { const r = await fetch(API + "?" + AUTH, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ start: "Personal", full: true }) }), j = await r.json().catch(() => ({})); if (!r.ok || !j.token) throw new Error(j.error || "Couldn't start that one"); persKeep(null); token = j.token; await loadSession(); } catch (err) { toast(err.message); }
         rr.disabled = false; rr.textContent = "Re-rank"; }; hr.prepend(rr); }
     h.append(el("b", "", "Personal"), hr); d.append(h);
     const l = el("div", "tdlist");
@@ -6727,12 +6767,35 @@
       const uncheck = () => { const tm = pGone.get(p.id); if (tm == null) return; clearTimeout(tm); pGone.delete(p.id); if (todoOn()) todoDraw(false); };
       const ck = ckBtn(pGone.has(p.id), () => { if (pGone.has(p.id)) return uncheck(); ck.classList.add("on"); row.classList.add("off"); buzz(8); pGone.set(p.id, setTimeout(() => pFinish(p), 7200)); undoToast("Done", uncheck); }, "Mark done: " + p.title);
       row.append(ck, tx, el("span", "mono tdr" + (p.state === "new" ? " new" : ""), p.state === "ranked" ? String(p.n) : p.state === "new" ? "New" : ""));
-      l.append(row);
+      tx.classList.add("tap"); tx.onclick = () => { if (!pGone.has(p.id)) persEdit(p); };
+      const g = el("span", "hd"); row.dataset.id = p.id; if (p.state === "set") { row.dataset.still = "1"; g.style.visibility = "hidden"; } else { g.innerHTML = I_GRIP; g.setAttribute("aria-hidden", "true"); }
+      row.append(g); l.append(row);
     }
+    sortable(l, persDrop);
     if (!items.length) l.append(el("div", "tdpnone mono", "Nothing personal on your calendars"));
     d.append(l, el("span", "mono hcl tdpnote", "From your own calendars. Checking one off takes it off your calendar."));
     d.ontoggle = () => { const s2 = new Set(store.get("sr:todoshut") || []); if (d.open) s2.delete("\u0000personal"); else s2.add("\u0000personal"); store.set("sr:todoshut", [...s2]); };
     return d;
+  }
+  // Tap a personal thing to rename it, change how long it takes, or move it to another time.
+  function persEdit(p) {
+    const local = (iso) => { const q = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "America/Denver", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date(iso)).map((x) => [x.type, x.value])); return q.year + "-" + q.month + "-" + q.day + "T" + q.hour + ":" + q.minute; }, at0 = p.at ? local(p.at) : "";
+    hSheet((c) => {
+      c.append(el("b", "", "Edit")); const f = el("form", "hform tdwhen"), named = tdNameLen(f, p), w = el("label", "tdf"), i = el("input"), top = el("span", "tdfl"); top.append(el("span", "", "When")); i.type = "datetime-local"; i.value = at0; i.setAttribute("aria-label", "When"); w.append(top, i, el("span", "mono hcl", "Moves it on your calendar, and Sol leaves it there.")); if (at0) f.append(w);
+      const row = el("div", "hbtns"), cancel = el("button", "pill", "Cancel"), ok = el("button", "pill hot", "Save"); cancel.type = "button"; cancel.onclick = hSheetClose; row.append(cancel, ok); f.append(row); c.append(f);
+      const pin = el("input"), pl = el("label", "tdpin"); pin.type = "checkbox"; pin.checked = p.state === "set"; pin.setAttribute("aria-label", "Pin it to this day"); pl.append(pin, el("span", "", "Pin it to this day")); if (at0) f.insertBefore(pl, row);
+      f.onsubmit = async (e) => {
+        e.preventDefault(); let q; try { q = { id: p.id, ...named() }; } catch (x) { return toast(x.message); } if (at0 && i.value && i.value !== at0) q.at = i.value; if (at0 && pin.checked !== (p.state === "set")) q.pinned = pin.checked;
+        if (Object.keys(q).length === 1) return hSheetClose(); ok.disabled = true; ok.textContent = "Saving";
+        try {
+          if (!demo) { const r = await fetch(API + "?" + AUTH, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ personal_edit: q }) }), j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "That didn't save. Try again."); }
+          TD = { ...TD, personal: TD.personal.map((x) => x.id !== p.id ? x : { ...x, ...(q.title ? { title: q.title } : {}), ...(q.minutes ? { minutes: q.minutes } : {}), ...(q.at ? { at: new Date(Date.parse(p.at) + Date.parse(q.at + "Z") - Date.parse(at0 + "Z")).toISOString() } : {}), ...(q.pinned === true ? { state: "set", n: null } : q.pinned === false ? { state: "new", n: null } : {}) }) };
+          if (q.pinned || (q.at && p.state === "set" && q.pinned === undefined)) { TD.personal = seat(TD.personal, p.id); if (TDP) { const by = new Map(TD.personal.map((x) => [x.id, x])); persKeep({ ids: seat(TDP.ids.map((id) => by.get(id)).filter(Boolean), p.id).map((x) => x.id), hot: TDP.hot.filter((id) => id !== p.id) }); } }
+          hSheetClose(); toast("Saved"); if (todoOn()) todoDraw(false);
+          if (!demo) todoGet().then((j) => { TD = j; if (todoOn()) todoDraw(false); }).catch(() => {});
+        } catch (x) { ok.disabled = false; ok.textContent = "Save"; toast(x.message); }
+      };
+    });
   }
   // Every list of rows can be dragged, pinned ones too (with a yes); meetings and calls hold their place.
   function todoList(tasks, where) { const l = el("div", "tdlist"); for (const t of tasks) l.append(todoRow(t, where ? t.client : "")); sortable(l, todoDrop); return l; }
