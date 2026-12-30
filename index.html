@@ -3491,7 +3491,7 @@
   const I_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 12.5l4.2 4.2L18.5 8"/></svg>';
   const I_CK = '<svg viewBox="0 0 28 28"><rect x="1.5" y="1.5" width="25" height="25" rx="7"/><path d="M8.5 14.6l3.6 3.6 7.4-7.6"/></svg>';
 
-  let F = null, PI = {}, PC = {}, pdEdit = false, pdForce = false, pdSaveT = null, cfgSaveT = null, HIST = null;
+  let F = null, PI = {}, PC = {}, pdEdit = false, pdForce = false, pdSaveT = null, cfgSaveT = null, HIST = null, HTAX = null;
   let pdAt = null, pdDetail = false, pdMath = false, pdPractice = false;
   const pdNote = new Set();
   const isNum = (v) => v !== null && v !== undefined && v !== "" && isFinite(Number(v));
@@ -3622,7 +3622,7 @@
   async function histLoad() {
     if (HIST) return HIST;
     if (demo) return (HIST = F.history);
-    try { const r = await withLoader(fetch(API + "?fin=history&k=" + encodeURIComponent(key))); const j = await r.json(); if (!r.ok) throw 0; HIST = j.paydays || []; return HIST; } catch { return []; }
+    try { const r = await withLoader(fetch(API + "?fin=history&k=" + encodeURIComponent(key))); const j = await r.json(); if (!r.ok) throw 0; HIST = j.paydays || []; HTAX = j.tax || null; return HIST; } catch { return []; }
   }
   async function finOpen(view) {
     $("scope").textContent = "Personal finances";
@@ -4022,6 +4022,7 @@
     if (v.short > 0) row("Off the cards", debtFree(h, v));
     const q = taxQuarter(h, v);
     row(q.label + " estimated tax", money(q.sum * FED_SHARE, false) + " federal · " + money(q.sum * (1 - FED_SHARE), false) + " state");
+    box.append(el("p", "pjnote", taxNote(q)));
   }
   function debtFree(h, v) {
     const pts = h.filter((x) => x.payday < v.payday).slice(-5).map((x) => Number(x.short) || 0).concat(v.short);
@@ -4032,12 +4033,23 @@
     const d = new Date(v.payday + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + Math.ceil(v.short / -slope) * 15.2);
     return "around " + d.toLocaleDateString("en-US", { timeZone: "UTC", month: "short", year: "numeric" });
   }
-  function taxQuarter(h, v) {
+  // TAXQ-START
+  // The next quarterly estimate: what really went into Tax Savings since the last due date, from the bank (Dec 29).
+  // Pay Day records only fill in for days before the bank history starts. `v.tax` is the payday in progress, whose
+  // moves haven't been made yet; anything the bank shows from that payday's day on is the same money, so it isn't added.
+  function taxQuarterOf(h, v, bank) {
     const y = Number(v.payday.slice(0, 4)), dues = [`${y - 1}-09-15`, `${y}-01-15`, `${y}-04-15`, `${y}-06-15`, `${y}-09-15`, `${y + 1}-01-15`];
     const next = dues.find((d) => d > v.payday), prev = dues.filter((d) => d <= v.payday).pop();
-    const sum = h.filter((x) => x.payday >= prev && x.payday < v.payday).reduce((a, x) => a + (Number(x.zach_tax) || 0) + (Number(x.household_tax) || 0), 0) + v.tax;
-    return { label: dlabel(next, { month: "short", day: "numeric" }), sum };
+    const from = bank && bank.from ? bank.from : null, tax = Number(v.tax) || 0;
+    const recs = h.filter((x) => x.payday >= prev && x.payday < v.payday && (!from || x.payday < from)).reduce((a, x) => a + (Number(x.zach_tax) || 0) + (Number(x.household_tax) || 0), 0);
+    // A payday run a few days early moves its tax before its date, so the week before counts as this payday's too.
+    const cut = tax ? new Date(Date.parse(v.payday + "T12:00:00Z") - 7 * 864e5).toISOString().slice(0, 10) : null;
+    const moved = from ? bank.moves.filter((m) => m.posted >= prev && (!cut || m.posted < cut)).reduce((a, m) => a + m.amount, 0) : 0;
+    return { next, prev, sum: Math.round((recs + moved + tax) * 100) / 100, bank: !!from, from, gap: !!from && from > prev && !recs };
   }
+  // TAXQ-END
+  function taxQuarter(h, v) { const q = taxQuarterOf(h, v, HTAX); return { ...q, label: dlabel(q.next, { month: "short", day: "numeric" }) }; }
+  const taxNote = (q) => (!q.bank ? "From your Pay Day records." : "From your bank: what went into Tax Savings since " + dlabel(q.gap ? q.from : q.prev, { month: "short", day: "numeric" }) + "." + (q.gap ? " The bank history starts then, so anything moved between " + dlabel(q.prev, { month: "short", day: "numeric" }) + " and then isn't counted." : ""));
 
   // ----- The math, as a flow: each number feeds the next. "More detail" shows what's taken out between them -----
   const hhName = () => { const h = (F.config.contractors || []).find((c) => c.household && c.active !== false); return h ? String(h.name).split(/[\s(]/)[0] + "'s" : "Household"; };
@@ -6924,7 +6936,7 @@
       { label: "Paid to the cards", v: paid, pv: crng ? sum(prev, (r) => r.card_pay) : null, up: true, vals: cur.map((r) => Number(r.card_pay) || 0), c: "currentColor" },
       { label: "Still on the cards", v: stillOn || 0, pv: crng && prev.length ? last(prev, (r) => r.short) : null, up: false, vals: cur.map((r) => Number(r.short) || 0), c: "#E74B25" },
       { label: "Take-home", v: sum(cur, takeOf), pv: crng ? sum(prev, takeOf) : null, up: true, vals: cur.map(takeOf), c: "#819FD6" },
-      { label: "Set aside for taxes", v: sum(cur, taxOf), pv: crng ? sum(prev, taxOf) : null, up: true, vals: cur.map(taxOf), c: "#FF8246", sub: q.label + " estimate: " + money(q.sum * FED_SHARE, false) + " federal, " + money(q.sum * (1 - FED_SHARE), false) + " state" },
+      { label: "Set aside for taxes", v: sum(cur, taxOf), pv: crng ? sum(prev, taxOf) : null, up: true, vals: cur.map(taxOf), c: "#FF8246", sub: q.label + " estimate: " + money(q.sum * FED_SHARE, false) + " federal, " + money(q.sum * (1 - FED_SHARE), false) + " state. " + taxNote(q) },
       { label: "3iM net", v: sum(cur, (r) => r.net), pv: crng ? sum(prev, (r) => r.net) : null, up: true, vals: cur.map((r) => Number(r.net) || 0), c: "currentColor" }];
     const kp = el("div", "ikpis");
     K.forEach((k, i) => {
