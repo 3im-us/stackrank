@@ -1826,7 +1826,7 @@
     <section class="screen" id="result">
       <div class="list" id="list"></div>
       <div class="act">
-        <div class="block pink"><span class="mono">Your order</span><div class="total" id="total"></div><p class="lede" style="margin-top:10px">Set how long each one will really take and when it's due, nudge the order with the arrows, then send it. Sol resizes and repacks these on your calendar, never past a due date, and learns your lengths for next time.</p></div>
+        <div class="block pink"><span class="mono">Your order</span><div class="total" id="total"></div><p class="lede" id="ordlede" style="margin-top:10px">Set how long each one will really take and when it's due, nudge the order with the arrows, then send it. Sol resizes and repacks these on your calendar, never past a due date, and learns your lengths for next time.</p></div>
         <button class="cta" id="send"><span>Send to Sol</span><span id="sendn"></span></button>
         <button class="tool" id="back">&larr; Back to picking</button>
         <p class="mono err" id="senderr"></p>
@@ -2103,6 +2103,12 @@
     });
     $("sendn").textContent = pad(order.length) + " tasks";
     $("total").textContent = S.who === "build" ? order.length + " things to build" : hm(order.reduce((a, x) => a + minsOf(m.get(x)), 0)) + " of work";
+    // A ranking sent before this one, with no reload between, left Send locked (Zach, Dec 29): it opens with every new order.
+    $("send").disabled = false;
+    const ol = $("ordlede"); ol.dataset.task ||= ol.textContent;
+    ol.textContent = S.who === "build" ? "Nudge the order with the arrows, then send it. The Build list follows it, first to last." : ol.dataset.task;
+    if (S.who === "build") $("sendn").textContent = pad(order.length) + " things";
+    $("send").firstElementChild.textContent = S.who === "build" ? "Save this order" : "Send to Sol";
     $("senderr").textContent = "";
     show("result");
     if (keepY !== null) window.scrollTo(0, keepY);
