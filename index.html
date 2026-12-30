@@ -4357,7 +4357,7 @@
     if (x.avg != null) {
       const d = el("details", "pjparts"), w = el("div", "pjwhy"); d.append(el("summary", "", "Where it came from")); d.open = PJ_PARTS; d.ontoggle = () => { PJ_PARTS = d.open; };
       for (const k of ["3iM", "Thread", "Direct", "Other", "Tax"]) { const v = x.by[k]; if (!v && k !== "Direct") continue; const r = el("div"); r.append(el("span", "", PJ_PART[k]), el("b", "", v ? money(v * mult, false) : "None yet")); w.append(r); }
-      w.append(el("p", "pjnote", "Tax is counted when you move it to Tax Savings. Direct pay is a deposit into savings that didn't come from your checking. It shows five days after it lands, and it's before tax. Anything Sierra keeps in her business account isn't in here.")); d.append(w); card.append(d);
+      w.append(el("p", "pjnote", "Tax is counted when you move it to Tax Savings. Direct pay is a deposit into savings that didn't come from your checking. It shows five days after it lands, and it's already after tax. Anything Sierra keeps in her business account isn't in here.")); d.append(w); card.append(d);
     }
     box.append(card);
   }
