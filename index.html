@@ -1682,6 +1682,8 @@
   @media (max-width: 820px) { .prpv.edtrying { grid-template: "bar" auto "app" minmax(0, 1fr) "guide" auto / minmax(0, 1fr); } .edguide { border-left: 0; border-top: 1px solid rgba(var(--ink-rgb),.12); max-height: 44dvh; padding: 12px 12px calc(12px + env(safe-area-inset-bottom)); gap: 10px; } .edguide.all { max-height: 70dvh; } .edguide:not(.all) .edglist, .edguide:not(.all) .edgh { display: none; } .edgall { display: block; } .edgcard { padding: 14px; } .edtry > span { font-size: 13px; } .edtry button { padding: 10px 13px; font-size: 14px; } } .edtry { display: flex; align-items: center; gap: 8px; padding: calc(9px + env(safe-area-inset-top)) 14px 9px; background: #E74B25; color: #fff; font-size: 15px; } .edtry span { flex: 1; min-width: 0; font-weight: 500; line-height: 1.25; } .edtry button { flex: none; border: 0; border-radius: 99px; padding: 11px 18px; font: inherit; font-weight: 500; background: rgba(0,0,0,.22); color: #fff; cursor: pointer; } .edtry .edok { background: #fff; color: #1D1D1B; } .edtry button:disabled { opacity: .5; }
   .edpill em { flex: none; font-style: normal; font-size: 13px; opacity: .6; white-space: nowrap; } .edpill em[hidden], .edeta[hidden] { display: none; }
   .edeta { display: grid; gap: 8px; } .edeta b { font-size: 14.5px; font-weight: 500; } .edeta > i { height: 5px; border-radius: 9px; background: rgba(var(--ink-rgb),.12); overflow: hidden; } .edeta i i { display: block; height: 100%; border-radius: 9px; background: var(--orange); transition: width 1s linear; }
+  #blmain .blask > button { background: var(--white); } .bllist .blrow { cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; background: var(--white); } .bllist > .spit:first-child { border-top: 0; } .blrow .x .edacts { padding: 12px 0 4px; } .blrow.open .x { opacity: 1; } .blgone { display: grid; gap: 10px; } .blgone > div { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .blabout { opacity: .6; font-size: 14px; margin: 0; } .bllog { display: grid; gap: 8px; max-height: 46vh; overflow-y: auto; overscroll-behavior: contain; } .bllog p { margin: 0; white-space: pre-wrap; line-height: 1.45; font-size: 15px; } .blq { justify-self: end; max-width: 85%; padding: 9px 14px; border-radius: 18px; background: var(--fog); } .bla { user-select: text; -webkit-user-select: text; } .bla.wait { opacity: .5; } .blform { display: grid; gap: 10px; } .blform textarea { font: inherit; font-size: 16px; padding: 12px 14px; border: 0; border-radius: 18px; background: var(--fog); color: var(--ink); resize: none; } .blform button { justify-self: end; }
   #blmain .blacts { padding: 4px 0 12px; }
   #edmain { display: grid; gap: 10px; } .edcard { display: grid; gap: 12px; padding: 18px; border-radius: 22px; background: var(--white); } .edcard > b { font-size: 18px; font-weight: 500; line-height: 1.3; overflow-wrap: anywhere; } .edcard p { margin: 0; font-size: 15.5px; line-height: 1.45; opacity: .8; overflow-wrap: anywhere; } .edst { display: flex; align-items: center; gap: 8px; font-size: 14px; opacity: .8; }
   .edsteps { display: grid; gap: 9px; } .edsteps div { display: grid; grid-template-columns: 62px 1fr; gap: 10px; font-size: 15px; line-height: 1.35; opacity: .55; } .edsteps div:last-child { opacity: 1; } .edsteps time { font: 11px/1.8 var(--mono); opacity: .7; } .edcard textarea { width: 100%; min-height: 84px; border: 0; outline: 0; border-radius: 14px; background: var(--fog); color: var(--ink); padding: 12px 13px; font: inherit; font-size: 16px; }
@@ -5456,11 +5458,13 @@
   function blDraw() {
     const j = BL_LAST, box = $("blmain"); box.innerHTML = "";
     const nav = document.querySelector("#bl .fnav"); nav.querySelector(".more")?.remove();
-    nav.append(moreBtn(() => [{ label: BL_DONE ? "Hide what's done" : "Show what's done", run: () => { BL_DONE = !BL_DONE; blDraw(); } }]));
+    nav.append(moreBtn(() => [{ label: BL_DONE ? "Hide what's done" : "Show what's done", run: () => { BL_DONE = !BL_DONE; blDraw(); } }, ...((j.removed || []).length ? [{ label: "Deleted (" + j.removed.length + ")", run: () => blGone() }] : [])]));
     box.append(el("h1", "nfh", "Build list"));
     // How far along the whole list is (Dec 21), and when the list last changed.
     if (j.progress && j.progress.total) { const p = j.progress, w = el("div", "blprog"), bar = el("div", "blbar"), fill = el("i"); fill.style.width = Math.round(100 * p.done / p.total) + "%"; bar.append(fill);
       w.append(el("span", "mono", p.done + " of " + p.total + " done" + (p.doing ? " \u00b7 " + p.doing + " under way" : "") + (j.updated ? " \u00b7 updated " + new Date(j.updated + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "")), bar); box.append(w); }
+    // Outline anything on the list and ask Claude about it (Dec 29).
+    { const w = el("div", "edacts blask"), b = el("button", "", "Outline and ask Claude"); b.type = "button"; b.onclick = () => ptStart(blMarked); w.append(b); box.append(w); }
     // Each list is its own ranking, started from its own card (Dec 29): what's new slots into his order, or all of it fresh.
     const rankBtns = (g) => {
       const n = g.items.length, fresh = g.items.filter((it) => it.fresh).length; if (n < 3 || !ME || ME.id === "sam") return null;
@@ -5473,16 +5477,67 @@
       const done = g.items.every((it) => it.status === "done");
       if (done && !BL_DONE) continue;
       const c = el("div", "spday"), h = el("div", "h"); h.append(el("span", "", g.name), el("span", "", String(g.items.length))); c.append(h); { const w = done ? null : rankBtns(g); if (w) c.append(w); }
+      const list = el("div", "bllist");
       g.items.forEach((it, n) => {
-        const r = el("button", "spit blrow" + (it.status === "done" ? " bldone" : "")); r.type = "button";
+        const r = el("div", "spit blrow" + (it.status === "done" ? " bldone" : "")); r.dataset.id = it.id; r.tabIndex = 0; r.setAttribute("role", "button"); r.setAttribute("aria-expanded", "false");
         // Parts (Dec 21): the smaller pieces of a big item, each done or not, so "under way" says how far.
-        const parts = it.parts || [], pd = parts.filter((p) => p.done).length;
-        r.append(el("span", "n", (done ? "" : (n + 1) + ". ") + it.title), el("span", "v", it.status === "done" ? "" : it.fresh ? "New" : parts.length ? pd + " of " + parts.length : it.status === "doing" ? "Under way" : ""), el("span", "s", it.what || ""));
-        if (it.note || parts.length) { const x = el("span", "x"); for (const p of parts) x.append(el("span", "blpart" + (p.done ? " on" : ""), p.title)); if (it.note) x.append(el("span", "blnote", it.note)); r.append(x); r.onclick = () => r.classList.toggle("open"); }
-        c.append(r);
+        const parts = it.parts || [], pd = parts.filter((p) => p.done).length, t = el("span", "n"); if (!done) t.append(el("span", "blnum", (n + 1) + ". ")); t.append(it.title);
+        r.append(t, el("span", "v", it.status === "done" ? "" : it.fresh ? "New" : parts.length ? pd + " of " + parts.length : it.status === "doing" ? "Under way" : ""), el("span", "s", it.what || ""));
+        const x = el("div", "x"); for (const p of parts) x.append(el("span", "blpart" + (p.done ? " on" : ""), p.title)); if (it.note) x.append(el("span", "blnote", it.note));
+        if (!done && ME && ME.id !== "sam") { const w = el("div", "edacts"), ask = el("button", "", "Ask Claude"), del = el("button", "", "Delete"); ask.type = del.type = "button";
+          ask.onclick = (e) => { e.stopPropagation(); blAsk({ ids: [it.id], label: it.title }); }; del.onclick = (e) => { e.stopPropagation(); blDelete(it); }; w.append(ask, del); x.append(w); }
+        if (x.childNodes.length) { r.append(x); const flip = () => r.setAttribute("aria-expanded", String(r.classList.toggle("open"))); r.onclick = flip; r.onkeydown = (e) => { if (e.target === r && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); flip(); } }; }
+        list.append(r);
       });
+      // Hold and drag to put it in his order (a mouse just drags). It saves as he lets go.
+      if (!done && g.items.length > 1 && ME && ME.id !== "sam") sortable(list, async (ids) => {
+        const was = g.items; g.items = ids.map((id) => was.find((it) => String(it.id) === id)).filter(Boolean); list.querySelectorAll(".blnum").forEach((k, n) => { k.textContent = (n + 1) + ". "; });
+        if (await blPost({ op: "order", list: g.name, ids })) { g.items.forEach((it) => delete it.fresh); g.ranked = true; setTimeout(() => { if (BL_LAST === j && !document.querySelector(".sorting")) blDraw(); }, 320); } else { g.items = was; blDraw(); }
+      });
+      c.append(list);
       box.append(c);
     }
+  }
+  async function blPost(bl) {
+    if (demo) return bl.op === "ask" ? { answer: "This is the sample list, so there is nothing real to explain here." } : { ok: true };
+    try { const r = await fetch(API + "?" + AUTH, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ bl }) }), k = await r.json().catch(() => ({})); if (!r.ok) throw new Error(k.error || "That didn't save. Try again."); return k; }
+    catch (e) { if (bl.op === "ask") throw e; toast(e.message === "Failed to fetch" ? "Can't reach Sol. Nothing changed." : e.message); return null; }
+  }
+  // Deleted takes it off his list at once; Undo for a few seconds, and Deleted behind the three dots after that.
+  async function blDelete(it) {
+    const j = BL_LAST, g = j.groups.find((x) => x.items.includes(it)); if (!g) return; const at = g.items.indexOf(it), gone = { id: it.id, title: it.title };
+    g.items.splice(at, 1); (j.removed ||= []).push(gone); blDraw();
+    const back = () => { g.items.splice(Math.min(at, g.items.length), 0, it); j.removed = j.removed.filter((x) => x !== gone); if (BL_LAST === j) blDraw(); };
+    if (!(await blPost({ op: "remove", id: it.id }))) return back();
+    toast("Deleted", { label: "Undo", go: async () => { if (await blPost({ op: "restore", id: it.id })) back(); } });
+  }
+  function blGone() {
+    hSheet((c) => { c.append(el("b", "", "Deleted")); const l = el("div", "blgone");
+      for (const x of BL_LAST.removed) { const r = el("div"), b = el("button", "pill", "Put back"); b.type = "button"; b.onclick = async () => { b.disabled = true; if (await blPost({ op: "restore", id: x.id })) { hSheetClose(); blOpen(); } else b.disabled = false; }; r.append(el("span", "", x.title), b); l.append(r); }
+      c.append(l); });
+  }
+  // What he outlined: every item the box touches, and the words inside it. Then the question.
+  function blMarked(L, r0) {
+    L.classList.add("peek"); const got = boxRead(r0); L.classList.remove("peek"); if (!got) { L.querySelector(".pthint").classList.remove("dim"); return; }
+    const tap = r0.w < 10 && r0.h < 10, y0 = r0.y, y1 = r0.y + r0.h, hit = [...document.querySelectorAll("#blmain .blrow")].filter((r) => { const b = r.getBoundingClientRect(); if (tap) return y0 >= b.top && y0 <= b.bottom && r0.x >= b.left && r0.x <= b.right; const over = Math.min(b.bottom, y1) - Math.max(b.top, y0); return r0.x < b.right && r0.x + r0.w > b.left && over > Math.min(12, b.height / 3); });
+    const all = BL_LAST.groups.flatMap((g) => g.items), its = hit.map((r) => all.find((x) => String(x.id) === r.dataset.id)).filter(Boolean); ptClear();
+    blAsk({ ids: its.map((x) => x.id), marked: got.u.inside || got.u.target, label: its.length === 1 ? its[0].title : its.length ? its.length + " items: " + its.map((x) => x.title).join(", ") : (got.u.target || "What you outlined").slice(0, 120) });
+  }
+  function blAsk(about) {
+    const before = [];
+    hSheet((c) => {
+      c.classList.add("blqa"); c.append(el("b", "", "Ask Claude"), el("p", "blabout", about.label));
+      const log = el("div", "bllog"), f = el("form", "blform"), t = el("textarea"), go = el("button", "pill hot", "Ask"); log.setAttribute("aria-live", "polite"); t.rows = 2; t.placeholder = "What does this mean?"; t.setAttribute("aria-label", "Your question"); f.append(t, go); c.append(log, f);
+      t.onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey && !e.altKey && !e.isComposing && matchMedia("(hover: hover)").matches) { e.preventDefault(); f.requestSubmit(); } };
+      f.onsubmit = async (e) => {
+        e.preventDefault(); if (go.disabled) return; const q = t.value.trim() || (before.length ? "" : "What does this mean?"); if (!q) return;
+        go.disabled = true; t.value = ""; const a = el("p", "bla wait", "Claude is reading\u2026"); log.append(el("p", "blq", q), a); a.scrollIntoView({ block: "nearest" });
+        try { const k = await blPost({ op: "ask", ids: about.ids, marked: about.marked || "", text: q, before }); a.textContent = k.answer; before.push({ q, a: k.answer }); t.placeholder = "Ask more about it"; }
+        catch (x) { a.textContent = x.message === "Failed to fetch" ? "Can't reach Claude. Check your connection and ask again." : x.message; t.value = q; }
+        a.classList.remove("wait"); go.disabled = false; a.scrollIntoView({ block: "nearest" });
+      };
+      if (matchMedia("(hover: hover)").matches) setTimeout(() => t.focus(), 40);
+    });
   }
   async function blOpen() {
     $("scope").textContent = "Build list"; history.replaceState(null, "", "#build");
@@ -8388,15 +8443,15 @@
     if (!u.target && !u.el.closest("#pw, .pwx, .pwfold")) for (let n = u.el.parentElement; n && !n.classList.contains("screen") && n !== document.body; n = n.parentElement) { const t = (n.innerText || n.getAttribute("aria-label") || "").replace(/\s+/g, " ").trim(); if (t) { if (t.length < 160) u.target = "The icon on " + t; break; } }
     return { r: { x: Math.max(4, b.left - 4), y: b.top - 4, w: Math.min(b.width + 8, innerWidth - 8), h: b.height + 8 }, u: { ...underMark({ x0: b.left, y0: b.top, x1: b.right, y1: b.bottom }, []), target: u.target } };
   }
-  function ptStart() {
+  function ptStart(fin) {
     ptClear(); sbHide();
-    const L = el("div", "ptlayer drawing"), pad = el("div", "edpad"), hint = el("div", "pthint glass"), x = el("button", "", "Cancel"), back = () => { ptClear(); sbShow(); };
+    const L = el("div", "ptlayer drawing" + (fin ? " bare" : "")), pad = el("div", "edpad"), hint = el("div", "pthint glass"), x = el("button", "", "Cancel"), back = () => { ptClear(); if (!fin) sbShow(); };
     hint.append(el("span", "", "Drag a box around what you mean, or tap it")); x.type = "button"; hint.append(x); L.append(pad, hint); document.body.append(L); x.onclick = back;
     // The app under the layer never sees what happens on it: no swipe back, no pull to reload.
     for (const ev of ["pointerdown", "pointermove", "pointerup", "touchstart", "touchmove", "touchend", "mousedown", "mouseup", "click"]) L.addEventListener(ev, (e) => e.stopPropagation());
-    boxDrag(pad, L, () => hint.classList.add("dim"), (r) => ptFinish(L, r));
+    boxDrag(pad, L, () => hint.classList.add("dim"), (r) => (fin || ptFinish)(L, r));
   }
-  addEventListener("keydown", (e) => { if (e.key === "Escape" && document.querySelector(".ptlayer.drawing")) { e.preventDefault(); e.stopImmediatePropagation(); ptClear(); sbShow(); } }, true);
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && document.querySelector(".ptlayer.drawing")) { e.preventDefault(); e.stopImmediatePropagation(); const bare = !!document.querySelector(".ptlayer.bare"); ptClear(); if (!bare) sbShow(); } }, true);
   // What's under a mark, for pointing with Sol and for app edits: the thing it covers best, where that sits in the page,
   // and every word inside it. Passwords are never read, and neither is anything typed into a box.
   function underMark(box, samp0) {
