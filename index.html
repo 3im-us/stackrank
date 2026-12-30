@@ -360,7 +360,7 @@
   .pjk { opacity: .6; }
   .pjn { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; } .pjn b { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: clamp(64px, 12vw, 112px); line-height: .9; letter-spacing: -.03em; color: #D9573F; font-variant-numeric: tabular-nums; } .pjn span { opacity: .65; font-size: 18px; }
   .pjgood .pjn b { color: #1C8A4E; } @media (prefers-color-scheme: dark) { .pjgood .pjn b { color: #8FE0B0; } }
-  .pjyr { opacity: .6; font-size: 10px; }
+  .pjyr { opacity: .6; font-size: 10px; } .pjyr2 { font-size: 13px; } .pjsrc { display: inline-block; font-size: 12px; font-weight: 500; line-height: 1; padding: 5px 9px; border-radius: 99px; background: color-mix(in srgb, currentColor 9%, transparent); margin-right: 4px; } .pjavg summary .pjsrc { display: table; margin-top: 4px; } .pjparts summary { cursor: pointer; font-size: 14px; opacity: .7; }
   .pjkeys { display: grid; align-items: start; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 14px 22px; padding-top: 14px; margin-top: 6px; border-top: 1px solid rgba(29,29,27,.12); }
   .pjkeys div { display: grid; gap: 6px; } .pjkeys .mono { font-size: 9.5px; opacity: .6; line-height: 1.4; } .pjkeys b { font-weight: 500; font-size: 26px; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
   .pjlist { background: var(--white); border-radius: 26px; padding: 8px; display: grid; animation: rise .55s .08s cubic-bezier(.2,.85,.2,1) both; }
@@ -4193,7 +4193,7 @@
   const PJ_DEMO_SRC = [["z:Northwind", "zach", "Northwind", "$2,500 retainer", 2500, .68], ["z:Acme", "zach", "Acme", "$1,250 retainer + $1,400 est. commission", 2650, .68], ["z:Globex", "zach", "Globex", "$500 retainer + $1,000 est. commission", 1500, .68], ["z:Initech", "sam", "Initech", "Your cut of Sam's client", 270, .68], ["s:Day job", "sierra", "Day job", "W-2 pay, before tax", 5800, .74], ["s:Northwind", "sierra", "Northwind", "Paid through 3iM, before tax", 1250, .68], ["o:A11", "other", "Rent", "Not taxed on the sheet", 400, 1]]
     .map(([id, who, name, detail, gross, keep]) => ({ id, who, name, detail, amount: gross, gross, net: gross * keep, zach: who === "zach" || who === "sam" ? gross * keep : 0, sierra: who === "sierra" ? gross * keep : 0, save: gross * keep }));
   const PJ_DEMO_MODEL = (() => { const t = (k) => PJ_DEMO_SRC.reduce((a, x) => a + x[k], 0), cost = 1338 * .68; return { additive: true, off: [], notes: [], typicalSpend: 8500, floor: { gross: 0, net: -cost, zach: -cost, sierra: 0, save: -cost - 8500 }, sources: PJ_DEMO_SRC, base: { gross: t("gross"), net: t("net") - cost, zach: t("zach") - cost, sierra: t("sierra"), save: t("net") - cost - 8500 } }; })();
-  const PJ_DEMO = { model: PJ_DEMO_MODEL, at: new Date().toISOString(), sheet: null, spend: { asOf: new Date().toISOString().slice(0, 10), periods: [[1, 7900, 30, false], [3, 7400, 91, false], [6, 7400, 91, true], [12, 7400, 91, true]].map(([months, avg, days, short]) => ({ months, avg, days, short, total: avg * days / 30.44, from: new Date(Date.now() - days * 864e5).toISOString().slice(0, 10) })) }, ending: [{ client: "Client F", status: "ended", final_renewal: "2026-12-17", monthly: 310 }], sections: [
+  const PJ_DEMO = { take: { asOf: new Date().toISOString().slice(0, 10), direct: [], periods: [[1, 10400, 30, false], [3, 9800, 91, false], [6, 9800, 91, true], [12, 9800, 91, true]].map(([months, avg, days, short]) => ({ months, avg, days, short, total: 0, from: new Date(Date.now() - (days - 1) * 864e5).toISOString().slice(0, 10), by: { "3iM": avg - 5200, Thread: 4300, Direct: 600, Other: 800, Tax: -500 } })) }, model: PJ_DEMO_MODEL, at: new Date().toISOString(), sheet: null, spend: { asOf: new Date().toISOString().slice(0, 10), periods: [[1, 7900, 30, false], [3, 7400, 91, false], [6, 7400, 91, true], [12, 7400, 91, true]].map(([months, avg, days, short]) => ({ months, avg, days, short, total: avg * days / 30.44, from: new Date(Date.now() - days * 864e5).toISOString().slice(0, 10) })) }, ending: [{ client: "Client F", status: "ended", final_renewal: "2026-12-17", monthly: 310 }], sections: [
     { title: "Your Monthly Totals", items: [{ label: "Retainer Total", n: 4250, cell: "A3", f: "=SUM(X)" }, { label: "Commission Total", n: 2400, cell: "B3", f: "=SUM(Y)" }, { label: "Partner Cut", n: 270, cell: "C3", f: "=SUM(Z)" },
       { label: "Total Revenue", n: 6920, cell: "D3", f: "=A3+B3+C3" }, { label: "Gross Profit", n: 5720, cell: "E3", f: "=D3-1200" }, { label: "Net Profit", n: 3890, cell: "F3", f: "=E3*0.68" }] },
     { title: "Household Monthly Totals", items: [{ label: "W2 Total", n: 5800, cell: "A7", f: "5800" }, { label: "W2 Profit", n: 4292, cell: "B7", f: "=A7*0.74" }, { label: "3iM Total", n: 1250, cell: "C7", f: "1250" },
@@ -4338,35 +4338,30 @@
     if ((m = f.match(/^=([A-Z]+\d+)\*([\d.]+)$/)) && byCell.get(m[1])) return [[Math.round(+m[2] * 100) + "% of " + byCell.get(m[1]).label.toLowerCase(), money((it.n || 0) * mult, false)]];
     return null;
   }
-  // What actually landed (Zach, Dec 3: "how my pay is changing on average"): his take-home from each finished payday,
-  // averaged over the last 30 days, 3, 6 and 12 months. Each is shown a month (two paydays), or a year on Annually,
-  // so they compare with each other and with what the sheet projects. A window longer than his Pay Day history says
-  // how many paydays it's built on.
+  // Average family take-home: what really landed, from the bank (Dec 29: actuals never mix with the sheet's estimates).
+  // Income into checking less what went to Tax Savings, plus Sierra's direct pay that goes straight into savings.
+  // One period at a time, picked from a menu; tap for where it came from.
+  const pjTag = (kind, t) => el("span", "pjsrc " + kind, t);
+  const PJ_PART = { "3iM": "From 3iM", Thread: "Sierra's Thread pay", Direct: "Sierra's direct pay, into savings", Other: "Everything else", Tax: "Moved to Tax Savings" };
   function pjPay(P, box) {
-    const hist = (P.hist || []).filter((r) => r.payday && r.zach_take != null).sort((a, b) => (a.payday < b.payday ? -1 : 1));
     const card = el("section", "pjpay"), head = el("div", "pjph");
-    // FAMILY take-home (Dec 21 review: "It should be for the family and should make that clear"): each finished payday's
-    // take-home (his, plus Sierra's 3iM pay after tax), and Sierra's Thread pay and Other from the sheet, which aren't
-    // paid through Pay Day. Each window is an average month (or year), never a total.
-    // One period at a time, picked from a menu, with a line that says it's an average (Zach, Dec 29).
-    head.append(el("b", "", "Average family take-home"));
-    card.append(head);
-    if (!hist.length) { card.append(el("p", "pjpe", "Fills in as you finish paydays.")); box.append(card); return; }
-    const t = todayD(), mult = PJ_YEAR ? 24 : 2;
-    const sheetMo = (re) => { let n = 0; for (const sec of P.sections) if (re.test(sec.title)) { const it = sec.items[sec.items.length - 1]; n += Number(it && it.n) || 0; } return n; };
-    const outside = (() => { let thr = 0; for (const sec of P.sections) if (/sierra/i.test(sec.title)) { const w = sec.items.find((x) => /^w2 profit/i.test(x.label)); thr += Number(w && w.n) || 0; } return thr + sheetMo(/^other/i); })() * (PJ_YEAR ? 12 : 1);
-    const famTake = (r) => (Number(r.zach_take) || 0) + Math.max(0, (Number(r.household) || 0) - (Number(r.household_tax) || 0));
-    const W = [["30 days", addD(t, -30)], ["3 months", addMonths(t, -3)], ["6 months", addMonths(t, -6)], ["12 months", addMonths(t, -12)]];
-    const vals = W.map(([label, from]) => { const rows = hist.filter((r) => r.payday > from && r.payday <= t); return { label, n: rows.length, v: rows.length ? (rows.reduce((a, r) => a + famTake(r), 0) / rows.length) * mult + outside : null }; });
-    const pick = Math.max(0, W.findIndex(([l]) => l === (pstore.get("proj-takeavg") || "3 months"))), x = vals[pick], from = W[pick][1];
-    const sel = el("select", "pjsel"); sel.setAttribute("aria-label", "Average over"); W.forEach(([l], i) => sel.append(new Option("Last " + l, l, false, i === pick))); sel.onchange = () => { pstore.set("proj-takeavg", sel.value); renderProj(PJ_LAST); }; const sw = el("span", "pjselw"); sw.append(sel); head.append(sw);
-    const n = el("div", "pjtake"); n.append(el("b", "", x.v == null ? "No paydays yet" : money(x.v, false))); if (x.v != null) n.append(el("span", "", PJ_YEAR ? "a year" : "a month")); card.append(n);
-    const md = (d) => dlabel(d, { month: "short", day: "numeric", ...(d.slice(0, 4) !== t.slice(0, 4) ? { year: "numeric" } : {}) });
-    card.append(el("p", "pjpe", x.v == null ? "Nothing finished since " + md(from) + "." : "The average of " + (x.n === 1 ? "1 payday" : x.n + " paydays") + " since " + md(from) + "."));
-    const nx = x.v == null ? null : vals.slice(pick + 1).find((y) => y.v != null && y.n > x.n);
-    if (nx) { const ch = ((x.v - nx.v) / Math.abs(nx.v || 1)) * 100, d = el("span", "pjpd " + (Math.abs(ch) < 1 ? "flat" : ch >= 0 ? "good" : "bad"), Math.abs(ch) < 1 ? "About the same as the last " + nx.label : (ch >= 0 ? "▲ " : "▼ ") + Math.abs(Math.round(ch)) + "% vs the last " + nx.label); card.append(d); }
+    head.append(el("b", "", "Average family take-home")); card.append(head);
+    const per = P.take ? P.take.periods : [];
+    if (!per.some((x) => x.avg != null)) { card.append(el("p", "pjpe", "Your bank hasn't sent enough history yet.")); box.append(card); return; }
+    const L = (x) => (x.months === 1 ? "30 days" : x.months + " months"), mult = PJ_YEAR ? 12 : 1;
+    const pick = Math.max(0, per.findIndex((x) => L(x) === (pstore.get("proj-takeavg") || "3 months"))), x = per[pick];
+    const sel = el("select", "pjsel"); sel.setAttribute("aria-label", "Average over"); per.forEach((y, i) => sel.append(new Option("Last " + L(y), L(y), false, i === pick))); sel.onchange = () => { pstore.set("proj-takeavg", sel.value); renderProj(PJ_LAST); }; const sw = el("span", "pjselw"); sw.append(sel); head.append(sw);
+    const n = el("div", "pjtake"); n.append(el("b", "", x.avg == null ? "Not enough yet" : money(x.avg * mult, false))); if (x.avg != null) n.append(el("span", "", PJ_YEAR ? "a year" : "a month")); card.append(n);
+    const md = (d) => dlabel(d, { month: "short", day: "numeric" });
+    const p = el("p", "pjpe"); p.append(pjTag("act", "Actual \u00b7 bank"), " " + md(x.from) + " to " + md(P.take.asOf) + (x.short ? ", all the history the bank has so far." : ".")); card.append(p);
+    if (x.avg != null) {
+      const d = el("details", "pjparts"), w = el("div", "pjwhy"); d.append(el("summary", "", "Where it came from")); d.open = PJ_PARTS; d.ontoggle = () => { PJ_PARTS = d.open; };
+      for (const k of ["3iM", "Thread", "Direct", "Other", "Tax"]) { const v = x.by[k]; if (!v && k !== "Direct") continue; const r = el("div"); r.append(el("span", "", PJ_PART[k]), el("b", "", v ? money(v * mult, false) : "None yet")); w.append(r); }
+      w.append(el("p", "pjnote", "Tax is counted when you move it to Tax Savings. Direct pay is a deposit into savings that didn't come from your checking. It shows five days after it lands, and it's before tax. Anything Sierra keeps in her business account isn't in here.")); d.append(w); card.append(d);
+    }
     box.append(card);
   }
+  let PJ_PARTS = false;
   // Monthly, or the year at this pace (each monthly number times 12). The sheet's own figures are shown for monthly.
   // Paydays first (Zach, Dec 8), then the sheet's Monthly and Annually views, unchanged.
   // Monthly opens first, then Annually, then Paydays (Zach, Dec 19).
@@ -4403,7 +4398,7 @@
       line("Gross", m0(v.gross)); line("Taxes and 3iM costs", "-" + money(Math.max(0, v.gross - v.net), false)); line("Net", m0(v.net), "tot");
       line("Zach, net", m0(v.zach), "sub"); line("Sierra, net", m0(v.sierra), "sub"); if (Math.abs(other) >= 1) line("Other income", m0(other), "sub");
       line("Savings after ideal spend (" + money(M.typicalSpend, false) + ")", m0(v.save), v.save < 0 ? "bad" : "");
-      if (P.spend) { const per = P.spend.periods.filter((x) => x.avg != null), want = Number(pstore.get("proj.spendavg") || 3), cur = per.find((x) => x.months === want) || per[0]; if (cur) line("Savings after " + (cur.months === 1 ? "last month's spend" : "last " + cur.months + " months' average spend") + " (" + money(cur.avg, false) + ")", m0(v.net - cur.avg), v.net - cur.avg < 0 ? "bad" : ""); }
+      if (P.spend) { const per = P.spend.periods.filter((x) => x.avg != null), want = Number(pstore.get("proj.spendavg") || 3), cur = per.find((x) => x.months === want) || per[0]; if (cur) line("Savings after " + (cur.months === 1 ? "last month's spend" : "last " + cur.months + " months' average spend") + " (" + money(cur.avg, false) + ", from the bank)", m0(v.net - cur.avg), v.net - cur.avg < 0 ? "bad" : ""); }
       line("A year, net", m0(v.net * 12), "sub");
       const quick = el("div", "mdquick"); quick.append(el("span", "", "Gross " + m0(v.gross)), el("span", "", "Taxes and costs -" + money(Math.max(0, v.gross - v.net), false)));
       const more = el("details", "mdmore"), sm = el("summary", "mono", "Breakdown"); more.open = PJ_MDL_OPEN; more.ontoggle = () => { PJ_MDL_OPEN = more.open; }; more.append(sm, rows);
@@ -4485,7 +4480,7 @@
       // Into personal checking, and what's held for bills.
       // (Dec 21) Like Pay Day: what personal checking usually holds going into this kind of payday (Thread pay, Other
       // and spending between paydays are already in it), plus what lands, less the full safety net and holding.
-      const hh = f.start ? [line("Already in checking", f.start.v, { sub: [el("span", "", "What it usually holds going into a payday (" + basis(f.start) + ")")] }), line("Your take-home", f.take)]
+      const hh = f.start ? [line("Already in checking", f.start.v, { sub: [el("span", "", f.start.live ? "What the bank says it holds now" : "What it usually holds going into a payday (" + basis(f.start) + ")")] }), ...(f.thread ? [line("Sierra's Thread pay", f.thread)] : []), line("Your take-home", f.take)]
         : [line("Your take-home", f.take), line("Sierra's Thread pay", f.thread)];
       if (f.sierra3im.gross) hh.push(line("Sierra's Clay pay, after tax", f.sierra3im.gross - f.sierra3im.tax));
       for (const o of f.other || []) hh.push(line(o.label, o.amount));
@@ -4526,8 +4521,8 @@
     // (Dec 21 review) No "Family · a month" line: the big number carries a small /mo or /yr, then what it is. The rest
     // of the family numbers open when he taps the card.
     const hn = el("div", "pjn"), big = el("b", "", pjVal(lead)); big.append(el("small", "pjper", PJ_YEAR ? "/yr" : "/mo")); hn.append(big, el("span", "", lead.label.toLowerCase()));
-    const yr = el("div", "mono pjyr");
-    if (sub) yr.textContent = pjSay(sub.label) + " " + pjVal(sub); // (Dec 20) no "about $X a year" on Monthly: the tabs switch
+    const yr = el("div", "pjyr2"); yr.append(pjTag("est", "Estimate \u00b7 Clients sheet"));
+    if (sub) yr.append(" " + pjSay(sub.label) + " " + pjVal(sub)); // (Dec 20) no "about $X a year" on Monthly: the tabs switch
     const hg = el("div", "pjkeys"), keys = [];
     for (const it of hs.items) if (it !== lead && it !== sub) {
       const why = pjWhy(P, it);
@@ -4538,19 +4533,19 @@
       d.append(box); keys.push([it.label, d]);
     }
     // Savings after what they really spend (Zach, Dec 26: "savings after average spend with a little option to select
-    // which time period average I want. Like savings after last 3 months average spend"). Net earnings less the money
-    // that actually left personal checking, as a monthly average over the period he picks; his pick is remembered.
-    if (P.spend && net && net.n != null) {
-      const per = P.spend.periods.filter((x) => x.avg != null), want = Number(pstore.get("proj.spendavg") || 3), cur = per.find((x) => x.months === want) || per.find((x) => x.months === 3) || per[0];
+    // which time period average I want. Like savings after last 3 months average spend"). Both halves are the bank's
+    // (Dec 29): average take-home less average spend over the same days, his pick remembered.
+    if (P.spend && P.take) {
+      const tk = new Map(P.take.periods.map((x) => [x.months, x.avg])), per = P.spend.periods.filter((x) => x.avg != null && tk.get(x.months) != null), want = Number(pstore.get("proj.spendavg") || 3), cur = per.find((x) => x.months === want) || per.find((x) => x.months === 3) || per[0];
       if (cur) {
         const mult = PJ_YEAR ? 12 : 1, name = (x) => (x.months === 1 ? "last month" : "last " + x.months + " months"), dstr = (d) => new Date(d + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" });
         const d = el("details", "pjkd pjavg"), sm = el("summary"); d.open = PJ_AVG_OPEN;
-        sm.append(el("span", "mono", "Savings after " + (cur.months === 1 ? "last month's spend" : "last " + cur.months + " months' average spend")), el("b", "", money((net.n - cur.avg) * mult, false))); d.append(sm);
+        sm.append(el("span", "mono", "Savings after " + (cur.months === 1 ? "last month's spend" : "last " + cur.months + " months' average spend")), el("b", "", money((tk.get(cur.months) - cur.avg) * mult, false)), pjTag("act", "Actual \u00b7 bank")); d.append(sm);
         const bx = el("div", "pjwhy"), chips = el("div", "pjchips");
         for (const x of per) { const c = el("button", x === cur ? "on" : "", x.months === 1 ? "1 mo" : x.months + " mo"); c.type = "button"; c.setAttribute("aria-label", "Average over the " + name(x)); c.onclick = (ev) => { ev.stopPropagation(); pstore.set("proj.spendavg", x.months); PJ_AVG_OPEN = true; renderProj(PJ_LAST); }; chips.append(c); }
         const line = (a, b) => { const r = el("div"); r.append(el("span", "", a), el("b", "", b)); return r; };
-        bx.append(chips, line("Net earnings", money(net.n * mult, false)), line("Average spend, " + dstr(cur.from) + " to " + dstr(P.spend.asOf), "-" + money(cur.avg * mult, false)));
-        bx.append(el("p", "pjnote", (cur.short ? "The bank only goes back " + Math.round(cur.days / 30.44 * 10) / 10 + " months so far, so this is the average over that. " : "") + "Spend is what left personal checking: bills paid direct plus payments to credit cards."));
+        bx.append(chips, line("Average take-home", money(tk.get(cur.months) * mult, false)), line("Average spend, " + dstr(cur.from) + " to " + dstr(P.spend.asOf), "-" + money(cur.avg * mult, false)));
+        bx.append(el("p", "pjnote", "Actual, from the bank. " + (cur.short ? "The bank only goes back " + Math.round(cur.days / 30.44 * 10) / 10 + " months so far, so this is the average over that. " : "") + "Spend is what left personal checking: bills paid direct plus payments to credit cards."));
         d.append(bx); d.ontoggle = () => { PJ_AVG_OPEN = d.open; }; keys.push(["average", d]);
       }
     }
@@ -4741,7 +4736,7 @@
     hero.classList.add("hashelp"); hero.append(qBtn("What's in Expenses", [
       "Every bill paid from 3iM Checking or the 3iM card, from the bank feed, checked through the day. Transfers between accounts, paying off the card and contractor payouts aren't bills, so they aren't counted.",
       "Each bill is put in a group (AI, Software, People, Fees, Other). \"Usually\" is what that bill has averaged in recent months.",
-      X.typical ? "The typical month is QuickBooks' average of " + X.typical.months.map(exMon).join(", ") + ", the same number as the Totals tab on the 3iM Clients sheet." : "The typical month comes from QuickBooks once Teller saves it on his morning run.",
+      X.typical ? "The typical month is " + (X.typical.source === "bank" ? "the bank's" : "QuickBooks'") + " average of " + X.typical.months.map(exMon).join(", ") + ((X.typical.oneOff || []).length ? ", leaving out one-offs (" + X.typical.oneOff.join(", ") + ")" : "") + ", the same number as the Totals tab on the 3iM Clients sheet." : "The typical month shows once Teller saves it on his morning run.",
       "Bills paid from somewhere else (a personal card, say) aren't in the bank feed, so you add them from the three dots and they count every month." + (X.partial ? " The bank feed starts partway through " + exMon(X.partial) + ", so that month is short." : ""),
       "Tap a month's bar to see that month, a group to see its bills, and a bill to see it month by month."], "What's in Expenses"));
     hero.append(ty);
