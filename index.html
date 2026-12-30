@@ -854,7 +854,7 @@
   .tdadd select { font-size: 10px; max-width: 130px; border: 0; outline: 0; border-radius: 999px; background: var(--fog); color: var(--ink); padding: 8px 10px; -webkit-appearance: none; appearance: none; text-overflow: ellipsis; }
   .tdopts { display: flex; align-items: center; gap: 7px; flex: none; } .tdadd .tdlen { text-align: center; text-align-last: center; } .tdadd .tdlen.on { background: var(--ink); color: var(--white); }
   .tdgo { font-size: 14px; font-weight: 500; padding: 7px 13px; border-radius: 999px; background: var(--orange); color: #161616; } .tdgo[hidden] { display: none; }
-  @media (max-width: 560px) { section.tdcard .tdadd, .tdadd.typed { flex-wrap: wrap; padding-bottom: 12px; } section.tdcard .tdadd .tdopts, .tdadd.typed .tdopts { width: 100%; padding-left: 37px; } }
+  @media (max-width: 560px) { section.tdcard .tdadd, .tdpers .tdadd, .tdadd.typed { flex-wrap: wrap; padding-bottom: 12px; } section.tdcard .tdadd .tdopts, .tdpers .tdadd .tdopts, .tdadd.typed .tdopts { width: 100%; padding-left: 37px; } }
   .tdrow.adding { opacity: .5; } .tdrow.adding:has(.err) { opacity: 1; cursor: pointer; } .tdrow .err { color: var(--orange); opacity: 1; }
   .tdnames { display: flex; flex-wrap: wrap; gap: 7px; } .tdnames button { padding: 8px 13px; border-radius: 999px; box-shadow: inset 0 0 0 1.5px rgba(var(--ink-rgb),.14); font-size: 14px; }
   .svform.sure b { font-weight: 500; font-size: 22px; letter-spacing: -.025em; } .svform.sure p { font-size: 16px; line-height: 1.45; opacity: .75; } .sureb { display: flex; gap: 8px; justify-content: flex-end; padding-top: 4px; } .sureb .pill { padding: 13px 20px; } .sureb .pill:first-child { background: var(--fog); }
@@ -5817,6 +5817,7 @@
   // crossed out, for a few seconds so it can be unchecked; then it leaves and Sol completes it everywhere. -----
   const TODO_DEMO = { clients: ["Client A", "Client B", "Client C"], tasks: [["Cut the launch video", "Client B", "ranked", 45, "Holiday ads"], ["Write the welcome email", "Client A", "ranked", 30, "Email flows"], ["New static ads", "Client B", "ranked", 90, "Holiday ads"], ["Send the launch plan", "Client A", "ranked", 15, null], ["Holiday hours post", "Client A", "set", 20, null], ["Reply about the sample order", "Client A", "new", 10, null], ["Fix the pricing page", "Studio", "ranked", 60, "Website"], ["Build the winback flow", "Client A", "ranked", 120, "Email flows"], ["Kickoff call", "Client A", "set", 30, null]]
     .map(([title, client, state, minutes, project], i) => ({ id: i + 1, title, client, state, minutes, project, pinned: title === "Holiday hours post", n: state === "ranked" ? (i < 4 ? i + 1 : i - 1) : null, at: new Date(Date.now() + (i + 1) * 864e5).toISOString(), due: i === 1 ? new Date(Date.now() + 2 * 864e5).toISOString() : null })) };
+  TODO_DEMO.calendars = ["Task", "Health", "Music"];
   TODO_DEMO.personal = [["Mail the tax form", "Task", "ranked", 30, 1], ["Set up the studio", "Music", "ranked", 240, 2], ["Costco run", "Health", "ranked", 120, 3], ["Year-end notes", "Task", "new", 15, null], ["Flight home", "Task", "set", 110, null]]
     .map(([title, calendar, state, minutes, n], i) => ({ id: 900 + i, title, calendar, state, minutes, n, at: new Date(Date.now() + (i + 2) * 864e5).toISOString(), due: null }));
   let TD = null;
@@ -5951,17 +5952,25 @@
     ids.splice(first ? ids.indexOf(first.id) : 0, 0, id);
     todoKeep({ ids, hot: [...new Set([...((TDO && TDO.hot) || []), id])], unpin: (TDO && TDO.unpin) || [], after: (TDO && TDO.after) || {} });
   }
-  function todoAdd(client, title, minutes) {
-    const a = { client, title, minutes }; todoAdding.push(a); todoDraw(false);
+  const PERS = "\u0000personal"; // the Personal list, where a client's name would go
+  function todoAdd(client, title, minutes, calendar) {
+    const a = { client, title, minutes, calendar }; todoAdding.push(a); todoDraw(false);
     todoChain = todoChain.then(async () => {
       try {
         let j;
-        if (demo) { await new Promise((r) => setTimeout(r, 500)); j = { task: { id: Date.now(), title, minutes: minutes || 30 } }; }
+        if (client === PERS) {
+          if (demo) { await new Promise((r) => setTimeout(r, 500)); j = { item: { id: Date.now(), title, calendar, minutes: minutes || 30, at: new Date(Date.now() + 864e5).toISOString() } }; }
+          else { const r = await fetch(API + "?" + AUTH, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ personal_add: { title, calendar, ...(minutes ? { minutes } : {}) } }) }); j = await r.json().catch(() => ({})); if (!r.ok || !j.item) throw new Error(j.error || "That didn't save."); }
+          TD = { ...TD, personal: [...TD.personal, { ...j.item, n: null, state: "new", due: null }] }; if (!demo) store.set("bureau.todo", TD);
+          persKeep({ ids: [j.item.id, ...persOrder().map((p) => p.id).filter((id) => id !== j.item.id)], hot: [...new Set([...((TDP && TDP.hot) || []), j.item.id])] });
+        }
+        else if (demo) { await new Promise((r) => setTimeout(r, 500)); j = { task: { id: Date.now(), title, minutes: minutes || 30 } }; }
         else {
           const r = await fetch(API + "?" + AUTH, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ space: { op: "add_task", space: client, title, ...(minutes ? { minutes } : {}) } }) });
           j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "");
         }
-        if (j.task) { TD = { ...TD, tasks: [...TD.tasks, { id: j.task.id, title: j.task.title, n: null, state: "new", client, project: null, at: null, due: null, minutes: j.task.minutes }] }; if (!demo) store.set("bureau.todo", TD); todoTop(j.task.id, client); }
+        if (client === PERS) { /* it's on the list already */ }
+        else if (j.task) { TD = { ...TD, tasks: [...TD.tasks, { id: j.task.id, title: j.task.title, n: null, state: "new", client, project: null, at: null, due: null, minutes: j.task.minutes }] }; if (!demo) store.set("bureau.todo", TD); todoTop(j.task.id, client); }
         else toast(j.reminder ? j.note : j.item ? client + " isn't set up for tasks yet, so that went on your mind map." : "Added.");
         todoAdding = todoAdding.filter((x) => x !== a);
         // Once the last one is in, read Sol's list again; the new ones hold the top until he drags them.
@@ -5972,21 +5981,23 @@
   }
   function todoAddRow(client) {
     const f = el("form", "tdadd"), i = el("input"), k = client || "*"; let pick = null;
-    f.append(el("span", "tdplus", "+")); i.placeholder = "Add a task"; i.maxLength = 120; i.autocomplete = "off"; i.enterKeyHint = "done"; i.value = todoDraft.get(k) || ""; i.dataset.key = k; i.setAttribute("aria-label", client ? "Add a task for " + client : "Add a task");
+    f.append(el("span", "tdplus", "+")); i.placeholder = "Add a task"; i.maxLength = 120; i.autocomplete = "off"; i.enterKeyHint = "done"; i.value = todoDraft.get(k) || ""; i.dataset.key = k; i.setAttribute("aria-label", client === PERS ? "Add a personal thing" : client ? "Add a task for " + client : "Add a task");
     i.oninput = () => todoDraft.set(k, i.value); f.append(i);
     if (!client) { pick = el("select", "mono"); pick.setAttribute("aria-label", "Client"); const last = store.get("sr:todoclient"); for (const c of todoClients()) pick.append(new Option(c, c)); if (last && todoClients().includes(last)) pick.value = last; pick.onchange = () => store.set("sr:todoclient", pick.value); }
+    // A personal thing goes on one of his own calendars: the last one he picked, Task to start.
+    if (client === PERS) { const cals = TD.calendars || ["Task"], last = store.get("sr:persc"); pick = el("select", "mono"); pick.setAttribute("aria-label", "Calendar"); for (const c of cals) pick.append(new Option(c, c)); if (cals.includes(last)) pick.value = last; pick.onchange = () => store.set("sr:persc", pick.value); }
     // How long it takes: his pick, or left alone, Sol's guess. It goes back to Sol's guess after each task.
     const len = el("select", "mono tdlen"), add = el("button", "tdgo", "Add"), opts = el("span", "tdopts"); len.setAttribute("aria-label", "Length");
     len.append(new Option("Length", "")); for (const m of STEPS) len.append(new Option(hm(m), m)); len.value = todoLen.get(k) || "";
     const show = () => { len.classList.toggle("on", !!len.value); add.hidden = !i.value.trim(); f.classList.toggle("typed", !add.hidden); };
     len.onchange = () => { todoLen.set(k, len.value); show(); i.focus(); }; i.addEventListener("input", show); add.type = "submit"; if (pick) opts.append(pick); opts.append(len, add); f.append(opts); show();
-    f.onsubmit = (e) => { e.preventDefault(); const v = i.value.replace(/\s+/g, " ").trim(); if (!v) return; const m = Number(len.value) || 0; todoDraft.delete(k); todoLen.delete(k); i.value = ""; i.focus(); todoAdd(client || pick.value, v, m); };
+    f.onsubmit = (e) => { e.preventDefault(); const v = i.value.replace(/\s+/g, " ").trim(); if (!v) return; const m = Number(len.value) || 0; todoDraft.delete(k); todoLen.delete(k); i.value = ""; i.focus(); if (client === PERS) todoAdd(PERS, v, m, pick.value); else todoAdd(client || pick.value, v, m); };
     return f;
   }
   function todoAddingRows(client) {
-    return todoAdding.filter((a) => !client || a.client === client).map((a) => {
+    return todoAdding.filter((a) => (client ? a.client === client : a.client !== PERS)).map((a) => {
       const r = el("div", "tdrow adding"), tx = el("span", "tdt"); tx.append(el("span", "tdn", a.title), el("small", a.err ? "err" : "", a.err ? a.err + " Tap to try again." : "Adding" + (client ? "" : " to " + a.client)));
-      if (a.err) r.onclick = () => { todoAdding = todoAdding.filter((x) => x !== a); todoAdd(a.client, a.title, a.minutes); };
+      if (a.err) r.onclick = () => { todoAdding = todoAdding.filter((x) => x !== a); todoAdd(a.client, a.title, a.minutes, a.calendar); };
       r.append(el("span", ""), tx); return r;
     });
   }
@@ -6773,7 +6784,7 @@
     }
     sortable(l, persDrop);
     if (!items.length) l.append(el("div", "tdpnone mono", "Nothing personal on your calendars"));
-    d.append(l, el("span", "mono hcl tdpnote", "From your own calendars. Checking one off takes it off your calendar."));
+    d.append(todoAddRow(PERS), ...todoAddingRows(PERS), l, el("span", "mono hcl tdpnote", "From your own calendars. Checking one off takes it off your calendar."));
     d.ontoggle = () => { const s2 = new Set(store.get("sr:todoshut") || []); if (d.open) s2.delete("\u0000personal"); else s2.add("\u0000personal"); store.set("sr:todoshut", [...s2]); };
     return d;
   }
@@ -6783,13 +6794,16 @@
     hSheet((c) => {
       c.append(el("b", "", "Edit")); const f = el("form", "hform tdwhen"), named = tdNameLen(f, p), w = el("label", "tdf"), i = el("input"), top = el("span", "tdfl"); top.append(el("span", "", "When")); i.type = "datetime-local"; i.value = at0; i.setAttribute("aria-label", "When"); w.append(top, i, el("span", "mono hcl", "Moves it on your calendar, and Sol leaves it there.")); if (at0) f.append(w);
       const row = el("div", "hbtns"), cancel = el("button", "pill", "Cancel"), ok = el("button", "pill hot", "Save"); cancel.type = "button"; cancel.onclick = hSheetClose; row.append(cancel, ok); f.append(row); c.append(f);
+      const dayOf = (v) => new Date(v).toLocaleDateString("en-CA", { timeZone: "America/Denver" }), due0 = p.due ? dayOf(p.due) : "", dw = el("label", "tdf"), due = el("input"), dt = el("span", "tdfl"), dx = el("button", "mono", "Clear");
+      due.type = "date"; due.value = due0; due.min = dayOf(Date.now()); due.setAttribute("aria-label", "Due date"); dx.type = "button"; dx.hidden = !due0; dx.onclick = () => { due.value = ""; dx.hidden = true; }; due.oninput = () => { dx.hidden = !due.value; };
+      dt.append(el("span", "", "Due date"), dx); dw.append(dt, due, el("span", "mono hcl", "Sol plans it before this, ahead of your ranking if she has to.")); f.insertBefore(dw, row);
       const pin = el("input"), pl = el("label", "tdpin"); pin.type = "checkbox"; pin.checked = p.state === "set"; pin.setAttribute("aria-label", "Pin it to this day"); pl.append(pin, el("span", "", "Pin it to this day")); if (at0) f.insertBefore(pl, row);
       f.onsubmit = async (e) => {
-        e.preventDefault(); let q; try { q = { id: p.id, ...named() }; } catch (x) { return toast(x.message); } if (at0 && i.value && i.value !== at0) q.at = i.value; if (at0 && pin.checked !== (p.state === "set")) q.pinned = pin.checked;
+        e.preventDefault(); let q; try { q = { id: p.id, ...named() }; } catch (x) { return toast(x.message); } if (at0 && i.value && i.value !== at0) q.at = i.value; if (at0 && pin.checked !== (p.state === "set")) q.pinned = pin.checked; if (due.value !== due0) q.due = due.value;
         if (Object.keys(q).length === 1) return hSheetClose(); ok.disabled = true; ok.textContent = "Saving";
         try {
           if (!demo) { const r = await fetch(API + "?" + AUTH, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ personal_edit: q }) }), j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "That didn't save. Try again."); }
-          TD = { ...TD, personal: TD.personal.map((x) => x.id !== p.id ? x : { ...x, ...(q.title ? { title: q.title } : {}), ...(q.minutes ? { minutes: q.minutes } : {}), ...(q.at ? { at: new Date(Date.parse(p.at) + Date.parse(q.at + "Z") - Date.parse(at0 + "Z")).toISOString() } : {}), ...(q.pinned === true ? { state: "set", n: null } : q.pinned === false ? { state: "new", n: null } : {}) }) };
+          TD = { ...TD, personal: TD.personal.map((x) => x.id !== p.id ? x : { ...x, ...(q.title ? { title: q.title } : {}), ...(q.minutes ? { minutes: q.minutes } : {}), ...(q.at ? { at: new Date(Date.parse(p.at) + Date.parse(q.at + "Z") - Date.parse(at0 + "Z")).toISOString() } : {}), ...(q.due !== undefined ? { due: q.due ? q.due + "T19:00:00Z" : null } : {}), ...(q.pinned === true ? { state: "set", n: null } : q.pinned === false ? { state: "new", n: null } : {}) }) };
           if (q.pinned || (q.at && p.state === "set" && q.pinned === undefined)) { TD.personal = seat(TD.personal, p.id); if (TDP) { const by = new Map(TD.personal.map((x) => [x.id, x])); persKeep({ ids: seat(TDP.ids.map((id) => by.get(id)).filter(Boolean), p.id).map((x) => x.id), hot: TDP.hot.filter((id) => id !== p.id) }); } }
           hSheetClose(); toast("Saved"); if (todoOn()) todoDraw(false);
           if (!demo) todoGet().then((j) => { TD = j; if (todoOn()) todoDraw(false); }).catch(() => {});
@@ -6814,7 +6828,7 @@
     // Tasks arrive in order, so the first client seen is the one holding his highest task.
     const by = new Map(); for (const t of tasks) if (t.state !== "set") by.set(t.client, []);
     for (const t of tasks) by.set(t.client, [...(by.get(t.client) || []), t]);
-    for (const c of [...todoShown, ...todoAdding.map((a) => a.client)]) if (!by.has(c)) by.set(c, []);
+    for (const c of [...todoShown, ...todoAdding.map((a) => a.client).filter((c) => c !== PERS)]) if (!by.has(c)) by.set(c, []);
     const shut = new Set(store.get("sr:todoshut") || []); let i = 0;
     for (const [client, rows] of by) {
       const d = el("details", "tdcard"); d.open = !shut.has(client); d.style.animationDelay = Math.min(i++ * .03, .3) + "s";
