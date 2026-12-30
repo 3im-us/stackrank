@@ -5451,7 +5451,7 @@
     if (j.progress && j.progress.total) { const p = j.progress, w = el("div", "blprog"), bar = el("div", "blbar"), fill = el("i"); fill.style.width = Math.round(100 * p.done / p.total) + "%"; bar.append(fill);
       w.append(el("span", "mono", p.done + " of " + p.total + " done" + (p.doing ? " \u00b7 " + p.doing + " under way" : "") + (j.updated ? " \u00b7 updated " + new Date(j.updated + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "")), bar); box.append(w); }
     // He ranks it from here (Dec 29): what's new slots into his order, or everything fresh.
-    const open = j.groups.flatMap((g) => g.items).filter((it) => it.status !== "done"), fresh = j.ranked_at ? (j.groups.find((g) => g.name === "Added since you ranked") || { items: [] }).items.length : open.length;
+    const open = j.groups.flatMap((g) => g.items).filter((it) => it.status !== "done"), fresh = !j.ranked_at ? open.length : j.fresh != null ? j.fresh : (j.groups.find((g) => g.name === "Added since you ranked") || { items: [] }).items.length;
     if (open.length > 2 && ME && ME.id !== "sam") {
       const w = el("div", "edacts"), go = (t, full, cls) => { const b = el("button", cls, t); b.type = "button"; b.onclick = async () => { if (demo) { token = "demo"; return loadSession(); } b.disabled = true;
         try { const r = await fetch(API + "?" + AUTH, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ start: "Build list", full }) }), k = await r.json().catch(() => ({})); if (!r.ok || !k.token) throw new Error(k.error || "Couldn't start that one"); token = k.token; await loadSession(); } catch (e) { toast(e.message); } b.disabled = false; }; w.append(b); };
@@ -5465,7 +5465,7 @@
         const r = el("button", "spit blrow" + (it.status === "done" ? " bldone" : "")); r.type = "button";
         // Parts (Dec 21): the smaller pieces of a big item, each done or not, so "under way" says how far.
         const parts = it.parts || [], pd = parts.filter((p) => p.done).length;
-        r.append(el("span", "n", (done ? "" : (n + 1) + ". ") + it.title), el("span", "v", it.status === "done" ? "" : parts.length ? pd + " of " + parts.length : it.status === "doing" ? "Under way" : ""), el("span", "s", it.what || ""));
+        r.append(el("span", "n", (done ? "" : (n + 1) + ". ") + it.title), el("span", "v", it.status === "done" ? "" : it.fresh ? "New" : parts.length ? pd + " of " + parts.length : it.status === "doing" ? "Under way" : ""), el("span", "s", it.what || ""));
         if (it.note || parts.length) { const x = el("span", "x"); for (const p of parts) x.append(el("span", "blpart" + (p.done ? " on" : ""), p.title)); if (it.note) x.append(el("span", "blnote", it.note)); r.append(x); r.onclick = () => r.classList.toggle("open"); }
         c.append(r);
       });
