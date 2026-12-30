@@ -4491,6 +4491,7 @@
         if (here.length) { const d = el("details", "pjhere"); d.append(el("summary", "", here.length + " payment" + (here.length === 1 ? "" : "s") + " landed since the last payday, already in that")); for (const it of here) d.append(inLine(it)); ins.push(d); }
       }
       for (const it of f.items) if (!it.here) ins.push(inLine(it));
+      if (f.learned && f.learned.biz) ins.push(line("Learned from past paydays", f.learned.biz, { neg: f.learned.biz < 0 }));
       if (!ins.length) ins.push(line("Nothing expected in this stretch", 0));
       folds.append(fold("Coming in" + (over ? " · " + over + " overdue" : ""), money(f.biz, false), PJ_ACC[0], ins));
       // Out of 3iM before it reaches you.
@@ -4501,10 +4502,12 @@
       // Into personal checking, and what's held for bills.
       // (Dec 21) Like Pay Day: what personal checking usually holds going into this kind of payday (Thread pay, Other
       // and spending between paydays are already in it), plus what lands, less the full safety net and holding.
-      const hh = f.start ? [line("Already in checking", f.start.v, { sub: [el("span", "", f.start.live ? "What the bank says it holds now" : "What it usually holds going into a payday (" + basis(f.start) + ")")] }), ...(f.thread ? [line("Sierra's Thread pay", f.thread)] : []), line("Your take-home", f.take)]
+      const hh = f.start ? [line("Already in checking", f.start.v, { sub: [el("span", "", f.start.live ? "What the bank says it holds now" : f.start.chain ? "The safety net, left there after the payday before" : "What it usually holds going into a payday (" + basis(f.start) + ")")] }), ...(f.thread ? [line("Sierra's Thread pay", f.thread)] : []), line("Your take-home", f.take)]
         : [line("Your take-home", f.take), line("Sierra's Thread pay", f.thread)];
       if (f.sierra3im.gross) hh.push(line("Sierra's Clay pay, after tax", f.sierra3im.gross - f.sierra3im.tax));
       for (const o of f.other || []) hh.push(line(o.label, o.amount));
+      if (f.bills) hh.push(line("Small bills from checking", -f.bills, { neg: true, sub: [el("span", "", "What checking usually pays by itself in half a month, from your bank")] }));
+      if (f.learned && f.learned.start) hh.push(line("Learned from past paydays", f.learned.start, { neg: f.learned.start < 0 }));
       hh.push(line("Held for bills (half the month)", -f.holding, { neg: true }));
       const rs = f.reserves;
       if (rs && rs.refill > 0) hh.push(line("Safety net", -rs.refill, { neg: true }));
@@ -4512,10 +4515,12 @@
       folds.append(fold("Household", money(f.available, false), PJ_ACC[1], hh));
       // The last step, so the answer up top adds up on the page.
       if (f.margin != null) {
-        const cs = [line("Left after bills", f.available), line("The cards usually need", -f.cards_last, { neg: true, sub: [el("span", "", basis(f.cards_basis))] }),
+        const cs = [line("Left after bills", f.available), line("The cards usually need", -(f.cards_last - (f.rolled || 0)), { neg: true, sub: [el("span", "", basis(f.cards_basis) + (f.learned && f.learned.cards ? ", adjusted " + (f.learned.cards > 0 ? "up " : "down ") + money(Math.abs(f.learned.cards), false) + " from past paydays" : ""))] }), ...(f.rolled ? [line("Rolled over from the payday before", -f.rolled, { neg: true })] : []),
           line(f.margin >= 0 ? "To savings" : "Short", Math.abs(f.margin), { tot: true })];
         folds.append(fold(f.margin >= 0 ? "Savings" : "Short", money(Math.abs(f.margin), false), PJ_ACC[3] || PJ_ACC[0], cs, true));
       }
+      if (f.late) body.append(el("p", "pjnote pjlate", "If " + f.late.clients.join(" and ") + "'s " + money(f.late.amount, false) + " lands after " + pjDay(f.payday) + ": " + money(Math.abs(f.late.margin), false) + (f.late.margin >= 0 ? " to savings instead." : " short instead.") + " It would count on the payday after."));
+      if (f.learned && f.learned.miss != null) body.append(el("p", "pjnote", "The last " + f.learned.n + " forecasts like this one were off by about " + money(f.learned.miss, false) + "."));
       if (f.between) body.append(el("p", "pjnote", "Money from a payday is still moving between your accounts, so this one goes by what landed and what the accounts usually hold. It switches back to your real balances in a day or two."));
       body.append(folds); card.append(body); box.append(card);
     });
