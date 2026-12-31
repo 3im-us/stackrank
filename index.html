@@ -9362,7 +9362,7 @@
   function edClock() { for (const n of document.querySelectorAll("[data-edleft]")) { const e = EDS.edits.find((x) => x.id === Number(n.dataset.edleft)), l = e && edLeft(e, Date.now()); n.hidden = !l; if (!l) continue; const w = n.querySelector("b") || n; if (w.textContent !== l.text) w.textContent = l.text; const f = n.querySelector("i i"); if (f) f.style.width = Math.round(l.share * 100) + "%"; } }
   setInterval(edClock, 5000);
   function edPill() {
-    let b = $("edpill"); const e = EDS.edits.filter((x) => edBusy(x) || edStuck(x)).sort((a, z) => edStuck(a) - edStuck(z) || /^(asking|ready)$/.test(z.status) - /^(asking|ready)$/.test(a.status) || (z.status === "working") - (a.status === "working") || a.id - z.id)[0];
+    let b = $("edpill"); const e = EDS.edits.filter((x) => edBusy(x) || edStuck(x)).sort((a, z) => edStuck(a) - edStuck(z) || (edStuck(a) ? z.id - a.id : 0) || /^(asking|ready)$/.test(z.status) - /^(asking|ready)$/.test(a.status) || (z.status === "working") - (a.status === "working") || a.id - z.id)[0];
     if (!e) { b && b.remove(); return; }
     if (!b) { b = el("button", "edpill glass"); b.type = "button"; b.id = "edpill"; b.append(el("i", "eddot edlive"), el("span"), el("em")); b.onclick = () => edsOn() ? edsClose() : edsOpen(); document.body.append(b); }
     b.lastChild.dataset.edleft = e.id; b.querySelector("span").textContent = edStuck(e) ? edSay(e) + ": " + e.title : edSay(e); edClock(); b.firstChild.classList.toggle("edlive", !/^(asking|ready|failed)$/.test(e.status));
