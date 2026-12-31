@@ -1539,6 +1539,8 @@
   #nf.on { display: grid; gap: 10px; align-content: start; } .nfh { margin: 6px 0 0; font-size: 30px; font-weight: 500; } .nfp { margin: 0; font-size: 15px; line-height: 1.45; opacity: .7; }
   .nfg { font-size: 10px; letter-spacing: .04em; opacity: .55; margin: 14px 2px 0; } .nfon { justify-self: start; }
   .nfrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 18px; background: var(--white); }
+  /* A row with four choices puts them under its name, so nothing runs off a phone screen. */
+  .nfrow.four { flex-wrap: wrap; row-gap: 8px; } .nfrow.four .nfl { flex: 1 0 100%; } .nfrow.four .nfseg { flex: 1 1 auto; justify-content: space-between; } .nfrow.four .nfseg button { flex: 1; padding: 7px 6px; }
   .nfl { font-size: 16px; min-width: 0; } .nfseg { display: flex; flex: none; padding: 3px; border-radius: 99px; background: rgba(var(--ink-rgb),.06); }
   .nfseg button { padding: 7px 11px; border-radius: 99px; font-size: 13px; color: var(--ink); opacity: .6; } .nfseg button.on { background: var(--ink); color: var(--fog); opacity: 1; }
 
@@ -5331,12 +5333,13 @@
     // Straight to his hours from here (Zach, Dec 29). Zach only for now, the same as the row in Settings.
     if (!(ME && ME.id !== "zach") && !VIEW_AS && (key || demo)) { const g = el("div", "stg nfwh"), b = el("button", "strow"), i = el("span", "stic"); b.type = "button"; i.style.background = "#8A6BB8"; i.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ST_IC.clock + "</svg>"; b.append(i, el("span", "stl", "Change your work hours"), el("i", "stch")); b.onclick = () => whOpen(); g.append(b); box.append(g); }
     // (Dec 20: no explainer paragraph.)
-    const SAY = { on: "Any time", work: "Work hours", off: "Off" };
+    const SAY = { on: "Any time", work: "Work hours", off: "Off", skip: "Don't send" };
     let grp = "";
     for (const k of NF.kinds) {
       if (k.group !== grp) { grp = k.group; box.append(el("div", "mono nfg", grp)); }
       const row = el("div", "nfrow"), seg = el("div", "nfseg");
-      for (const v of ["on", "work", "off"]) {
+      // A kind of DM can also be left out of the DM entirely (Zach, Dec 31): Don't send.
+      for (const v of k.skip ? ["on", "work", "off", "skip"] : ["on", "work", "off"]) {
         const b = el("button", NF.prefs[k.kind] === v ? "on" : "", SAY[v]); b.type = "button"; b.dataset.v = v;
         b.onclick = async () => {
           const was = NF.prefs[k.kind]; NF.prefs[k.kind] = v; nfDraw();
@@ -5346,9 +5349,10 @@
         };
         seg.append(b);
       }
+      if (k.skip) row.classList.add("four");
       row.dataset.kind = k.kind; row.append(el("span", "nfl", k.label), seg); box.append(row);
     }
-    box.append(el("p", "nfp nfq", "Work hours means your hours. Outside them, only Any time reaches your phone."));
+    box.append(el("p", "nfp nfq", "Work hours means your hours. Outside them, only Any time reaches your phone. Off still puts it in the app, quietly. Don't send leaves it out."));
   }
   $("nfback").onclick = () => stBack("nf");
   async function pushOn() {
