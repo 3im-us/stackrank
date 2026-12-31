@@ -9365,7 +9365,7 @@
     let b = $("edpill"); const e = EDS.edits.filter((x) => edBusy(x) || edStuck(x)).sort((a, z) => edStuck(a) - edStuck(z) || /^(asking|ready)$/.test(z.status) - /^(asking|ready)$/.test(a.status) || (z.status === "working") - (a.status === "working") || a.id - z.id)[0];
     if (!e) { b && b.remove(); return; }
     if (!b) { b = el("button", "edpill glass"); b.type = "button"; b.id = "edpill"; b.append(el("i", "eddot edlive"), el("span"), el("em")); b.onclick = () => edsOn() ? edsClose() : edsOpen(); document.body.append(b); }
-    b.lastChild.dataset.edleft = e.id; b.querySelector("span").textContent = edStuck(e) ? "An edit " + edSay(e).toLowerCase() + ". Try again" : edSay(e); edClock(); b.firstChild.classList.toggle("edlive", !/^(asking|ready|failed)$/.test(e.status));
+    b.lastChild.dataset.edleft = e.id; b.querySelector("span").textContent = edStuck(e) ? edSay(e) + ": " + e.title : edSay(e); edClock(); b.firstChild.classList.toggle("edlive", !/^(asking|ready|failed)$/.test(e.status));
   }
   async function edTake(j) {
     if (!j || !j.edits) return; EDS = j; edPill(); if (edTryDraw) edTryDraw(); if (edsOn() && !$("edmain").contains(document.activeElement?.closest?.("textarea"))) edsDraw();
