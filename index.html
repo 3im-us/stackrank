@@ -6093,7 +6093,7 @@
   // stops. The card on top counts up live and has Stop. Under it: today, this week and this month; this month by
   // client beside last month; and the latest entries, each of which opens to fix its times or delete it. Add time
   // puts in a stretch he forgot to track. Everything Monday held is in the same log, so the totals carry on from it.
-  let TK = null, tkT = null, tkAt = 0; const TK_OPEN = new Set();
+  let TK = null, tkT = null, tkAt = 0, tkSeq = 0, tkWrites = 0, tkRetry = null; const TK_OPEN = new Set();
   const tkOn = () => $("time").classList.contains("on");
   const tkShort = (ms) => { const m = Math.max(0, Math.floor(ms / 60000)); return Math.floor(m / 60) + ":" + String(m % 60).padStart(2, "0"); };
   const tkClock = (ms) => { const sN = Math.max(0, Math.floor(ms / 1000)); return Math.floor(sN / 3600) + ":" + String(Math.floor(sN / 60) % 60).padStart(2, "0") + ":" + String(sN % 60).padStart(2, "0"); };
@@ -6111,8 +6111,11 @@
       caps: { northwind: { label: "Heavy", cap: 15 }, acme: { label: "Custom", cap: 13.3 }, globex: { label: "Small", cap: 5 } }, rate: 150, pay: { "2026-11": { northwind: 1500, acme: 2000, globex: 750 } }, bands: [{ name: "Small", max: 5 }, { name: "Standard", max: 10 }, { name: "Heavy", max: 15 }] }; };
   async function tkGet() {
     if (demo) { TK = TK || TK_DEMO(); return TK; }
-    const r = await fetch(API + "?timer=1&" + AUTH), j = await r.json().catch(() => null);
+    // A read that comes back after something newer (a later read, or a start or stop of his) is thrown away: it is an
+    // older picture of the clock, and showing it put a stopped clock back to running (Zach's app edit 11, Dec 30).
+    const n = ++tkSeq, r = await fetch(API + "?timer=1&" + AUTH, { cache: "no-store" }), j = await r.json().catch(() => null);
     if (!r.ok || !j || !j.targets) throw new Error((j && j.error) || "Couldn't load your time.");
+    if ((n !== tkSeq || tkWrites) && TK) return TK;
     TK = j; tkAt = Date.now(); return j;
   }
   async function tkDo(body) {
@@ -6124,20 +6127,29 @@
       if (body.op === "edit" && TK.running && body.id === TK.running.id) TK.running.client = body.client;
       if (body.op === "edit") { const x = TK.entries.find((y) => y.id === body.id); if (x) { if (body.start) x.started_at = body.start; if (body.end) x.ended_at = body.end; } }
       return TK; }
-    const r = await fetch(API + "?timer=1&" + AUTH, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }), j = await r.json().catch(() => ({}));
+    tkSeq++; tkWrites++; let r, j;
+    try { r = await fetch(API + "?timer=1&" + AUTH, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }); j = await r.json().catch(() => ({})); } finally { tkWrites--; tkSeq++; }
     if (!r.ok || !j.targets) throw new Error(j.error || "That didn't save.");
     TK = j; tkAt = Date.now(); return j;
   }
   // Kept fresh in the background so the home tile can say what's running: when the app opens, when he comes back to
   // it, and when the live signal says something changed.
-  function tkRefresh() { if (demo || !AUTH || !ME || document.hidden) return; tkGet().then(() => { if (tkOn()) tkDraw(); else { tkTile(); clClock(); miniDraw(); } }).catch(() => {}); }
+  // A read that fails (the connection isn't back yet when a laptop wakes) is tried again, so the clock is never left
+  // showing what it showed before he went away.
+  function tkRefresh(tries) {
+    clearTimeout(tkRetry); if (demo || !AUTH || !ME || document.hidden) return; tries = Number(tries) || 0;
+    tkGet().then(() => { if (tkOn()) tkDraw(); else { tkTile(); clClock(); miniDraw(); } }).catch(() => { if (tries < 5) tkRetry = setTimeout(() => tkRefresh(tries + 1), 2000 * (tries + 1)); });
+  }
+  // Coming back to the app, however he comes back: the tab shown again, the window clicked into, a page brought back
+  // from the browser's memory, the connection returning.
+  function tkBack() { if (!document.hidden && Date.now() - tkAt > 3000) tkRefresh(); }
   function tkTile() {
     const t = [...document.querySelectorAll("#hgrid .htile")].find((b) => b.dataset.item === "time"); if (!t) return;
     const run = TK && TK.running; let st = t.querySelector(".hst"); t.classList.toggle("hot", !!run);
     if (run && !st) { st = el("span", "hst", ""); t.append(st); } if (!run && st) st.remove();
     if (run) st.textContent = tkShort(Date.now() - Date.parse(run.started_at)) + " \u00b7 " + run.client;
   }
-  setTimeout(tkRefresh, 3500); setTimeout(() => { if (!TK && miniGet().on) tkRefresh(); }, 900); document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - tkAt > 20000) tkRefresh(); });
+  setTimeout(tkRefresh, 3500); setTimeout(() => { if (!TK && miniGet().on) tkRefresh(); }, 900); document.addEventListener("visibilitychange", tkBack); addEventListener("focus", tkBack); addEventListener("pageshow", tkBack); addEventListener("online", tkBack);
   setInterval(() => { if (TK && TK.running && !document.hidden) { miniTime(); if (tkOn()) { const c = document.querySelector("#tkmain .tkclock"); if (c) c.textContent = tkClock(Date.now() - Date.parse(TK.running.started_at)); } else { tkTile(); clClock(true); } } if (TK && !document.hidden && tkOn()) tkTick(); }, 1000);
   $("tkback").onclick = () => { if (TK_VIEW) { TK_VIEW = ""; TK_ONE = null; tkDraw(); scrollTo(0, 0); return; } history.replaceState(null, "", location.pathname + location.search); home(); };
   async function tkOpen() {
@@ -8322,7 +8334,7 @@
   const CH_DEMO = [{ id: 1, me: false, text: "Morning. Nothing needs you. Meetings: Trail at 2. Casted build first.", at: new Date(Date.now() - 5 * 36e5).toISOString() },
     { id: 2, me: true, text: "Can you push the Casted build to tomorrow morning?", at: new Date(Date.now() - 2 * 36e5).toISOString() },
     { id: 3, me: false, text: "Done. It's tomorrow at *9:30*, right after nothing, so it's first thing.", at: new Date(Date.now() - 2 * 36e5 + 40e3).toISOString() }];
-  let CH = [], chLast = 0, chPoll = null, chUntil = 0, chOpen = false;
+  let CH = [], chLast = 0, chPoll = null, chUntil = 0, chOpen = false, chTickAt = 0;
   const chEsc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   // Slack's marks, read for the page: links, channel names, bold and italics.
   function chFmt(t) {
@@ -8366,8 +8378,8 @@
   }
   // While she's working (or right after he sends), check every 2 seconds; otherwise every 15, so her brief shows up.
   async function chTick() {
-    clearTimeout(chPoll); if ((!chOpen && !sbOpen) || demo) return;
-    let busy = false;
+    clearTimeout(chPoll); if ((!chOpen && !sbOpen) || demo) return; chTickAt = Date.now();
+    let busy = false, failed = false;
     try {
       const j = await chFetch(chLast); busy = j.busy;
       if (j.messages.length) {
@@ -8379,10 +8391,29 @@
         CH.push(...j.messages.filter((m) => !have.has(String(m.id)))); chLast = Math.max(Number(chLast) || 0, ...j.messages.map((m) => Number(m.id) || 0)); chDraw();
         try { localStorage.setItem("bureau.chat", JSON.stringify(CH.slice(-60))); } catch {}
       }
-    } catch {}
+    } catch { failed = true; }
     chBusy(busy || Date.now() < chUntil);
-    chPoll = setTimeout(chTick, busy || Date.now() < chUntil ? 2000 : 15000);
+    chPoll = setTimeout(chTick, busy || Date.now() < chUntil ? 2000 : failed ? 3000 : 15000);
   }
+  // ALWAYS CURRENT (Zach's app edit 11, Dec 30: "These chats never load the most recent messages right away. It should
+  // ALWAYS be updated, every time, just like iMessage would be"). Her chat used to be read only while it was open, so
+  // opening it showed the last copy this device had kept and the new messages came in a moment later. Now the app
+  // keeps her conversation current the whole time it is open, on any screen: once when it starts, the moment the live
+  // signal says she said something, and whenever he comes back to it. Opening her chat shows what is already here.
+  let chSyncing = false, chSyncAt = 0;
+  async function chSync() {
+    if (demo || !AUTH || !ME || document.hidden || chSyncing) return; chSyncing = true; chSyncAt = Date.now();
+    try {
+      if (!chPrimed) { if (!chOpen) await chPrime(); }
+      else if (!chOpen && !sbOpen) { // open, her chat checks for itself (chTick)
+        const j = await chFetch(chLast), have = new Set(CH.filter((m) => m.id).map((m) => String(m.id))), fresh = j.messages.filter((m) => !have.has(String(m.id)));
+        if (fresh.length) { CH.push(...fresh); chLast = Math.max(Number(chLast) || 0, ...fresh.map((m) => Number(m.id) || 0)); try { localStorage.setItem("bureau.chat", JSON.stringify(CH.slice(-60))); } catch {} }
+      }
+    } catch {}
+    chSyncing = false;
+  }
+  function chBack() { if (document.hidden) return; if (chOpen || sbOpen) { if (Date.now() - chTickAt > 1500) chTick(); } else if (Date.now() - chSyncAt > 3000) chSync(); }
+  setTimeout(chSync, 2500);
   // Leaving the full chat. Minimize (and a swipe back) returns to the screen he opened her from, exactly as he left
   // it; the 3iM button goes home.
   let SOL_PREV = null;
@@ -8406,10 +8437,13 @@
     chOpen = true; $("scope").textContent = "Sol"; history.replaceState(null, "", "#sol");
     if (demo) { CH = CH.length ? CH : CH_DEMO.slice(); show("sol"); chDraw(true); if (first) chSend(first); return; }
     let cached = null; try { cached = JSON.parse(localStorage.getItem("bureau.chat") || "null"); } catch {}
-    if (cached && cached.length) { CH = cached.filter((m) => !m.wait); chLast = 0; show("sol"); chDraw(true); }
+    // What the app is already holding (kept current by chSync) is shown at once; the copy kept on this device only
+    // when the app has just opened and hasn't read her yet.
+    if (chPrimed && CH.length) { cached = CH; show("sol"); chDraw(true); }
+    else if (cached && cached.length) { CH = cached.filter((m) => !m.wait); chLast = 0; show("sol"); chDraw(true); }
     try {
       const j = cached && cached.length ? await chFetch() : await withLoader(chFetch());
-      CH = j.messages; chLast = CH.length ? CH[CH.length - 1].id : 0; chPrimed = true;
+      { const have = new Set(j.messages.map((m) => String(m.id))); CH = j.messages.concat(CH.filter((m) => m.id && !m.wait && Number(m.id) > Number((j.messages[j.messages.length - 1] || {}).id || 0) && !have.has(String(m.id)))); } chLast = CH.length ? CH[CH.length - 1].id : 0; chPrimed = true;
       try { localStorage.setItem("bureau.chat", JSON.stringify(CH.slice(-60))); } catch {}
       show("sol"); chDraw(true); chBusy(j.busy);
     } catch (e) { if (!cached) { if (e && e.j) return fail("This link is done.", e.j.error || "Ask Sol for your app link again"); return fail("Can't reach Sol.", "Check your connection and reload"); } }
@@ -8461,7 +8495,7 @@
   // Enter sends on a computer; on a phone the return key makes a new line and the arrow sends.
   $("chin").onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey && matchMedia("(hover: hover)").matches) { e.preventDefault(); chSend($("chin").value); } };
   $("chbar").onsubmit = (e) => { e.preventDefault(); chSend($("chin").value); };
-  document.addEventListener("visibilitychange", () => { if (!document.hidden && (chOpen || sbOpen)) chTick(); });
+  document.addEventListener("visibilitychange", chBack); addEventListener("focus", chBack); addEventListener("pageshow", chBack); addEventListener("online", chBack);
   // ---- Sol's bar (Zach, Dec 17): the button opens out into one line to type on, over whatever screen he is on. ----
   // What he sends goes into the same conversation as the full chat; her answer to it shows just above the bar.
   let sbOpen = false, sbAsk = null; // sbAsk: { text, after } for the thing he last asked from the bar
@@ -9190,7 +9224,7 @@
       try { convResume(); if (TH) thLoad(); } catch {}
       try { tkRefresh(); } catch {}
       edLoad();
-      try { if (chOpen || sbOpen) chTick(); } catch {}
+      try { if (chOpen || sbOpen) chTick(); else chSync(); } catch {}
       try { if ($("ap").classList.contains("on") && ME && ME.id === "zach" && key && !document.querySelector("#apmain .stamped")) apOpen(AP_FROM_BU, true); } catch {}
     }, 250);
   }
@@ -9198,14 +9232,21 @@
     if (pulseOn || demo || !AUTH) return; pulseOn = true;
     while (!document.hidden) {
       try {
-        pulseCtl = new AbortController();
-        const r = await fetch(API + "?pulse=" + encodeURIComponent(PULSE || "") + "&" + AUTH, { signal: pulseCtl.signal }), j = await r.json();
+        // Sol answers within about 25 seconds. A request still open long after that is dead (the computer slept, the
+        // network changed) and would never say anything again, so it is dropped and asked again.
+        const ctl = pulseCtl = new AbortController(), dead = setTimeout(() => { ctl.dead = true; ctl.abort(); }, 45000); let r, j;
+        try { r = await fetch(API + "?pulse=" + encodeURIComponent(PULSE || "") + "&" + AUTH, { signal: ctl.signal }); j = await r.json(); } finally { clearTimeout(dead); }
         if (!r.ok || !j.stamp) throw new Error("no pulse");
         const was = PULSE; PULSE = j.stamp; if (was && j.stamp !== was) liveKick();
-      } catch { await new Promise((r) => setTimeout(r, 5000)); }
+      } catch { const c = pulseCtl; await new Promise((r) => setTimeout(r, c && (c.dead || c.woke) ? 300 : 5000)); }
     }
     pulseOn = false;
   }
+  // WAKING UP (Zach's app edit 11, Dec 30: the clock "will show it as still going when I come back"). A computer that
+  // slept, or a tab the browser froze, comes back with no word that it was away, holding a request that will never
+  // answer. A second that took far longer than a second is how the app knows: it reads everything again right then.
+  let beatAt = Date.now();
+  setInterval(() => { const n = Date.now(), gap = n - beatAt; beatAt = n; if (gap < 8000 || document.hidden || demo || !AUTH) return; try { if (pulseCtl) { pulseCtl.woke = true; pulseCtl.abort(); } } catch {} liveKick(); }, 1000);
   document.addEventListener("visibilitychange", () => { if (document.hidden) { try { pulseCtl && pulseCtl.abort(); } catch {} } else pulseLoop(); });
   // STAYING CURRENT (Zach, Dec 27: "I'm not seeing where the time tracking lives"; his phone was still on a copy of the
   // app from before it was built). A Home Screen app keeps the page it opened with until it is fully closed, so new
