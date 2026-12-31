@@ -4570,19 +4570,20 @@
       d.append(box); keys.push([it.label, d]);
     }
     // Savings after what they really spend (Zach, Dec 26: "savings after average spend with a little option to select
-    // which time period average I want. Like savings after last 3 months average spend"). Both halves are the bank's
-    // (Dec 29): average take-home less average spend over the same days, his pick remembered.
-    if (P.spend && P.take) {
-      const tk = new Map(P.take.periods.map((x) => [x.months, x.avg])), per = P.spend.periods.filter((x) => x.avg != null && tk.get(x.months) != null), want = Number(pstore.get("proj.spendavg") || 3), cur = per.find((x) => x.months === want) || per.find((x) => x.months === 3) || per[0];
+    // which time period average I want. Like savings after last 3 months average spend"). What they are projected to net
+    // now (the sheet, the same net the card leads with) less what they really spent on average over his pick (the
+    // bank), never what they earned back then (Zach, Dec 30).
+    if (P.spend && net && net.n != null) {
+      const per = P.spend.periods.filter((x) => x.avg != null), want = Number(pstore.get("proj.spendavg") || 3), cur = per.find((x) => x.months === want) || per.find((x) => x.months === 3) || per[0];
       if (cur) {
         const mult = PJ_YEAR ? 12 : 1, name = (x) => (x.months === 1 ? "last month" : "last " + x.months + " months"), dstr = (d) => new Date(d + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" });
         const d = el("details", "pjkd pjavg"), sm = el("summary"); d.open = PJ_AVG_OPEN;
-        sm.append(el("span", "mono", "Savings after " + (cur.months === 1 ? "last month's spend" : "last " + cur.months + " months' average spend")), el("b", "", money((tk.get(cur.months) - cur.avg) * mult, false)), pjTag("act", "Actual \u00b7 bank")); d.append(sm);
+        sm.append(el("span", "mono", "Savings after " + (cur.months === 1 ? "last month's spend" : "last " + cur.months + " months' average spend")), el("b", "", money((net.n - cur.avg) * mult, false)), pjTag("est", "Projected net less actual spend")); d.append(sm);
         const bx = el("div", "pjwhy"), chips = el("div", "pjchips");
         for (const x of per) { const c = el("button", x === cur ? "on" : "", x.months === 1 ? "1 mo" : x.months + " mo"); c.type = "button"; c.setAttribute("aria-label", "Average over the " + name(x)); c.onclick = (ev) => { ev.stopPropagation(); pstore.set("proj.spendavg", x.months); PJ_AVG_OPEN = true; renderProj(PJ_LAST); }; chips.append(c); }
         const line = (a, b) => { const r = el("div"); r.append(el("span", "", a), el("b", "", b)); return r; };
-        bx.append(chips, line("Average take-home", money(tk.get(cur.months) * mult, false)), line("Average spend, " + dstr(cur.from) + " to " + dstr(P.spend.asOf), "-" + money(cur.avg * mult, false)));
-        bx.append(el("p", "pjnote", "Actual, from the bank. " + (cur.short ? "The bank only goes back " + Math.round(cur.days / 30.44 * 10) / 10 + " months so far, so this is the average over that. " : "") + "Spend is what left personal checking: bills paid direct plus payments to credit cards."));
+        bx.append(chips, line("Projected net earnings", money(net.n * mult, false)), line("Average spend, " + dstr(cur.from) + " to " + dstr(P.spend.asOf), "-" + money(cur.avg * mult, false)));
+        bx.append(el("p", "pjnote", "Net earnings are today's projection, from the Clients sheet. Spend is actual, from the bank. " + (cur.short ? "The bank only goes back " + Math.round(cur.days / 30.44 * 10) / 10 + " months so far, so this is the average over that. " : "") + "Spend is what left personal checking: bills paid direct plus payments to credit cards."));
         d.append(bx); d.ontoggle = () => { PJ_AVG_OPEN = d.open; }; keys.push(["average", d]);
       }
     }
