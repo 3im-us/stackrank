@@ -9344,9 +9344,10 @@
     let r, j; try { r = await fetch(API + "?edits=1&" + edAuth, { method: "POST", body: JSON.stringify(body) }); j = await r.json(); } catch { throw new Error("Couldn't reach Sol. Nothing was lost; try again."); }
     if (!r.ok) throw new Error((j && j.error) || "That didn't go through."); edTake(j);
   }
-  // One that failed keeps the pill up until he tries it again or dismisses it, so Try again is one tap away (Zach, Dec 30:
-  // "It doesn't say try again anywhere"). After 3 days it's only in Settings, App edits.
-  const edOff = () => store.get("bureau.edits.off") || [], edStuck = (e) => e.status === "failed" && Date.now() - Date.parse(e.updated_at) < 3 * 864e5 && !edOff().includes(e.id + e.updated_at);
+  // One that just failed shows in the pill until he opens the panel, then never again: the pill is for what's happening now
+  // (Zach, Dec 30: "why would it say that as the thing floating on the screen?"). Its card stays on top of the panel with
+  // Try again for 3 days.
+  const edOff = () => store.get("bureau.edits.off") || [], edAge = (e) => Date.now() - Date.parse(e.updated_at), edStuck = (e) => e.status === "failed" && edAge(e) < 3 * 864e5, edNews = (e) => edStuck(e) && edAge(e) < 6 * 36e5 && !edOff().includes(e.id + e.updated_at);
   const edBusy = (e) => /^(waiting|working|asking|checking|ready|publishing)$/.test(e.status), edLast = (e) => (e.steps || []).at(-1), edQuiet = (e) => /^(waiting|working|checking|publishing)$/.test(e.status) && Date.now() - Date.parse(e.updated_at) > 20 * 60e3;
   const edSay = (e) => e.status === "waiting" ? (!EDS.connected ? "Waiting: Claude isn't connected yet" : e.fire_error ? "Couldn't start Claude" : EDS.edits.some((x) => x.status === "working") ? "Next in line" : "Starting Claude") : e.status === "working" ? (edLast(e) || {}).text || "Claude is on it" : e.status === "asking" ? "Claude has a question for you" : e.status === "checking" ? (e.fire_error || "Getting it ready for you") : e.status === "ready" ? "Ready for you to try" : e.status === "publishing" ? (e.fire_error || "Going live") : e.status === "live" ? "Live" : e.status === "failed" ? ((e.steps || []).some((x) => /^You approved it/.test(x.text)) ? "Didn't go live" : "Didn't get done") : "Cancelled";
   // HOW LONG IT'LL TAKE (Zach, Dec 28): the middle of how long his own last edits took, from Claude picking one up to it
@@ -9362,7 +9363,7 @@
   function edClock() { for (const n of document.querySelectorAll("[data-edleft]")) { const e = EDS.edits.find((x) => x.id === Number(n.dataset.edleft)), l = e && edLeft(e, Date.now()); n.hidden = !l; if (!l) continue; const w = n.querySelector("b") || n; if (w.textContent !== l.text) w.textContent = l.text; const f = n.querySelector("i i"); if (f) f.style.width = Math.round(l.share * 100) + "%"; } }
   setInterval(edClock, 5000);
   function edPill() {
-    let b = $("edpill"); const e = EDS.edits.filter((x) => edBusy(x) || edStuck(x)).sort((a, z) => edStuck(a) - edStuck(z) || (edStuck(a) ? z.id - a.id : 0) || /^(asking|ready)$/.test(z.status) - /^(asking|ready)$/.test(a.status) || (z.status === "working") - (a.status === "working") || a.id - z.id)[0];
+    let b = $("edpill"); const e = EDS.edits.filter((x) => edBusy(x) || edNews(x)).sort((a, z) => edStuck(a) - edStuck(z) || (edStuck(a) ? z.id - a.id : 0) || /^(asking|ready)$/.test(z.status) - /^(asking|ready)$/.test(a.status) || (z.status === "working") - (a.status === "working") || a.id - z.id)[0];
     if (!e) { b && b.remove(); return; }
     if (!b) { b = el("button", "edpill glass"); b.type = "button"; b.id = "edpill"; b.append(el("i", "eddot edlive"), el("span"), el("em")); b.onclick = () => edsOn() ? edsClose() : edsOpen(); document.body.append(b); }
     b.lastChild.dataset.edleft = e.id; b.querySelector("span").textContent = edStuck(e) ? edSay(e) + ": " + e.title : edSay(e); edClock(); b.firstChild.classList.toggle("edlive", !/^(asking|ready|failed)$/.test(e.status));
@@ -9386,6 +9387,7 @@
   addEventListener("keydown", (e) => { if (e.key === "Escape" && edsOn() && !document.querySelector(".prpv")) { e.preventDefault(); edsClose(); } });
   function edsDraw() {
     const box = $("edmain"); if (!box) return; box.innerHTML = "";
+    const told = EDS.edits.filter(edNews); if (told.length) { store.set("bureau.edits.off", [...edOff(), ...told.map((e) => e.id + e.updated_at)].slice(-40)); edPill(); }
     if (!EDS.connected) { const c = el("div", "edcard"); c.append(el("b", "", "Claude isn't connected yet"), el("p", "", "What you send is saved here and gets built as soon as it's connected.")); box.append(c); }
     if (!EDS.edits.length) box.append(el("p", "nfp", matchMedia("(pointer: coarse)").matches ? "Press and hold Sol's button on any screen, drag boxes around what you want changed, and send." : "Press Cmd+E on any screen, drag boxes around what you want changed, and send."));
     const act = (body, b) => async () => { b.disabled = true; try { await edPost(body()); edsDraw(); } catch (e) { toast(e.message); b.disabled = false; } };
@@ -9406,7 +9408,6 @@
       if (edQuiet(e) && EDS.connected) c.append(el("p", "", "Nothing new for over 20 minutes."));
       if (e.session_url && edBusy(e)) { const a = el("a", "", "Watch Claude work"); a.href = e.session_url; a.target = "_blank"; a.rel = "noopener"; acts.append(a); }
       if (e.status === "failed" || (EDS.connected && /^(waiting|working)$/.test(e.status) && (edQuiet(e) || (e.status === "waiting" && e.fire_error)))) btn("Try again", () => ({ op: "retry", id: e.id }), "edgo");
-      if (edStuck(e)) { const n = el("button", "", "Dismiss"); n.type = "button"; n.onclick = () => { store.set("bureau.edits.off", [...edOff(), e.id + e.updated_at].slice(-40)); edPill(); edsDraw(); }; acts.append(n); }
       if (edBusy(e) && e.status !== "publishing") btn("Cancel", () => ({ op: "cancel", id: e.id })); if (e.status === "live" && !e.undo_of) btn("Undo this", () => ({ op: "undo", id: e.id }));
       if (acts.childNodes.length) c.append(acts); box.append(c);
     }
