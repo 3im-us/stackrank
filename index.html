@@ -688,6 +688,10 @@
   .mdrow { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid rgba(var(--ink-rgb),.08); cursor: pointer; -webkit-tap-highlight-color: transparent; } .mdrow .ck2 { pointer-events: none; }
   .mdt { display: grid; min-width: 0; } .mdname { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .mdt small { font-size: 11.5px; opacity: .55; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .mdam { display: grid; justify-items: end; } .mdam b { font-weight: 500; font-variant-numeric: tabular-nums; } .mdam small { font-size: 11px; opacity: .55; }
   .mdrow.off .mdname, .mdrow.off .mdam b { text-decoration: line-through; opacity: .4; } .mdrow.off small { opacity: .3; } .mdfoot { padding: 4px 6px 0; }
+  /* A client he makes up in the Modeler (his app edit 14): the time test's card, with three numbers to type. */
+  .mdmk { display: grid; gap: 12px; margin-top: 12px; } .mdmk > .ofq { margin-top: 0; } .mdmk .capm { border-radius: 26px; }
+  .mdf { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .mdf label { display: grid; gap: 5px; min-width: 0; } .mdf label span { font-size: 12.5px; opacity: .6; white-space: nowrap; }
+  .mdf input { font: inherit; font-size: 17px; border: 0; outline: 0; border-radius: 14px; padding: 12px; min-height: 46px; background: var(--fog); color: var(--ink); min-width: 0; width: 100%; font-variant-numeric: tabular-nums; } .mdf input:focus { box-shadow: inset 0 0 0 1.5px rgba(var(--ink-rgb),.4); }
   #time .pdtop { display: flex; justify-content: space-between; align-items: center; }
   .tklead { background: var(--white); border-radius: 26px; padding: 22px 20px 20px; display: grid; gap: 6px; justify-items: start; } .tklead.on { border: 2px solid var(--orange); } .tklead .mono { font-size: 10px; opacity: .6; } .tklead.on .mono { color: var(--orange); opacity: 1; }
   .tkname { font-size: 24px; font-weight: 600; letter-spacing: -.02em; } .tkclock { font-family: var(--serif); font-style: italic; font-size: 64px; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; } .tklead small { font-size: 13px; opacity: .6; } .tkstop { margin-top: 10px; padding: 14px 34px; font-size: 17px; }
@@ -4234,7 +4238,7 @@
   // ----- Projections: the sheet's Totals tab, live. The sheet is the source of truth; nothing here keeps a copy. -----
   const PJ_DEMO_SRC = [["z:Northwind", "zach", "Northwind", "$2,500 retainer", 2500, .68], ["z:Acme", "zach", "Acme", "$1,250 retainer + $1,400 est. commission", 2650, .68], ["z:Globex", "zach", "Globex", "$500 retainer + $1,000 est. commission", 1500, .68], ["z:Initech", "sam", "Initech", "Your cut of Sam's client", 270, .68], ["s:Day job", "sierra", "Day job", "W-2 pay, before tax", 5800, .74], ["s:Northwind", "sierra", "Northwind", "Paid through 3iM, before tax", 1250, .68], ["o:A11", "other", "Rent", "Not taxed on the sheet", 400, 1]]
     .map(([id, who, name, detail, gross, keep]) => ({ id, who, name, detail, amount: gross, gross, net: gross * keep, zach: who === "zach" || who === "sam" ? gross * keep : 0, sierra: who === "sierra" ? gross * keep : 0, save: gross * keep }));
-  const PJ_DEMO_MODEL = (() => { const t = (k) => PJ_DEMO_SRC.reduce((a, x) => a + x[k], 0), cost = 1338 * .68; return { additive: true, off: [], notes: [], typicalSpend: 8500, floor: { gross: 0, net: -cost, zach: -cost, sierra: 0, save: -cost - 8500 }, sources: PJ_DEMO_SRC, base: { gross: t("gross"), net: t("net") - cost, zach: t("zach") - cost, sierra: t("sierra"), save: t("net") - cost - 8500 } }; })();
+  const PJ_DEMO_MODEL = (() => { const t = (k) => PJ_DEMO_SRC.reduce((a, x) => a + x[k], 0), cost = 1338 * .68; const one = { gross: 1, net: .68, zach: .68, sierra: 0, save: .68 }; return { additive: true, off: [], notes: [], typicalSpend: 8500, add: { retainer: one, commission: one }, menu: [{ id: "one/s", name: "Sample offer \u00b7 Small", retainer: 750, rate: .15, step_at: 5000, step_rate: .1 }, { id: "one/l", name: "Sample offer \u00b7 Large", retainer: 1250, rate: .15, step_at: 5000, step_rate: .1 }, { id: "two/a", name: "Second offer", retainer: 900, rate: null, step_at: null, step_rate: null }], floor: { gross: 0, net: -cost, zach: -cost, sierra: 0, save: -cost - 8500 }, sources: PJ_DEMO_SRC, base: { gross: t("gross"), net: t("net") - cost, zach: t("zach") - cost, sierra: t("sierra"), save: t("net") - cost - 8500 } }; })();
   const PJ_DEMO = { take: { asOf: new Date().toISOString().slice(0, 10), direct: [], periods: [[1, 10400, 30, false], [3, 9800, 91, false], [6, 9800, 91, true], [12, 9800, 91, true]].map(([months, avg, days, short]) => ({ months, avg, days, short, total: 0, from: new Date(Date.now() - (days - 1) * 864e5).toISOString().slice(0, 10), by: { "3iM": avg - 5200, Thread: 4300, Direct: 600, Other: 800, Tax: -500 } })) }, model: PJ_DEMO_MODEL, at: new Date().toISOString(), sheet: null, spend: { asOf: new Date().toISOString().slice(0, 10), periods: [[1, 7900, 30, false], [3, 7400, 91, false], [6, 7400, 91, true], [12, 7400, 91, true]].map(([months, avg, days, short]) => ({ months, avg, days, short, total: avg * days / 30.44, from: new Date(Date.now() - days * 864e5).toISOString().slice(0, 10) })) }, ending: [{ client: "Client F", status: "ended", final_renewal: "2026-12-17", monthly: 310 }], sections: [
     { title: "Your Monthly Totals", items: [{ label: "Retainer Total", n: 4250, cell: "A3", f: "=SUM(X)" }, { label: "Commission Total", n: 2400, cell: "B3", f: "=SUM(Y)" }, { label: "Partner Cut", n: 270, cell: "C3", f: "=SUM(Z)" },
       { label: "Total Revenue", n: 6920, cell: "D3", f: "=A3+B3+C3" }, { label: "Gross Profit", n: 5720, cell: "E3", f: "=D3-1200" }, { label: "Net Profit", n: 3890, cell: "F3", f: "=E3*0.68" }] },
@@ -4420,18 +4424,31 @@
   // one through the Totals tab), so the answer is instant and is the sheet's. Nothing here changes the sheet. What
   // he has unchecked is kept while the app is open. If the tab's math ever stops adding up source by source, the
   // exact combination is asked of Sol instead.
-  let PJ_OFF = null, PJ_MDL_T = null, PJ_MDL_EXACT = null, PJ_MDL_OPEN = false;
+  // MAKE UP A CLIENT (his app edit 14, Jan 1: "add a mock client to the modeler the same way I can under testing my
+  // time ... select their retainer, commission, model out what their ad spend would be ... put through the expenses
+  // and taxes lens"). A card like the time test's: pick tiers off the rate card or type a retainer, an ad spend and a
+  // commission, and the card on top counts it like one of his own clients. What a dollar of retainer and of commission
+  // is worth comes from Sol (M.add, the tab's own math); an older copy of the sheet without it uses what his own
+  // clients keep. Kept while the app is open, like what he unchecks, and never touches the sheet.
+  let PJ_OFF = null, PJ_MDL_T = null, PJ_MDL_EXACT = null, PJ_MDL_OPEN = false, PJ_ADD = [];
+  const pjCut = (m) => { const r = m.rate || 0, sp = m.spend || 0; return Math.round((m.stepAt > 0 && m.stepRate != null && sp > m.stepAt ? m.stepAt * r + (sp - m.stepAt) * m.stepRate : sp * r) * 100) / 100; };
+  const pjPct = (r) => Math.round(r * 1000) / 10 + "%";
   function pjModel(P, box) {
     const M = P.model;
     if (!M || M.error || !M.sources) { box.append(el("div", "empty lede", "Couldn't read the income sources off the sheet right now. Monthly and Annually still work.")); return; }
     if (!PJ_OFF) PJ_OFF = new Set(M.off || []);
     for (const id of [...PJ_OFF]) if (!M.sources.some((x) => x.id === id)) PJ_OFF.delete(id);
     const startOff = new Set(M.off || []), sum = (set, k) => M.base[k] - M.sources.filter((x) => set.has(x.id)).reduce((a, x) => a + x[k], 0);
-    const calc = (set) => (!M.additive && PJ_MDL_EXACT && PJ_MDL_EXACT.key === [...set].sort().join("|")) ? PJ_MDL_EXACT.v : { gross: sum(set, "gross"), net: sum(set, "net"), zach: sum(set, "zach"), sierra: sum(set, "sierra"), save: sum(set, "save") };
+    const KS = ["gross", "net", "zach", "sierra", "save"], mine = M.sources.filter((x) => x.who === "zach"), mg = mine.reduce((a, x) => a + x.gross, 0), like = mg > 0 ? Object.fromEntries(KS.map((k) => [k, mine.reduce((a, x) => a + x[k], 0) / mg])) : null;
+    const PER = M.add || (like ? { retainer: like, commission: like } : null), worth = (a, k) => a.retainer * PER.retainer[k] + a.commission * PER.commission[k];
+    const adds = () => (PER ? PJ_ADD.map((m) => ({ name: m.name, retainer: m.retainer || 0, commission: pjCut(m) })).filter((a) => a.retainer || a.commission) : []);
+    const keyOf = (set, add) => [...set].sort().join("|") + (add.length ? "#" + add.map((a) => a.retainer + "+" + a.commission).join(",") : "");
+    const calc = (set, add = []) => (!M.additive && PJ_MDL_EXACT && PJ_MDL_EXACT.key === keyOf(set, add)) ? PJ_MDL_EXACT.v : Object.fromEntries(KS.map((k) => [k, sum(set, k) + add.reduce((t, a) => t + worth(a, k), 0)]));
     const today = calc(startOff), sg = (n) => (n < 0 ? "-" : "+") + money(Math.abs(n), false), m0 = (n) => (n < 0 ? "-" : "") + money(Math.abs(n), false);
-    const lead = el("section", "mdlead"), list = el("div", "mdlist");
+    const lead = el("section", "mdlead"), list = el("div", "mdlist"), mk = el("div", "mdmk"), says = [];
     const paint = () => {
-      const v = calc(PJ_OFF), changed = PJ_OFF.size !== startOff.size || [...PJ_OFF].some((id) => !startOff.has(id)), other = v.net - v.zach - v.sierra;
+      const A = adds(), v = calc(PJ_OFF, A), changed = A.length > 0 || PJ_OFF.size !== startOff.size || [...PJ_OFF].some((id) => !startOff.has(id)), other = v.net - v.zach - v.sierra;
+      for (const say of says) say();
       lead.innerHTML = ""; lead.classList.toggle("neg", v.net < 0);
       const hn = el("div", "mdn"); hn.append(el("b", "", m0(v.net)), el("span", "", "/mo net"));
       const sub = el("div", "mdsub", changed ? sg(v.net - today.net) + " a month from today" : "With everything you have today");
@@ -4445,12 +4462,12 @@
       const quick = el("div", "mdquick"); quick.append(el("span", "", "Gross " + m0(v.gross)), el("span", "", "Taxes and costs -" + money(Math.max(0, v.gross - v.net), false)));
       const more = el("details", "mdmore"), sm = el("summary", "mono", "Breakdown"); more.open = PJ_MDL_OPEN; more.ontoggle = () => { PJ_MDL_OPEN = more.open; }; more.append(sm, rows);
       lead.append(hn, sub, quick, more);
-      if (changed) { const rs = el("button", "pill ghost mdreset", "Back to today"); rs.type = "button"; rs.onclick = () => { PJ_OFF = new Set(startOff); renderProj(PJ_LAST); }; lead.append(rs); }
+      if (changed) { const rs = el("button", "pill ghost mdreset", "Back to today"); rs.type = "button"; rs.onclick = () => { PJ_OFF = new Set(startOff); PJ_ADD = []; renderProj(PJ_LAST); }; lead.append(rs); }
       if (PJ_OFF.size && M.sources.filter((x) => (x.who === "zach" || x.who === "sam")).every((x) => PJ_OFF.has(x.id)) && M.floor && M.floor.net < -1) lead.append(el("p", "pjnote", "With no 3iM clients the sheet still takes off 3iM's monthly costs, which is why Zach's net goes below zero."));
       list.querySelectorAll(".mdrow").forEach((r) => { const off = PJ_OFF.has(r.dataset.id); r.classList.toggle("off", off); r.querySelector(".ck2").classList.toggle("on", !off); r.setAttribute("aria-checked", String(!off)); });
       list.querySelectorAll(".mdsec").forEach((sec) => { const ids = sec.dataset.ids.split("\u0001"), on = ids.filter((id) => !PJ_OFF.has(id)); sec.querySelector(".mdall").textContent = on.length ? "None" : "All"; sec.querySelector(".mdtot").textContent = money(M.sources.filter((x) => on.includes(x.id)).reduce((a, x) => a + x.gross, 0), false) + " gross"; });
       // The tab's math didn't add up source by source: get this exact combination worked.
-      if (!M.additive && !demo) { clearTimeout(PJ_MDL_T); const k = [...PJ_OFF].sort().join("|"); if (!PJ_MDL_EXACT || PJ_MDL_EXACT.key !== k) PJ_MDL_T = setTimeout(async () => { try { const r = await fetch(API + "?model=1&k=" + encodeURIComponent(key), { method: "POST", body: JSON.stringify({ off: [...PJ_OFF] }) }), j = await r.json(); if (r.ok && j.then) { PJ_MDL_EXACT = { key: k, v: j.then }; if (PJ_MODE === "model") paint(); } } catch {} }, 350); }
+      if (!M.additive && !demo) { clearTimeout(PJ_MDL_T); const k = keyOf(PJ_OFF, A); if (!PJ_MDL_EXACT || PJ_MDL_EXACT.key !== k) PJ_MDL_T = setTimeout(async () => { try { const r = await fetch(API + "?model=1&k=" + encodeURIComponent(key), { method: "POST", body: JSON.stringify({ off: [...PJ_OFF], add: A }) }), j = await r.json(); if (r.ok && j.then) { PJ_MDL_EXACT = { key: k, v: j.then }; if (PJ_MODE === "model") paint(); } } catch {} }, 350); }
     };
     const flip = (ids, off) => { for (const id of ids) off ? PJ_OFF.add(id) : PJ_OFF.delete(id); buzz(6); paint(); };
     for (const [who, title] of [["zach", "Zach's clients"], ["sam", "Zach's cut of Sam's clients"], ["sierra", "Sierra"], ["other", "Other income"]]) {
@@ -4469,7 +4486,35 @@
       }
       list.append(sec);
     }
-    box.append(lead, list, el("p", "pjnote mdfoot", "A month, from the Clients sheet as it stands: each client's retainer plus its estimated commission, with the sheet's own tax rates and 3iM costs. Unchecking changes nothing on the sheet."));
+    // A made-up client: what they'd get off the rate card, or his own numbers, and what it pays.
+    const card = (m) => {
+      const c = el("section", "spday capm"), hd = el("div", "capmh"), nm = el("input", "capnm"), no = el("button", "ofx", "\u00d7"), pk = el("div", "prchs"), f = el("div", "mdf"), foot = el("p", "caphrs"), menu = M.menu || []; c.dataset.id = m.id;
+      nm.value = m.name; nm.maxLength = 60; nm.setAttribute("aria-label", "Made-up client's name"); nm.enterKeyHint = "done"; nm.oninput = () => { m.name = nm.value; }; nm.onkeydown = (e) => { if (e.key === "Enter") nm.blur(); };
+      no.type = "button"; no.setAttribute("aria-label", "Remove " + (m.name || "this client")); no.onclick = () => { PJ_ADD = PJ_ADD.filter((y) => y !== m); draw(); paint(); }; hd.append(nm, no);
+      const field = (label, k, show, read) => { const l = el("label"), i = el("input"); i.inputMode = "decimal"; i.autocomplete = "off"; i.enterKeyHint = "done"; i.value = show(m[k]); i.placeholder = k === "rate" ? "0%" : "$0"; i.onkeydown = (e) => { if (e.key === "Enter") i.blur(); };
+        i.oninput = () => { m[k] = read(ofNumOf(i.value)); if (k !== "spend" && m.picks.length) { m.picks = []; pk.querySelectorAll(".prch").forEach((b) => { b.classList.remove("on"); b.setAttribute("aria-pressed", "false"); }); } if (k === "rate") m.stepAt = m.stepRate = null; paint(); };
+        i.onblur = () => { i.value = show(m[k]); }; l.append(el("span", "", label), i); f.append(l); };
+      const usd = (v) => (v ? money(v, false) : ""), amt = (v) => (v == null ? 0 : Math.min(v, 1e7));
+      // One tier of an offer at a time, like the time test: retainers add up, and the cut is the first tier's that has one.
+      for (const t of menu) { const on = m.picks.includes(t.id), of = t.id.split("/")[0], b = el("button", "prch" + (on ? " on" : "")); b.type = "button"; b.setAttribute("aria-pressed", String(on)); b.append(el("span", "", t.name), el("small", "", money(t.retainer, false) + (t.rate ? " + " + pjPct(t.rate) + " of spend" : "")));
+        b.onclick = () => { buzz(4); m.picks = on ? m.picks.filter((y) => y !== t.id) : [...m.picks.filter((y) => y.split("/")[0] !== of), t.id]; const ts = m.picks.map((id) => menu.find((x) => x.id === id)).filter(Boolean), cut = ts.find((x) => x.rate);
+          m.retainer = ts.reduce((a, x) => a + x.retainer, 0); m.rate = cut ? cut.rate : null; m.stepAt = cut ? cut.step_at : null; m.stepRate = cut ? cut.step_rate : null; draw(); paint(); }; pk.append(b); }
+      field("Retainer", "retainer", usd, amt); field("Ad spend", "spend", usd, amt); field("Commission", "rate", (v) => (v ? pjPct(v) : ""), (v) => (v == null ? null : Math.min(v, 100) / 100));
+      says.push(() => { const ret = m.retainer || 0, com = pjCut(m), a = { retainer: ret, commission: com }, stepped = m.rate && m.stepAt > 0 && m.stepRate != null;
+        foot.textContent = !(ret || com) ? (menu.length ? "Tap what they'd get, or type the numbers." : "Type what they'd pay.") + (m.rate && !m.spend ? " Add an ad spend to see the commission." : "")
+          : "Pays 3iM " + money(ret + com, false) + " a month" + (ret && com ? ": " + money(ret, false) + " retainer and " + money(com, false) + " commission" : com ? " in commission" : "") + (com ? " (" + pjPct(m.rate) + (stepped ? " of the first " + money(m.stepAt, false) + " of ad spend, " + pjPct(m.stepRate) + " past it" : " of ad spend") + ")" : m.rate && !m.spend ? ". Add an ad spend to see the commission" : "") + ". After taxes that's about " + money(worth(a, "zach"), false) + " a month to you."; });
+      if (menu.length) c.append(hd, el("span", "mono capq", "What do they get?"), pk, el("span", "mono capq", "A month"), f, foot); else c.append(hd, el("span", "mono capq", "A month"), f, foot);
+      return c;
+    };
+    const draw = () => {
+      mk.innerHTML = ""; says.length = 0; if (!PER) return;
+      for (const m of PJ_ADD) mk.append(card(m));
+      const add = el("button", "ofq", PJ_ADD.length ? "+ Make up another client" : "+ Make up a client"); add.type = "button";
+      add.onclick = () => { const n = PJ_ADD.length + 1, m = { id: "m" + Date.now(), name: "New client" + (n > 1 ? " " + n : ""), picks: [], retainer: 0, spend: 0, rate: null, stepAt: null, stepRate: null }; PJ_ADD.push(m); draw(); paint(); const c = mk.querySelector('[data-id="' + m.id + '"]'); if (c) c.scrollIntoView({ block: "center", behavior: calm ? "auto" : "smooth" }); };
+      mk.append(add);
+    };
+    draw();
+    box.append(lead, mk, list, el("p", "pjnote mdfoot", "A month, from the Clients sheet as it stands: each client's retainer plus its estimated commission, with the sheet's own tax rates and 3iM costs. A client you make up is counted the same way. Nothing here changes the sheet."));
     paint();
   }
   function pjPaydays(P, box) {
