@@ -1520,6 +1520,22 @@
   .ofsec { padding-top: 4px; padding-bottom: 4px; } .ofsec > .h span:first-child { font-family: var(--mono); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; opacity: .9; } .ofsec > .oftb { padding-top: 8px; }
   .ofr { width: 100%; cursor: pointer; } div.ofr { cursor: default; } .ofsec > .ofr:first-child { border-top: 0; } .ofr .s { opacity: .6; font-size: 14px; line-height: 1.4; } .ofr .oflong { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-line; }
   .ofadd .n, .ofadd .v { opacity: .5; }
+  /* Splits: cards with a bar per thing that is split. Sam's part is the warm colour, Zach's the blue, everywhere on the page. */
+  #of { --sx-s: #E74B25; --sx-z: #4F6FB5; } @media (prefers-color-scheme: dark) { #of { --sx-s: #FF8246; --sx-z: #819FD6; } body.wide #of { --sx-s: #E74B25; --sx-z: #4F6FB5; } }
+  .sxh { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; } .sxkey { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: 14px; } .sxkey .sxs, .sxkey .sxz { display: inline-flex; align-items: center; gap: 7px; font-weight: 500; } .sxkey .sxs::before, .sxkey .sxz::before { content: ""; width: 9px; height: 9px; transform: rotate(45deg); background: currentColor; border-radius: 1px; } .sxkey .sxof { opacity: .55; }
+  .sxs { color: var(--sx-s); } .sxz { color: var(--sx-z); } .sxs.zero, .sxz.zero { color: inherit; opacity: .35; }
+  .sxg { display: grid; gap: 12px; } @media (min-width: 760px) { .sxg:not(.ed) { grid-template-columns: 1fr 1fr; } }
+  .sxg > .ofit { min-width: 0; display: grid; } .sxg > .sxo { align-content: start; } .sxg > .ofit.ed > .hd { margin-top: 22px; } .sxg > .ofit.ed > .ofx { padding-top: 18px; } .sxg > .ofadd { padding: 18px; border: 1.5px dashed rgba(var(--ink-rgb),.18); border-radius: 22px; }
+  .sxc { display: grid; align-content: start; gap: 14px; padding: 20px; border-radius: 22px; background: var(--white); border: 0; color: inherit; font: inherit; text-align: left; width: 100%; min-width: 0; } button.sxc, button.sxl { cursor: pointer; }
+  .sxt { font-size: 19px; font-weight: 500; letter-spacing: -.02em; line-height: 1.25; } .sxn { font-size: 13.5px; line-height: 1.4; opacity: .55; }
+  .sxr { display: grid; grid-template-columns: 62px 1fr 76px; grid-template-areas: "w w w" "s b z"; gap: 6px 10px; align-items: center; font-size: 15px; font-variant-numeric: tabular-nums; }
+  .sxr .sxw { grid-area: w; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; opacity: .6; } .sxr .sxs { grid-area: s; white-space: nowrap; } .sxr .sxz { grid-area: z; text-align: right; white-space: nowrap; } .sxr .sxna { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; font-size: 15px; color: rgba(var(--ink-rgb),.4); white-space: nowrap; } .sxr .sxna::after { content: ""; flex: 1; border-top: 2px dashed rgba(var(--ink-rgb),.16); }
+  .sxr.txt { grid-template-columns: 1fr; grid-template-areas: "w" "s"; } .sxr.txt .sxs { white-space: normal; font-size: 17px; }
+  .sxbar { grid-area: b; display: flex; gap: 3px; height: 12px; min-width: 0; transform-origin: left center; } .sxbar i { display: block; min-width: 4px; border-radius: 4px; } .sxbar i[hidden] { display: none; } .sxbar .a { background: var(--sx-s); } .sxbar .z { background: var(--sx-z); opacity: .8; }
+  @media (prefers-reduced-motion: no-preference) { .sxg:not(.ed) .sxbar { animation: sxgrow .55s cubic-bezier(.2,.85,.2,1) both; } } @keyframes sxgrow { from { transform: scaleX(0); opacity: 0; } }
+  @media (min-width: 560px) { .sxc:not(.sxo) > .sxr { grid-template-columns: 70px 72px 1fr 80px; grid-template-areas: "w s b z"; } .sxc:not(.sxo) > .sxr .sxna { grid-column: 2 / -1; } }
+  .sxlab { font-size: 10px; letter-spacing: .06em; text-transform: uppercase; opacity: .6; margin: 14px 2px 0; }
+  .sxo { gap: 0; } .sxo > .sxt { padding-bottom: 6px; } .sxo > .ofit { padding: 12px 0; border-top: 1px solid rgba(var(--ink-rgb),.07); } .sxo > .ofit:first-of-type { border-top: 0; } .sxl { display: grid; gap: 6px; border: 0; background: none; padding: 0; color: inherit; font: inherit; text-align: left; width: 100%; } .sxo > .ofadd { border-top: 1px solid rgba(var(--ink-rgb),.07); }
   .ofw { text-decoration: underline dotted; text-underline-offset: 4px; text-decoration-thickness: 1.5px; cursor: pointer; } .fnav .ofdone { margin-left: auto; padding: 11px 18px; font-size: 14px; background: var(--ink); color: var(--white); } .fnav .ofdone + .more { margin-left: 0; } .fnav .ofdone.ofgo { background: var(--white); color: var(--ink); }
   #of.ofedit button.ofr .v::after, #of.ofedit button.oftr span:last-child::after { content: ""; }
   .ofhead { display: grid; gap: 8px; justify-items: start; } .ofh { display: grid; gap: 6px; border: 0; background: none; padding: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; } .ofh .nfh { margin: 2px 0 0; } .ofh .s { font-size: 16px; opacity: .65; line-height: 1.4; }
@@ -4847,8 +4863,7 @@
       { id: "two", parent: null, name: "Sample builds", status: "live", summary: "Things built once, then looked after.", tiers: [{ id: "b", name: "The build", note: "", upfront: 500, floor: true, monthly: null }], upside: { kind: "none", rate: null, optional: false, note: "" }, covers: [], sam: [], notes: "" },
       { id: "two-a", parent: "two", name: "Sample build", status: "live", summary: "Does one useful thing by itself.", tiers: [{ id: "build", name: "", note: "", upfront: null, monthly: null, build_hours: 20, build_hours_max: 30 }], upside: { kind: "none", rate: null, optional: false, note: "" }, covers: [], sam: [], notes: "" }],
     rules: [{ id: "r", label: "Sample rate", amount: 10, unit: "an hour", note: "", status: "live" }, { id: "upkeep-rate", label: "Upkeep", amount: 10, unit: "% of the build price a month", note: "", status: "live" }, { id: "bundle-setup", label: "Bundling two services", amount: null, unit: "", note: "One setup fee, whichever is higher.", status: "live" }],
-    splits: [{ id: "sam-finds", case: "Sample case one", found: "sam", leads: "sam", monthly: .75, setup: .5, note: "" }, { id: "finder", case: "Sample case two", found: "sam", leads: "zach", monthly: .1, setup: 0, note: "On the monthly only." }],
-    split_clients: [{ client: "Client A", owner: "zach", found_by: null, sam_split: null, sam_setup_split: null }, { client: "Client C", owner: "sam", found_by: "sam", sam_split: .75, sam_setup_split: .5 }] };
+    splits: [{ id: "sam-finds", case: "Sample case one", found: "sam", leads: "sam", monthly: .75, setup: .5, note: "" }, { id: "finder", case: "Sample case two", found: "sam", leads: "zach", monthly: .1, setup: 0, note: "On the monthly only." }, { id: "passed", case: "Sample case three", found: null, leads: null, monthly: .5, setup: null, note: "" }] };
   // How the screen works (Zach, Dec 27, after two versions he called a mess): it READS like a rate card. Nothing on it
   // changes on a tap until he turns on Edit (the three dots), because it is system settings, not a form. In Edit,
   // every value opens a small sheet for just that thing, and every word on the screen that is ours (a heading, a
@@ -5077,28 +5092,34 @@
     ofPut(mc, ofTextRow(["r.notes", "Notes"], () => o.notes, (v) => { o.notes = v; }, ofL("r.notes", "Notes"))); if (mc.children.length) box.append(mc);
   }
   // SPLITS (Zach, Jan 1): its own page in Settings. Every way pay is split between him and Sam, in one place: the
-  // cases (who found the client, who leads it), the offers that pay Sam differently, and each client's own split as
-  // its record has it. Dex reads the cases when he onboards a client and Teller pays Sam from the client's record.
+  // cases (who found the client, who leads it) and the offers that pay Sam differently. Dex reads the cases when he
+  // onboards a client and Teller pays Sam from the client's record; a client's own split is on its client page.
+  // It reads as a picture: each case is a card with one bar for the monthly billing and one for the setup fee, Sam's
+  // part and Zach's part named on every bar, so whose share a number is never has to be worked out.
   const OF_WHO = [["", "Either"], ["zach", "Zach"], ["sam", "Sam"]], ofWho = (v) => v === "sam" ? "Sam" : v === "zach" ? "Zach" : "";
+  const ofSplitBar = (what, v) => { const r = el("div", "sxr"); r.append(el("span", "sxw mono", what));
+    if (v == null) { r.classList.add("none"); r.append(el("span", "sxna", "Not split")); return r; }
+    const sh = Math.max(0, Math.min(1, Number(v) || 0)), bar = el("span", "sxbar"), a = el("i", "a"), z = el("i", "z"); a.style.flex = String(sh * 100); z.style.flex = String(100 - sh * 100); if (!sh) a.hidden = true; if (sh >= 1) z.hidden = true; bar.append(a, z);
+    r.append(el("span", "sxs" + (sh ? "" : " zero"), "Sam " + ofShare(sh)), bar, el("span", "sxz" + (sh < 1 ? "" : " zero"), "Zach " + ofShare(1 - sh))); return r; };
+  const ofSplitCard = (x) => { const c = el(OF_EDIT ? "button" : "div", "sxc"); if (OF_EDIT) { c.type = "button"; c.onclick = () => ofSplitEdit(x); }
+    const who = [x.found ? ofWho(x.found) + " found it" : "", x.leads ? ofWho(x.leads) + " leads it" : ""].filter(Boolean).join(", ");
+    c.append(el("b", "sxt", x.case || who || "Unnamed"), ofSplitBar("Monthly", x.monthly), ofSplitBar("Setup", x.setup)); if (x.note) c.append(el("span", "sxn", x.note)); return c; };
+  // An offer's own line: a bar when what Sam gets is a plain percent, his words when it is anything else.
+  const ofSamLine = (o, x) => { const v = ofSamVal(x), m = /^\s*(\d+(?:\.\d+)?)\s*%\s*$/.exec(v), r = el(OF_EDIT ? "button" : "div", "sxl"); if (OF_EDIT) { r.type = "button"; r.onclick = () => ofSamEdit(o, x); }
+    if (m) r.append(ofSplitBar(x.case || "Unnamed", Math.min(100, Number(m[1])) / 100)); else { const w = el("div", "sxr txt"); w.append(el("span", "sxw mono", x.case || "Unnamed"), el("span", "sxs", v ? "Sam " + v : "\u2013")); r.append(w); }
+    if (x.note) r.append(el("span", "sxn", x.note)); return r; };
   function ofDrawSplits(box, nav) {
     OF.splits = OF.splits || []; ofDots(nav, [], [{ label: "Add a case", run: () => ofSplitNew() }]);
-    const h1 = el("h1", "nfh"); h1.append(ofWord("t.splits", "Splits", "")); box.append(h1);
-    const c = ofSec(["s.splits", "By who found the client and who leads it"]);
-    for (const x of OF.splits) { const who = [x.found ? ofWho(x.found) + " found it" : "", x.leads ? ofWho(x.leads) + " leads it" : ""].filter(Boolean).join(", ");
-      c.append(ofLine(x.id, [ofRow(x.case || "Unnamed", ofSplitVal(x) || "\u2013", [who, x.note].filter(Boolean).join(". "), () => ofSplitEdit(x), true)], () => { OF.splits.splice(OF.splits.indexOf(x), 1); }, x.case ? "\u201c" + x.case + "\u201d" : "this case")); }
-    ofSort(c, (ids) => ofOrder(OF.splits, ids)); ofPut(c, ofAddRow("Add a case", ofSplitNew));
-    const n = el("p", "capnote", "Sam\u2019s share of what the client pays: the monthly billing (retainer and commission) and the setup fee. Rates are the same whoever leads. Dex uses these when a client is onboarded."); n.style.margin = "8px 14px 12px"; c.append(n); box.append(c);
+    const hd = el("div", "sxh"), h1 = el("h1", "nfh"), key = el("div", "sxkey"); h1.append(ofWord("t.splits", "Splits", "")); key.append(el("span", "sxs", "Sam"), el("span", "sxz", "Zach"), ofWord("s.splitkey", "of what the client pays", "sxof")); hd.append(h1, key); box.append(hd);
+    const g = el("div", "sxg" + (OF_EDIT ? " ed" : ""));
+    for (const x of OF.splits) g.append(ofLine(x.id, [ofSplitCard(x)], () => { OF.splits.splice(OF.splits.indexOf(x), 1); }, x.case ? "\u201c" + x.case + "\u201d" : "this case"));
+    ofSort(g, (ids) => ofOrder(OF.splits, ids)); ofPut(g, ofAddRow("Add a case", ofSplitNew)); box.append(g);
     const tops = OF.offers.filter((o) => !o.parent && ((o.sam || []).length || OF_EDIT));
-    if (tops.length) { const sm = ofSec(["s.samhere", "Offers that pay Sam differently"]);
-      for (const o of tops) { o.sam = o.sam || []; const g = el("div", "ofgrp"); g.append(el("span", "mono capq", o.name || "Unnamed"));
-        for (const x of o.sam) g.append(ofLine(x.id, [ofRow(x.case || "Unnamed", ofSamVal(x), x.note, () => ofSamEdit(o, x))], () => { o.sam.splice(o.sam.indexOf(x), 1); }, x.case ? "\u201c" + x.case + "\u201d" : "this line"));
-        ofSort(g, (ids) => ofOrder(o.sam, ids)); ofPut(g, ofAddRow("Add a line for " + (o.name || "this offer"), () => { const x = { id: ofId("s"), case: "", value: "", pct: null, note: "" }; o.sam.push(x); ofLater(); ofDraw(); ofSamEdit(o, x); })); sm.append(g); }
-      box.append(sm); }
-    const cl = OF.split_clients || [];
-    if (cl.length && !OF_EDIT) { const cc = ofSec(["s.splitclients", "Each client, as its record has it"]);
-      for (const k of cl) { const m = Number(k.sam_split) || 0, su = k.sam_setup_split == null ? null : Number(k.sam_setup_split), parts = (k.split_parts || []).map((q) => (q.what || "A service") + " " + ofShare(Number(q.sam) || 0)).join(", ");
-        cc.append(ofRow(k.client, m || su ? "Sam " + ofShare(m) + (su != null ? " \u00b7 " + ofShare(su) + " setup" : "") : "All yours", [(k.owner === "sam" ? "Sam leads" : "You lead") + (k.found_by ? ", " + (k.found_by === "sam" ? "Sam" : "you") + " found it" : ""), parts].filter(Boolean).join(". "), null, true)); }
-      const n2 = el("p", "capnote", "Set when a client is onboarded, from the cases above. Teller pays Sam from these, so changing a case never changes a client already here."); n2.style.margin = "8px 14px 12px"; cc.append(n2); box.append(cc); }
+    if (tops.length) { const lb = el("div", "sxlab mono"); lb.append(ofWord("s.samhere", "Offers that pay Sam differently", "")); box.append(lb); const og = el("div", "sxg" + (OF_EDIT ? " ed" : ""));
+      for (const o of tops) { o.sam = o.sam || []; const c = el("div", "sxc sxo"); c.append(el("b", "sxt", o.name || "Unnamed"));
+        for (const x of o.sam) c.append(ofLine(x.id, [ofSamLine(o, x)], () => { o.sam.splice(o.sam.indexOf(x), 1); }, x.case ? "\u201c" + x.case + "\u201d" : "this line"));
+        ofSort(c, (ids) => ofOrder(o.sam, ids)); ofPut(c, ofAddRow("Add a line", () => { const x = { id: ofId("s"), case: "", value: "", pct: null, note: "" }; o.sam.push(x); ofLater(); ofDraw(); ofSamEdit(o, x); })); og.append(c); }
+      box.append(og); }
   }
   const ofSplitNew = () => { const x = { id: ofId("x"), case: "", found: null, leads: null, monthly: null, setup: null, note: "" }; OF.splits.push(x); ofLater(); ofDraw(); ofSplitEdit(x); };
   function ofDrawKinds(box, nav) {
