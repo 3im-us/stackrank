@@ -4842,10 +4842,12 @@
   const OF_DEMO = { rev: null, labels: {},
     archetypes: [{ id: "a", name: "Kind A", summary: "Sells one kind of thing.", examples: "Sample client", signals: "", needs: "", notes: "", path: [{ offer: "one", note: "Where the money starts." }, { offer: "two", note: "" }] }, { id: "b", name: "Kind B", summary: "Sells another kind of thing.", examples: "", signals: "", needs: "", notes: "", path: [{ offer: "two", note: "" }] }],
     offers: [
-      { id: "one", parent: null, name: "Sample offer", status: "live", summary: "What it is, in a sentence.", tiers: [{ id: "s", name: "Small", note: "", upfront: 100, monthly: 50, hours_min: null, hours_max: 5, min_spend: 10, commission_rate: .1 }, { id: "l", name: "Large", note: "Everything in Small, plus a second thing.", upfront: 100, monthly: 90, hours_min: 5, hours_max: 10, min_spend: 20, commission_rate: .08 }], upside: { kind: "ad_spend", rate: .1, optional: false, note: "" }, covers: [{ id: "c1", title: "Retainer", text: "One thing and another thing." }], sam: [{ id: "s1", case: "Sample case", value: "50%", pct: 50, note: "" }], notes: "" },
+      { id: "one", parent: null, name: "Sample offer", status: "live", summary: "What it is, in a sentence.", tiers: [{ id: "s", name: "Small", note: "", upfront: 100, monthly: 50, hours_min: null, hours_max: 5, min_spend: 10, commission_rate: .1, step_at: 400, step_rate: .05 }, { id: "l", name: "Large", note: "Everything in Small, plus a second thing.", upfront: 100, monthly: 90, hours_min: 5, hours_max: 10, min_spend: 20, commission_rate: .08 }], upside: { kind: "ad_spend", rate: .1, optional: false, note: "" }, covers: [{ id: "c1", title: "Retainer", text: "One thing and another thing." }], sam: [{ id: "s1", case: "Sample case", value: "50%", pct: 50, note: "" }], notes: "" },
+      { id: "three", parent: null, name: "Second offer", status: "live", summary: "Another monthly service with a setup fee.", tiers: [{ id: "a", name: "Monthly", note: "", upfront: 300, monthly: 80, hours_min: null, hours_max: 10, min_spend: null, commission_rate: null, step_at: null, step_rate: null }], upside: { kind: "none", rate: null, optional: false, note: "" }, covers: [], sam: [], notes: "" },
       { id: "two", parent: null, name: "Sample builds", status: "live", summary: "Things built once, then looked after.", tiers: [{ id: "b", name: "The build", note: "", upfront: 500, floor: true, monthly: null }], upside: { kind: "none", rate: null, optional: false, note: "" }, covers: [], sam: [], notes: "" },
       { id: "two-a", parent: "two", name: "Sample build", status: "live", summary: "Does one useful thing by itself.", tiers: [{ id: "build", name: "", note: "", upfront: null, monthly: null, build_hours: 20, build_hours_max: 30 }], upside: { kind: "none", rate: null, optional: false, note: "" }, covers: [], sam: [], notes: "" }],
-    rules: [{ id: "r", label: "Sample rate", amount: 10, unit: "an hour", note: "", status: "live" }, { id: "upkeep-rate", label: "Upkeep", amount: 10, unit: "% of the build price a month", note: "", status: "live" }] };
+    rules: [{ id: "r", label: "Sample rate", amount: 10, unit: "an hour", note: "", status: "live" }, { id: "upkeep-rate", label: "Upkeep", amount: 10, unit: "% of the build price a month", note: "", status: "live" }, { id: "bundle-setup", label: "Bundling two services", amount: null, unit: "", note: "One setup fee, whichever is higher.", status: "live" }],
+    splits: [{ id: "sam-finds", case: "Sample case one", monthly: .75, setup: .5, note: "" }, { id: "finder", case: "Sample case two", monthly: .1, setup: 0, note: "On the monthly only." }] };
   // How the screen works (Zach, Dec 27, after two versions he called a mess): it READS like a rate card. Nothing on it
   // changes on a tap until he turns on Edit (the three dots), because it is system settings, not a form. In Edit,
   // every value opens a small sheet for just that thing, and every word on the screen that is ours (a heading, a
@@ -4895,7 +4897,7 @@
   const ofBack = () => { OF_STACK.pop(); ofDraw(); scrollTo(0, 0); };
   async function ofSave() {
     if (demo || !OF) return; clearTimeout(ofT); ofDirty = false; ofBusy = true;
-    try { const r = await fetch(API + "?offers=1&k=" + encodeURIComponent(key), { method: "POST", body: JSON.stringify({ offers: OF.offers, archetypes: OF.archetypes, rules: OF.rules, labels: OF.labels || {}, rev: OF.rev }) });
+    try { const r = await fetch(API + "?offers=1&k=" + encodeURIComponent(key), { method: "POST", body: JSON.stringify({ offers: OF.offers, archetypes: OF.archetypes, rules: OF.rules, labels: OF.labels || {}, splits: OF.splits || [], rev: OF.rev }) });
       const j = await r.json(); if (!r.ok) throw new Error(j.error); OF.rev = j.rev; }
     catch (e) { toast((e && e.message) || "That didn't save."); }
     finally { ofBusy = false; if (ofDirty) ofLater(); }
@@ -4911,17 +4913,22 @@
   }
   const ofPct = (r) => r ? Math.round(r * 1000) / 10 + "%" : "";
   const ofCutOf = (u) => !u || !u.kind || u.kind === "none" ? "" : u.kind === "ad_spend" ? "ad spend" : u.kind === "attributed_revenue" ? "attributed revenue" : u.kind === "profit_share" ? "profit" : (u.note || "something else");
+  // A tier's cut in a few characters: "15%", or "15\u219210%" when it steps down past a month's spend.
+  const ofCut = (t) => !t.commission_rate ? "" : t.step_at && t.step_rate ? Math.round(t.commission_rate * 1000) / 10 + "\u2192" + ofPct(t.step_rate) : ofPct(t.commission_rate);
+  const ofShare = (x) => x == null ? "" : Math.round(x * 1000) / 10 + "%";
+  const ofSplitVal = (s) => [s.monthly == null ? "" : ofShare(s.monthly) + " monthly", s.setup == null ? "" : ofShare(s.setup) + " setup"].filter(Boolean).join(" \u00b7 ");
+  const ofBundle = () => (OF.rules.find((r) => r.id === "bundle-setup") || {}).status === "live";
   const ofHours = (t) => t.hours_max != null && !t.hours_min ? "0\u2013" + t.hours_max : t.hours_max != null ? t.hours_min + "\u2013" + t.hours_max : t.hours_min != null ? t.hours_min + "+" : "";
   const ofHasHours = (o) => o.tiers.some((t) => t.hours_max != null || t.hours_min != null);
   // One tier's price in words, for tiers that aren't hours-a-month (a build, a care plan).
-  const ofTierPrice = (t) => [t.monthly != null ? (t.floor ? "from " : "") + money(t.monthly, false) + " a month" : "", t.upfront != null ? (t.floor ? "from " : "") + money(t.upfront, false) + " up front" : "", t.commission_rate ? ofPct(t.commission_rate) + " cut" : ""].filter(Boolean).join(" \u00b7 ");
+  const ofTierPrice = (t) => [t.monthly != null ? (t.floor ? "from " : "") + money(t.monthly, false) + " a month" : "", t.upfront != null ? (t.floor ? "from " : "") + money(t.upfront, false) + " up front" : "", t.commission_rate ? ofCut(t) + " cut" : ""].filter(Boolean).join(" \u00b7 ");
   const ofStatus = (x) => el("span", "ofst" + (x.status === "live" ? " live" : ""), x.status === "live" ? ofL("st.live", "Live") : ofL("st.draft", "Draft"));
   // The tiers as a table. Everything about a tier is on its own row: hours a month, monthly, setup, our cut and the
   // least ad spend a day. `tap` makes each row a button (Edit).
   function ofTable(o, tap, desc) {
     // A column no tier uses (a cut, a least ad spend) is left out when reading; Edit shows every column.
     const all = [["th.hours", "Hours", "", (t) => ofHours(t), 0.95, () => true], ["th.monthly", "Monthly", "r", (t) => t.monthly == null ? "\u2013" : money(t.monthly, false), 1, () => true], ["th.setup", "Setup", "r", (t) => t.upfront == null ? "\u2013" : money(t.upfront, false), 1, () => true],
-      ["th.cut", "Cut", "r", (t) => t.commission_rate ? ofPct(t.commission_rate) : "\u2013", 0.68, (t) => !!t.commission_rate], ["th.spend", "Spend", "r", (t) => t.min_spend == null ? "\u2013" : money(t.min_spend, false), 0.72, (t) => t.min_spend != null]];
+      ["th.cut", "Cut", "r", (t) => t.commission_rate ? ofCut(t) : "\u2013", o.tiers.some((t) => t.step_at && t.step_rate) ? 1.15 : 0.68, (t) => !!t.commission_rate], ["th.spend", "Spend", "r", (t) => t.min_spend == null ? "\u2013" : money(t.min_spend, false), 0.72, (t) => t.min_spend != null]];
     const cols = all.filter((c) => OF_EDIT || o.tiers.some(c[5])), tpl = "1.2fr " + cols.map((c) => c[4] + "fr").join(" ");
     const w = el("div", "oftb" + (tap && desc ? " ed" : "")), hd = el("div", "oftr hh"); hd.style.gridTemplateColumns = tpl; hd.append(el("span", "", ""));
     for (const c of cols) hd.append(ofWord(c[0], c[1], c[2])); w.append(hd);
@@ -4986,14 +4993,18 @@
   const ofTierEdit = (o, t) => ofEdit(t.name || "Tier", [{ l: "Name", t: "text", get: () => t.name, set: (v) => { t.name = v; } }, { l: "What this tier offers", t: "area", get: () => t.note, set: (v) => { t.note = v; } },
     { l: "Monthly", half: true, t: "num", get: () => t.monthly, set: (v) => { t.monthly = v; }, ph: "$" }, { l: "Setup", half: true, t: "num", get: () => t.upfront, set: (v) => { t.upfront = v; }, ph: "$" },
     { l: "Hours from", half: true, t: "num", get: () => t.hours_min, set: (v) => { t.hours_min = v; }, ph: "0" }, { l: "Hours cap", half: true, t: "num", get: () => t.hours_max, set: (v) => { t.hours_max = v; }, ph: "None" },
-    { l: "Our cut, %", half: true, t: "pct", get: () => t.commission_rate, set: (v) => { t.commission_rate = v; }, ph: "None" }, { l: "Least ad spend a day", half: true, t: "num", get: () => t.min_spend, set: (v) => { t.min_spend = v; }, ph: "None" }, { l: "Is that the price, or where it starts?", t: "pick", opts: [["", "The price"], ["y", "Where it starts"]], get: () => t.floor ? "y" : "", set: (v) => { t.floor = !!v; } }], { del: () => { o.tiers.splice(o.tiers.indexOf(t), 1); }, delName: t.name ? "the " + t.name + " tier" : "this tier" });
-  const ofTierNew = (o) => { const t = { id: ofId("t"), name: "", note: "", upfront: null, monthly: null, hours_min: null, hours_max: null, min_spend: null, commission_rate: null }; o.tiers.push(t); ofLater(); ofDraw(); ofTierEdit(o, t); };
+    { l: "Our cut, %", half: true, t: "pct", get: () => t.commission_rate, set: (v) => { t.commission_rate = v; }, ph: "None" }, { l: "Least ad spend a day", half: true, t: "num", get: () => t.min_spend, set: (v) => { t.min_spend = v; }, ph: "None" },
+    { l: "Past this ad spend a month", half: true, t: "num", get: () => t.step_at == null ? null : t.step_at, set: (v) => { t.step_at = v || null; if (!t.step_at) t.step_rate = null; }, ph: "No step" }, { l: "the cut drops to, %", half: true, t: "pct", get: () => t.step_rate == null ? null : t.step_rate, set: (v) => { t.step_rate = v || null; }, ph: "None" }, { l: "Is that the price, or where it starts?", t: "pick", opts: [["", "The price"], ["y", "Where it starts"]], get: () => t.floor ? "y" : "", set: (v) => { t.floor = !!v; } }], { del: () => { o.tiers.splice(o.tiers.indexOf(t), 1); }, delName: t.name ? "the " + t.name + " tier" : "this tier" });
+  const ofTierNew = (o) => { const t = { id: ofId("t"), name: "", note: "", upfront: null, monthly: null, hours_min: null, hours_max: null, min_spend: null, commission_rate: null, step_at: null, step_rate: null }; o.tiers.push(t); ofLater(); ofDraw(); ofTierEdit(o, t); };
   // What a tier's cut is a share of is the one thing about the cut that belongs to the whole offer.
   const ofCutEdit = (o) => { const u = o.upside = o.upside || { kind: "none", rate: null, optional: false, note: "" }; ofEdit("The cut is a share of", [{ t: "pick", opts: [["ad_spend", "Ad spend"], ["attributed_revenue", "Attributed revenue"], ["profit_share", "Profit"], ["other", "Something else"], ["none", "None"]], get: () => u.kind, set: (v) => { u.kind = v; } },
     { l: "Charged", t: "pick", opts: [["always", "Always"], ["optional", "Only if agreed"]], get: () => (u.optional ? "optional" : "always"), set: (v) => { u.optional = v === "optional"; } }, { l: "Anything to add", t: "area", get: () => u.note, set: (v) => { u.note = v; } }]); };
   // When to sell an offer to a kind of client: pick one of the four, and a few words on why.
 
   const ofSamVal = (s) => s.value || (s.pct == null ? "" : s.pct + "%");
+  const ofSplitEdit = (x) => ofEdit(ofL("s.splits", "How Sam and I split"), [{ l: "The case", t: "text", get: () => x.case, set: (v) => { x.case = v; }, ph: "Who found the client, who leads it" },
+    { l: "Sam\u2019s share of monthly, %", half: true, t: "pct", get: () => x.monthly, set: (v) => { x.monthly = v; }, ph: "Doesn\u2019t apply" }, { l: "Sam\u2019s share of setup, %", half: true, t: "pct", get: () => x.setup, set: (v) => { x.setup = v; }, ph: "Doesn\u2019t apply" },
+    { l: "Note", t: "area", get: () => x.note, set: (v) => { x.note = v; } }], { del: () => { OF.splits.splice(OF.splits.indexOf(x), 1); }, delName: x.case ? "\u201c" + x.case + "\u201d" : "this case" });
   const ofSamEdit = (o, s) => ofEdit(ofL("s.sam", "Sam\u2019s pay"), [{ l: "What it is for", t: "text", get: () => s.case, set: (v) => { s.case = v; }, ph: "The build fee, the care plan, a client he finds" }, { l: "What Sam gets", t: "text", get: () => ofSamVal(s), set: (v) => { s.value = v.trim().slice(0, 60); s.pct = null; }, ph: "50%, $500 flat, 10 to 15% finder\u2019s fee" }, { l: "Note", t: "area", get: () => s.note, set: (v) => { s.note = v; } },
     { l: "Order", t: "pick", opts: [["up", "Move earlier"], ["down", "Move later"]], get: () => "", set: (v) => { const i = o.sam.indexOf(s), j = i + (v === "up" ? -1 : 1); if (j < 0 || j >= o.sam.length) return; o.sam[i] = o.sam[j]; o.sam[j] = s; }, close: true }],
     { del: () => { o.sam.splice(o.sam.indexOf(s), 1); }, delName: s.case ? "\u201c" + s.case + "\u201d" : "this case" });
@@ -5015,6 +5026,13 @@
       c.onclick = () => ofGo({ kind: "offer", id: o.id }); box.append(c);
     }
     if (OF.rules.length) { const c = ofSec(["s.rates", "Rates and rules"]); for (const r of OF.rules) c.append(ofRow(r.label || "Unnamed", (r.amount == null ? "" : /^%/.test(r.unit || "") ? r.amount : money(r.amount, false) + " ") + (r.unit || ""), [r.status === "live" ? "" : ofL("st.draft", "Draft"), r.note].filter(Boolean).join(" \u00b7 "), () => ofRule(r))); box.append(c); }
+    // How he and Sam split: one list for every case (who found the client, who leads it). An offer that pays Sam
+    // differently says so on its own page.
+    OF.splits = OF.splits || [];
+    if (OF.splits.length || OF_EDIT) { const c = ofSec(["s.splits", "How Sam and I split"]);
+      for (const x of OF.splits) c.append(ofLine(x.id, [ofRow(x.case || "Unnamed", ofSplitVal(x) || "\u2013", x.note, () => ofSplitEdit(x), true)], () => { OF.splits.splice(OF.splits.indexOf(x), 1); }, x.case ? "\u201c" + x.case + "\u201d" : "this case")); ofSort(c, (ids) => ofOrder(OF.splits, ids));
+      ofPut(c, ofAddRow("Add a case", () => { const x = { id: ofId("x"), case: "", monthly: null, setup: null, note: "" }; OF.splits.push(x); ofLater(); ofDraw(); ofSplitEdit(x); }));
+      const n = el("p", "capnote", "Sam\u2019s share of what the client pays. Rates are the same whoever leads."); n.style.margin = "8px 14px 12px"; c.append(n); box.append(c); }
   }
   function ofDrawOffer(box, nav, o) {
     if (!o) { OF_STACK.pop(); return ofDraw(); }
@@ -5035,6 +5053,9 @@
       else { for (const t of o.tiers) pc.append(ofLine(t.id, [ofRow(t.name || "Unnamed", ofTierPrice(t) || "\u2013", t.note, () => ofTierEdit(o, t))], () => { o.tiers.splice(o.tiers.indexOf(t), 1); }, t.name ? "the " + t.name + " tier" : "this tier")); ofSort(pc, (ids) => ofOrder(o.tiers, ids)); }
       ofPut(pc, ofAddRow("Add a tier", () => ofTierNew(o)));
       if (o.tiers.some((t) => t.commission_rate) || OF_EDIT) pc.append(ofRow(["r.cutof", "The cut is a share of"], ofCutOf(u) ? ofCutOf(u).charAt(0).toUpperCase() + ofCutOf(u).slice(1) + (u.optional ? ", only if agreed" : "") : "None", u.kind !== "none" ? u.note : "", () => ofCutEdit(o), true));
+      // Where the cut steps down, said once for the tiers that share a step.
+      { const st = {}; for (const t of o.tiers) if (t.commission_rate && t.step_at && t.step_rate) (st[t.step_at + "/" + t.step_rate] = st[t.step_at + "/" + t.step_rate] || []).push(t);
+        for (const ts of Object.values(st)) pc.append(ofRow("Past " + money(ts[0].step_at, false) + " of ad spend a month", ofPct(ts[0].step_rate), ts.map((t) => t.name || "Unnamed").join(" and ") + ": " + ofPct(ts[0].commission_rate) + " on the first " + money(ts[0].step_at, false) + ", " + ofPct(ts[0].step_rate) + " on the rest. Set it on each tier.", null, true)); }
       if (pc.children.length) box.append(pc);
     } else { const pc = ofSec(""); ofPut(pc, ofRow("Priced by " + (parent.name || "its offer"), "", "", null), ofAddRow("Give it its own prices", () => ofTierNew(o))); box.append(pc); }
     // What it covers: his own points, each a title and a text. In Edit a point opens its sheet (title, text, order, delete).
@@ -5051,7 +5072,7 @@
       ofPut(kc, ofAddRow("Add a system", () => { const k = { id: ofId("o"), parent: o.id, name: "", status: "draft", summary: "", tiers: [], upside: { kind: "none", rate: null, optional: false, note: "" }, covers: [], goals: "", sam: [], notes: "" }; OF.offers.push(k); ofLater(); ofDraw(); ofItemEdit(o, k); }));
       if (!OF_EDIT) { const q = el("button", "pill ofq", "Make a proposal"); q.type = "button"; q.onclick = () => prGo("of"); kc.append(q); }
       box.append(kc); }
-    if ((o.sam || []).length || OF_EDIT) { const sm = ofSec(["s.sam", "Sam\u2019s pay"]); for (const s of o.sam = o.sam || []) sm.append(ofLine(s.id, [ofRow(s.case || "Unnamed", ofSamVal(s), s.note, () => ofSamEdit(o, s))], () => { o.sam.splice(o.sam.indexOf(s), 1); }, s.case ? "\u201c" + s.case + "\u201d" : "this line")); ofSort(sm, (ids) => ofOrder(o.sam, ids));
+    if ((o.sam || []).length || OF_EDIT) { const sm = ofSec(["s.samhere", "Sam\u2019s pay here, where it differs"]); for (const s of o.sam = o.sam || []) sm.append(ofLine(s.id, [ofRow(s.case || "Unnamed", ofSamVal(s), s.note, () => ofSamEdit(o, s))], () => { o.sam.splice(o.sam.indexOf(s), 1); }, s.case ? "\u201c" + s.case + "\u201d" : "this line")); ofSort(sm, (ids) => ofOrder(o.sam, ids));
       ofPut(sm, ofAddRow("Add a case", () => { const s = { id: ofId("s"), case: "", value: "", pct: null, note: "" }; o.sam.push(s); ofLater(); ofDraw(); ofSamEdit(o, s); })); box.append(sm); }
     const mc = ofSec("");
     if (!parent && (o.goals || OF_EDIT)) mc.append(ofRow(["r.goals", "Campaign goals"], "", (o.goals || "").split("\n").map((x) => x.trim()).filter(Boolean).join(" \u00b7 ") || "Tap to add", () => ofText(ofL("r.goals", "Campaign goals"), "One goal per line", () => o.goals, (v) => { o.goals = v; }, true), true));
@@ -5103,20 +5124,23 @@
   /** Everything the page says about price, from what he picked: a card each, one for all of it, and the hours it takes. */
   function prPrices(picks) {
     const m = (n) => money(n, false), rg = (p) => p.from ? "from " + m(p.lo) : ofRange(p.lo, p.hi, m), floor = Number((OF.rules.find((r) => r.id === "hourly") || {}).amount) || 150;
-    const cards = [], monthly = [], setup = [], build = [], cuts = []; let hours = 0, first = 0, blue = false; const items = [];
+    const cards = [], monthly = [], setup = [], build = [], cuts = [], fees = []; let hours = 0, first = 0, blue = false; const items = [];
     for (const p of picks) { const o = OF.offers.find((x) => x.id === p.offer); if (!o) continue; if (o.parent && !p.tier) { items.push(o); continue; }
       const t = o.tiers.find((x) => x.id === p.tier); if (!t) continue; const sys = prSys(o), nm = sys ? t.name : o.name, from = !!t.floor, lines = [];
       if (t.monthly != null) { monthly.push({ lo: t.monthly, hi: t.monthly, from }); hours += t.hours_max != null ? t.hours_max : t.monthly / floor;
-        if (t.commission_rate) { const c = "plus " + ofPct(t.commission_rate) + " of " + (ofCutOf(o.upside) || "ad spend"); lines.push(c); cuts.push(c); } else if (!sys) lines.push("no commission");
-        if (t.upfront) { lines.push(m(t.upfront) + " one-time setup"); setup.push(t.upfront); first += t.upfront / floor; } if (t.min_spend) lines.push("ad spend from " + m(t.min_spend) + " a day"); if (sys) lines.push("starts when your system goes live");
+        if (t.commission_rate) { const of = ofCutOf(o.upside) || "ad spend", c = "plus " + ofPct(t.commission_rate) + " of " + of + (t.step_at && t.step_rate ? " up to " + m(t.step_at) + " a month, " + ofPct(t.step_rate) + " past it" : ""); lines.push(c); cuts.push(c); } else if (!sys) lines.push("no commission");
+        if (t.upfront) { lines.push(m(t.upfront) + " one-time setup"); setup.push(t.upfront); first += t.upfront / floor; if (!sys) fees.push({ fee: t.upfront, lines, at: lines.length - 1 }); } if (t.min_spend) lines.push("ad spend from " + m(t.min_spend) + " a day"); if (sys) lines.push("starts when your system goes live");
         cards.push({ name: nm, price: (from ? "from " : "") + m(t.monthly), per: "/ mo", lines }); }
       else if (t.upfront != null) { if (/blueprint/i.test(t.name)) { blue = true; lines.push("credited to the build"); } else if (sys) { build.push({ lo: t.upfront, hi: t.upfront, from }); if (from) lines.push("priced after the Blueprint"); }
         first += t.upfront / floor; cards.push({ name: nm, price: (from ? "from " : "") + m(t.upfront), per: "one time", lines }); } }
     for (const k of items) { const p = ofItemPrice(k); if (!p) continue; build.push(p); first += (ofItem(k).build_hours || ofItem(k).build_hours_max || p.lo / ofBuildRate()); cards.push({ name: k.name, price: ofPriceText(p), per: "to build", lines: [] }); }
     if (items.length) { const u = ofUpkeep(items); if (u) { monthly.push(u); hours += u.lo / floor; cards.push({ name: "Upkeep", price: rg(u), per: "/ mo", lines: ["starts when your " + (items.length > 1 ? "systems go" : "system goes") + " live"] }); } }
     const add = (a) => ({ lo: a.reduce((x, y) => x + y.lo, 0), hi: a.reduce((x, y) => x + y.hi, 0), from: a.some((x) => x.from) });
-    const mo = add(monthly), bd = add(build), su = setup.reduce((a, b) => a + b, 0);
-    if (monthly.length > 1) cards.push({ name: monthly.length === 2 && cards.length === 2 ? "Both" : "All of it", price: rg(mo), per: "/ mo", all: true, lines: [...new Set(cuts), su ? m(su) + " one-time setup" : "", build.length ? rg(bd) + " to build" : "", blue && build.length ? "Blueprint credited to the build" : ""].filter(Boolean) });
+    // Two services with a setup fee: one fee, whichever is higher (the "bundle-setup" rule, while it is Live).
+    let su = setup.reduce((a, b) => a + b, 0); const bundled = fees.length > 1 && ofBundle();
+    if (bundled) { const top = fees.reduce((a, b) => (b.fee > a.fee ? b : a)), off = fees.reduce((a, b) => a + b.fee, 0) - top.fee; su -= off; first -= off / floor; for (const f of fees) if (f !== top) f.lines[f.at] = "no setup fee when bundled"; }
+    const mo = add(monthly), bd = add(build);
+    if (monthly.length > 1) cards.push({ name: monthly.length === 2 && cards.length === 2 ? "Both" : "All of it", price: rg(mo), per: "/ mo", all: true, lines: [...new Set(cuts), su ? m(su) + " one-time setup" + (bundled ? ", one fee for " + (fees.length === 2 ? "both" : "all") : "") : "", build.length ? rg(bd) + " to build" : "", blue && build.length ? "Blueprint credited to the build" : ""].filter(Boolean) });
     const total = [monthly.length ? rg(mo) + " a month" : "", ...new Set(cuts.map((c) => c.replace("plus ", "+ "))), su ? m(su) + " setup" : "", build.length ? rg(bd) + " to build" : "", blue && !build.length ? "Blueprint" : ""].filter(Boolean).join(" \u00b7 ");
     return { cards, total, hours: Math.round(hours), first: Math.round(first), cuts: cuts.length > 0 };
   }
@@ -5210,8 +5234,8 @@
   // what to move or let go, and last the sum behind the hours. Trying changes nothing real; what he sets on a client
   // (his own hours, staying with him), his work hours and his share are kept.
   let CAP = null, CAP_M = null, CAP_TRY = { moves: {}, mocks: [] }; const CAP_FOLD = new Set();
-  const CAP_DEMO = { month: "2027-01", months: ["2026-12", "2027-01", "2027-02"], week: { mon: [540, 900], tue: [540, 1020], wed: [540, 1020], thu: [540, 1020], fri: [540, 930] }, daysOff: 1, window: { days: 20, hours: 146 }, share: .85, usable: 124, used: 112, open: 12, oversight: 3, keepShare: .5, floor: 150,
-    rows: [{ client: "Client A", owner: "zach", typical: 38, planned: null, hours: 38, booked: 12, pay: 2500, rate: 66, keep: true }, { client: "3iM", owner: "3im", typical: 34, planned: null, hours: 34, booked: 20, pay: null, rate: null, keep: true }, { client: "Client B", owner: "zach", typical: 25, planned: null, hours: 25, booked: 0, pay: 1500, rate: 60, keep: false }, { client: "Client D", owner: "zach", typical: 9, planned: null, hours: 9, booked: 0, pay: 1800, rate: 200, keep: false }, { client: "Client C", owner: "sam", typical: 6, planned: null, hours: 6, booked: 0, pay: 190, rate: 32, keep: false }],
+  const CAP_DEMO = { month: "2027-01", months: ["2026-12", "2027-01", "2027-02"], week: { mon: [540, 900], tue: [540, 1020], wed: [540, 1020], thu: [540, 1020], fri: [540, 930] }, daysOff: 1, window: { days: 20, hours: 146 }, share: .85, usable: 124, used: 112, open: 12, internal: 30, oversight: 3, keepShare: .5, floor: 150,
+    rows: [{ client: "Client A", owner: "zach", typical: 38, planned: null, hours: 38, booked: 12, pay: 2500, rate: 66, keep: true }, { client: "Client E", owner: "zach", typical: 34, planned: null, hours: 34, booked: 20, pay: 2000, rate: 59, keep: true }, { client: "Client B", owner: "zach", typical: 25, planned: null, hours: 25, booked: 0, pay: 1500, rate: 60, keep: false }, { client: "Client D", owner: "zach", typical: 9, planned: null, hours: 9, booked: 0, pay: 1800, rate: 200, keep: false }, { client: "Client C", owner: "sam", typical: 6, planned: null, hours: 6, booked: 0, pay: 190, rate: 32, keep: false }],
     sam: { window: { days: 20, hours: 150 }, usable: 128, used: 20, open: 108, tracked: false, rows: [{ client: "Client C", hours: 20, from: "pay" }] }, adds: [{ id: "one/s", name: "Sample offer \u00b7 Small", hours: 5, setup: 7, monthly: 750 }, { id: "one/l", name: "Sample offer \u00b7 Large", hours: 10, setup: 7, monthly: 1250 }, { id: "two/a", name: "Second offer", hours: 6, setup: null, monthly: 900 }] };
   async function capGet(post) { if (demo) { CAP = CAP || structuredClone(CAP_DEMO); return CAP; } const r = await fetch(API + "?guide=1&k=" + encodeURIComponent(key) + (CAP_M ? "&month=" + CAP_M : ""), post ? { method: "POST", body: JSON.stringify(post) } : undefined), j = await r.json(); if (!r.ok || !j.rows) throw new Error(j.error || "Couldn't load your time."); CAP = j; return j; }
   async function capOpen() { $("scope").textContent = "Room"; history.replaceState(null, "", "#room"); try { await (demo ? capGet() : withLoader(capGet())); } catch (e) { return toast(e.message); } capDraw(); show("cap"); }
@@ -5284,7 +5308,7 @@
     for (const m of CAP_TRY.mocks) box.append(capMockCard(m));
     const add = el("button", "ofq", CAP_TRY.mocks.length ? "+ Make up another client" : "+ Make up a client"); add.type = "button"; add.onclick = () => { const n = CAP_TRY.mocks.length + 1, m = { id: "m" + Date.now(), name: "New client" + (n > 1 ? " " + n : ""), picks: [], extra: [], who: "me", mine: null }; CAP_TRY.mocks.push(m); capDraw(); const c = box.querySelector('[data-id="' + m.id + '"]'); if (c) c.scrollIntoView({ block: "center", behavior: calm ? "auto" : "smooth" }); }; box.append(add);
     // What could move. Best first: the most of his time back for the least of his pay.
-    const back = (r) => r.hours - Math.min(r.hours, CAP.oversight), cost = (r) => (r.pay || 0) * (1 - CAP.keepShare), mv = CAP.rows.filter((r) => r.owner !== "3im" && !r.keep).sort((a, b) => (a.owner === "sam") - (b.owner === "sam") || cost(a) / Math.max(.1, back(a)) - cost(b) / Math.max(.1, back(b))), n = Object.keys(CAP_TRY.moves).length;
+    const back = (r) => r.hours - Math.min(r.hours, CAP.oversight), cost = (r) => (r.pay || 0) * (1 - CAP.keepShare), mv = CAP.rows.filter((r) => !r.keep).sort((a, b) => (a.owner === "sam") - (b.owner === "sam") || cost(a) / Math.max(.1, back(a)) - cost(b) / Math.max(.1, back(b))), n = Object.keys(CAP_TRY.moves).length;
     const f = el("section", "spday ofsec"), over = N.open < -.05 || N.samOpen < -.05; if (over && !n && !CAP_FOLD.has("movesoff")) CAP_FOLD.add("moves");
     if (mv.length) f.append(capFold("moves", "What could move?", n ? n + " changed" : "", "Try giving a client to Sam or letting one go", (x) => {
       if (N.open < -.05) { let need = -N.open; const pick = []; for (const r of mv) { if (need <= .05) break; if (r.owner === "zach" && !CAP_TRY.moves[r.client] && back(r) >= 1) { pick.push(r.client); need -= back(r); } } x.append(el("p", "capsay", !pick.length ? "There's nothing left to give Sam, so something has to go." : (need > .05 ? "Even giving Sam " : "Giving Sam ") + pick.join(" and ") + (need > .05 ? " leaves you " + capH(need) + " over." : " would make room."))); }
@@ -5302,7 +5326,8 @@
       x.append(el("p", "capnote", "Nobody gets client work out of every hour. This counts on " + pct + "% of your schedule, which is " + capH(CAP.usable) + ".")); const b = el("button", "pill", "Change the " + pct + "%"); b.type = "button"; b.onclick = () => hRename("What share of your work hours is real work?", String(pct), "", (v) => { const k = ofNumOf(v); if (k) capSet({ share: k / 100 }); }); x.append(b); }));
     s.append(capFold("used", "Already spoken for", "\u2212" + capH(CAP.used), "What each client usually takes", (x) => {
       x.append(el("p", "capnote", "Each one is the time you tracked over the last 90 days, as one month. Tap one to use your own number."));
-      for (const r of CAP.rows) x.append(capLine(r.client + (r.planned != null ? " (your number)" : r.owner === "sam" ? " (helping Sam)" : ""), capH(r.hours), () => capEdit(r))); }));
+      for (const r of CAP.rows) x.append(capLine(r.client + (r.planned != null ? " (your number)" : r.owner === "sam" ? " (helping Sam)" : ""), capH(r.hours), () => capEdit(r)));
+      if (CAP.internal) x.append(el("p", "capnote", "Your own work on 3iM (3iM, the 3iM app and THE BUREAU) isn\u2019t counted. It has been about " + capH(CAP.internal) + " a month.")); }));
     const eq = el("div", "capeq"); eq.append(el("span", "", CAP.open < 0 ? "Over" : "Open"), el("b", "", capH(Math.abs(CAP.open)))); s.append(eq);
     s.append(capFold("sam", "Sam's month", CAP.sam.open < 0 ? capH(-CAP.sam.open) + " over" : capH(CAP.sam.open) + " open", capH(CAP.sam.window.hours) + " on Sam's schedule", (x) => {
       x.append(capLine("Work schedule", capH(CAP.sam.window.hours)), capLine("Left for everything else", "\u2212" + capH(CAP.sam.window.hours - CAP.sam.usable))); for (const r of CAP.sam.rows) x.append(capLine(r.client + (r.from === "pay" ? " (a guess)" : ""), "\u2212" + capH(r.hours)));
