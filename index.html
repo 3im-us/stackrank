@@ -4647,8 +4647,8 @@
         const bx = el("div", "pjwhy"), chips = el("div", "pjchips");
         for (const x of per) { const c = el("button", x === cur ? "on" : "", x.months === 1 ? "1 mo" : x.months + " mo"); c.type = "button"; c.setAttribute("aria-label", "Average over the " + name(x)); c.onclick = (ev) => { ev.stopPropagation(); pstore.set("proj.spendavg", x.months); PJ_AVG_OPEN = true; renderProj(PJ_LAST); }; chips.append(c); }
         const line = (a, b) => { const r = el("div"); r.append(el("span", "", a), el("b", "", b)); return r; };
-        bx.append(chips, line("Projected net earnings", money(net.n * mult, false)), line("Average spend, " + dstr(cur.from) + " to " + dstr(P.spend.asOf), "-" + money(cur.avg * mult, false)));
-        bx.append(el("p", "pjnote", "Net earnings are today's projection, from the Clients sheet. Spend is actual, from the bank. " + (cur.short ? "The bank only goes back " + Math.round(cur.days / 30.44 * 10) / 10 + " months so far, so this is the average over that. " : "") + "Spend is what left personal checking: bills paid direct plus payments to credit cards."));
+        bx.append(chips, line("Projected net earnings", money(net.n * mult, false)), line("Average spend, " + dstr(cur.from) + " to " + dstr(cur.to || P.spend.asOf), "-" + money(cur.avg * mult, false)));
+        bx.append(el("p", "pjnote", "Net earnings are today's projection, from the Clients sheet. Spend is actual, from the bank. " + (cur.short ? "Those are the whole months the bank has so far. " : "") + "Spend is what left personal checking: bills paid direct plus payments to credit cards."));
         d.append(bx); d.ontoggle = () => { PJ_AVG_OPEN = d.open; }; keys.push(["average", d]);
       }
     }
@@ -5817,8 +5817,8 @@
         const d = el("details", "svavgd"), sm = el("summary", "mono", "Where it went"); d.open = SV_AVG_OPEN; d.ontoggle = () => { SV_AVG_OPEN = d.open; }; d.append(sm);
         const lines = el("div", "pjwhy"); for (const x of cur.by) { const r = el("div"); r.append(el("span", "", x.to), el("b", "", sg(x.total))); lines.append(r); }
         if (!cur.by.length) lines.append(el("div", "", "Nothing moved into savings in this stretch."));
-        const tot = el("div", "svavgt"); tot.append(el("span", "", "Total, " + dstr(cur.from) + " to " + dstr(SAV.saved.asOf)), el("b", "", sg(cur.total))); lines.append(tot);
-        lines.append(el("p", "pjnote", (cur.short ? "The bank only goes back " + Math.round(cur.days / 30.44 * 10) / 10 + " months so far, so this is the average over that. " : "") + "Money you moved in, less anything moved back out. Interest and market gains aren't counted."));
+        const tot = el("div", "svavgt"); tot.append(el("span", "", "Total, " + dstr(cur.from) + " to " + dstr(cur.to || SAV.saved.asOf)), el("b", "", sg(cur.total))); lines.append(tot);
+        lines.append(el("p", "pjnote", (cur.short ? "Those are the whole months the bank has so far. " : "") + "Money you moved in, less anything moved back out. Interest and market gains aren't counted."));
         d.append(lines); c.append(hd, chips, d); box.append(c);
       }
     }
