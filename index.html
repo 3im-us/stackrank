@@ -2454,7 +2454,7 @@
   // you to a more traditional settings menu, like settings on an iPhone"). You at the top, then grouped rows, each with
   // an icon, what it is, its value now and a chevron. A row opens its own screen, and back from there comes here.
   const stAway = () => pushCan() && !PUSH_ON;
-  const ST_IC = { clock: '<circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/>', pen: '<path d="M5 19l1-4.5L16 4.5l3.5 3.5L9.5 18z"/><path d="M13.8 6.7l3.5 3.5"/>', bell: '<path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5z"/><path d="M10.3 20.5h3.4"/>', tag: '<path d="M4 12.5V5h7.5l8 8-7.5 7.5z"/><circle cx="8" cy="9" r="1.1"/>', cash: '<rect x="3.5" y="6.5" width="17" height="11" rx="2"/><circle cx="12" cy="12" r="2.4"/>', eye: '<path d="M3 12s3.4-5.5 9-5.5S21 12 21 12s-3.4 5.5-9 5.5S3 12 3 12z"/><circle cx="12" cy="12" r="2.3"/>',
+  const ST_IC = { clock: '<circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/>', pen: '<path d="M5 19l1-4.5L16 4.5l3.5 3.5L9.5 18z"/><path d="M13.8 6.7l3.5 3.5"/>', bell: '<path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5z"/><path d="M10.3 20.5h3.4"/>', split: '<path d="M12 20v-7"/><path d="M12 13L6.5 6.5"/><path d="M12 13l5.5-6.5"/><path d="M6 10V6h4"/><path d="M18 10V6h-4"/>', tag: '<path d="M4 12.5V5h7.5l8 8-7.5 7.5z"/><circle cx="8" cy="9" r="1.1"/>', cash: '<rect x="3.5" y="6.5" width="17" height="11" rx="2"/><circle cx="12" cy="12" r="2.4"/>', eye: '<path d="M3 12s3.4-5.5 9-5.5S21 12 21 12s-3.4 5.5-9 5.5S3 12 3 12z"/><circle cx="12" cy="12" r="2.3"/>',
     grid: '<rect x="4.5" y="4.5" width="6" height="6" rx="1.5"/><rect x="13.5" y="4.5" width="6" height="6" rx="1.5"/><rect x="4.5" y="13.5" width="6" height="6" rx="1.5"/><rect x="13.5" y="13.5" width="6" height="6" rx="1.5"/>', sync: '<path d="M19 12a7 7 0 1 1-2.2-5.1"/><path d="M19.4 3.8v3.9h-3.9"/>', map: '<circle cx="12" cy="12" r="8"/><path d="M14.8 9.2l-1.6 4-4 1.6 1.6-4z"/>', out: '<path d="M13 5H6v14h7"/><path d="M10.5 12H20m-3.2-3.2L20 12l-3.2 3.2"/>' };
   function stGroups() {
     const SAM = !!(ME && ME.id !== "zach"), mine = !SAM && !VIEW_AS;
@@ -2462,7 +2462,7 @@
     return [
       [{ id: "notifications", label: "Notifications", icon: "bell", color: "#E74B25", value: stAway() ? "Off on this device" : "", warn: stAway(), run: () => nfOpen() }],
       // 3iM's own settings, Zach only: what it sells and charges, and the numbers Pay Day runs on.
-      mine && (key || demo) ? [{ id: "hours", label: "Work hours", icon: "clock", color: "#8A6BB8", run: () => whOpen() }, { id: "offers", label: "Offers and pricing", icon: "tag", color: "#1F8A5B", run: () => ofOpen() }, { id: "payday", label: "Pay day", icon: "cash", color: "#5D7FC0", run: () => finOpen("paysettings") }] : [],
+      mine && (key || demo) ? [{ id: "hours", label: "Work hours", icon: "clock", color: "#8A6BB8", run: () => whOpen() }, { id: "offers", label: "Offers and pricing", icon: "tag", color: "#1F8A5B", run: () => ofOpen(null) }, { id: "splits", label: "Splits", icon: "split", color: "#C2703D", run: () => ofOpen("splits") }, { id: "payday", label: "Pay day", icon: "cash", color: "#5D7FC0", run: () => finOpen("paysettings") }] : [],
       [{ id: "arrange", label: "Arrange home", icon: "grid", color: "#6E6A6B", run: () => { history.replaceState(null, "", location.pathname + location.search); home(); hEdit(true); } },
         ...(edOk ? [{ id: "edits", label: "App edits", icon: "pen", color: "#E74B25", run: () => edsOpen() }] : []),
         ...(mine && key ? [{ id: "viewsam", label: "View as Sam", icon: "eye", color: "#6E6A6B", run: () => go("&as=sam") }] : []),
@@ -4847,7 +4847,8 @@
       { id: "two", parent: null, name: "Sample builds", status: "live", summary: "Things built once, then looked after.", tiers: [{ id: "b", name: "The build", note: "", upfront: 500, floor: true, monthly: null }], upside: { kind: "none", rate: null, optional: false, note: "" }, covers: [], sam: [], notes: "" },
       { id: "two-a", parent: "two", name: "Sample build", status: "live", summary: "Does one useful thing by itself.", tiers: [{ id: "build", name: "", note: "", upfront: null, monthly: null, build_hours: 20, build_hours_max: 30 }], upside: { kind: "none", rate: null, optional: false, note: "" }, covers: [], sam: [], notes: "" }],
     rules: [{ id: "r", label: "Sample rate", amount: 10, unit: "an hour", note: "", status: "live" }, { id: "upkeep-rate", label: "Upkeep", amount: 10, unit: "% of the build price a month", note: "", status: "live" }, { id: "bundle-setup", label: "Bundling two services", amount: null, unit: "", note: "One setup fee, whichever is higher.", status: "live" }],
-    splits: [{ id: "sam-finds", case: "Sample case one", monthly: .75, setup: .5, note: "" }, { id: "finder", case: "Sample case two", monthly: .1, setup: 0, note: "On the monthly only." }] };
+    splits: [{ id: "sam-finds", case: "Sample case one", found: "sam", leads: "sam", monthly: .75, setup: .5, note: "" }, { id: "finder", case: "Sample case two", found: "sam", leads: "zach", monthly: .1, setup: 0, note: "On the monthly only." }],
+    split_clients: [{ client: "Client A", owner: "zach", found_by: null, sam_split: null, sam_setup_split: null }, { client: "Client C", owner: "sam", found_by: "sam", sam_split: .75, sam_setup_split: .5 }] };
   // How the screen works (Zach, Dec 27, after two versions he called a mess): it READS like a rate card. Nothing on it
   // changes on a tap until he turns on Edit (the three dots), because it is system settings, not a form. In Edit,
   // every value opens a small sheet for just that thing, and every word on the screen that is ours (a heading, a
@@ -4903,8 +4904,11 @@
     finally { ofBusy = false; if (ofDirty) ofLater(); }
   }
   const ofLater = () => { ofDirty = true; clearTimeout(ofT); ofT = setTimeout(() => { if (!ofBusy) ofSave(); }, 700); };
-  async function ofOpen() {
-    $("scope").textContent = "Offers"; history.replaceState(null, "", "#offers");
+  // root "splits" opens the same screen on the Splits page (its own row in Settings): one catalog, one save.
+  let OF_ROOT = null;
+  async function ofOpen(root) {
+    if (root !== undefined && (root || null) !== OF_ROOT) { OF_ROOT = root || null; OF_STACK = []; OF_EDIT = false; }
+    $("scope").textContent = OF_ROOT === "splits" ? "Splits" : "Offers"; history.replaceState(null, "", OF_ROOT === "splits" ? "#splits" : "#offers");
     if (ofDirty) await ofSave();
     if (demo) OF = OF || structuredClone(OF_DEMO);
     else { try { const r = await withLoader(fetch(API + "?offers=1&k=" + encodeURIComponent(key))); const j = await r.json(); if (!r.ok || !j.offers) throw new Error(j.error); OF = j; } catch (e) { return toast((e && e.message) || "Couldn't load the offers."); } }
@@ -5002,7 +5006,8 @@
   // When to sell an offer to a kind of client: pick one of the four, and a few words on why.
 
   const ofSamVal = (s) => s.value || (s.pct == null ? "" : s.pct + "%");
-  const ofSplitEdit = (x) => ofEdit(ofL("s.splits", "How Sam and I split"), [{ l: "The case", t: "text", get: () => x.case, set: (v) => { x.case = v; }, ph: "Who found the client, who leads it" },
+  const ofSplitEdit = (x) => ofEdit("A split", [{ l: "The case", t: "text", get: () => x.case, set: (v) => { x.case = v; }, ph: "Who found the client, who leads it" },
+    { l: "Who found the client", t: "pick", opts: OF_WHO, get: () => x.found || "", set: (v) => { x.found = v || null; } }, { l: "Who leads it", t: "pick", opts: OF_WHO, get: () => x.leads || "", set: (v) => { x.leads = v || null; } },
     { l: "Sam\u2019s share of monthly, %", half: true, t: "pct", get: () => x.monthly, set: (v) => { x.monthly = v; }, ph: "Doesn\u2019t apply" }, { l: "Sam\u2019s share of setup, %", half: true, t: "pct", get: () => x.setup, set: (v) => { x.setup = v; }, ph: "Doesn\u2019t apply" },
     { l: "Note", t: "area", get: () => x.note, set: (v) => { x.note = v; } }], { del: () => { OF.splits.splice(OF.splits.indexOf(x), 1); }, delName: x.case ? "\u201c" + x.case + "\u201d" : "this case" });
   const ofSamEdit = (o, s) => ofEdit(ofL("s.sam", "Sam\u2019s pay"), [{ l: "What it is for", t: "text", get: () => s.case, set: (v) => { s.case = v; }, ph: "The build fee, the care plan, a client he finds" }, { l: "What Sam gets", t: "text", get: () => ofSamVal(s), set: (v) => { s.value = v.trim().slice(0, 60); s.pct = null; }, ph: "50%, $500 flat, 10 to 15% finder\u2019s fee" }, { l: "Note", t: "area", get: () => s.note, set: (v) => { s.note = v; } },
@@ -5014,6 +5019,7 @@
     if (at && at.kind === "offer") return ofDrawOffer(box, nav, OF.offers.find((o) => o.id === at.id));
     if (at && at.kind === "arch") return ofDrawArch(box, nav, OF.archetypes.find((a) => a.id === at.id));
     if (at && at.kind === "kinds") return ofDrawKinds(box, nav);
+    if (!at && OF_ROOT === "splits") return ofDrawSplits(box, nav);
     const go = [{ label: ofL("t.kinds", "Kinds of client"), run: () => ofGo({ kind: "kinds" }) }];
     ofDots(nav, go, [{ label: "Add an offer", run: () => ofNew(null) }, { label: "Add a rate or rule", run: () => { const r = { id: ofId("r"), label: "", amount: null, unit: "", note: "", status: "draft" }; OF.rules.push(r); ofLater(); ofDraw(); ofRule(r); } }, ...go]);
     const h1 = el("h1", "nfh"); h1.append(ofWord("t.offers", "Offers and pricing", "")); box.append(h1);
@@ -5026,13 +5032,6 @@
       c.onclick = () => ofGo({ kind: "offer", id: o.id }); box.append(c);
     }
     if (OF.rules.length) { const c = ofSec(["s.rates", "Rates and rules"]); for (const r of OF.rules) c.append(ofRow(r.label || "Unnamed", (r.amount == null ? "" : /^%/.test(r.unit || "") ? r.amount : money(r.amount, false) + " ") + (r.unit || ""), [r.status === "live" ? "" : ofL("st.draft", "Draft"), r.note].filter(Boolean).join(" \u00b7 "), () => ofRule(r))); box.append(c); }
-    // How he and Sam split: one list for every case (who found the client, who leads it). An offer that pays Sam
-    // differently says so on its own page.
-    OF.splits = OF.splits || [];
-    if (OF.splits.length || OF_EDIT) { const c = ofSec(["s.splits", "How Sam and I split"]);
-      for (const x of OF.splits) c.append(ofLine(x.id, [ofRow(x.case || "Unnamed", ofSplitVal(x) || "\u2013", x.note, () => ofSplitEdit(x), true)], () => { OF.splits.splice(OF.splits.indexOf(x), 1); }, x.case ? "\u201c" + x.case + "\u201d" : "this case")); ofSort(c, (ids) => ofOrder(OF.splits, ids));
-      ofPut(c, ofAddRow("Add a case", () => { const x = { id: ofId("x"), case: "", monthly: null, setup: null, note: "" }; OF.splits.push(x); ofLater(); ofDraw(); ofSplitEdit(x); }));
-      const n = el("p", "capnote", "Sam\u2019s share of what the client pays. Rates are the same whoever leads."); n.style.margin = "8px 14px 12px"; c.append(n); box.append(c); }
   }
   function ofDrawOffer(box, nav, o) {
     if (!o) { OF_STACK.pop(); return ofDraw(); }
@@ -5072,12 +5071,36 @@
       ofPut(kc, ofAddRow("Add a system", () => { const k = { id: ofId("o"), parent: o.id, name: "", status: "draft", summary: "", tiers: [], upside: { kind: "none", rate: null, optional: false, note: "" }, covers: [], goals: "", sam: [], notes: "" }; OF.offers.push(k); ofLater(); ofDraw(); ofItemEdit(o, k); }));
       if (!OF_EDIT) { const q = el("button", "pill ofq", "Make a proposal"); q.type = "button"; q.onclick = () => prGo("of"); kc.append(q); }
       box.append(kc); }
-    if ((o.sam || []).length || OF_EDIT) { const sm = ofSec(["s.samhere", "Sam\u2019s pay here, where it differs"]); for (const s of o.sam = o.sam || []) sm.append(ofLine(s.id, [ofRow(s.case || "Unnamed", ofSamVal(s), s.note, () => ofSamEdit(o, s))], () => { o.sam.splice(o.sam.indexOf(s), 1); }, s.case ? "\u201c" + s.case + "\u201d" : "this line")); ofSort(sm, (ids) => ofOrder(o.sam, ids));
-      ofPut(sm, ofAddRow("Add a case", () => { const s = { id: ofId("s"), case: "", value: "", pct: null, note: "" }; o.sam.push(s); ofLater(); ofDraw(); ofSamEdit(o, s); })); box.append(sm); }
+// Sam's pay on this offer is on the Splits page (Settings), with every other split.
     const mc = ofSec("");
     if (!parent && (o.goals || OF_EDIT)) mc.append(ofRow(["r.goals", "Campaign goals"], "", (o.goals || "").split("\n").map((x) => x.trim()).filter(Boolean).join(" \u00b7 ") || "Tap to add", () => ofText(ofL("r.goals", "Campaign goals"), "One goal per line", () => o.goals, (v) => { o.goals = v; }, true), true));
     ofPut(mc, ofTextRow(["r.notes", "Notes"], () => o.notes, (v) => { o.notes = v; }, ofL("r.notes", "Notes"))); if (mc.children.length) box.append(mc);
   }
+  // SPLITS (Zach, Jan 1): its own page in Settings. Every way pay is split between him and Sam, in one place: the
+  // cases (who found the client, who leads it), the offers that pay Sam differently, and each client's own split as
+  // its record has it. Dex reads the cases when he onboards a client and Teller pays Sam from the client's record.
+  const OF_WHO = [["", "Either"], ["zach", "Zach"], ["sam", "Sam"]], ofWho = (v) => v === "sam" ? "Sam" : v === "zach" ? "Zach" : "";
+  function ofDrawSplits(box, nav) {
+    OF.splits = OF.splits || []; ofDots(nav, [], [{ label: "Add a case", run: () => ofSplitNew() }]);
+    const h1 = el("h1", "nfh"); h1.append(ofWord("t.splits", "Splits", "")); box.append(h1);
+    const c = ofSec(["s.splits", "By who found the client and who leads it"]);
+    for (const x of OF.splits) { const who = [x.found ? ofWho(x.found) + " found it" : "", x.leads ? ofWho(x.leads) + " leads it" : ""].filter(Boolean).join(", ");
+      c.append(ofLine(x.id, [ofRow(x.case || "Unnamed", ofSplitVal(x) || "\u2013", [who, x.note].filter(Boolean).join(". "), () => ofSplitEdit(x), true)], () => { OF.splits.splice(OF.splits.indexOf(x), 1); }, x.case ? "\u201c" + x.case + "\u201d" : "this case")); }
+    ofSort(c, (ids) => ofOrder(OF.splits, ids)); ofPut(c, ofAddRow("Add a case", ofSplitNew));
+    const n = el("p", "capnote", "Sam\u2019s share of what the client pays: the monthly billing (retainer and commission) and the setup fee. Rates are the same whoever leads. Dex uses these when a client is onboarded."); n.style.margin = "8px 14px 12px"; c.append(n); box.append(c);
+    const tops = OF.offers.filter((o) => !o.parent && ((o.sam || []).length || OF_EDIT));
+    if (tops.length) { const sm = ofSec(["s.samhere", "Offers that pay Sam differently"]);
+      for (const o of tops) { o.sam = o.sam || []; const g = el("div", "ofgrp"); g.append(el("span", "mono capq", o.name || "Unnamed"));
+        for (const x of o.sam) g.append(ofLine(x.id, [ofRow(x.case || "Unnamed", ofSamVal(x), x.note, () => ofSamEdit(o, x))], () => { o.sam.splice(o.sam.indexOf(x), 1); }, x.case ? "\u201c" + x.case + "\u201d" : "this line"));
+        ofSort(g, (ids) => ofOrder(o.sam, ids)); ofPut(g, ofAddRow("Add a line for " + (o.name || "this offer"), () => { const x = { id: ofId("s"), case: "", value: "", pct: null, note: "" }; o.sam.push(x); ofLater(); ofDraw(); ofSamEdit(o, x); })); sm.append(g); }
+      box.append(sm); }
+    const cl = OF.split_clients || [];
+    if (cl.length && !OF_EDIT) { const cc = ofSec(["s.splitclients", "Each client, as its record has it"]);
+      for (const k of cl) { const m = Number(k.sam_split) || 0, su = k.sam_setup_split == null ? null : Number(k.sam_setup_split), parts = (k.split_parts || []).map((q) => (q.what || "A service") + " " + ofShare(Number(q.sam) || 0)).join(", ");
+        cc.append(ofRow(k.client, m || su ? "Sam " + ofShare(m) + (su != null ? " \u00b7 " + ofShare(su) + " setup" : "") : "All yours", [(k.owner === "sam" ? "Sam leads" : "You lead") + (k.found_by ? ", " + (k.found_by === "sam" ? "Sam" : "you") + " found it" : ""), parts].filter(Boolean).join(". "), null, true)); }
+      const n2 = el("p", "capnote", "Set when a client is onboarded, from the cases above. Teller pays Sam from these, so changing a case never changes a client already here."); n2.style.margin = "8px 14px 12px"; cc.append(n2); box.append(cc); }
+  }
+  const ofSplitNew = () => { const x = { id: ofId("x"), case: "", found: null, leads: null, monthly: null, setup: null, note: "" }; OF.splits.push(x); ofLater(); ofDraw(); ofSplitEdit(x); };
   function ofDrawKinds(box, nav) {
     ofDots(nav, [], [{ label: "Add a kind of client", run: ofNewArch }]);
     const h1 = el("h1", "nfh"); h1.append(ofWord("t.kinds", "Kinds of client", "")); box.append(h1);
@@ -9031,7 +9054,7 @@
   const RELOAD = {
     home: () => demo ? home() : Promise.all([homeGet(), hlPull()]).then(([j]) => { homeNext = j; return home(); }),
     ranks: () => demo ? ranksOpen() : homeGet().then((j) => { HD = j; ranksOpen(); }),
-    st: () => stOpen(), todo: () => todoOpen(), time: () => tkGet().then(() => tkDraw()), pw: () => pwOpen(), proj: () => projOpen(), sav: () => savOpen(), bl: () => blOpen(), of: () => ofOpen(), pr: () => prOpen(), cap: () => capOpen(), ap: () => apOpen(AP_FROM_BU),
+    st: () => stOpen(), todo: () => todoOpen(), time: () => tkGet().then(() => tkDraw()), pw: () => pwOpen(), proj: () => projOpen(), sav: () => savOpen(), bl: () => blOpen(), of: () => ofOpen(OF_ROOT), pr: () => prOpen(), cap: () => capOpen(), ap: () => apOpen(AP_FROM_BU),
     cl: () => CL_AT === "list" ? clOpen() : clPage(CL_AT),
     sol: () => { if (demo) return null; clearTimeout(chPoll); return chTick(); },
     bu: () => BU && BU.room && BU.room.startsWith("room:") ? rmLoad(BU.room.slice(5)).then((j) => { if (RM) { RM.msgs = j.messages; RM.busy = j.busy; rmDraw(); } }) : !BU.room && BU.tab === "rooms" ? roomsLoad().then(() => buDraw()) : BU && BU.room && BU.room.startsWith("desk:") ? deskLoad(BU.room.slice(5)).then((j) => { if (DK) { DK.msgs = j.messages; DK.busy = j.busy; deskDraw(); } }) : teamLoad().then(() => buDraw()),
@@ -9572,9 +9595,9 @@
 
   async function boot() {
     const fin = /^#(payday|insights|paysettings)$/.test(location.hash) ? location.hash.slice(1) : null;
-    if (demo) { const d = qs.get("demo"); return d === "signin" ? signinOpen() : d === "sam" ? home() : d === "home" ? home() : d === "map" ? openMap() : d === "practice" ? practiceStart() : d === "projections" ? projOpen() : d === "todo" ? todoOpen() : d === "time" ? tkOpen() : d === "clients" ? clOpen() : d === "sol" ? solOpen() : d === "bureau" ? buOpen() : d === "client" ? clPage("Client B") : d === "savings" ? savOpen() : d === "build" ? blOpen() : d === "edits" ? (home(), edsOpen()) : d === "expenses" ? exOpen() : d === "offers" ? ofOpen() : d === "proposals" ? prOpen() : d === "room" ? capOpen() : d === "approvals" ? apOpen() : /^(payday|insights|paysettings)$/.test(d) ? finOpen(d) : loadSession(); }
+    if (demo) { const d = qs.get("demo"); return d === "signin" ? signinOpen() : d === "sam" ? home() : d === "home" ? home() : d === "map" ? openMap() : d === "practice" ? practiceStart() : d === "projections" ? projOpen() : d === "todo" ? todoOpen() : d === "time" ? tkOpen() : d === "clients" ? clOpen() : d === "sol" ? solOpen() : d === "bureau" ? buOpen() : d === "client" ? clPage("Client B") : d === "savings" ? savOpen() : d === "build" ? blOpen() : d === "edits" ? (home(), edsOpen()) : d === "expenses" ? exOpen() : d === "offers" ? ofOpen(null) : d === "splits" ? ofOpen("splits") : d === "proposals" ? prOpen() : d === "room" ? capOpen() : d === "approvals" ? apOpen() : /^(payday|insights|paysettings)$/.test(d) ? finOpen(d) : loadSession(); }
     if (token) return loadSession();
-    if (key) return location.hash === "#map" ? openMap() : location.hash === "#practice" ? practiceStart() : location.hash === "#projections" ? projOpen() : /^#(todo|projects)$/.test(location.hash) ? todoOpen() : location.hash === "#time" ? tkOpen() : location.hash === "#passwords" ? pwOpen() : location.hash === "#sol" ? solOpen() : location.hash === "#bureau" ? buOpen() : location.hash === "#clients" ? clOpen() : location.hash.startsWith("#client/") ? clPage(decodeURIComponent(location.hash.slice(8))) : location.hash === "#savings" ? savOpen() : location.hash === "#build" ? blOpen() : location.hash === "#edits" ? (history.replaceState(null, "", location.pathname + location.search), home(), edsOpen()) : location.hash === "#notifications" ? nfOpen() : location.hash === "#settings" ? stOpen() : location.hash === "#expenses" ? exOpen() : location.hash === "#offers" ? ofOpen() : location.hash === "#proposals" ? prOpen() : location.hash === "#room" ? capOpen() : location.hash === "#approvals" ? apOpen() : fin ? finOpen(fin) : home();
+    if (key) return location.hash === "#map" ? openMap() : location.hash === "#practice" ? practiceStart() : location.hash === "#projections" ? projOpen() : /^#(todo|projects)$/.test(location.hash) ? todoOpen() : location.hash === "#time" ? tkOpen() : location.hash === "#passwords" ? pwOpen() : location.hash === "#sol" ? solOpen() : location.hash === "#bureau" ? buOpen() : location.hash === "#clients" ? clOpen() : location.hash.startsWith("#client/") ? clPage(decodeURIComponent(location.hash.slice(8))) : location.hash === "#savings" ? savOpen() : location.hash === "#build" ? blOpen() : location.hash === "#edits" ? (history.replaceState(null, "", location.pathname + location.search), home(), edsOpen()) : location.hash === "#notifications" ? nfOpen() : location.hash === "#settings" ? stOpen() : location.hash === "#expenses" ? exOpen() : location.hash === "#offers" ? ofOpen(null) : location.hash === "#splits" ? ofOpen("splits") : location.hash === "#proposals" ? prOpen() : location.hash === "#room" ? capOpen() : location.hash === "#approvals" ? apOpen() : fin ? finOpen(fin) : home();
     // No link and no ranking: this is someone arriving to sign in, or already signed in on this device.
     if (ME) return home();
     signinOpen();
